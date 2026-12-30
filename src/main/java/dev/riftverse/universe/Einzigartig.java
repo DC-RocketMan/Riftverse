@@ -43,7 +43,8 @@ public record Einzigartig(UniverseType type, UniverseType vorlage, UniverseProfi
                     UniverseProfile.Terrain.DORFLAND, 0, "Bridge's Inn", -150, -110),
             // Meilenstein 11: Dichte-Testwelt, Ankunft zwischen dem schwebenden Testberg (Osten) und dem Bogen (Westen)
             UniverseType.TEST_DICHTE, new Einzigartig(UniverseType.TEST_DICHTE, UniverseType.TEST_DICHTE,
-                    UniverseProfile.Terrain.DICHTETEST, 0, "Dichteprobe", 0, -30));
+                    UniverseProfile.Terrain.DICHTETEST, 0, "Dichteprobe",
+                    dev.riftverse.universe.dichte.TestGelaende.ANKUNFT_DX, dev.riftverse.universe.dichte.TestGelaende.ANKUNFT_DZ));
 
     @Nullable
     public static Einzigartig of(UniverseType type) {

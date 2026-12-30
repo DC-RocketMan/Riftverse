@@ -35,6 +35,11 @@ public final class Dichtefeld {
     private static final int SPEICHER = 200;
     /** Chunk plus ein Block Rand auf jeder Seite, damit die Glättung die Nachbarn sieht. */
     private static final int W = 18;
+    /** Bis zu so vielen Blöcken gilt ein Felsstück, das nichts berührt, als Fetzen und wird entfernt. */
+    static final int FETZEN = 48;
+
+    /** Arbeitsspeicher für die Fetzensuche, einmal pro Thread. */
+    private static final ThreadLocal<int[][]> SUCHE = new ThreadLocal<>();
 
     private final Gelaende gelaende;
     private final int minY, height, rxz, ry, ny;
@@ -146,6 +151,7 @@ public final class Dichtefeld {
         int x0 = chunk.getPos().getMinBlockX(), z0 = chunk.getPos().getMinBlockZ();
         boolean[] fest = rasterFuellen(x0, z0);
         glaetten(fest);
+        fetzenEntfernen(fest);
 
         BlockState bedrock = Blocks.BEDROCK.defaultBlockState();
         BlockState surface = p.palette.surface().defaultBlockState();
@@ -269,6 +275,90 @@ public final class Dichtefeld {
             }
         }
         return fest;
+    }
+
+    /**
+     * Entfernt kleine schwebende Felsstücke (bis {@link #FETZEN} Blöcke), die weder den Boden noch den Rand des Felds
+     * berühren. Sie entstehen, wo sich zwei Landschaftsformen mischen oder eine Form dünner als das Raster wird.
+     * Ein Stück, das über die Chunkgrenze reicht, berührt den Rand und bleibt in beiden Chunks; so entscheiden
+     * Nachbarn immer gleich.
+     */
+    void fetzenEntfernen(boolean[] fest) {
+        int n = fest.length;
+        int[][] puffer = SUCHE.get();
+        if (puffer == null || puffer[0].length < n) {
+            puffer = new int[][]{new int[n], new int[n], new int[W * W], new int[4096]};
+            SUCHE.set(puffer);
+        }
+        int[] stapel = puffer[0], marke = puffer[1], boden = puffer[2];
+        int[] behalten = puffer[3];
+        // Suchnummern zählen über alle Chunks dieses Threads weiter: alles unter "basis" gilt als unbesucht,
+        // so muss das Markenfeld nicht jedes Mal geleert werden
+        int basis = behalten[0];
+        if (basis > Integer.MAX_VALUE - n) {
+            Arrays.fill(marke, 0);
+            basis = 0;
+        }
+        int stepX = W * height, stepZ = height;
+        // Alles unter der ersten Lücke einer Spalte hängt senkrecht am Boden: nie absuchen
+        for (int c = 0; c < W * W; c++) {
+            int base = c * height, ly = 0;
+            while (ly < height && fest[base + ly]) ly++;
+            boden[c] = ly;
+        }
+        // marke: 0 = unbesucht, sonst die Nummer der Suche. Eine Suche hört auf, sobald klar ist, dass das Stück
+        // bleibt (es berührt Boden, Rand oder ein Stück, das bleibt, oder ist größer als FETZEN). Nur kleine, freie
+        // Stücke werden ganz abgelaufen und entfernt.
+        int suche = basis;
+        for (int bx = 0; bx < 16; bx++) {
+            for (int bz = 0; bz < 16; bz++) {
+                int spalte = (bx + 1) * W + (bz + 1);
+                int base = spalte * height;
+                for (int ly = Math.max(1, boden[spalte]); ly < height - 1; ly++) {
+                    int start = base + ly;
+                    if (!fest[start] || marke[start] > basis) continue;
+                    suche++;
+                    int nr = suche - basis;
+                    if (nr >= behalten.length) behalten = puffer[3] = Arrays.copyOf(behalten, behalten.length * 2);
+                    int sp = 0, lesen = 0;
+                    boolean bleibt = false;
+                    stapel[sp++] = start;
+                    marke[start] = suche;
+                    while (lesen < sp && !bleibt) {
+                        int i = stapel[lesen++];
+                        int y = i % height, c = i / height, zz = c % W, xx = c / W;
+                        if (y == 0 || y == height - 1 || xx == 0 || xx == W - 1 || zz == 0 || zz == W - 1 || y < boden[c]) {
+                            bleibt = true;
+                            break;
+                        }
+                        for (int r = 0; r < 6; r++) {
+                            int k = switch (r) {
+                                case 0 -> i - 1;
+                                case 1 -> i + 1;
+                                case 2 -> i - stepZ;
+                                case 3 -> i + stepZ;
+                                case 4 -> i - stepX;
+                                default -> i + stepX;
+                            };
+                            if (!fest[k]) continue;
+                            int m = marke[k];
+                            if (m <= basis) {
+                                marke[k] = suche;
+                                stapel[sp++] = k;
+                            } else if (m != suche && behalten[m - basis] == 1) {
+                                bleibt = true;
+                            }
+                        }
+                        if (sp > FETZEN) bleibt = true;
+                    }
+                    behalten[nr] = bleibt ? 1 : 0;
+                    if (!bleibt) {
+                        for (int k = 0; k < sp; k++) fest[stapel[k]] = false;
+                    }
+                }
+            }
+        }
+        behalten[0] = suche;
     }
 
     /**
