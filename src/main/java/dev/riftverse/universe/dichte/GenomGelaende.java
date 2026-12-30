@@ -85,7 +85,7 @@ public final class GenomGelaende implements Gelaende {
         this.stufe = 6 + 10 * (1 - steil);
         this.nadelZelle = 24 + 30 * w;
         double kehr = 1 - wunder;
-        this.wunderRaster = wunder <= 0 ? 0 : 220 + 3900 * kehr * kehr * kehr / 0.42;
+        this.wunderRaster = wunder <= 0 ? 0 : 500 + 3500 * Math.pow(kehr, 2.5);   // sehr stark: eines je 500 × 500 Blöcke
 
         RandomSource r = RandomSource.create(UniverseId.mix(seed ^ 0x47454C414E44L));
         this.grund = 64 + r.nextInt(10);
@@ -288,6 +288,24 @@ public final class GenomGelaende implements Gelaende {
         return new Wunder(art, x, z, 0.8 + 0.5 * einheit(h, 40), einheit(h, 48) * Math.PI);
     }
 
+    /** Namen der Wunderarten, für Anzeigen und Tests. */
+    public static final String[] WUNDER_NAMEN = {"Riesenbogen", "Riesennadel", "Schwebender Monolith", "Riesenkrater", "Naturbrücke"};
+
+    /** Alle Wunder im Umkreis: je {x, z, Art}. */
+    public List<int[]> wunderNahe(int x, int z, int radius) {
+        List<int[]> out = new java.util.ArrayList<>();
+        if (wunderRaster <= 0) return out;
+        int g0x = (int) Math.floor((x - radius) / wunderRaster), g1x = (int) Math.floor((x + radius) / wunderRaster);
+        int g0z = (int) Math.floor((z - radius) / wunderRaster), g1z = (int) Math.floor((z + radius) / wunderRaster);
+        for (int gx = g0x; gx <= g1x; gx++) {
+            for (int gz = g0z; gz <= g1z; gz++) {
+                Wunder w = wunderIn(gx, gz);
+                if (w != null && Math.abs(w.x() - x) <= radius && Math.abs(w.z() - z) <= radius) out.add(new int[]{(int) w.x(), (int) w.z(), w.art()});
+            }
+        }
+        return out;
+    }
+
     /** Senke eines Riesenkraters (ins Relief eingerechnet). */
     private double wunderKrater(int x, int z) {
         int gx = (int) Math.floor(x / wunderRaster), gz = (int) Math.floor(z / wunderRaster);
@@ -296,7 +314,7 @@ public final class GenomGelaende implements Gelaende {
             for (int dz = -1; dz <= 1; dz++) {
                 Wunder wd = wunderIn(gx + dx, gz + dz);
                 if (wd == null || wd.art() != Wunder.KRATER) continue;
-                double r = 60 * wd.groesse();
+                double r = 90 * wd.groesse();
                 double d = Math.sqrt((x - wd.x()) * (x - wd.x()) + (z - wd.z()) * (z - wd.z())) / r;
                 if (d < 1) h -= r * 0.4 * (1 - d * d);
                 else if (d < 1.4) h += r * 0.12 * (1 - (d - 1) / 0.4);
@@ -315,7 +333,7 @@ public final class GenomGelaende implements Gelaende {
                 Wunder wd = wunderIn(gx + dx, gz + dz);
                 if (wd == null || wd.art() == Wunder.KRATER) continue;
                 double ox = x - wd.x(), oz = z - wd.z();
-                if (ox * ox + oz * oz > 140 * 140 * wd.groesse() * wd.groesse()) continue;
+                if (ox * ox + oz * oz > 150 * 150 * wd.groesse() * wd.groesse()) continue;
                 double fuss = bodenHoeheOhneWunder((int) wd.x(), (int) wd.z());
                 if (Double.isNaN(fuss)) fuss = grund + 40;
                 Spalte s = wunderForm(wd, ox, oz, fuss);
@@ -344,7 +362,7 @@ public final class GenomGelaende implements Gelaende {
         double u = ox * ca + oz * sa, v = -ox * sa + oz * ca;   // u entlang, v quer
         switch (wd.art()) {
             case Wunder.BOGEN -> {
-                double rad = 42 * g, dicke = 9 * g;
+                double rad = 60 * g, dicke = 11 * g;
                 if (Math.abs(v) > dicke + 4 || Math.abs(u) > rad + dicke + 4) return null;
                 return y -> {
                     double ry = y - (fuss - 6);
@@ -355,7 +373,7 @@ public final class GenomGelaende implements Gelaende {
                 };
             }
             case Wunder.NADEL -> {
-                double hoch = 100 * g, r0 = 13 * g;
+                double hoch = 150 * g, r0 = 17 * g;
                 double a = Math.sqrt(ox * ox + oz * oz);
                 if (a > r0 * 1.6 + 4) return null;
                 return y -> {
@@ -366,10 +384,10 @@ public final class GenomGelaende implements Gelaende {
                 };
             }
             case Wunder.MONOLITH -> {
-                double halb = 28 * g, r0 = 10 * g;
+                double halb = 40 * g, r0 = 13 * g;
                 double a = Math.max(Math.abs(u), Math.abs(v) * 1.6);
                 if (a > r0 + 6) return null;
-                double mitte = fuss + 50 + 30 * g;
+                double mitte = fuss + 95 + 30 * g;
                 return y -> {
                     double dy = Math.abs(y - mitte);
                     if (dy > halb + 6) return -1;
@@ -378,8 +396,8 @@ public final class GenomGelaende implements Gelaende {
                 };
             }
             case Wunder.BRUECKE -> {
-                double laenge = 55 * g, dicke = 5.5 * g, hoehe = 34 * g;
-                if (Math.abs(v) > 16 * g || Math.abs(u) > laenge + 16 * g) return null;
+                double laenge = 70 * g, dicke = 7 * g, hoehe = 45 * g;
+                if (Math.abs(v) > 20 * g || Math.abs(u) > laenge + 20 * g) return null;
                 return y -> {
                     double d = -1;
                     // zwei Pfeiler
