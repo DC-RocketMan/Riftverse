@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "riftverse:block/sporenturm_stiel_top",
+    "side": "riftverse:block/sporenturm_stiel"
+  }
+}

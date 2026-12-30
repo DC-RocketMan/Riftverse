@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "angeregt=false,berries=false,leuchtet=false": {
+      "model": "riftverse:block/perlenranke_spitze"
+    },
+    "angeregt=true,berries=false,leuchtet=false": {
+      "model": "riftverse:block/perlenranke_spitze_an"
+    },
+    "angeregt=false,berries=false,leuchtet=true": {
+      "model": "riftverse:block/perlenranke_spitze_an"
+    },
+    "angeregt=true,berries=false,leuchtet=true": {
+      "model": "riftverse:block/perlenranke_spitze_an"
+    },
+    "angeregt=false,berries=true,leuchtet=false": {
+      "model": "riftverse:block/perlenranke_spitze_beeren"
+    },
+    "angeregt=true,berries=true,leuchtet=false": {
+      "model": "riftverse:block/perlenranke_spitze_beeren_an"
+    },
+    "angeregt=false,berries=true,leuchtet=true": {
+      "model": "riftverse:block/perlenranke_spitze_beeren_an"
+    },
+    "angeregt=true,berries=true,leuchtet=true": {
+      "model": "riftverse:block/perlenranke_spitze_beeren_an"
+    }
+  }
+}

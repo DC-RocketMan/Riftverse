@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "angeregt=false,leuchtet=false": {
+      "model": "riftverse:block/fangkelch"
+    },
+    "angeregt=true,leuchtet=false": {
+      "model": "riftverse:block/fangkelch_an"
+    },
+    "angeregt=false,leuchtet=true": {
+      "model": "riftverse:block/fangkelch_an"
+    },
+    "angeregt=true,leuchtet=true": {
+      "model": "riftverse:block/fangkelch_an"
+    }
+  }
+}

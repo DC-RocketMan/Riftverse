@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "angeregt=false,half=lower,leuchtet=false": {
+      "model": "riftverse:block/laternengras_unten"
+    },
+    "angeregt=true,half=lower,leuchtet=false": {
+      "model": "riftverse:block/laternengras_unten_an"
+    },
+    "angeregt=false,half=lower,leuchtet=true": {
+      "model": "riftverse:block/laternengras_unten_an"
+    },
+    "angeregt=true,half=lower,leuchtet=true": {
+      "model": "riftverse:block/laternengras_unten_an"
+    },
+    "angeregt=false,half=upper,leuchtet=false": {
+      "model": "riftverse:block/laternengras_oben"
+    },
+    "angeregt=true,half=upper,leuchtet=false": {
+      "model": "riftverse:block/laternengras_oben_an"
+    },
+    "angeregt=false,half=upper,leuchtet=true": {
+      "model": "riftverse:block/laternengras_oben_an"
+    },
+    "angeregt=true,half=upper,leuchtet=true": {
+      "model": "riftverse:block/laternengras_oben_an"
+    }
+  }
+}

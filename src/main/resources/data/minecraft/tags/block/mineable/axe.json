@@ -8,6 +8,20 @@
     "riftverse:fachwerk",
     "riftverse:fachwerk_kreuz",
     "riftverse:funkelholz_stamm",
-    "riftverse:funkelholz_bretter"
+    "riftverse:funkelholz_bretter",
+    "riftverse:lumenholz",
+    "riftverse:lumenholz_ader",
+    "riftverse:schirmholz",
+    "riftverse:wurzelholz",
+    "riftverse:wurzelholz_ader",
+    "riftverse:weidenholz",
+    "riftverse:palmholz",
+    "riftverse:hoehenbirke_holz",
+    "riftverse:riesenfarn_stamm",
+    "riftverse:schirmling_stiel",
+    "riftverse:sporenturm_stiel",
+    "riftverse:schirmling_hut",
+    "riftverse:schirmling_lamellen",
+    "riftverse:sporenturm_kappe"
   ]
 }

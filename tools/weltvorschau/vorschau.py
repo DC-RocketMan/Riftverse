@@ -86,7 +86,7 @@ def bauen():
         w = sorted(set(re.findall(rf"\b{e}\.([A-Z_]+)\b", code)))
         schreibe(src, f"net/minecraft/world/level/block/state/properties/{e}.java",
                  f"package net.minecraft.world.level.block.state.properties;\npublic enum {e} {{ {', '.join(w)} }}\n")
-    for k in ("ModBlocks", "ModDorf"):
+    for k in ("ModBlocks", "ModDorf", "ModLumora"):
         if (JAVA / f"dev/riftverse/registry/{k}.java").exists():
             schreibe(src, f"dev/riftverse/registry/{k}.java", registry(None, k, code))
     dateien = [str(f) for f in list(src.rglob("*.java")) + echt + sorted(HIER.glob("*.java"))]

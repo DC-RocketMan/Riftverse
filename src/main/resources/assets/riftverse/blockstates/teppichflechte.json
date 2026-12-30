@@ -1,0 +1,120 @@
+{
+  "variants": {
+    "angeregt=false,facing=south,leuchtet=false": {
+      "model": "riftverse:block/teppichflechte",
+      "uvlock": true
+    },
+    "angeregt=true,facing=south,leuchtet=false": {
+      "model": "riftverse:block/teppichflechte_an",
+      "uvlock": true
+    },
+    "angeregt=false,facing=south,leuchtet=true": {
+      "model": "riftverse:block/teppichflechte_an",
+      "uvlock": true
+    },
+    "angeregt=true,facing=south,leuchtet=true": {
+      "model": "riftverse:block/teppichflechte_an",
+      "uvlock": true
+    },
+    "angeregt=false,facing=west,leuchtet=false": {
+      "model": "riftverse:block/teppichflechte",
+      "y": 90,
+      "uvlock": true
+    },
+    "angeregt=true,facing=west,leuchtet=false": {
+      "model": "riftverse:block/teppichflechte_an",
+      "y": 90,
+      "uvlock": true
+    },
+    "angeregt=false,facing=west,leuchtet=true": {
+      "model": "riftverse:block/teppichflechte_an",
+      "y": 90,
+      "uvlock": true
+    },
+    "angeregt=true,facing=west,leuchtet=true": {
+      "model": "riftverse:block/teppichflechte_an",
+      "y": 90,
+      "uvlock": true
+    },
+    "angeregt=false,facing=north,leuchtet=false": {
+      "model": "riftverse:block/teppichflechte",
+      "y": 180,
+      "uvlock": true
+    },
+    "angeregt=true,facing=north,leuchtet=false": {
+      "model": "riftverse:block/teppichflechte_an",
+      "y": 180,
+      "uvlock": true
+    },
+    "angeregt=false,facing=north,leuchtet=true": {
+      "model": "riftverse:block/teppichflechte_an",
+      "y": 180,
+      "uvlock": true
+    },
+    "angeregt=true,facing=north,leuchtet=true": {
+      "model": "riftverse:block/teppichflechte_an",
+      "y": 180,
+      "uvlock": true
+    },
+    "angeregt=false,facing=east,leuchtet=false": {
+      "model": "riftverse:block/teppichflechte",
+      "y": 270,
+      "uvlock": true
+    },
+    "angeregt=true,facing=east,leuchtet=false": {
+      "model": "riftverse:block/teppichflechte_an",
+      "y": 270,
+      "uvlock": true
+    },
+    "angeregt=false,facing=east,leuchtet=true": {
+      "model": "riftverse:block/teppichflechte_an",
+      "y": 270,
+      "uvlock": true
+    },
+    "angeregt=true,facing=east,leuchtet=true": {
+      "model": "riftverse:block/teppichflechte_an",
+      "y": 270,
+      "uvlock": true
+    },
+    "angeregt=false,facing=down,leuchtet=false": {
+      "model": "riftverse:block/teppichflechte",
+      "x": 270,
+      "uvlock": true
+    },
+    "angeregt=true,facing=down,leuchtet=false": {
+      "model": "riftverse:block/teppichflechte_an",
+      "x": 270,
+      "uvlock": true
+    },
+    "angeregt=false,facing=down,leuchtet=true": {
+      "model": "riftverse:block/teppichflechte_an",
+      "x": 270,
+      "uvlock": true
+    },
+    "angeregt=true,facing=down,leuchtet=true": {
+      "model": "riftverse:block/teppichflechte_an",
+      "x": 270,
+      "uvlock": true
+    },
+    "angeregt=false,facing=up,leuchtet=false": {
+      "model": "riftverse:block/teppichflechte",
+      "x": 90,
+      "uvlock": true
+    },
+    "angeregt=true,facing=up,leuchtet=false": {
+      "model": "riftverse:block/teppichflechte_an",
+      "x": 90,
+      "uvlock": true
+    },
+    "angeregt=false,facing=up,leuchtet=true": {
+      "model": "riftverse:block/teppichflechte_an",
+      "x": 90,
+      "uvlock": true
+    },
+    "angeregt=true,facing=up,leuchtet=true": {
+      "model": "riftverse:block/teppichflechte_an",
+      "x": 90,
+      "uvlock": true
+    }
+  }
+}

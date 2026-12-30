@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "riftverse:block/weidenholz"
+    },
+    "axis=z": {
+      "model": "riftverse:block/weidenholz_horizontal",
+      "x": 90
+    },
+    "axis=x": {
+      "model": "riftverse:block/weidenholz_horizontal",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

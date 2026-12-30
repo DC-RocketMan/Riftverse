@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "riftverse:block/schirmholz"
+    },
+    "axis=z": {
+      "model": "riftverse:block/schirmholz_horizontal",
+      "x": 90
+    },
+    "axis=x": {
+      "model": "riftverse:block/schirmholz_horizontal",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

@@ -1,5 +1,14 @@
 {
   "values": [
-    "riftverse:funkelholz_stamm"
+    "riftverse:funkelholz_stamm",
+    "riftverse:lumenholz",
+    "riftverse:lumenholz_ader",
+    "riftverse:schirmholz",
+    "riftverse:wurzelholz",
+    "riftverse:wurzelholz_ader",
+    "riftverse:weidenholz",
+    "riftverse:palmholz",
+    "riftverse:hoehenbirke_holz",
+    "riftverse:riesenfarn_stamm"
   ]
 }

@@ -8,7 +8,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(__file__))
-from generate import ASSETS, DATA, NS, write, rl, spawn, mood  # noqa: E402
+from generate import ASSETS, DATA, NS, write, rl, spawn, mood, tex, block_model, blockstate, variant, loot_self, tag, item_from_block  # noqa: E402
 
 DIM = 'lumora'
 
@@ -58,6 +58,239 @@ def welt():
                       'biome_source': {'type': rl('universe'), 'universe': DIM, 'biomes': [rl(n) for n in BIOME]}}})
 
 
+# =============================================================================
+# Blöcke (Meilenstein 12a)
+# =============================================================================
+LEUCHTEN = {'block_light': 15, 'sky_light': 15}
+EINFACH = ['glockenbusch', 'dornenlicht', 'federbusch', 'sternenklee', 'kugelpilz', 'wirbelbluete', 'kristallrose',
+           'tauglocke', 'schwebsamen', 'fangkelch']
+HOCH = ['faecherfarn', 'laternengras', 'leuchtschilf', 'atemblatt', 'sonnenkelch', 'mondlilie']
+HAENGEND = ['seufzerbluete', 'luftknolle', 'perlenranke', 'perlenranke_spitze', 'traenenranke', 'traenenranke_spitze',
+            'lichtliane', 'lichtliane_spitze']
+AUFSITZER = ['teppichflechte', 'funkenorchidee', 'wuergranke']
+HOLZ = ['lumenholz', 'lumenholz_ader', 'schirmholz', 'wurzelholz', 'wurzelholz_ader', 'weidenholz', 'palmholz',
+        'hoehenbirke_holz', 'riesenfarn_stamm', 'schirmling_stiel', 'sporenturm_stiel']
+LAUB = ['lumenlaub', 'schirmlaub', 'schirmlaub_unterseite', 'traenenlaub', 'palmwedel', 'hoehenbirke_laub', 'farnwedel']
+WUERFEL = ['schirmling_hut', 'schirmling_lamellen', 'sporenturm_kappe']
+BF = ('false', 'true')
+
+
+def kreuz(name, textur, leuchtet):
+    extra = {'neoforge_data': LEUCHTEN} if leuchtet else {}
+    flaeche = {'uv': [0, 0, 16, 16], 'texture': '#cross'}
+    block_model(name, 'minecraft:block/block', {'cross': tex(textur), 'particle': tex(textur)},
+                ambientocclusion=False, render_type='minecraft:cutout', elements=[
+                    {'from': [0.8, 0, 8], 'to': [15.2, 16, 8], 'shade': False, **extra,
+                     'rotation': {'origin': [8, 8, 8], 'axis': 'y', 'angle': 45, 'rescale': True},
+                     'faces': {'north': flaeche, 'south': flaeche}},
+                    {'from': [8, 0, 0.8], 'to': [8, 16, 15.2], 'shade': False, **extra,
+                     'rotation': {'origin': [8, 8, 8], 'axis': 'y', 'angle': 45, 'rescale': True},
+                     'faces': {'west': flaeche, 'east': flaeche}}])
+
+
+def flach(name, textur, leuchtet):
+    """Flache Pflanze an der Nordseite des Blocks (wie Leuchtflechte); die Blockstates drehen sie."""
+    extra = {'neoforge_data': LEUCHTEN} if leuchtet else {}
+    f = {'uv': [0, 0, 16, 16], 'texture': '#t'}
+    block_model(name, 'minecraft:block/block', {'t': tex(textur), 'particle': tex(textur)}, ambientocclusion=False,
+                render_type='minecraft:cutout', elements=[{'from': [0, 0, 0.1], 'to': [16, 16, 0.1], 'shade': False, **extra,
+                                                           'faces': {'north': f, 'south': f}}])
+
+
+def item_tex(name, textur):
+    write(os.path.join(ASSETS, 'models', 'item', name + '.json'), {
+        'parent': 'minecraft:item/generated', 'textures': {'layer0': f'{NS}:block/{textur}'}})
+
+
+def an(l, a):
+    return 'true' in (l, a)
+
+
+def modelle():
+    for n in EINFACH:
+        kreuz(n, n, False)
+        kreuz(n + '_an', n + '_an', True)
+        blockstate(n, {f'angeregt={a},leuchtet={l}': variant(n + ('_an' if an(l, a) else '')) for l in BF for a in BF})
+        item_tex(n, n + '_an')
+    for n in HOCH:
+        for h in ('unten', 'oben'):
+            kreuz(f'{n}_{h}', f'{n}_{h}', False)
+            kreuz(f'{n}_{h}_an', f'{n}_{h}_an', True)
+        if n == 'faecherfarn':
+            for h in ('unten', 'oben'):
+                kreuz(f'faecherfarn_eingerollt_{h}', f'faecherfarn_eingerollt_{h}', False)
+        v = {}
+        for half, h in (('lower', 'unten'), ('upper', 'oben')):
+            for l in BF:
+                for a in BF:
+                    if n == 'faecherfarn' and a == 'true':
+                        m = f'faecherfarn_eingerollt_{h}'
+                    else:
+                        m = f'{n}_{h}' + ('_an' if an(l, a) else '')
+                    v[f'angeregt={a},half={half},leuchtet={l}'] = variant(m)
+        blockstate(n, v)
+        item_tex(n, n + '_oben_an')
+    for n in HAENGEND:
+        beeren = n.startswith('perlenranke')
+        kreuz(n, n, False)
+        kreuz(n + '_an', n + '_an', True)
+        if beeren:
+            kreuz(n.replace('perlenranke', 'perlenranke') + '_beeren', n + '_beeren', False)
+            kreuz(n + '_beeren_an', n + '_beeren_an', True)
+        v = {}
+        for b in BF:
+            for l in BF:
+                for a in BF:
+                    m = n + ('_beeren' if beeren and b == 'true' else '') + ('_an' if an(l, a) else '')
+                    v[f'angeregt={a},berries={b},leuchtet={l}'] = variant(m)
+        blockstate(n, v)
+        if not n.endswith('_spitze'):
+            item_tex(n, n + '_an')
+    # Flach: Teppichflechte, Funkenorchidee, Würgranke; FACING zeigt vom Träger weg
+    dreh = {'south': (0, 0), 'west': (0, 90), 'north': (0, 180), 'east': (0, 270), 'down': (270, 0), 'up': (90, 0)}
+    for n in AUFSITZER:
+        flach(n, n, False)
+        flach(n + '_an', n + '_an', True)
+        v = {}
+        for fa, (x, y) in dreh.items():
+            for l in BF:
+                for a in BF:
+                    vv = variant(n + ('_an' if an(l, a) else ''), x, y)
+                    vv['uvlock'] = True
+                    v[f'angeregt={a},facing={fa},leuchtet={l}'] = vv
+        blockstate(n, v)
+        item_tex(n, n + '_an')
+    # Pulsmoos: Teppich, tagsüber, nachts, angeregt
+    for m, t in (('pulsmoos', 'pulsmoos'), ('pulsmoos_an', 'pulsmoos_an'), ('pulsmoos_hell', 'pulsmoos_hell')):
+        block_model(m, 'minecraft:block/carpet', {'wool': tex(t)}, render_type='minecraft:cutout')
+    blockstate('pulsmoos', {f'angeregt={a},leuchtet={l}': variant('pulsmoos_hell' if a == 'true' else 'pulsmoos_an' if l == 'true' else 'pulsmoos')
+                            for l in BF for a in BF})
+    item_from_block('pulsmoos')
+    # Spiegelseerose: neun Teile, Teil 4 ist die Mitte
+    for i in range(9):
+        for s in ('', '_an'):
+            t = f'spiegelseerose_{i}{s}'
+            ff = {'uv': [0, 0, 16, 16], 'texture': '#t'}
+            el = {'from': [0, 0.25, 0], 'to': [16, 0.25, 16], 'faces': {'up': ff, 'down': {**ff, 'uv': [0, 16, 16, 0]}}}
+            if s:
+                el['neoforge_data'] = LEUCHTEN
+            block_model(t, 'minecraft:block/block', {'t': tex(t), 'particle': tex(t)}, ambientocclusion=False,
+                        render_type='minecraft:cutout', elements=[el])
+    blockstate('spiegelseerose', {f'angeregt={a},leuchtet={l},level={i}': variant(f'spiegelseerose_{i}' + ('_an' if an(l, a) else ''))
+                                  for i in range(9) for l in BF for a in BF})
+    item_tex('spiegelseerose', 'spiegelseerose_4_an')
+    # Schleiertang
+    kreuz('schleiertang', 'schleiertang', False)
+    kreuz('schleiertang_an', 'schleiertang_an', True)
+    blockstate('schleiertang', {f'angeregt={a},leuchtet={l}': variant('schleiertang' + ('_an' if an(l, a) else '')) for l in BF for a in BF})
+    item_tex('schleiertang', 'schleiertang_an')
+    # Holz
+    for n in HOLZ:
+        block_model(n, 'minecraft:block/cube_column', {'end': tex(n + '_top'), 'side': tex(n)})
+        block_model(n + '_horizontal', 'minecraft:block/cube_column_horizontal', {'end': tex(n + '_top'), 'side': tex(n)})
+        blockstate(n, {'axis=y': variant(n), 'axis=z': variant(n + '_horizontal', x=90), 'axis=x': variant(n + '_horizontal', x=90, y=90)})
+        item_from_block(n)
+    for n in LAUB:
+        block_model(n, 'minecraft:block/leaves', {'all': tex(n)}, render_type='minecraft:cutout_mipped')
+        blockstate(n, {'': variant(n)})
+        item_from_block(n)
+    for n in WUERFEL:
+        block_model(n, 'minecraft:block/cube_all', {'all': tex(n)})
+        blockstate(n, {'': variant(n)})
+        item_from_block(n)
+    # Fallwasser und Gischt
+    block_model('fallwasser', 'minecraft:block/cube_all', {'all': tex('fallwasser')}, render_type='minecraft:translucent')
+    blockstate('fallwasser', {'': variant('fallwasser')})
+    write(os.path.join(ASSETS, 'models', 'block', 'gischt.json'), {'textures': {'particle': 'minecraft:block/water_still'}})
+    blockstate('gischt', {'': variant('gischt')})
+    write(os.path.join(ASSETS, 'models', 'item', 'perlenbeere.json'), {
+        'parent': 'minecraft:item/generated', 'textures': {'layer0': f'{NS}:item/perlenbeere'}})
+
+
+def schere_oder_behutsam():
+    return {'condition': 'minecraft:any_of', 'terms': [
+        {'condition': 'minecraft:match_tool', 'predicate': {'items': 'minecraft:shears'}},
+        {'condition': 'minecraft:match_tool', 'predicate': {'predicates': {'minecraft:enchantments': [
+            {'enchantments': 'minecraft:silk_touch', 'levels': {'min': 1}}]}}}]}
+
+
+def loot():
+    for n in EINFACH + AUFSITZER + HOLZ + WUERFEL + ['pulsmoos', 'spiegelseerose', 'seufzerbluete', 'luftknolle',
+                                                    'perlenranke', 'traenenranke', 'lichtliane']:
+        loot_self(n)
+    # Spitzen geben die Ranke
+    for n in ('perlenranke', 'traenenranke', 'lichtliane'):
+        write(os.path.join(DATA, NS, 'loot_table', 'blocks', n + '_spitze.json'), {
+            'type': 'minecraft:block', 'pools': [{'rolls': 1, 'bonus_rolls': 0, 'entries': [{'type': 'minecraft:item', 'name': rl(n)}],
+                                                  'conditions': [{'condition': 'minecraft:survives_explosion'}]}],
+            'random_sequence': f'{NS}:blocks/{n}_spitze'})
+    # Schleiertang nur mit Schere (wie Seegras)
+    for n in ['schleiertang'] + LAUB:
+        write(os.path.join(DATA, NS, 'loot_table', 'blocks', n + '.json'), {
+            'type': 'minecraft:block', 'pools': [{'rolls': 1, 'bonus_rolls': 0, 'entries': [
+                {'type': 'minecraft:item', 'name': rl(n), 'conditions': [schere_oder_behutsam()]}]}],
+            'random_sequence': f'{NS}:blocks/{n}'})
+    # Hohe Pflanzen: nur die untere Hälfte gibt etwas
+    for n in HOCH:
+        write(os.path.join(DATA, NS, 'loot_table', 'blocks', n + '.json'), {
+            'type': 'minecraft:block', 'pools': [{'rolls': 1, 'bonus_rolls': 0, 'entries': [{'type': 'minecraft:item', 'name': rl(n),
+                'conditions': [{'condition': 'minecraft:block_state_property', 'block': rl(n), 'properties': {'half': 'lower'}}]}],
+                'conditions': [{'condition': 'minecraft:survives_explosion'}]}],
+            'random_sequence': f'{NS}:blocks/{n}'})
+
+
+def tags():
+    tag('block', 'minecraft:climbable', ['lichtliane', 'lichtliane_spitze', 'fallwasser', 'riesenfarn_stamm'])
+    tag('block', 'minecraft:leaves', LAUB)
+    tag('item', 'minecraft:leaves', LAUB)
+    holz = [n for n in HOLZ if not n.startswith(('schirmling', 'sporenturm'))]
+    tag('block', 'minecraft:logs_that_burn', holz)
+    tag('item', 'minecraft:logs_that_burn', holz)
+    tag('block', 'minecraft:mineable/axe', HOLZ + WUERFEL)
+    tag('block', 'minecraft:mineable/hoe', LAUB + ['pulsmoos'])
+    tag('block', 'minecraft:small_flowers', ['wirbelbluete', 'kristallrose', 'tauglocke'])
+    tag('item', 'minecraft:small_flowers', ['wirbelbluete', 'kristallrose', 'tauglocke'])
+    tag('block', 'minecraft:tall_flowers', ['sonnenkelch', 'mondlilie'])
+    tag('item', 'minecraft:tall_flowers', ['sonnenkelch', 'mondlilie'])
+
+
+NAMEN = {
+    'glockenbusch': ('Glockenbusch', 'Bellbush'), 'dornenlicht': ('Dornenlicht', 'Thornlight'),
+    'federbusch': ('Federbusch', 'Featherbush'), 'sternenklee': ('Sternenklee', 'Starclover'),
+    'kugelpilz': ('Kugelpilz', 'Orb Shroom'), 'wirbelbluete': ('Wirbelblüte', 'Swirlbloom'),
+    'kristallrose': ('Kristallrose', 'Crystal Rose'), 'tauglocke': ('Tauglocke', 'Dewbell'),
+    'schwebsamen': ('Schwebsamen', 'Driftseed'), 'fangkelch': ('Fangkelch', 'Snarecup'),
+    'faecherfarn': ('Fächerfarn', 'Fan Fern'), 'laternengras': ('Laternengras', 'Lantern Grass'),
+    'leuchtschilf': ('Leuchtschilf', 'Glow Reed'), 'atemblatt': ('Atemblatt', 'Breathleaf'),
+    'sonnenkelch': ('Sonnenkelch', 'Suncup'), 'mondlilie': ('Mondlilie', 'Moon Lily'),
+    'seufzerbluete': ('Seufzerblüte', 'Sighbloom'), 'luftknolle': ('Luftknolle', 'Air Bulb'),
+    'perlenranke': ('Perlenranke', 'Pearlvine'), 'perlenranke_spitze': ('Perlenranke', 'Pearlvine'),
+    'traenenranke': ('Tränenranke', 'Teardrop Vine'), 'traenenranke_spitze': ('Tränenranke', 'Teardrop Vine'),
+    'lichtliane': ('Lichtliane', 'Light Liana'), 'lichtliane_spitze': ('Lichtliane', 'Light Liana'),
+    'pulsmoos': ('Pulsmoos', 'Pulse Moss'), 'teppichflechte': ('Teppichflechte', 'Carpet Lichen'),
+    'funkenorchidee': ('Funkenorchidee', 'Spark Orchid'), 'wuergranke': ('Würgranke', 'Strangler Vine'),
+    'spiegelseerose': ('Spiegelseerose', 'Mirror Lily Pad'), 'schleiertang': ('Schleiertang', 'Veil Kelp'),
+    'lumenholz': ('Lumenholz', 'Lumen Log'), 'lumenholz_ader': ('Lumenholz mit Harzader', 'Lumen Log with Resin Vein'),
+    'lumenlaub': ('Lumenlaub', 'Lumen Leaves'), 'schirmholz': ('Schirmholz', 'Umbrella Log'),
+    'schirmlaub': ('Schirmlaub', 'Umbrella Leaves'), 'schirmlaub_unterseite': ('Violettes Schirmlaub', 'Violet Umbrella Leaves'),
+    'wurzelholz': ('Wurzelholz', 'Root Log'), 'wurzelholz_ader': ('Wurzelholz mit Bernsteinader', 'Root Log with Amber Vein'),
+    'weidenholz': ('Weidenholz', 'Willow Log'), 'traenenlaub': ('Tränenlaub', 'Teardrop Leaves'),
+    'palmholz': ('Spiralpalmenholz', 'Spiral Palm Log'), 'palmwedel': ('Palmwedel', 'Palm Fronds'),
+    'hoehenbirke_holz': ('Höhenbirkenholz', 'Summit Birch Log'), 'hoehenbirke_laub': ('Höhenbirkenlaub', 'Summit Birch Leaves'),
+    'riesenfarn_stamm': ('Riesenfarnstamm', 'Tree Fern Trunk'), 'farnwedel': ('Farnwedel', 'Fern Fronds'),
+    'schirmling_hut': ('Riesenschirmling-Hut', 'Giant Parasol Cap'), 'schirmling_lamellen': ('Leuchtlamellen', 'Glowing Gills'),
+    'schirmling_stiel': ('Riesenschirmling-Stiel', 'Giant Parasol Stem'), 'sporenturm_stiel': ('Sporenturm-Stiel', 'Spore Tower Stem'),
+    'sporenturm_kappe': ('Sporenturm-Kappe', 'Spore Tower Cap'), 'fallwasser': ('Fallwasser', 'Falling Water'),
+    'gischt': ('Gischt', 'Spray'),
+}
+
+
+def bloecke():
+    modelle()
+    loot()
+    tags()
+
+
 DE = {
     'universe.riftverse.lumora': 'Lumora',
     'dimension.riftverse.lumora': 'Lumora',
@@ -88,11 +321,16 @@ def texte():
         data.update(tab)
         for name, v in BIOME.items():
             data[f'biome.{NS}.{name}'] = v[i]
+        for name, (de, en) in NAMEN.items():
+            data[f'block.{NS}.{name}'] = de if code == 'de_de' else en
+        data[f'item.{NS}.perlenbeere'] = 'Perlenbeere' if code == 'de_de' else 'Pearlberry'
+
         write(p, data)
 
 
 def alles():
     welt()
+    bloecke()
     texte()
 
 

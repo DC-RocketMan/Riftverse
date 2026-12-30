@@ -47,7 +47,7 @@ final class Material {
                 + "white_concrete cfd5d6 orange_concrete e06101 magenta_concrete a9309f light_blue_concrete 2489c7 yellow_concrete f1af15 lime_concrete 5ea919 "
                 + "brown_terracotta 4d3324 red_terracotta 8f3d2e green_terracotta 4c532a pink_terracotta a24e4f purple_terracotta 764656 light_gray_terracotta 876b62 gray_terracotta 392a23 black_terracotta 251610 cyan_terracotta 575b5b blue_terracotta 4a3b5b "
                 + "slime_block 70c05a lime_stained_glass 80c71a pearlescent_froglight f2dcef verdant_froglight dff4d8 black_concrete_powder 191b20 black_concrete 08090e polished_basalt 5c5b60 polished_blackstone 35303b "
-                + "mushroom_stem cbc4b9 red_mushroom_block c62e2c brown_mushroom_block 957051 warped_wart_block 16827f cave_vines 5f7a2c cave_vines_plant 5f7a2c glow_lichen 7fa08e hanging_roots a1735c pointed_dripstone 856b5c "
+                + "mushroom_stem cbc4b9 red_mushroom_block c62e2c brown_mushroom_block 957051 warped_wart_block 16827f cave_vines 5f7a2c cave_vines_plant 5f7a2c glow_lichen 7fa08e hanging_roots a1735c mangrove_roots 4a3a28 pointed_dripstone 856b5c "
                 + "magenta_stained_glass b44fd8 pink_stained_glass f08cb2 purple_stained_glass 7f3fb4 light_blue_stained_glass 6aa0dc white_stained_glass f4f4f4 green_stained_glass 667f33 tinted_glass 2c2632 prismarine 63a395 "
                 + "oak_log 6d5532 oak_leaves 4a7d2a birch_leaves 6a9a42 azalea_leaves 5a7d2e vine 4a6c20 end_rod e6dcd2 spruce_log 3b2814 spruce_leaves 3d5c3d dark_oak_log 3c2c18 "
                 + "white_terracotta d2b2a1 orange_terracotta a25426 magenta_terracotta 96586d light_blue_terracotta 716d8a yellow_terracotta ba8523 lime_terracotta 687635 "
@@ -59,7 +59,17 @@ final class Material {
                 + "riftverse:schwebstein 3 riftverse:chronoglas 6 riftverse:chronoglas_sand 4 riftverse:gravitit_ore 2 riftverse:spiegelkristall 6 riftverse:nullmaterie_erz 3 "
                 + "riftverse:xenit_ore 2 riftverse:deepslate_xenit_ore 2 riftverse:mondkraut 7 riftverse:sternenblume_weiss 8 riftverse:sternenblume_gold 8 "
                 + "riftverse:leuchtglocke_blau 9 riftverse:leuchtglocke_violett 9 riftverse:leuchtglocke_tuerkis 9 riftverse:leuchtglocke_rosa 9 riftverse:funkenmohn_rot 7 "
-                + "riftverse:funkenmohn_orange 7 riftverse:zauberpilz_violett 9 riftverse:zauberpilz_gruen 9").split(" (?=[a-z])")) {
+                + "riftverse:funkenmohn_orange 7 riftverse:zauberpilz_violett 9 riftverse:zauberpilz_gruen 9 "
+                // Lumora: Nachtlicht der Pflanzen und festes Licht der Bausteine
+                + "riftverse:glockenbusch 10 riftverse:dornenlicht 8 riftverse:federbusch 5 riftverse:sternenklee 6 riftverse:kugelpilz 9 "
+                + "riftverse:wirbelbluete 9 riftverse:kristallrose 11 riftverse:tauglocke 7 riftverse:schwebsamen 6 riftverse:fangkelch 7 "
+                + "riftverse:faecherfarn 6 riftverse:laternengras 9 riftverse:leuchtschilf 9 riftverse:atemblatt 5 riftverse:sonnenkelch 12 "
+                + "riftverse:mondlilie 11 riftverse:seufzerbluete 8 riftverse:luftknolle 6 riftverse:perlenranke 7 riftverse:perlenranke_spitze 7 "
+                + "riftverse:traenenranke 6 riftverse:traenenranke_spitze 6 riftverse:lichtliane 9 riftverse:lichtliane_spitze 9 riftverse:pulsmoos 3 "
+                + "riftverse:teppichflechte 7 riftverse:funkenorchidee 9 riftverse:wuergranke 4 riftverse:spiegelseerose 8 riftverse:schleiertang 8 "
+                + "riftverse:lumenholz_ader 11 riftverse:lumenlaub 2 riftverse:schirmlaub_unterseite 8 riftverse:wurzelholz_ader 9 riftverse:traenenlaub 3 "
+                + "riftverse:palmholz 5 riftverse:hoehenbirke_holz 5 riftverse:farnwedel 2 riftverse:schirmling_hut 3 riftverse:schirmling_lamellen 11 "
+                + "riftverse:sporenturm_kappe 9 riftverse:fallwasser 2").split(" (?=[a-z])")) {
             String[] t = s.split(" ");
             LICHT.put(t[0], Integer.parseInt(t[1]));
         }
@@ -78,10 +88,20 @@ final class Material {
         name = n;
         licht = LICHT.getOrDefault(n, 0);
         leuchtet = licht >= 7;
-        if (n.equals("air")) { art = Art.LUFT; return; }
-        if (n.startsWith("riftverse:")) mod(n.substring(10), nacht);
+        if (n.equals("air") || n.equals("riftverse:gischt")) { art = Art.LUFT; return; }
+        if (n.startsWith("riftverse:")) mod(lumora(n.substring(10), s), nacht);
         else vanilla(n);
         form(n, s);
+    }
+
+    /** Lumora (Meilenstein 12a): Textur nach Zustand (Hälfte der hohen Pflanzen, Teil der Seerose, Beeren). */
+    private String lumora(String n, BlockState s) {
+        Object half = s.wert("half"), level = s.wert("level"), beeren = s.wert("berries");
+        if (half != null) return n + ("UPPER".equals(String.valueOf(half)) ? "_oben" : "_unten");
+        if (level != null && n.equals("spiegelseerose")) return n + "_" + level;
+        if (Boolean.TRUE.equals(beeren)) return n + "_beeren";
+        if (n.equals("spiegelseerose")) return n + "_4";
+        return n;
     }
 
     private void mod(String n, boolean nacht) {
@@ -96,7 +116,11 @@ final class Material {
         unten = oben;
         if (n.equals("saeure")) art = Art.FLUESSIG;
         else if (n.matches("chronoglas|sternglas")) art = Art.GLAS;
-        else if (n.equals("funkellaub")) art = Art.LAUB;
+        else if (n.equals("funkellaub") || n.matches("lumenlaub|schirmlaub.*|traenenlaub|palmwedel|hoehenbirke_laub|farnwedel")) art = Art.LAUB;
+        else if (n.equals("fallwasser")) art = Art.GLAS;
+        else if (n.matches("(glockenbusch|dornenlicht|federbusch|sternenklee|kugelpilz|wirbelbluete|kristallrose|tauglocke|schwebsamen|fangkelch"
+                + "|faecherfarn|laternengras|leuchtschilf|atemblatt|sonnenkelch|mondlilie|seufzerbluete|luftknolle|perlenranke|traenenranke|lichtliane"
+                + "|schleiertang|teppichflechte|funkenorchidee|wuergranke)(_.*)?")) art = Art.KREUZ;
         else if (n.matches("fluxkristall_cluster|fressende_flora|lichtranke|kraeuterbuendel|mondkraut|(sternenblume|leuchtglocke|funkenmohn|zauberpilz)_.*")) art = Art.KREUZ;
     }
 
@@ -160,6 +184,8 @@ final class Material {
             };
             kisten = new float[][]{halb, st};
         } else if (n.endsWith("_candle")) kisten = k(.4375, 0, .4375, .5625, .375, .5625);
+        else if (n.equals("riftverse:gischt")) art = Art.LUFT;
+        else if (n.equals("riftverse:pulsmoos") || n.equals("riftverse:spiegelseerose")) kisten = k(0, 0, 0, 1, .07, 1);
         else if (n.endsWith("_carpet") || n.equals("lily_pad") || n.equals("pink_petals") || n.endsWith("pressure_plate")) kisten = k(0, 0, 0, 1, .07, 1);
         else if (n.equals("snow")) kisten = k(0, 0, 0, 1, .125, 1);
         else if (n.endsWith("_wall")) kisten = k(.25, 0, .25, .75, 1, .75);

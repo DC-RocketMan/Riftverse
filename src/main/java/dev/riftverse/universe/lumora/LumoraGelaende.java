@@ -263,6 +263,15 @@ public final class LumoraGelaende implements Gelaende {
         return l == null ? List.of() : l;
     }
 
+    /** Liegt ein Berg oder Trabant höchstens {@code rand} Blöcke weiter als seine Reichweite? */
+    public boolean bergNahe(int x, int z, int rand) {
+        for (Object o : nahe(x, z)) {
+            if (o instanceof Berg b && Math.hypot(x - b.x(), z - b.z()) < b.reichweite() + rand) return true;
+            if (o instanceof Trabant t && Math.hypot(x - t.x(), z - t.z()) < t.r() * 1.6 + rand) return true;
+        }
+        return false;
+    }
+
     public List<Berg> berge() {
         return berge;
     }
@@ -520,11 +529,23 @@ public final class LumoraGelaende implements Gelaende {
         };
     }
 
-    /** Der Aussichtsfelsen: oben flach (Halbmesser 8), unten breiter, mit zerklüfteten Seiten. */
+    /** Spalte, an der die Lichtliane vom Aussichtsfelsen bis zum Boden hängt (westlich, an der Steilwand). */
+    public static final int LIANE_DX = -10;
+
+    /**
+     * Der Aussichtsfelsen: oben flach (Halbmesser 8), unten breiter, mit zerklüfteten Seiten. Nach Westen fällt er als
+     * senkrechte Wand ab; dort setzt {@code LumoraBau} oben einen kleinen Überhang, von dem eine Lichtliane bis zum
+     * Boden hängt, an der man hinunterklettert.
+     */
     private double felsDichte(int x, int y, int z, double d) {
         if (y > FELS_Y + 2) return -1;
+        double dx = x - ankunftX(), dz = z - ankunftZ();
+        // Westwand: Winkel um 180 Grad
+        double w = Math.abs(Math.atan2(dz, dx));
+        double wand = glatt((w - Math.PI * 0.80) / (Math.PI * 0.08));
         double t = glatt((FELS_Y - y) / 55.0);
-        double rr = 8 + 14 * t * t + 2.5 * rauh.noise(x / 6.0, y / 5.0, z / 6.0) + 2 * wandN.noise(x / 12.0, y / 14.0, z / 12.0);
+        double rr = 8 + (14 * t * t + 2.5 * rauh.noise(x / 6.0, y / 5.0, z / 6.0) + 2 * wandN.noise(x / 12.0, y / 14.0, z / 12.0)) * (1 - wand)
+                + 0.5 * wand * rauh.noise(x / 4.0, y / 4.0, z / 4.0);
         return Math.min((rr - d) / 2.0, (FELS_Y - y) / 2.0);
     }
 
