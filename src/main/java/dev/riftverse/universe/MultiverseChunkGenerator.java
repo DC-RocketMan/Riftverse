@@ -90,7 +90,7 @@ public class MultiverseChunkGenerator extends ChunkGenerator {
         // Meilenstein 11: Gelände mit 3D-Dichte (Überhänge, Bögen, schwebende Berge)
         if (p.gelaende != null) {
             int[][] tops = p.dichtefeld().fuellen(chunk, p);
-            if (p.look == UniverseType.TEST_DICHTE) decorateDichteTest(chunk, p, tops, new BlockPos.MutableBlockPos());
+            dekorieren(chunk, p, tops, new BlockPos.MutableBlockPos());
             return CompletableFuture.completedFuture(chunk);
         }
 
@@ -154,6 +154,19 @@ public class MultiverseChunkGenerator extends ChunkGenerator {
             }
         }
 
+        dekorieren(chunk, p, tops, pos);
+        return CompletableFuture.completedFuture(chunk);
+    }
+
+    /** Pflanzendichte im Chunk: die Vegetation des Universums, je Regionsart verschieden (Meilenstein 11b). */
+    private static float pflanzen(UniverseProfile p, ChunkAccess chunk) {
+        if (!(p.gelaende instanceof dev.riftverse.universe.dichte.GenomGelaende g)) return p.plantDensity;
+        ChunkPos cp = chunk.getPos();
+        return p.plantDensity * g.pflanzenFaktor(cp.getMinBlockX() + 8, cp.getMinBlockZ() + 8);
+    }
+
+    /** Deko des Typs: Wracks, Kristallnadeln, Pflanzen … (für beide Wege, Höhenkarte und 3D-Dichte). */
+    private void dekorieren(ChunkAccess chunk, UniverseProfile p, int[][] tops, BlockPos.MutableBlockPos pos) {
         switch (p.look) {
             case SCHROTT -> decorateScrap(chunk, p, tops, pos);
             case KRISTALL -> decorateCrystal(chunk, p, tops, pos);
@@ -165,9 +178,9 @@ public class MultiverseChunkGenerator extends ChunkGenerator {
             case SPIEGEL -> decorateMirror(chunk, p, tops, pos);
             case LEERE -> decorateVoid(chunk, p, pos);
             case MAGISCHES_DORF -> dev.riftverse.dorf.DorfBau.gestalten(chunk, p, tops, pos);
-            case GEZUECHTET, TEST_EINZIGARTIG, TEST_DICHTE -> { }
+            case TEST_DICHTE -> decorateDichteTest(chunk, p, tops, pos);
+            case GEZUECHTET, TEST_EINZIGARTIG -> { }
         }
-        return CompletableFuture.completedFuture(chunk);
     }
 
     private static RandomSource decoRandom(UniverseProfile p, ChunkAccess chunk) {
@@ -199,12 +212,12 @@ public class MultiverseChunkGenerator extends ChunkGenerator {
                 int x = cp.getMinBlockX() + lx, z = cp.getMinBlockZ() + lz;
                 if (!chunk.getBlockState(pos.set(x, top + 1, z)).isAir()) continue;
                 float roll = rnd.nextFloat();
-                if (roll < p.plantDensity) {
+                if (roll < pflanzen(p, chunk)) {
                     BlockState ground = chunk.getBlockState(pos.set(x, top, z));
                     if (ground.is(Blocks.COARSE_DIRT) || ground.is(Blocks.RED_SAND) || ground.is(Blocks.MUD)) {
                         chunk.setBlockState(pos.set(x, top + 1, z), Blocks.DEAD_BUSH.defaultBlockState(), false);
                     }
-                } else if (roll < p.plantDensity + 0.006f) {
+                } else if (roll < pflanzen(p, chunk) + 0.006f) {
                     chunk.setBlockState(pos.set(x, top + 1, z), ModBlocks.SCHROTT_HAUFEN.get().defaultBlockState(), false);
                 }
             }
@@ -277,7 +290,7 @@ public class MultiverseChunkGenerator extends ChunkGenerator {
                     crystalSpire(chunk, rnd, pos, x, top + 1, z);
                     continue;
                 }
-                if (rnd.nextFloat() < p.plantDensity && chunk.getBlockState(pos.set(x, top + 1, z)).isAir()) {
+                if (rnd.nextFloat() < pflanzen(p, chunk) && chunk.getBlockState(pos.set(x, top + 1, z)).isAir()) {
                     chunk.setBlockState(pos, cluster.setValue(AmethystClusterBlock.FACING, Direction.UP), false);
                 }
             }
@@ -327,7 +340,7 @@ public class MultiverseChunkGenerator extends ChunkGenerator {
                     deadTree(chunk, rnd, pos, x, top + 1, z);
                     continue;
                 }
-                if (rnd.nextFloat() < p.plantDensity) {
+                if (rnd.nextFloat() < pflanzen(p, chunk)) {
                     BlockState ground = chunk.getBlockState(pos.set(x, top, z));
                     BlockState plant = toxicPlant(ground, rnd);
                     if (plant != null) chunk.setBlockState(pos.set(x, top + 1, z), plant, false);
@@ -386,7 +399,7 @@ public class MultiverseChunkGenerator extends ChunkGenerator {
                     if (rnd.nextBoolean()) setIfAir(chunk, pos.set(x, y + 1, z), schwebstein);
                     continue;
                 }
-                if (roll < p.plantDensity) {
+                if (roll < pflanzen(p, chunk)) {
                     BlockState ground = chunk.getBlockState(pos.set(x, top, z));
                     if (ground.is(Blocks.GRASS_BLOCK) || ground.is(Blocks.MOSS_BLOCK)) {
                         BlockState plant = switch (rnd.nextInt(6)) {
@@ -434,7 +447,7 @@ public class MultiverseChunkGenerator extends ChunkGenerator {
                     for (int i = 0; i < h; i++) chunk.setBlockState(pos.set(x, top + 1 + i, z), glass, false);
                     continue;
                 }
-                if (rnd.nextFloat() < p.plantDensity) {
+                if (rnd.nextFloat() < pflanzen(p, chunk)) {
                     BlockState ground = chunk.getBlockState(pos.set(x, top, z));
                     BlockState plant = null;
                     if (ground.is(Blocks.GRASS_BLOCK) || ground.is(Blocks.PODZOL) || ground.is(Blocks.ROOTED_DIRT)) {
@@ -471,7 +484,7 @@ public class MultiverseChunkGenerator extends ChunkGenerator {
                     // halb versunkener Gravitit-Brocken
                     chunk.setBlockState(pos.set(x, top, z), gravitit, false);
                     chunk.setBlockState(pos.set(x, top - 1, z), gravitit, false);
-                } else if (roll < p.featureDensity + p.plantDensity) {
+                } else if (roll < p.featureDensity + pflanzen(p, chunk)) {
                     BlockState ground = chunk.getBlockState(pos.set(x, top, z));
                     if (!ground.is(Blocks.DEEPSLATE)) chunk.setBlockState(pos.set(x, top + 1, z), Blocks.DEAD_BUSH.defaultBlockState(), false);
                 }
@@ -491,8 +504,8 @@ public class MultiverseChunkGenerator extends ChunkGenerator {
     private void decorateVoid(ChunkAccess chunk, UniverseProfile p, BlockPos.MutableBlockPos pos) {
         ChunkPos cp = chunk.getPos();
         int x0 = cp.getMinBlockX(), z0 = cp.getMinBlockZ();
-        int gx0 = Math.floorDiv(x0, UniverseProfile.KERN_RASTER), gx1 = Math.floorDiv(x0 + 15, UniverseProfile.KERN_RASTER);
-        int gz0 = Math.floorDiv(z0, UniverseProfile.KERN_RASTER), gz1 = Math.floorDiv(z0 + 15, UniverseProfile.KERN_RASTER);
+        int gx0 = Math.floorDiv(x0, p.kernRaster), gx1 = Math.floorDiv(x0 + 15, p.kernRaster);
+        int gz0 = Math.floorDiv(z0, p.kernRaster), gz1 = Math.floorDiv(z0 + 15, p.kernRaster);
         for (int gx = gx0; gx <= gx1; gx++) {
             for (int gz = gz0; gz <= gz1; gz++) {
                 UniverseProfile.Kern k = p.kernIn(gx, gz);
@@ -570,7 +583,7 @@ public class MultiverseChunkGenerator extends ChunkGenerator {
                     for (int i = 0; i < h; i++) chunk.setBlockState(pos.set(x, top + 1 + i, z), kristall, false);
                     continue;
                 }
-                if (rnd.nextFloat() < p.plantDensity) {
+                if (rnd.nextFloat() < pflanzen(p, chunk)) {
                     BlockState ground = chunk.getBlockState(pos.set(x, top, z));
                     BlockState plant = null;
                     if (ground.is(Blocks.GRASS_BLOCK)) {
@@ -608,11 +621,11 @@ public class MultiverseChunkGenerator extends ChunkGenerator {
                     continue;
                 }
                 float roll = rnd.nextFloat();
-                if (roll < p.plantDensity) {
+                if (roll < pflanzen(p, chunk)) {
                     chunk.setBlockState(pos.set(x, top + 1, z), flora, false);
-                } else if (roll < p.plantDensity + 0.004f) {
+                } else if (roll < pflanzen(p, chunk) + 0.004f) {
                     chunk.setBlockState(pos.set(x, top, z), Blocks.SHROOMLIGHT.defaultBlockState(), false);
-                } else if (roll < p.plantDensity + 0.05f) {
+                } else if (roll < pflanzen(p, chunk) + 0.05f) {
                     BlockState ground = chunk.getBlockState(pos.set(x, top, z));
                     if (ground.is(Blocks.MYCELIUM) || ground.is(Blocks.MOSS_BLOCK)) {
                         chunk.setBlockState(pos.set(x, top + 1, z), (rnd.nextBoolean() ? Blocks.CRIMSON_ROOTS : Blocks.BROWN_MUSHROOM).defaultBlockState(), false);
@@ -645,7 +658,7 @@ public class MultiverseChunkGenerator extends ChunkGenerator {
         for (int lx = 0; lx < 16; lx++) {
             for (int lz = 0; lz < 16; lz++) {
                 int top = tops[lx][lz];
-                if (!dryLand(p, top) || rnd.nextFloat() >= p.plantDensity) continue;
+                if (!dryLand(p, top) || rnd.nextFloat() >= pflanzen(p, chunk)) continue;
                 int x = cp.getMinBlockX() + lx, z = cp.getMinBlockZ() + lz;
                 if (!chunk.getBlockState(pos.set(x, top + 1, z)).isAir()) continue;
                 Block kerze = dev.riftverse.universe.dichte.TestGelaende.KERZEN[g.art(x, z)];

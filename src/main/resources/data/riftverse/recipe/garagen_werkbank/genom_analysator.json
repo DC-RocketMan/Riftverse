@@ -1,0 +1,26 @@
+{
+  "type": "riftverse:werkbank_shaped",
+  "pattern": [
+    " A ",
+    "XSX",
+    " B "
+  ],
+  "key": {
+    "A": {
+      "item": "minecraft:amethyst_shard"
+    },
+    "X": {
+      "tag": "c:plates/xenit"
+    },
+    "S": {
+      "item": "riftverse:universe_scanner"
+    },
+    "B": {
+      "item": "riftverse:basis_schaltkreis"
+    }
+  },
+  "result": {
+    "id": "riftverse:genom_analysator"
+  },
+  "loetzinn": 1
+}

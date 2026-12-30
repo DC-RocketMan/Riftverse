@@ -21,6 +21,9 @@ public class IndustrieScreen extends AbstractContainerScreen<IndustrieMenu> {
 
     private final List<Button> buttons = new ArrayList<>();
     private final List<IndustrieBlockEntity.GuiButton> specs = new ArrayList<>();
+    /** Seitenleiste: erweiterte Ansicht (nur auf dem Client, gilt für alle Geräte mit Leiste). */
+    private static boolean erweitert;
+    private int seiteX, seiteBreite;
 
     public IndustrieScreen(IndustrieMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
@@ -36,6 +39,27 @@ public class IndustrieScreen extends AbstractContainerScreen<IndustrieMenu> {
         specs.clear();
         IndustrieBlockEntity m = menu.machine();
         if (m == null) return;
+        List<IndustrieBlockEntity.GuiButton> seite = m.seitenKnoepfe(erweitert);
+        seiteBreite = seite.isEmpty() ? 0 : m.seitenBreite(erweitert);
+        if (seiteBreite > 0) {
+            // GUI und Leiste zusammen mittig
+            leftPos = Math.max(2, (width - imageWidth - seiteBreite - 4) / 2);
+            seiteX = leftPos + imageWidth + 4;
+            addRenderableWidget(Button.builder(Component.translatable(erweitert ? "gui.riftverse.seite.standard" : "gui.riftverse.seite.erweitert"), btn -> {
+                erweitert = !erweitert;
+                rebuildWidgets();
+            }).bounds(seiteX + seiteBreite - 62, topPos + imageHeight - 20, 58, 14).build());
+            int textZeilen = m.seitenZeilen(erweitert, menu.extras()).size();
+            for (IndustrieBlockEntity.GuiButton spec : seite) {
+                Button b = addRenderableWidget(Button.builder(m.buttonLabel(spec.id(), menu.extras()), btn -> {
+                    if (minecraft != null && minecraft.gameMode != null) {
+                        minecraft.gameMode.handleInventoryButtonClick(menu.containerId, spec.id());
+                    }
+                }).bounds(seiteX + spec.x(), topPos + 6 + textZeilen * 10 + spec.y(), spec.width(), 14).build());
+                buttons.add(b);
+                specs.add(spec);
+            }
+        }
         for (IndustrieBlockEntity.GuiButton spec : m.guiButtons()) {
             Button b = addRenderableWidget(Button.builder(m.buttonLabel(spec.id(), menu.extras()), btn -> {
                 if (minecraft != null && minecraft.gameMode != null) {
@@ -60,6 +84,7 @@ public class IndustrieScreen extends AbstractContainerScreen<IndustrieMenu> {
     protected void renderBg(GuiGraphics g, float partialTick, int mouseX, int mouseY) {
         int x = leftPos, y = topPos;
         GuiKit.panel(g, x, y, imageWidth, imageHeight);
+        if (seiteBreite > 0) GuiKit.panel(g, seiteX, y, seiteBreite, imageHeight);
         IndustrieBlockEntity m = menu.machine();
 
         GuiKit.energyBar(g, x + BAR_X, y + BAR_Y, BAR_W, BAR_H, menu.energy(), menu.capacity());
@@ -97,6 +122,13 @@ public class IndustrieScreen extends AbstractContainerScreen<IndustrieMenu> {
         super.renderLabels(g, mouseX, mouseY);
         IndustrieBlockEntity m = menu.machine();
         if (m == null) return;
+        if (seiteBreite > 0) {
+            int sy = 6;
+            for (Component line : m.seitenZeilen(erweitert, menu.extras())) {
+                g.drawString(font, line, seiteX - leftPos + 6, sy, 0x404040, false);
+                sy += 10;
+            }
+        }
         int yy = m.infoY();
         for (Component line : m.infoLines(menu.extras())) {
             g.drawString(font, line, m.infoX(), yy, 0x404040, false);

@@ -2,6 +2,7 @@ package dev.riftverse.universe;
 
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import dev.riftverse.universe.dichte.GenomGelaende;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.QuartPos;
@@ -12,7 +13,7 @@ import net.minecraft.world.level.biome.Climate;
 import java.util.stream.Stream;
 
 /**
- * Jedes Universum bekommt genau ein Biom (Himmels-, Nebel-, Wasser- und Grasfarben, Spawns)
+ * Jedes Universum bekommt ein Biom (ab Meilenstein 11b eines je Regionsart) (Himmels-, Nebel-, Wasser- und Grasfarben, Spawns)
  * aus der Liste seines Typs – passend zum Universums-Seed. Gezüchtete Universen nehmen ein Biom ihrer Landschaft.
  */
 public class UniverseBiomeSource extends BiomeSource {
@@ -45,10 +46,12 @@ public class UniverseBiomeSource extends BiomeSource {
         int z = QuartPos.toBlock(quartZ);
         UniverseId id = new UniverseId(type, Multiverse.cellOf(x), Multiverse.cellOf(z));
         UniverseProfile p = UniverseProfile.get(id);
-        int index = Math.floorMod(p.biomeRoll, biomes.size());
+        // Meilenstein 11b (M11b-07): jede Regionsart hat ihr eigenes Biom
+        int art = p.gelaende instanceof GenomGelaende g ? g.artBei(x, z) : 0;
+        int index = Math.floorMod(p.biomeRoll + art, biomes.size());
         // Gezüchtete Universen: zwei Biome je Grundtyp, in der Reihenfolge von Zucht.BASIS
         if (p.zucht != null && biomes.size() >= Zucht.BASIS.size() * 2) {
-            index = Zucht.BASIS.indexOf(p.look) * 2 + Math.floorMod(p.biomeRoll, 2);
+            index = Zucht.BASIS.indexOf(p.look) * 2 + Math.floorMod(p.biomeRoll + art, 2);
         }
         return biomes.get(index);
     }

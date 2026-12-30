@@ -153,6 +153,22 @@ public final class DichteBefehl {
         return new Messung(anzahl, dichte, vanilla);
     }
 
+    /** Misst {@code anzahl} Chunks ab Chunk (cx0, cz0) in einem eigenen Thread (Rauchtest 11b: Genom „alles sehr stark“). */
+    public static CompletableFuture<Double> zeitImHintergrund(ServerLevel level, int anzahl, int cx0, int cz0) {
+        CompletableFuture<Double> f = new CompletableFuture<>();
+        Thread t = new Thread(() -> {
+            try {
+                f.complete(zeit(level, anzahl, cx0, cz0));
+            } catch (Throwable e) {
+                Riftverse.LOGGER.error("Genom-Messung fehlgeschlagen", e);
+                f.completeExceptionally(e);
+            }
+        }, "Riftverse-Genommessung");
+        t.setDaemon(true);
+        t.start();
+        return f;
+    }
+
     private static double zeit(ServerLevel level, int anzahl, int cx0, int cz0) {
         ChunkGenerator gen = level.getChunkSource().getGenerator();
         RandomState rs = level.getChunkSource().randomState();

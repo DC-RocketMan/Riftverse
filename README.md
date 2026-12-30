@@ -6,6 +6,37 @@ Ein Minecraft-Modpack im Stil von Feed The Beast, inspiriert von Rick and Mortys
 Dieses Repo enthält den Riftverse-Mod für **NeoForge 1.21.1**. Die Anleitung für alles Weitere steht im
 Design-Dokument („Riftverse – Design-Dokument“), gebaut wird Meilenstein für Meilenstein.
 
+## Meilenstein 11b – Das Universums-Genom
+
+Kein Zufallsuniversum gleicht mehr dem anderen. Jedes würfelt ein **Genom** aus 15 Merkmalen, jedes von 0 (aus) bis 1
+(sehr stark), im Bereich, den die Tabelle „Riftverse – Merkmalsstärken der Welten“ für seinen Typ erlaubt. Alle
+Grundformen laufen jetzt über die 3D-Dichte aus Meilenstein 11.
+
+| Bereich | Inhalt |
+|---|---|
+| **Genom** | `universe/dichte/Merkmal` (15 Merkmale in 6 Gruppen), `GenomBereiche` (die Bereiche aus der Tabelle, auch die der geplanten Welten), `Genom` (gleichverteilt im Bereich, feste Stufen aus dem Bauplan, 1 von 50 Universen mit einer Mutation außerhalb des Bereichs) |
+| **Gelände** | `universe/dichte/GenomGelaende`: Hügelland, Tafelberge, Schluchtenland, Nadelfelsen, Seenplatte, Kraterfeld, Müllberge, Schwebeinseln und Plattgedrückte Ebene als 3D-Dichte. Die Merkmale stellen die Bausteine ein: Berghöhe und Weite die Höhe und den Maßstab (hohe Berge bekommen mehr Platz), Schroffheit die Hangneigung und scharfe Kämme, Grate & Nadeln lange Grate und Felsnadeln, Überhänge & Bögen 3D-Rauschen und Felsfenster, Schwebendes eine oder zwei Etagen Inseln, Schluchten & Krater ein Schluchtennetz, Gesteinsschichten farbige Bänder je Typ |
+| **Wasser** | der Wasserspiegel wird so gelegt, dass etwa der gewünschte Anteil der Fläche unter Wasser liegt (Quantil der Bodenhöhen); die Seenplatte nimmt mindestens 80 % ihres Höchstwerts, die Schwebeinseln behalten ihr Nichts |
+| **Untergrund und Leben** | Höhlen: breitere Gänge, ab „mittel“ Hallen; kleine Felsfetzen zwischen den Gängen werden wie beim Gelände entfernt. Rohstoffe → Erzmenge, Vegetation und Typ-Deko → Faktor auf die Dichte der Pflanzen und der Deko des Typs. In der Leeren Welt (bleibt bei ihren Kernen) bestimmen Weite den Abstand der Kerne, Schwebendes ihre Zahl und Typ-Deko den Anteil der Nullkerne |
+| **Regionen** | Regionsvielfalt → 1 bis 6 Regionsarten; Art 0 (die gewürfelte Grundform) nimmt 45 % der Fläche und immer die Ankunft. Jede Art hat eigene Grundform, Gesteinspalette, Pflanzendichte und eigenes Biom (Himmel, Nebel, Wasserfarbe) |
+| **Wunder** | Riesenbogen, Riesennadel, schwebender Monolith, Riesenkrater und Naturbrücke; „sehr stark“ = eines je 500 × 500 Blöcke, nie an der Ankunft |
+| **Weltenformer** | Seitenleiste neben der GUI: Standard (ein Knopf je Gruppe) oder Erweitert (alle 15 Merkmale), je *zufällig → aus → schwach → mittel → stark → sehr stark*. Jedes festgelegte Merkmal kostet 250 mB Konzentrat mehr. Der Bauplan steht in den Multiversums-Speicherdaten; je Kombination gibt es jetzt 200 statt 50 Universen |
+| **Genom-Analysator** | neues Werkzeug (Garagen-Werkbank: Universums-Scanner, Amethyst, Xenitplatten, Basisschaltkreis): zeigt im Universum alle 15 Merkmale als Balken, feste und mutierte Merkmale markiert |
+| **Zurücksetzen** | beim ersten Start mit 11b werden alle Zufalls- und gezüchteten Universen gelöscht (Region-, Entity- und POI-Dateien, Einträge, Zuchtzähler); einzigartige Universen bleiben. Wer in einem gelöschten Universum ausgeloggt hat, landet beim nächsten Einloggen an seinem Heimanker |
+| **Handbuch** | neue Seite „Das Genom der Universen“, Weltenformer und Universen ergänzt |
+| **Rauchtest** | Bereiche und Mutationsrate, feste Stufen, Baupläne in den Speicherdaten, 3D-Gelände für alle Zufallstypen, Story-Welten unverändert, mehrere Biome je Universum, Zurücksetzen, Leistung mit allen Merkmalen auf „sehr stark“ |
+
+Story-Welten (Bridge's Inn, Testwelten) bleiben, wie sie sind. Die Zufallstypen bleiben 384 Blöcke hoch.
+
+### Entscheidungen in Meilenstein 11b
+
+- **Grundform bleibt, Merkmale stellen ein:** Die Grundform gibt die Gestalt, die 15 Merkmale ihre Stärke. Die Gewichte
+  der Grundformen können später noch angepasst werden.
+- **Alles neu würfeln:** Alte Zufalls- und gezüchtete Universen passen nicht zum neuen Generator und werden einmal
+  gelöscht.
+- **Zwei Ansichten im Weltenformer:** Gruppen für den schnellen Einstieg, alle Merkmale in der erweiterten Ansicht.
+- **Seltene Mutation:** Etwa jedes 50. Zufallsuniversum bricht bei einem Merkmal aus seinem Bereich aus.
+
 ## Meilenstein 11 – 3D-Dichte und Regionssystem
 
 Ein Umbau am Weltengenerator, noch ohne neue Welt für Spieler. Bisher war jede Welt eine 2D-Höhenkarte; jetzt kann ein
@@ -26,8 +57,8 @@ Gipfelwelt, das Himmelsreich und alle weiteren neuen Welten brauchen.
 | **F3** | in der Dichteprobe zusätzlich Dichte, Region, Nachbarregion, Abstand zur Grenze und Saumgewicht |
 | **Rauchtest** | Lochtest (keine eingeschlossenen Luftblöcke, keine Ein-Block-Fetzen), Testberg mit Luft darunter, Überhänge, Höhenabgleich, geflutete Senken, Regionen und Saum, Leistung gegen Vanilla |
 
-Die bestehenden Universumstypen bauen noch genau wie vorher; sie bekommen die 3D-Dichte erst mit dem Universums-Genom in
-Meilenstein 11b. Ein Handbuch-Eintrag kommt mit den ersten Welten, die sie nutzen.
+In Meilenstein 11 bauten die bestehenden Universumstypen noch genau wie vorher; seit Meilenstein 11b nutzen sie die
+3D-Dichte über das Universums-Genom.
 
 ### Ein neues Gelände mit 3D-Dichte
 

@@ -74,7 +74,7 @@ final class RauchTestM5 {
         // --- Gezüchtete Universen: Bauplan steckt in der Zelle ------------------------------------------------
         Zucht z = new Zucht(UniverseType.KRISTALL, UniverseType.HOCHGRAVITATION, 2, false);
         boolean roundtrip = true;
-        for (int n : new int[]{0, 7, 49}) roundtrip &= Zucht.of(z.id(n)).equals(z);
+        for (int n : new int[]{0, 7, 49, 50, 123, 199}) roundtrip &= Zucht.of(z.id(n)).equals(z);
         for (UniverseType a : Zucht.BASIS) {
             for (UniverseType b : Zucht.BASIS) {
                 for (int g = 0; g < 3; g++) {
@@ -266,8 +266,8 @@ final class RauchTestM5 {
     private static void nullkern(UniverseProfile p) {
         int c0 = Multiverse.cellCenter(0) - Multiverse.CELL / 2;
         UniverseProfile.Kern found = null;
-        for (int gx = c0 / UniverseProfile.KERN_RASTER + 2; gx < (c0 + Multiverse.CELL) / UniverseProfile.KERN_RASTER - 2 && found == null; gx++) {
-            for (int gz = c0 / UniverseProfile.KERN_RASTER + 2; gz < (c0 + Multiverse.CELL) / UniverseProfile.KERN_RASTER - 2 && found == null; gz++) {
+        for (int gx = c0 / p.kernRaster + 2; gx < (c0 + Multiverse.CELL) / p.kernRaster - 2 && found == null; gx++) {
+            for (int gz = c0 / p.kernRaster + 2; gz < (c0 + Multiverse.CELL) / p.kernRaster - 2 && found == null; gz++) {
                 UniverseProfile.Kern k = p.kernIn(gx, gz);
                 if (k != null && k.nullkern()) found = k;
             }

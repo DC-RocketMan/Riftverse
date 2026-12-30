@@ -10,10 +10,11 @@ import java.util.Locale;
  * Universums in der Dimension {@link UniverseType#GEZUECHTET}, deshalb kann der Weltengenerator sie ohne Speicherdaten
  * lesen:
  * <ul>
- *   <li>Zelle X (−32 … 31): Landschaft × 8 + Rohstoffe (je einer der acht Grundtypen).</li>
- *   <li>Zelle Z (−150 … 149): (Schwerkraft × 2 + Gefahren) × 50 + laufende Nummer (0 … 49).</li>
+ *   <li>Zelle X (−128 … 127): (Landschaft × 8 + Rohstoffe) × 4 + laufende Nummer / 50.</li>
+ *   <li>Zelle Z (−150 … 149): (Schwerkraft × 2 + Gefahren) × 50 + laufende Nummer % 50.</li>
  * </ul>
- * Ab der 51. Zucht derselben Kombination beginnt die Nummer wieder bei 0 – man landet dann in einem schon
+ * Die Stärken der Merkmale (Meilenstein 11b) stehen nicht in der Zelle, sondern im Bauplan in den
+ * Multiversums-Speicherdaten. Ab der 201. Zucht derselben Kombination beginnt die Nummer wieder bei 0 – man landet dann in einem schon
  * erschaffenen Universum gleicher Bauart.
  *
  * @param landschaft Gelände, Gestein, Deko, Biom und Physik-Eigenheiten
@@ -28,7 +29,9 @@ public record Zucht(UniverseType landschaft, UniverseType rohstoff, int schwerkr
             UniverseType.NIEDRIGGRAVITATION, UniverseType.ZEITDILATATION, UniverseType.ORGANISCH, UniverseType.HOCHGRAVITATION,
             UniverseType.SPIEGEL);
     public static final double[] GRAVITATION = {0.3, 1.0, 2.5};
-    public static final int PRO_KOMBINATION = 50;
+    /** Universen je Kombination (Meilenstein 11b: 4 × 50 statt 50). */
+    public static final int PRO_KOMBINATION = 200;
+    private static final int PRO_SPALTE = 50, SPALTEN = PRO_KOMBINATION / PRO_SPALTE;
 
     public Zucht {
         if (!BASIS.contains(landschaft)) landschaft = UniverseType.SCHROTT;
@@ -47,16 +50,17 @@ public record Zucht(UniverseType landschaft, UniverseType rohstoff, int schwerkr
 
     /** Das {@code nummer}-te Universum dieser Bauart. */
     public UniverseId id(int nummer) {
-        int x = BASIS.indexOf(landschaft) * 8 + BASIS.indexOf(rohstoff) - 32;
-        int z = (schwerkraft * 2 + (gefahren ? 1 : 0)) * PRO_KOMBINATION + Math.floorMod(nummer, PRO_KOMBINATION) - 150;
+        int n = Math.floorMod(nummer, PRO_KOMBINATION);
+        int x = (BASIS.indexOf(landschaft) * 8 + BASIS.indexOf(rohstoff)) * SPALTEN + n / PRO_SPALTE - 32 * SPALTEN;
+        int z = (schwerkraft * 2 + (gefahren ? 1 : 0)) * PRO_SPALTE + n % PRO_SPALTE - 150;
         return new UniverseId(UniverseType.GEZUECHTET, x, z);
     }
 
     /** Bauplan eines gezüchteten Universums; Zellen außerhalb des Zuchtbereichs werden in ihn gefaltet. */
     public static Zucht of(UniverseId id) {
-        int x = Math.floorMod(id.cellX() + 32, 64);
+        int x = Math.floorMod(id.cellX() + 32 * SPALTEN, 64 * SPALTEN) / SPALTEN;
         int z = Math.floorMod(id.cellZ() + 150, 300);
-        int group = z / PRO_KOMBINATION;
+        int group = z / PRO_SPALTE;
         return new Zucht(BASIS.get(x / 8), BASIS.get(x % 8), group / 2, group % 2 == 1);
     }
 

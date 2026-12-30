@@ -69,5 +69,16 @@ public interface Gelaende {
         default BlockState unterseite(int y) {
             return null;
         }
+
+        /**
+         * Gestein im Inneren (mehr als 3 Blöcke unter der Oberfläche), etwa für farbige Gesteinsschichten, oder null für
+         * das Gestein der Palette.
+         *
+         * @param tiefe Blöcke unter der nächsten freien Oberseite
+         */
+        @Nullable
+        default BlockState gestein(int y, int tiefe) {
+            return null;
+        }
     }
 }

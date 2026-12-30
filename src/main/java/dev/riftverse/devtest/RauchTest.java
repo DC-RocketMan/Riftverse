@@ -155,6 +155,7 @@ public final class RauchTest {
         RauchTestStory.aufbauen(server);
         RauchTestBridgesInn.aufbauen(server, level, base.south(360));
         RauchTestM11.aufbauen(server);
+        RauchTestM11b.aufbauen(server);
         ticks = 0;
     }
 
@@ -354,6 +355,7 @@ public final class RauchTest {
         // Frisch erzwungene Chunks laden ihre Entities erst nach ein paar Ticks: Tests mit Mobs laufen in der Mitte
         if (++ticks == ZWISCHEN_TICK) RauchTestM6.zwischen(event.getServer(), event.getServer().overworld());
         if (ticks == MESS_TICK) RauchTestM11.messenStarten(event.getServer());
+        if (ticks == MESS_TICK) RauchTestM11b.messenStarten(event.getServer());
         if (ticks < RUN_TICKS) return;
         ticks = -1;
         MinecraftServer server = event.getServer();
@@ -379,6 +381,7 @@ public final class RauchTest {
         RauchTestM8.ergebnis(server, level);
         RauchTestEinzigartig.ergebnis(server, level);
         RauchTestM11.ergebnis();
+        RauchTestM11b.ergebnis();
 
         if (failures.isEmpty()) {
             Riftverse.LOGGER.info("RIFTVERSE-RAUCHTEST: BESTANDEN");
