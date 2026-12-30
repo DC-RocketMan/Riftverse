@@ -159,10 +159,16 @@ final class RauchTestM11b {
         messung = DichteBefehl.zeitImHintergrund(u, 32, cx + 6, cz + 6);
     }
 
+    /** Ist die Messung durch (oder gar nicht gestartet)? */
+    static boolean fertig() {
+        return messung == null || messung.isDone();
+    }
+
     static void ergebnis() {
         Double ms = messung != null && messung.isDone() && !messung.isCompletedExceptionally() ? messung.getNow(null) : null;
         if (ms == null) {
-            check(false, "Genom-Leistungsmessung ist fertig geworden");
+            check(false, "Genom-Leistungsmessung: " + (messung == null ? "nicht gestartet"
+                    : messung.isDone() ? "abgebrochen, siehe Log" : "nicht rechtzeitig fertig geworden"));
             return;
         }
         String text = String.format(Locale.ROOT, "%.2f ms/Chunk mit allen Merkmalen auf „sehr stark“", ms);

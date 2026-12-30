@@ -58,8 +58,9 @@ final class RauchTestM12a {
                 "12a: " + g.berge().size() + " schwebende Berge, davon " + riesen + " Riesen");
         check(waende >= 4 && kegel >= 4, "12a: Kegel und Berge mit senkrechten Wänden (" + kegel + " Kegel, " + waende + " Wände)");
         check(g.faelle().size() >= 12, "12a: " + g.faelle().size() + " Wasserfälle");
-        LumoraGelaende g2 = (LumoraGelaende) UniverseProfile.get(Einzigartig.id(t)).gelaende;
-        check(g2.berge().get(5).x() == g.berge().get(5).x(), "12a: die Karte ist fest");
+        LumoraGelaende g2 = new LumoraGelaende(0, 0, g.regionen());
+        check(g2 != g && g2.berge().equals(g.berge()) && g2.faelle().equals(g.faelle()) && g2.wunder().equals(g.wunder()),
+                "12a: die Karte ist fest (neu berechnet: dieselben Berge, Fälle und Wunderorte)");
         check(g.wunder().size() == 8, "12a: acht Wunderorte (" + g.wunder().size() + ")");
 
         // --- Biome (M12-12) ------------------------------------------------------------------------

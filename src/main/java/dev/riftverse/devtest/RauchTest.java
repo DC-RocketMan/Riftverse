@@ -67,6 +67,15 @@ import java.util.Optional;
  */
 public final class RauchTest {
     private static final int RUN_TICKS = 380;
+    /**
+     * So lange (Sekunden) wartet der Test nach {@link #RUN_TICKS} höchstens auf die Leistungsmessungen. Sie laufen in
+     * eigenen Threads und dauern je nach Rechner verschieden lang; eine feste Tickzahl war auf langsamen
+     * GitHub-Rechnern zu knapp.
+     */
+    private static final long MESS_WARTEN_S = 180;
+    /** Ab wann (System.nanoTime) auf die Messungen gewartet wird; nur gültig, solange {@link #wartet} gilt. */
+    private static long wartetSeit;
+    private static boolean wartet;
     private static final int ZWISCHEN_TICK = 40;
     /** Ab hier ist der Server ruhig genug für die Leistungsmessung der Dichteprobe (Meilenstein 11). */
     private static final int MESS_TICK = 200;
@@ -353,6 +362,10 @@ public final class RauchTest {
     }
 
     private static void onTick(ServerTickEvent.Post event) {
+        if (wartet) {
+            messungenAbwarten(event.getServer());
+            return;
+        }
         if (ticks < 0) return;
         // Frisch erzwungene Chunks laden ihre Entities erst nach ein paar Ticks: Tests mit Mobs laufen in der Mitte
         if (++ticks == ZWISCHEN_TICK) RauchTestM6.zwischen(event.getServer(), event.getServer().overworld());
@@ -382,6 +395,18 @@ public final class RauchTest {
         RauchTestM7.ergebnis(server, level);
         RauchTestM8.ergebnis(server, level);
         RauchTestEinzigartig.ergebnis(server, level);
+        // Die übrigen Prüfungen hängen an ihrer Tickzahl und sind jetzt fertig; nur auf die Messungen wird gewartet
+        wartet = true;
+        wartetSeit = System.nanoTime();
+        messungenAbwarten(server);
+    }
+
+    /** Beendet den Test, sobald beide Leistungsmessungen fertig sind (oder die Höchstdauer um ist). */
+    private static void messungenAbwarten(MinecraftServer server) {
+        double sekunden = (System.nanoTime() - wartetSeit) / 1e9;
+        if (!(RauchTestM11.fertig() && RauchTestM11b.fertig()) && sekunden < MESS_WARTEN_S) return;
+        wartet = false;
+        Riftverse.LOGGER.info("RIFTVERSE-RAUCHTEST: {} s auf die Leistungsmessungen gewartet", String.format(java.util.Locale.ROOT, "%.1f", sekunden));
         RauchTestM11.ergebnis();
         RauchTestM11b.ergebnis();
 
