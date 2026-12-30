@@ -325,7 +325,8 @@ final class LumoraPflanzen {
             double w = i * Math.PI * 2 / 5 + r.nextDouble();
             for (int s = 1; s < rad * 0.6; s++) {
                 holz(c, pos, x + (int) Math.round(Math.cos(w) * s), y + hoehe - 2 + s / 4, z + (int) Math.round(Math.sin(w) * s),
-                        ModLumora.SCHIRMHOLZ.get().defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X), false);
+                        ModLumora.SCHIRMHOLZ.get().defaultBlockState().setValue(RotatedPillarBlock.AXIS,
+                                Math.abs(Math.cos(w)) > Math.abs(Math.sin(w)) ? Direction.Axis.X : Direction.Axis.Z), false);
             }
         }
         aufsitzer(c, pos, x, y + 3, y + hoehe - 3, z, 1, ModLumora.FUNKENORCHIDEE.get(), r, 2);
@@ -405,8 +406,13 @@ final class LumoraPflanzen {
         for (int dy = -2; dy < hoehe; dy++) {
             // gedrehter Stamm: läuft in einer engen Spirale nach oben
             double w = phase + dy * 0.45;
-            tx = x + (int) Math.round(Math.cos(w) * 1.2 * Math.min(1, dy / 4.0));
-            tz = z + (int) Math.round(Math.sin(w) * 1.2 * Math.min(1, dy / 4.0));
+            int nx = x + (int) Math.round(Math.cos(w) * 1.2 * Math.min(1, dy / 4.0));
+            int nz = z + (int) Math.round(Math.sin(w) * 1.2 * Math.min(1, dy / 4.0));
+            // beim Versatz das alte Stück eine Lage weiterführen, damit der Stamm zusammenhängt
+            if (nx != tx || nz != tz) holz(c, pos, tx, y + dy, tz, holz, dy < 1);
+            if (nx != tx && nz != tz) holz(c, pos, nx, y + dy, tz, holz, dy < 1);
+            tx = nx;
+            tz = nz;
             holz(c, pos, tx, y + dy, tz, holz, dy < 1);
         }
         BlockState wedel = laub(ModLumora.PALMWEDEL.get());

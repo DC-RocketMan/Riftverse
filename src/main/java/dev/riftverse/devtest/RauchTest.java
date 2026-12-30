@@ -157,6 +157,7 @@ public final class RauchTest {
         RauchTestM11.aufbauen(server);
         RauchTestM11b.aufbauen(server);
         RauchTestM11c.aufbauen(server);
+        RauchTestM12a.aufbauen(server);
         ticks = 0;
     }
 
