@@ -1,0 +1,437 @@
+// Nachbauten der wenigen Minecraft-Klassen, die der Weltengenerator braucht. Kein Mojang-Code: Zufall und Rauschen
+// folgen den veröffentlichten Standardverfahren (LCG wie java.util.Random, Perlin 2002, Simplex) und liefern deshalb
+// dieselben Zahlen wie im Spiel. Jede "//// "-Zeile beginnt eine neue Datei.
+//// org/jetbrains/annotations/Nullable.java
+package org.jetbrains.annotations;
+import java.lang.annotation.*;
+@Target({ElementType.TYPE_USE, ElementType.METHOD, ElementType.FIELD, ElementType.PARAMETER}) public @interface Nullable {}
+//// com/mojang/serialization/Codec.java
+package com.mojang.serialization;
+public class Codec<A> { public static final Codec<Integer> INT = new Codec<>(); public MapCodec<A> fieldOf(String s) { return new MapCodec<>(); } }
+//// com/mojang/serialization/MapCodec.java
+package com.mojang.serialization;
+import java.util.function.Function;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+public class MapCodec<A> { public <O> RecordCodecBuilder<O, A> forGetter(Function<O, A> f) { return new RecordCodecBuilder<>(); } }
+//// com/mojang/serialization/codecs/RecordCodecBuilder.java
+package com.mojang.serialization.codecs;
+import com.mojang.serialization.*;
+import java.util.function.*;
+public class RecordCodecBuilder<O, F> {
+  public static <O> MapCodec<O> mapCodec(Function<Instance<O>, RecordCodecBuilder<O, O>> f) { return new MapCodec<>(); }
+  public static <O> Codec<O> create(Function<Instance<O>, RecordCodecBuilder<O, O>> f) { return new Codec<>(); }
+  public interface F3<A, B, C, R> { R apply(A a, B b, C c); }
+  public static class Instance<O> {
+    public <A, B> P2<O, A, B> group(RecordCodecBuilder<O, A> a, RecordCodecBuilder<O, B> b) { return new P2<>(); }
+    public <A, B, C> P3<O, A, B, C> group(RecordCodecBuilder<O, A> a, RecordCodecBuilder<O, B> b, RecordCodecBuilder<O, C> c) { return new P3<>(); }
+  }
+  public static class P2<O, A, B> { public <R> RecordCodecBuilder<O, R> apply(Instance<O> i, BiFunction<A, B, R> f) { return new RecordCodecBuilder<>(); } }
+  public static class P3<O, A, B, C> { public <R> RecordCodecBuilder<O, R> apply(Instance<O> i, F3<A, B, C, R> f) { return new RecordCodecBuilder<>(); } }
+}
+//// io/netty/buffer/ByteBuf.java
+package io.netty.buffer;
+public class ByteBuf {}
+//// net/minecraft/network/codec/StreamCodec.java
+package net.minecraft.network.codec;
+import java.util.function.Function;
+public class StreamCodec<B, V> {
+  public interface F3<A, C, D, R> { R apply(A a, C c, D d); }
+  public <O> StreamCodec<B, O> map(Function<V, O> f, Function<O, V> g) { return new StreamCodec<>(); }
+  public static <B, C, T1, T2, T3> StreamCodec<B, C> composite(StreamCodec<B, T1> a, Function<C, T1> fa, StreamCodec<B, T2> b, Function<C, T2> fb,
+      StreamCodec<B, T3> c, Function<C, T3> fc, F3<T1, T2, T3, C> f) { return new StreamCodec<>(); }
+}
+//// net/minecraft/network/codec/ByteBufCodecs.java
+package net.minecraft.network.codec;
+import io.netty.buffer.ByteBuf;
+public class ByteBufCodecs { public static final StreamCodec<ByteBuf, Integer> VAR_INT = new StreamCodec<>(); }
+//// net/minecraft/network/chat/Component.java
+package net.minecraft.network.chat;
+public class Component {
+  public final StringBuilder text = new StringBuilder();
+  public static MutableComponent literal(String s) { MutableComponent c = new MutableComponent(); c.text.append(s); return c; }
+  public static MutableComponent translatable(String s, Object... a) { return literal(s); }
+  public static MutableComponent empty() { return new MutableComponent(); }
+  @Override public String toString() { return text.toString(); }
+}
+//// net/minecraft/network/chat/MutableComponent.java
+package net.minecraft.network.chat;
+public class MutableComponent extends Component {
+  public MutableComponent append(String s) { text.append(s); return this; }
+  public MutableComponent append(Component c) { text.append(c); return this; }
+}
+//// net/minecraft/nbt/CompoundTag.java
+package net.minecraft.nbt;
+import java.util.*;
+public class CompoundTag {
+  private final Map<String, Object> m = new HashMap<>();
+  public void putString(String k, String v) { m.put(k, v); }
+  public void putInt(String k, int v) { m.put(k, v); }
+  public void putShort(String k, short v) { m.put(k, v); }
+  public void put(String k, CompoundTag v) { m.put(k, v); }
+  public boolean contains(String k) { return m.containsKey(k); }
+  public String getString(String k) { return (String) m.getOrDefault(k, ""); }
+  public int getInt(String k) { return (Integer) m.getOrDefault(k, 0); }
+}
+//// net/minecraft/util/StringRepresentable.java
+package net.minecraft.util;
+import com.mojang.serialization.Codec;
+import java.util.function.Supplier;
+public interface StringRepresentable {
+  String getSerializedName();
+  static <E extends Enum<E> & StringRepresentable> Codec<E> fromEnum(Supplier<E[]> s) { return new Codec<>(); }
+}
+//// net/minecraft/util/Mth.java
+package net.minecraft.util;
+public class Mth {
+  public static int clamp(int v, int a, int b) { return Math.min(Math.max(v, a), b); }
+  public static float clamp(float v, float a, float b) { return v < a ? a : Math.min(v, b); }
+  public static double clamp(double v, double a, double b) { return v < a ? a : Math.min(v, b); }
+  public static double lerp(double t, double a, double b) { return a + t * (b - a); }
+  public static int floor(double d) { return (int) Math.floor(d); }
+}
+//// net/minecraft/util/RandomSource.java
+package net.minecraft.util;
+/** RandomSource.create(seed) ist im Spiel derselbe 48-Bit-LCG wie java.util.Random. */
+public class RandomSource {
+  private final java.util.Random r;
+  public RandomSource(long seed) { r = new java.util.Random(seed); }
+  public static RandomSource create(long seed) { return new RandomSource(seed); }
+  public int nextInt() { return r.nextInt(); }
+  public int nextInt(int n) { return r.nextInt(n); }
+  public int nextInt(int a, int b) { return a + r.nextInt(b - a); }
+  public long nextLong() { return r.nextLong(); }
+  public float nextFloat() { return r.nextFloat(); }
+  public double nextDouble() { return r.nextDouble(); }
+  public double nextGaussian() { return r.nextGaussian(); }
+  public boolean nextBoolean() { return r.nextBoolean(); }
+}
+//// net/minecraft/world/level/levelgen/LegacyRandomSource.java
+package net.minecraft.world.level.levelgen;
+public class LegacyRandomSource extends net.minecraft.util.RandomSource { public LegacyRandomSource(long s) { super(s); } }
+//// net/minecraft/world/level/levelgen/WorldgenRandom.java
+package net.minecraft.world.level.levelgen;
+public class WorldgenRandom extends net.minecraft.util.RandomSource { public WorldgenRandom(net.minecraft.util.RandomSource r) { super(0); } public long setDecorationSeed(long a, int b, int c) { return 0; } }
+//// net/minecraft/world/level/levelgen/synth/SimplexNoise.java
+package net.minecraft.world.level.levelgen.synth;
+import net.minecraft.util.RandomSource;
+public class SimplexNoise {
+  static final int[][] G = {{1,1,0},{-1,1,0},{1,-1,0},{-1,-1,0},{1,0,1},{-1,0,1},{1,0,-1},{-1,0,-1},{0,1,1},{0,-1,1},{0,1,-1},{0,-1,-1},{1,1,0},{0,-1,1},{-1,1,0},{0,-1,-1}};
+  private static final double F2 = 0.5 * (Math.sqrt(3.0) - 1.0), G2 = (3.0 - Math.sqrt(3.0)) / 6.0;
+  private final int[] p = new int[256];
+  public SimplexNoise(RandomSource r) { mische(r, p); }
+  /** Drei Versätze ziehen (nur der Strom zählt), dann Fisher-Yates. */
+  static double[] mische(RandomSource r, int[] p) {
+    double[] o = {r.nextDouble() * 256.0, r.nextDouble() * 256.0, r.nextDouble() * 256.0};
+    for (int i = 0; i < 256; i++) p[i] = i;
+    for (int i = 0; i < 256; i++) { int j = r.nextInt(256 - i); int t = p[i]; p[i] = p[i + j]; p[i + j] = t; }
+    return o;
+  }
+  private int p(int i) { return p[i & 255]; }
+  private static double ecke(int g, double x, double y) {
+    double d = 0.5 - x * x - y * y;
+    if (d < 0) return 0;
+    d *= d;
+    return d * d * (G[g][0] * x + G[g][1] * y);
+  }
+  public double getValue(double x, double y) {
+    double s = (x + y) * F2;
+    int i = (int) Math.floor(x + s), j = (int) Math.floor(y + s);
+    double t = (i + j) * G2;
+    double x0 = x - (i - t), y0 = y - (j - t);
+    int i1 = x0 > y0 ? 1 : 0, j1 = x0 > y0 ? 0 : 1;
+    double x1 = x0 - i1 + G2, y1 = y0 - j1 + G2, x2 = x0 - 1.0 + 2.0 * G2, y2 = y0 - 1.0 + 2.0 * G2;
+    int ii = i & 255, jj = j & 255;
+    return 70.0 * (ecke(p(ii + p(jj)) % 12, x0, y0) + ecke(p(ii + i1 + p(jj + j1)) % 12, x1, y1) + ecke(p(ii + 1 + p(jj + 1)) % 12, x2, y2));
+  }
+}
+//// net/minecraft/world/level/levelgen/synth/ImprovedNoise.java
+package net.minecraft.world.level.levelgen.synth;
+import net.minecraft.util.RandomSource;
+public class ImprovedNoise {
+  private final int[] p = new int[256];
+  public final double xo, yo, zo;
+  public ImprovedNoise(RandomSource r) { double[] o = SimplexNoise.mische(r, p); xo = o[0]; yo = o[1]; zo = o[2]; }
+  private int p(int i) { return p[i & 255]; }
+  private static double g(int h, double x, double y, double z) { int[] a = SimplexNoise.G[h & 15]; return a[0] * x + a[1] * y + a[2] * z; }
+  private static double s(double t) { return t * t * t * (t * (t * 6.0 - 15.0) + 10.0); }
+  private static double l(double t, double a, double b) { return a + t * (b - a); }
+  public double noise(double x, double y, double z) {
+    double a = x + xo, b = y + yo, c = z + zo;
+    int i = (int) Math.floor(a), j = (int) Math.floor(b), k = (int) Math.floor(c);
+    double u = a - i, v = b - j, w = c - k;
+    int A = p(i), B = p(i + 1), AA = p(A + j), AB = p(A + j + 1), BA = p(B + j), BB = p(B + j + 1);
+    double su = s(u), sv = s(v), sw = s(w);
+    double y0 = l(sv, l(su, g(p(AA + k), u, v, w), g(p(BA + k), u - 1, v, w)), l(su, g(p(AB + k), u, v - 1, w), g(p(BB + k), u - 1, v - 1, w)));
+    double y1 = l(sv, l(su, g(p(AA + k + 1), u, v, w - 1), g(p(BA + k + 1), u - 1, v, w - 1)), l(su, g(p(AB + k + 1), u, v - 1, w - 1), g(p(BB + k + 1), u - 1, v - 1, w - 1)));
+    return l(sw, y0, y1);
+  }
+}
+//// net/minecraft/core/BlockPos.java
+package net.minecraft.core;
+public class BlockPos {
+  protected int x, y, z;
+  public BlockPos(int x, int y, int z) { this.x = x; this.y = y; this.z = z; }
+  public int getX() { return x; } public int getY() { return y; } public int getZ() { return z; }
+  public BlockPos below() { return new BlockPos(x, y - 1, z); }
+  public BlockPos above() { return new BlockPos(x, y + 1, z); }
+  public BlockPos atY(int y) { return new BlockPos(x, y, z); }
+  public BlockPos immutable() { return new BlockPos(x, y, z); }
+  public static class MutableBlockPos extends BlockPos {
+    public MutableBlockPos() { super(0, 0, 0); }
+    public MutableBlockPos set(int x, int y, int z) { this.x = x; this.y = y; this.z = z; return this; }
+  }
+}
+//// net/minecraft/core/Direction.java
+package net.minecraft.core;
+import java.util.*;
+public enum Direction {
+  DOWN(0,-1,0), UP(0,1,0), NORTH(0,0,-1), SOUTH(0,0,1), WEST(-1,0,0), EAST(1,0,0);
+  final int x, y, z;
+  Direction(int x, int y, int z) { this.x = x; this.y = y; this.z = z; }
+  public int getStepX() { return x; } public int getStepY() { return y; } public int getStepZ() { return z; }
+  public Axis getAxis() { return x != 0 ? Axis.X : y != 0 ? Axis.Y : Axis.Z; }
+  public Direction getClockWise() { return switch (this) { case NORTH -> EAST; case EAST -> SOUTH; case SOUTH -> WEST; case WEST -> NORTH; default -> this; }; }
+  public Direction getOpposite() { return switch (this) { case NORTH -> SOUTH; case EAST -> WEST; case SOUTH -> NORTH; case WEST -> EAST; case UP -> DOWN; default -> UP; }; }
+  public enum Axis { X, Y, Z }
+  public enum Plane implements Iterable<Direction> {
+    HORIZONTAL(NORTH, EAST, SOUTH, WEST), VERTICAL(UP, DOWN);
+    private final Direction[] f;
+    Plane(Direction... f) { this.f = f; }
+    public Direction getRandomDirection(net.minecraft.util.RandomSource r) { return f[r.nextInt(f.length)]; }
+    public Iterator<Direction> iterator() { return Arrays.asList(f).iterator(); }
+  }
+}
+//// net/minecraft/core/Holder.java
+package net.minecraft.core;
+public class Holder<T> {}
+//// net/minecraft/core/Registry.java
+package net.minecraft.core;
+public class Registry<T> {}
+//// net/minecraft/core/registries/Registries.java
+package net.minecraft.core.registries;
+import net.minecraft.core.Registry;
+import net.minecraft.resources.*;
+public class Registries {
+  public static final ResourceKey<Registry<net.minecraft.world.level.Level>> DIMENSION = new ResourceKey<>("dimension");
+  public static final ResourceKey<Registry<net.minecraft.world.level.storage.loot.LootTable>> LOOT_TABLE = new ResourceKey<>("loot_table");
+}
+//// net/minecraft/resources/ResourceLocation.java
+package net.minecraft.resources;
+public record ResourceLocation(String ns, String path) {}
+//// net/minecraft/resources/ResourceKey.java
+package net.minecraft.resources;
+import net.minecraft.core.Registry;
+public record ResourceKey<T>(String id) {
+  public static <T> ResourceKey<T> create(ResourceKey<? extends Registry<T>> r, ResourceLocation l) { return new ResourceKey<>(r.id() + "/" + l); }
+}
+//// net/minecraft/world/level/storage/loot/LootTable.java
+package net.minecraft.world.level.storage.loot;
+public class LootTable {}
+//// net/minecraft/world/level/Level.java
+package net.minecraft.world.level;
+public class Level { public net.minecraft.resources.ResourceKey<Level> dimension() { return null; } }
+//// net/minecraft/world/level/LevelHeightAccessor.java
+package net.minecraft.world.level;
+public interface LevelHeightAccessor { int getMinBuildHeight(); int getHeight(); default int getMaxBuildHeight() { return getMinBuildHeight() + getHeight(); } }
+//// net/minecraft/world/level/NoiseColumn.java
+package net.minecraft.world.level;
+import net.minecraft.world.level.block.state.BlockState;
+public class NoiseColumn { public final int minY; public final BlockState[] s; public NoiseColumn(int m, BlockState[] s) { minY = m; this.s = s; } }
+//// net/minecraft/world/level/StructureManager.java
+package net.minecraft.world.level;
+public class StructureManager {}
+//// net/minecraft/world/level/NaturalSpawner.java
+package net.minecraft.world.level;
+public class NaturalSpawner { public static void spawnMobsForChunkGeneration(Object a, Object b, Object c, Object d) {} }
+//// net/minecraft/world/level/ChunkPos.java
+package net.minecraft.world.level;
+import net.minecraft.core.BlockPos;
+public class ChunkPos {
+  public final int x, z;
+  public ChunkPos(int x, int z) { this.x = x; this.z = z; }
+  public int getMinBlockX() { return x << 4; } public int getMinBlockZ() { return z << 4; }
+  public int getMiddleBlockX() { return (x << 4) + 8; } public int getMiddleBlockZ() { return (z << 4) + 8; }
+  public long toLong() { return (x & 0xFFFFFFFFL) | (z & 0xFFFFFFFFL) << 32; }
+  public BlockPos getWorldPosition() { return new BlockPos(x << 4, 0, z << 4); }
+}
+//// net/minecraft/world/level/biome/Biome.java
+package net.minecraft.world.level.biome;
+public class Biome {}
+//// net/minecraft/world/level/biome/BiomeManager.java
+package net.minecraft.world.level.biome;
+public class BiomeManager {}
+//// net/minecraft/world/level/biome/BiomeSource.java
+package net.minecraft.world.level.biome;
+public class BiomeSource { public static final com.mojang.serialization.Codec<BiomeSource> CODEC = new com.mojang.serialization.Codec<>(); }
+//// net/minecraft/world/level/levelgen/GenerationStep.java
+package net.minecraft.world.level.levelgen;
+public class GenerationStep { public enum Carving { AIR, LIQUID } }
+//// net/minecraft/world/level/levelgen/RandomState.java
+package net.minecraft.world.level.levelgen;
+public class RandomState {}
+//// net/minecraft/world/level/levelgen/blending/Blender.java
+package net.minecraft.world.level.levelgen.blending;
+public class Blender {}
+//// net/minecraft/world/level/levelgen/Heightmap.java
+package net.minecraft.world.level.levelgen;
+public class Heightmap {
+  public enum Types { WORLD_SURFACE_WG, WORLD_SURFACE, OCEAN_FLOOR_WG, OCEAN_FLOOR, MOTION_BLOCKING, MOTION_BLOCKING_NO_LEAVES }
+  public boolean update(int x, int y, int z, net.minecraft.world.level.block.state.BlockState s) { return true; }
+}
+//// net/minecraft/world/level/chunk/ChunkGenerator.java
+package net.minecraft.world.level.chunk;
+import com.mojang.serialization.MapCodec;
+import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.WorldGenRegion;
+import net.minecraft.world.level.*;
+import net.minecraft.world.level.biome.*;
+import net.minecraft.world.level.levelgen.*;
+import net.minecraft.world.level.levelgen.blending.Blender;
+public abstract class ChunkGenerator {
+  private final BiomeSource b;
+  protected ChunkGenerator(BiomeSource b) { this.b = b; }
+  public BiomeSource getBiomeSource() { return b; }
+  protected abstract MapCodec<? extends ChunkGenerator> codec();
+  public abstract CompletableFuture<ChunkAccess> fillFromNoise(Blender b, RandomState r, StructureManager s, ChunkAccess c);
+  public abstract void applyCarvers(WorldGenRegion l, long s, RandomState r, BiomeManager b, StructureManager m, ChunkAccess c, GenerationStep.Carving st);
+  public abstract void buildSurface(WorldGenRegion l, StructureManager s, RandomState r, ChunkAccess c);
+  public abstract void spawnOriginalMobs(WorldGenRegion l);
+  public abstract int getGenDepth(); public abstract int getSeaLevel(); public abstract int getMinY();
+  public abstract int getBaseHeight(int x, int z, Heightmap.Types t, LevelHeightAccessor l, RandomState r);
+  public abstract NoiseColumn getBaseColumn(int x, int z, LevelHeightAccessor l, RandomState r);
+  public abstract void addDebugScreenInfo(List<String> i, RandomState r, BlockPos p);
+}
+//// net/minecraft/world/level/chunk/LevelChunkSection.java
+package net.minecraft.world.level.chunk;
+import net.minecraft.world.level.block.state.BlockState;
+public class LevelChunkSection {
+  final BlockState[] s = new BlockState[4096];
+  public void acquire() {} public void release() {}
+  public BlockState getBlockState(int x, int y, int z) { BlockState b = s[(y * 16 + z) * 16 + x]; return b == null ? net.minecraft.world.level.block.Blocks.AIR.defaultBlockState() : b; }
+  public BlockState setBlockState(int x, int y, int z, BlockState n, boolean l) { BlockState a = getBlockState(x, y, z); s[(y * 16 + z) * 16 + x] = n; return a; }
+}
+//// net/minecraft/world/level/chunk/ChunkAccess.java
+package net.minecraft.world.level.chunk;
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.*;
+import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.Heightmap;
+import java.util.concurrent.atomic.AtomicLong;
+public class ChunkAccess implements LevelHeightAccessor {
+  /** Schreibzugriffe neben den Chunk: Im Spiel landen sie auf der gegenüberliegenden Seite – immer ein Fehler. */
+  public static final AtomicLong DANEBEN = new AtomicLong(), ZU_HOCH = new AtomicLong();
+  private final ChunkPos cp; private final int minY, height; private final LevelChunkSection[] sec;
+  public ChunkAccess(ChunkPos p, int minY, int height) { cp = p; this.minY = minY; this.height = height; sec = new LevelChunkSection[height / 16]; for (int i = 0; i < sec.length; i++) sec[i] = new LevelChunkSection(); }
+  public ChunkPos getPos() { return cp; }
+  public int getMinBuildHeight() { return minY; } public int getHeight() { return height; }
+  public LevelChunkSection[] getSections() { return sec; } public LevelChunkSection getSection(int i) { return sec[i]; }
+  public int getSectionIndex(int y) { return (y - minY) >> 4; }
+  public Heightmap getOrCreateHeightmapUnprimed(Heightmap.Types t) { return new Heightmap(); }
+  public BlockState getBlockState(BlockPos p) {
+    int y = p.getY() - minY;
+    if (y < 0 || y >= height) return Blocks.AIR.defaultBlockState();
+    return sec[y >> 4].getBlockState(p.getX() & 15, y & 15, p.getZ() & 15);
+  }
+  public BlockState setBlockState(BlockPos p, BlockState s, boolean m) {
+    int y = p.getY() - minY;
+    if (y < 0 || y >= height) { ZU_HOCH.incrementAndGet(); return Blocks.AIR.defaultBlockState(); }
+    if (p.getX() >> 4 != cp.x || p.getZ() >> 4 != cp.z) DANEBEN.incrementAndGet();
+    return sec[y >> 4].setBlockState(p.getX() & 15, y & 15, p.getZ() & 15, s, m);
+  }
+  public void setBlockEntity(net.minecraft.world.level.block.entity.BlockEntity b) {} public void removeBlockEntity(BlockPos p) {} public void setBlockEntityNbt(CompoundTag t) {}
+}
+//// net/minecraft/world/level/block/entity/BlockEntity.java
+package net.minecraft.world.level.block.entity;
+public class BlockEntity {}
+//// net/minecraft/world/level/block/entity/RandomizableContainerBlockEntity.java
+package net.minecraft.world.level.block.entity;
+public class RandomizableContainerBlockEntity extends BlockEntity { public void setLootTable(Object k, long s) {} }
+//// net/minecraft/world/level/block/EntityBlock.java
+package net.minecraft.world.level.block;
+public interface EntityBlock { net.minecraft.world.level.block.entity.BlockEntity newBlockEntity(net.minecraft.core.BlockPos p, net.minecraft.world.level.block.state.BlockState s); }
+//// net/minecraft/world/level/block/state/Property.java
+package net.minecraft.world.level.block.state;
+public class Property<T> { public final String name; public Property(String n) { name = n; } @Override public String toString() { return name; } }
+//// net/minecraft/world/level/block/state/BlockState.java
+package net.minecraft.world.level.block.state;
+import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.block.*;
+public class BlockState {
+  private static final Set<String> ERSETZBAR = Set.of("air", "water", "lava", "short_grass", "fern", "tall_grass", "dead_bush", "crimson_roots", "snow");
+  private final Block b; public final Map<String, Object> werte; public final String key;
+  private final Map<Object, BlockState> nachbarn = new ConcurrentHashMap<>();
+  public BlockState(Block b, Map<String, Object> w) { this.b = b; werte = w; key = b.name + w; }
+  public Block getBlock() { return b; }
+  public boolean is(Block o) { return b == o; }
+  public boolean isAir() { return b == Blocks.AIR; }
+  public boolean canBeReplaced() { return ERSETZBAR.contains(b.name); }
+  public boolean hasBlockEntity() { return false; }
+  public Object wert(String n) { return werte.get(n); }
+  public <T, V extends T> BlockState setValue(Property<T> p, V v) {
+    return nachbarn.computeIfAbsent(p.name + "=" + v, k -> { TreeMap<String, Object> m = new TreeMap<>(werte); m.put(p.name, v); return b.zustand(m); });
+  }
+  public BlockState rotate(Rotation r) {
+    if (r == Rotation.NONE || werte.isEmpty()) return this;
+    return nachbarn.computeIfAbsent(r, k -> {
+      TreeMap<String, Object> m = new TreeMap<>(werte);
+      if (m.get("facing") instanceof Direction d) m.put("facing", r.rotate(d));
+      if (r != Rotation.CLOCKWISE_180 && m.get("axis") instanceof Direction.Axis a && a != Direction.Axis.Y) m.put("axis", a == Direction.Axis.X ? Direction.Axis.Z : Direction.Axis.X);
+      return b.zustand(m);
+    });
+  }
+}
+//// net/minecraft/world/level/block/Block.java
+package net.minecraft.world.level.block;
+import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
+import net.minecraft.world.level.block.state.BlockState;
+public class Block {
+  public final String name; private final BlockState std; private final Map<Map<String, Object>, BlockState> alle = new ConcurrentHashMap<>();
+  public Block(String n) { name = n; std = new BlockState(this, Map.of()); }
+  public BlockState defaultBlockState() { return std; }
+  public BlockState zustand(Map<String, Object> m) { return alle.computeIfAbsent(m, k -> new BlockState(this, k)); }
+}
+//// net/minecraft/world/level/block/Rotation.java
+package net.minecraft.world.level.block;
+import net.minecraft.core.Direction;
+public enum Rotation { NONE, CLOCKWISE_90, CLOCKWISE_180, COUNTERCLOCKWISE_90;
+  public Direction rotate(Direction d) { for (int i = 0; i < ordinal(); i++) d = d.getClockWise(); return d; } }
+//// net/minecraft/server/level/ServerLevel.java
+package net.minecraft.server.level;
+public class ServerLevel extends net.minecraft.world.level.Level {}
+//// net/minecraft/server/level/WorldGenRegion.java
+package net.minecraft.server.level;
+import net.minecraft.core.*;
+import net.minecraft.world.level.*;
+public class WorldGenRegion implements LevelHeightAccessor {
+  public ChunkPos getCenter() { return null; } public Holder<net.minecraft.world.level.biome.Biome> getBiome(BlockPos p) { return null; }
+  public long getSeed() { return 0; } public ServerLevel getLevel() { return null; } public boolean addFreshEntity(Object o) { return true; }
+  public int getMinBuildHeight() { return 0; } public int getHeight() { return 0; }
+}
+//// net/neoforged/neoforge/registries/DeferredBlock.java
+package net.neoforged.neoforge.registries;
+import net.minecraft.world.level.block.Block;
+public class DeferredBlock<T extends Block> { private final T b; public DeferredBlock(T b) { this.b = b; } public T get() { return b; } }
+//// dev/riftverse/Riftverse.java
+package dev.riftverse;
+public class Riftverse { public static final String MODID = "riftverse"; public static net.minecraft.resources.ResourceLocation id(String p) { return new net.minecraft.resources.ResourceLocation(MODID, p); } }
+//// dev/riftverse/Config.java
+package dev.riftverse;
+public class Config { public static Integer gewichtFuer(String id) { return null; } }
+//// dev/riftverse/dorf/LeuchtpflanzeBlock.java
+package dev.riftverse.dorf;
+public class LeuchtpflanzeBlock extends net.minecraft.world.level.block.Block { public LeuchtpflanzeBlock(String n) { super(n); } }
+//// dev/riftverse/dorf/Gleeb.java
+package dev.riftverse.dorf;
+import net.minecraft.core.BlockPos;
+public class Gleeb { public void moveTo(double x, double y, double z, float a, float b) {} public void setPersistenceRequired() {} public void besenSetzen(boolean b) {}
+  public void einrichten(Beruf b, BlockPos p, BlockPos q, int r, net.minecraft.util.RandomSource s) {} }
+//// dev/riftverse/registry/ModEntities.java
+package dev.riftverse.registry;
+public class ModEntities { public static class Typ { public dev.riftverse.dorf.Gleeb create(Object l) { return null; } public Typ get() { return this; } } public static final Typ GLEEB = new Typ(); }
