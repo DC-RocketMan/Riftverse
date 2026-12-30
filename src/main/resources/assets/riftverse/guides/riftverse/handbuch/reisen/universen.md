@@ -13,6 +13,8 @@ item_ids:
 Jedes Universum hat eine abgewandelte Physik, einen Rohstoff, den es nur dort gibt, und eine Gefahr – aber keinen Boss,
 der beim Betreten auf dich wartet.
 
+Wie das Gelände aussieht, würfelt jedes Universum mit seinem [Genom](genom.md) aus 15 Merkmalen.
+
 | Universum | Physik | Rohstoff | Gefahr | Fluid |
 |---|---|---|---|---|
 | Schrottwelt | Nebel, Müllberge | Alien-Schrott, Xenit | Schrott-Golems | roh |
@@ -75,7 +77,8 @@ sich nicht aufstellen. In seltenen Nullkernen liegt Nullmaterie, bewacht von Pla
 
 ## Gezüchtete Universen
 
-Mit dem Weltenformer wählst du Landschaft, Rohstoffe, Schwerkraft und ob es Gefahren gibt. Erreichbar nur mit der
+Mit dem Weltenformer wählst du Landschaft, Rohstoffe, Schwerkraft, ob es Gefahren gibt und auf Wunsch die Merkmale
+des [Genoms](genom.md). Erreichbar nur mit der
 Kanone Mk IV und der Koordinatenkarte des Weltenformers. Zufallssprünge führen nie dorthin.
 
 ## Modifikatoren

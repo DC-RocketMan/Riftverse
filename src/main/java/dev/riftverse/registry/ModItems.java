@@ -207,6 +207,9 @@ public final class ModItems {
             () -> new UniversumsprobeItem(new Item.Properties().stacksTo(16)));
     public static final DeferredItem<KoordinatenkarteItem> KOORDINATENKARTE = ITEMS.register("koordinatenkarte",
             () -> new KoordinatenkarteItem(new Item.Properties().stacksTo(1)));
+    /** Meilenstein 11b: zeigt die 15 Merkmale des Universums. */
+    public static final DeferredItem<dev.riftverse.item.GenomAnalysatorItem> GENOM_ANALYSATOR = ITEMS.register("genom_analysator",
+            () -> new dev.riftverse.item.GenomAnalysatorItem(new Item.Properties().stacksTo(1)));
 
     // --- Zwischenprodukte ---
     public static final DeferredItem<Item> VERBUNDPLATTE = simple("verbundplatte");

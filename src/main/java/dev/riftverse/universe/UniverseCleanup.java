@@ -17,7 +17,10 @@ import net.minecraft.core.registries.Registries;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.level.BlockEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
+import dev.riftverse.portal.Heimanker;
+import dev.riftverse.universe.dichte.GenomBauplaene;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
@@ -68,12 +71,23 @@ public final class UniverseCleanup {
     @SubscribeEvent
     public static void onAboutToStart(ServerAboutToStartEvent event) {
         boolean aufraeumen = Config.CLEANUP.get();
+        // Zwischenspeicher aus einer vorher geöffneten Welt vergessen (Einzelspieler kann Welten wechseln)
+        GenomBauplaene.alleLoeschen();
+        UniverseProfile.cacheLeeren();
         Path root = event.getServer().getWorldPath(LevelResource.ROOT);
         Path file = root.resolve("data").resolve(MultiverseData.NAME + ".dat");
         if (!Files.isRegularFile(file)) return;
         try {
             CompoundTag full = NbtIo.readCompressed(file, NbtAccounter.unlimitedHeap());
             MultiverseData data = MultiverseData.fromTag(full.getCompound("data"));
+            if (data.genomStand() < MultiverseData.GENOM_STAND) {
+                // Meilenstein 11b (M11b-09): das Genom ändert das Gelände aller Zufalls- und gezüchteten Universen
+                int files = genomZuruecksetzen(root);
+                data.genomZuruecksetzen();
+                full.put("data", data.save(new CompoundTag(), null));
+                NbtIo.writeCompressed(full, file);
+                Riftverse.LOGGER.info("Riftverse: neue Weltgenerierung (Genom) – alle Zufalls- und gezüchteten Universen gelöscht ({} Dateien)", files);
+            }
             long now = data.gameTime();
             long maxAge = maxAgeTicks();
             int threshold = Config.BUILD_THRESHOLD.get();
@@ -98,6 +112,41 @@ public final class UniverseCleanup {
         } catch (IOException | RuntimeException e) {
             Riftverse.LOGGER.warn("Riftverse: Aufräumen der Universen übersprungen", e);
         }
+    }
+
+    /** Löscht alle Region-Dateien der Dimensionen, deren Universen gewürfelt oder gezüchtet sind. */
+    public static int genomZuruecksetzen(Path root) throws IOException {
+        int count = 0;
+        for (UniverseType t : UniverseType.values()) {
+            if (t.einzigartig()) continue;
+            Path dim = DimensionType.getStorageFolder(t.dimension(), root);
+            for (String folder : new String[]{"region", "entities", "poi"}) {
+                Path dir = dim.resolve(folder);
+                if (!Files.isDirectory(dir)) continue;
+                try (var files = Files.list(dir)) {
+                    for (Path f : files.filter(f -> f.getFileName().toString().endsWith(".mca")).toList()) {
+                        Files.deleteIfExists(f);
+                        count++;
+                    }
+                }
+            }
+        }
+        return count;
+    }
+
+    /** Spieler, die beim Zurücksetzen in einem gelöschten Universum standen, kommen zu ihrem Heimanker. */
+    @SubscribeEvent
+    public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        if (!MultiverseData.get(player.server).umzugPruefen(player.getUUID())) return;
+        UniverseId id = Multiverse.at(player.level(), player.blockPosition());
+        if (id == null || id.type().einzigartig()) return;
+        Heimanker home = Heimanker.of(player);
+        ServerLevel ziel = player.server.getLevel(home.dimension());
+        if (ziel == null) ziel = player.server.overworld();
+        player.teleportTo(ziel, home.pos().x, home.pos().y, home.pos().z, player.getYRot(), player.getXRot());
+        player.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.riftverse.genom_umzug")
+                .withStyle(net.minecraft.ChatFormatting.LIGHT_PURPLE), false);
     }
 
     /** Löscht die 8 × 8 Region-Dateien (Blöcke, Entities, POI) der Zelle. */

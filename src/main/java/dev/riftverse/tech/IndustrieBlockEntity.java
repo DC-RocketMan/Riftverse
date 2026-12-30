@@ -35,7 +35,7 @@ import java.util.List;
 public abstract class IndustrieBlockEntity extends RiftEnergyBlockEntity implements MenuProvider, ServerTickable, DropsContents {
 
     public static final int DATA_ENERGY_LO = 0, DATA_ENERGY_HI = 1, DATA_CAP_LO = 2, DATA_CAP_HI = 3, DATA_WORK = 4,
-            DATA_WORK_MAX = 5, DATA_FLUID = 6, DATA_FLUID_CAP = 7, DATA_EXTRA = 8, EXTRAS = 6, DATA_COUNT = DATA_EXTRA + EXTRAS;
+            DATA_WORK_MAX = 5, DATA_FLUID = 6, DATA_FLUID_CAP = 7, DATA_EXTRA = 8, EXTRAS = 9, DATA_COUNT = DATA_EXTRA + EXTRAS;
 
     /** Ein Slot in der GUI. @param input darf der Spieler (und ein Trichter) hineinlegen */
     public record GuiSlot(int index, int x, int y, boolean big, boolean input) {
@@ -155,6 +155,24 @@ public abstract class IndustrieBlockEntity extends RiftEnergyBlockEntity impleme
         return Component.empty();
     }
 
+    /**
+     * Knöpfe einer Seitenleiste rechts neben der GUI (x und y relativ zur Leiste), oder leer für keine Leiste.
+     * {@code erweitert} schaltet der Spieler auf dem Client um (Weltenformer: Gruppen oder alle Merkmale).
+     */
+    public List<GuiButton> seitenKnoepfe(boolean erweitert) {
+        return List.of();
+    }
+
+    /** Breite der Seitenleiste in Pixeln. */
+    public int seitenBreite(boolean erweitert) {
+        return 0;
+    }
+
+    /** Überschrift der Seitenleiste (oben in der Leiste); läuft auf dem Client. */
+    public List<Component> seitenZeilen(boolean erweitert, int[] extra) {
+        return List.of();
+    }
+
     /** Ein Knopf wurde auf dem Server gedrückt. */
     public void onButton(int id, Player player) {
     }
@@ -179,7 +197,7 @@ public abstract class IndustrieBlockEntity extends RiftEnergyBlockEntity impleme
 
     /** Statuszeilen für Jade: dieselben Texte wie in der GUI, auf dem Server aus den Zusatzwerten gebaut. */
     public List<Component> statusZeilen() {
-        int[] extra = new int[6];
+        int[] extra = new int[EXTRAS];
         for (int i = 0; i < extra.length; i++) extra[i] = extra(i);
         List<Component> out = new java.util.ArrayList<>(infoLines(extra));
         if (progress() != Progress.NONE && (work() > 0 || progress() == Progress.BAR)) {
@@ -207,7 +225,7 @@ public abstract class IndustrieBlockEntity extends RiftEnergyBlockEntity impleme
         return 1;
     }
 
-    /** Zusatzwert 0–5 für die GUI (höchstens 32.767). */
+    /** Zusatzwert 0–8 für die GUI (höchstens 32.767). */
     protected int extra(int index) {
         return 0;
     }

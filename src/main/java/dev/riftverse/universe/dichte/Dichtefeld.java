@@ -152,6 +152,7 @@ public final class Dichtefeld {
         boolean[] fest = rasterFuellen(x0, z0);
         glaetten(fest);
         fetzenEntfernen(fest);
+        boolean[] hoehle = p.caves ? hoehlen(fest, x0, z0, p) : null;
 
         BlockState bedrock = Blocks.BEDROCK.defaultBlockState();
         BlockState surface = p.palette.surface().defaultBlockState();
@@ -194,6 +195,10 @@ public final class Dichtefeld {
                         BlockState state;
                         if (ly == 0) {
                             state = bedrock;
+                        } else if (hoehle != null && hoehle[base + ly]) {
+                            // Höhlen (und Felsfetzen, die in ihnen schweben würden)
+                            if (ly < 10) setzen(chunk, ocean, world, lx, y, lz, p.caveFluid());
+                            continue;
                         } else if (tiefe == 0) {
                             if (tops[lx][lz] == NO_LAND) tops[lx][lz] = y;
                             state = obenNass ? seabed : oder(bl.oberflaeche(y), surface);
@@ -203,10 +208,6 @@ public final class Dichtefeld {
                             state = obenNass ? seabed : oder(bl.unterschicht(y), under);
                         } else {
                             // Höhlen nur tief im Fels: Sie brechen nie zu Seen durch und bleiben trocken
-                            if (tiefe >= 6 && ly > 2 && p.isCave(x, y, z)) {
-                                if (ly < 10) setzen(chunk, ocean, world, lx, y, lz, p.caveFluid());
-                                continue;
-                            }
                             BlockState ore = p.oreAt(x, y, z);
                             state = ore != null ? ore : oder(bl.gestein(y, tiefe), p.stoneAt(y));
                         }
@@ -218,6 +219,38 @@ public final class Dichtefeld {
             for (LevelChunkSection s : sections) s.release();
         }
         return tops;
+    }
+
+    /**
+     * Höhlenmaske über das Raster mit Rand: Höhlen nur tief im Fels (mindestens 6 Blöcke unter einer freien Oberseite),
+     * dann wie beim Gelände kleine Felsstücke entfernen, die zwischen den Gängen frei schweben würden.
+     */
+    private boolean[] hoehlen(boolean[] fest, int x0, int z0, UniverseProfile p) {
+        boolean[] hoehle = new boolean[fest.length];
+        boolean[] rest = fest.clone();
+        boolean irgendwo = false;
+        for (int bx = -1; bx <= 16; bx++) {
+            for (int bz = -1; bz <= 16; bz++) {
+                int base = index(bx, bz, 0), x = x0 + bx, z = z0 + bz;
+                int tiefe = -1;
+                for (int ly = height - 1; ly > 2; ly--) {
+                    if (!fest[base + ly]) {
+                        tiefe = -1;
+                        continue;
+                    }
+                    tiefe++;
+                    if (tiefe >= 6 && p.isCave(x, minY + ly, z)) {
+                        hoehle[base + ly] = true;
+                        rest[base + ly] = false;
+                        irgendwo = true;
+                    }
+                }
+            }
+        }
+        if (!irgendwo) return null;
+        fetzenEntfernen(rest);
+        for (int i = 0; i < fest.length; i++) if (fest[i] && !rest[i]) hoehle[i] = true;
+        return hoehle;
     }
 
     private static BlockState oder(@Nullable BlockState eigen, BlockState standard) {

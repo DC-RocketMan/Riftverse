@@ -85,10 +85,9 @@ final class RauchTestM4 {
         } else check(false, "Spiegelwelt geladen");
         UniverseProfile sp = UniverseProfile.get(new UniverseId(UniverseType.SPIEGEL, 2, -1));
         int axis = Multiverse.cellCenter(2);
-        int[] a = new int[2], b = new int[2];
-        boolean la = sp.column(axis + 137, Multiverse.cellCenter(-1) + 50, a);
-        boolean lb = sp.column(axis - 137, Multiverse.cellCenter(-1) + 50, b);
-        check(la == lb && a[1] == b[1], "Spiegelwelt: Gelände ist an der Mittelachse gespiegelt (" + a[1] + " / " + b[1] + ")");
+        // ab Meilenstein 11b über die 3D-Dichte: oberster fester Punkt links und rechts der Achse
+        int ta = dichteOben(sp, axis + 137, Multiverse.cellCenter(-1) + 50), tb = dichteOben(sp, axis - 137, Multiverse.cellCenter(-1) + 50);
+        check(sp.gelaende != null && ta == tb, "Spiegelwelt: Gelände ist an der Mittelachse gespiegelt (" + ta + " / " + tb + ")");
 
         // --- Kanonen-Ziele (Mk III) --------------------------------------------------------------------
         UniverseId z1 = new UniverseId(UniverseType.SPIEGEL, 1, 1), z2 = new UniverseId(UniverseType.HOCHGRAVITATION, -3, 4);
@@ -384,4 +383,12 @@ final class RauchTestM4 {
     }
 
     private RauchTestM4() {}
+
+    /** Oberster Punkt mit fester Dichte (oder Integer.MIN_VALUE). */
+    private static int dichteOben(UniverseProfile p, int x, int z) {
+        if (p.gelaende == null) return Integer.MIN_VALUE;
+        var s = p.gelaende.spalte(x, z);
+        for (int y = 320; y > -64; y--) if (s.dichte(y) > 0) return y;
+        return Integer.MIN_VALUE;
+    }
 }

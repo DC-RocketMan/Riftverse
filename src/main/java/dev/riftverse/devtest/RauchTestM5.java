@@ -74,7 +74,7 @@ final class RauchTestM5 {
         // --- Gezüchtete Universen: Bauplan steckt in der Zelle ------------------------------------------------
         Zucht z = new Zucht(UniverseType.KRISTALL, UniverseType.HOCHGRAVITATION, 2, false);
         boolean roundtrip = true;
-        for (int n : new int[]{0, 7, 49}) roundtrip &= Zucht.of(z.id(n)).equals(z);
+        for (int n : new int[]{0, 7, 49, 50, 123, 199}) roundtrip &= Zucht.of(z.id(n)).equals(z);
         for (UniverseType a : Zucht.BASIS) {
             for (UniverseType b : Zucht.BASIS) {
                 for (int g = 0; g < 3; g++) {

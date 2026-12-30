@@ -124,6 +124,11 @@ public final class UniverseProfile {
 
     private static final Map<UniverseId, UniverseProfile> CACHE = new ConcurrentHashMap<>();
 
+    /** Beim Serverstart: Profile einer vorher geöffneten Welt vergessen (gezüchtete hängen von deren Bauplänen ab). */
+    public static void cacheLeeren() {
+        CACHE.clear();
+    }
+
     public static UniverseProfile get(UniverseId id) {
         UniverseProfile p = CACHE.get(id);
         if (p == null) {
@@ -637,10 +642,14 @@ public final class UniverseProfile {
         double n = caveNoise.noise(x / 26.0, y / 14.0, z / 26.0);
         if (genom == null) return Math.abs(n) < 0.055;
         // Gänge werden mit den Höhlen breiter, ab „mittel“ kommen große Hallen dazu (M11b-05)
-        if (Math.abs(n) < 0.018 + 0.07 * hoehlen) return true;
-        if (hoehlen < 0.5) return false;
-        double halle = caveNoise.noise(x / 70.0 + 113.3, y / 34.0, z / 70.0);
-        return halle > 0.62 - (hoehlen - 0.5) * 0.5;
+        double gang = Math.abs(n) - (0.018 + 0.07 * hoehlen);
+        if (hoehlen < 0.5) return gang < 0;
+        if (gang < -0.04) return true;
+        // Hallen weich mit den Gängen verbunden (glattes Minimum), damit zwischen beiden keine dünnen Felsfetzen
+        // stehen bleiben
+        double halle = (0.62 - (hoehlen - 0.5) * 0.5 - caveNoise.noise(x / 70.0 + 113.3, y / 34.0, z / 70.0)) * 0.4;
+        double r = 0.05, h = Mth.clamp(0.5 + 0.5 * (halle - gang) / r, 0, 1);
+        return halle * (1 - h) + gang * h - r * h * (1 - h) < 0;
     }
 
     public BlockState caveFluid() {

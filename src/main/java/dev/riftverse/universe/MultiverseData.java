@@ -10,6 +10,8 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.saveddata.SavedData;
 import dev.riftverse.storyline.StoryStand;
+import dev.riftverse.universe.dichte.GenomBauplaene;
+import dev.riftverse.universe.dichte.Merkmal;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.HashMap;
@@ -155,7 +157,19 @@ public class MultiverseData extends SavedData {
         }
     }
 
+    /**
+     * Stand der Weltgenerierung: Beim ersten Start mit dem Genom (Meilenstein 11b) werden alle Zufalls- und gezüchteten
+     * Universen gelöscht, weil ihr Gelände nicht mehr zum neuen Generator passt (Entscheidung M11b-09).
+     */
+    public static final int GENOM_STAND = 1;
+
     private final Map<String, Record> records = new HashMap<>();
+    /** Baupläne gezüchteter Universen: Stufe je Merkmal (siehe {@link GenomBauplaene}). */
+    private final Map<String, int[]> bauplaene = new HashMap<>();
+    private int genomStand = GENOM_STAND;
+    /** Nach dem Zurücksetzen: Spieler, die beim nächsten Einloggen noch in einem gelöschten Universum stehen, ziehen um. */
+    private boolean genomUmzug;
+    private final Set<UUID> umgezogen = new HashSet<>();
     /** Weltenformer: wie oft jede Bauart schon gezüchtet wurde (siehe {@link Zucht#key()}). */
     private final Map<String, Integer> zuchten = new HashMap<>();
     private int liberated;
@@ -188,6 +202,50 @@ public class MultiverseData extends SavedData {
         zuchten.put(zucht.key(), n + 1);
         setDirty();
         return n;
+    }
+
+    /** Bauplan eines gezüchteten Universums, oder null (alles zufällig). */
+    @Nullable
+    public int[] bauplan(UniverseId id) {
+        int[] p = bauplaene.get(id.key());
+        return p == null ? null : p.clone();
+    }
+
+    /** Merkt sich den Bauplan, falls das Universum noch keinen hat (ein schon erschaffenes behält seinen). */
+    public void bauplanSetzen(UniverseId id, int[] plan) {
+        if (bauplaene.containsKey(id.key())) return;
+        bauplaene.put(id.key(), plan.clone());
+        GenomBauplaene.setzen(id, plan);
+        setDirty();
+    }
+
+    public int genomStand() {
+        return genomStand;
+    }
+
+    /**
+     * Vergisst alle Zufalls- und gezüchteten Universen (ihre Dateien löscht {@link UniverseCleanup}); einzigartige
+     * Universen bleiben, wie sie sind.
+     */
+    public void genomZuruecksetzen() {
+        records.keySet().removeIf(key -> {
+            UniverseId id = UniverseId.fromKey(key);
+            return id != null && !id.type().einzigartig();
+        });
+        zuchten.clear();
+        bauplaene.clear();
+        GenomBauplaene.alleLoeschen();
+        genomStand = GENOM_STAND;
+        genomUmzug = true;
+        umgezogen.clear();
+        setDirty();
+    }
+
+    /** Muss dieser Spieler nach dem Zurücksetzen noch umziehen? Fragt nur einmal je Spieler. */
+    public boolean umzugPruefen(UUID spieler) {
+        if (!genomUmzug || !umgezogen.add(spieler)) return false;
+        setDirty();
+        return true;
     }
 
     /** Anzahl befreiter Universen – Bosse werden mit der Zeit stärker. */
@@ -263,6 +321,17 @@ public class MultiverseData extends SavedData {
             if (UniverseId.fromKey(key) == null) continue;   // Einträge aus dem Prototyp
             data.records.put(key, Record.load(recs.getCompound(key)));
         }
+        data.genomStand = tag.getInt("GenomStand");   // fehlt in Welten vor Meilenstein 11b: 0
+        data.genomUmzug = tag.getBoolean("GenomUmzug");
+        for (Tag u : tag.getList("Umgezogen", Tag.TAG_INT_ARRAY)) data.umgezogen.add(NbtUtils.loadUUID(u));
+        CompoundTag plaene = tag.getCompound("Bauplaene");
+        for (String key : plaene.getAllKeys()) {
+            UniverseId id = UniverseId.fromKey(key);
+            int[] plan = plaene.getIntArray(key);
+            if (id == null || plan.length != Merkmal.ALLE.length) continue;
+            data.bauplaene.put(key, plan);
+            GenomBauplaene.setzen(id, plan);
+        }
         return data;
     }
 
@@ -282,6 +351,14 @@ public class MultiverseData extends SavedData {
         CompoundTag z = new CompoundTag();
         zuchten.forEach(z::putInt);
         tag.put("Zuchten", z);
+        tag.putInt("GenomStand", genomStand);
+        tag.putBoolean("GenomUmzug", genomUmzug);
+        ListTag um = new ListTag();
+        for (UUID u : umgezogen) um.add(NbtUtils.createUUID(u));
+        tag.put("Umgezogen", um);
+        CompoundTag plaene = new CompoundTag();
+        bauplaene.forEach(plaene::putIntArray);
+        tag.put("Bauplaene", plaene);
         return tag;
     }
 }

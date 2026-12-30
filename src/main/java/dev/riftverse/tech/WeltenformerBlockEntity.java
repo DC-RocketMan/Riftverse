@@ -15,6 +15,9 @@ import dev.riftverse.universe.UniverseId;
 import dev.riftverse.universe.UniverseProfile;
 import dev.riftverse.universe.UniverseType;
 import dev.riftverse.universe.Zucht;
+import dev.riftverse.universe.dichte.Genom;
+import dev.riftverse.universe.dichte.GenomBauplaene;
+import dev.riftverse.universe.dichte.Merkmal;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -47,6 +50,8 @@ import java.util.List;
  *       man an den Knöpfen ein. Papier + 4.000 mB Konzentrat + eine Minute → Koordinatenkarte eines neu gezüchteten
  *       Universums. Die Proben bleiben liegen.</li>
  * </ul>
+ * Meilenstein 11b: In der Seitenleiste stellt man die Merkmale des Genoms ein – in der Standardansicht je Gruppe, in
+ * der erweiterten Ansicht einzeln. Jedes festgelegte Merkmal kostet {@link #KONZENTRAT_JE_MERKMAL} mB Konzentrat mehr.
  * Slots: 0 Konzentrat-Kartusche rein, 1 leere Kartusche raus, 2 Probe Landschaft, 3 Probe Rohstoffe,
  * 4 leere Kartusche oder Papier, 5 Inversionssplitter, 6 Ausgang, 7 Akku.
  */
@@ -59,6 +64,11 @@ public class WeltenformerBlockEntity extends IndustrieBlockEntity implements Rif
     public static final int ESSENZ_TIME = 300, UNIVERSUM_TIME = 1_200;
     public static final int MODE_ESSENZ = 0, MODE_UNIVERSUM = 1;
     public static final int BUTTON_MODUS = 0, BUTTON_SCHWERKRAFT = 1, BUTTON_GEFAHREN = 2;
+    /** Knöpfe der Seitenleiste: 100 + Merkmal (einzeln), 200 + Gruppe (alle Merkmale der Gruppe). */
+    public static final int BUTTON_MERKMAL = 100, BUTTON_GRUPPE = 200;
+    public static final int KONZENTRAT_JE_MERKMAL = 250;
+    /** Stufe „zufällig“ in der Übertragung an die GUI (3 Bit je Merkmal). */
+    private static final int ZUFALL_CODE = 5;
     public static final int STATUS_LAEUFT = 0, STATUS_UNVOLLSTAENDIG = 1, STATUS_KONZENTRAT = 2, STATUS_ZUTATEN = 3,
             STATUS_PROBEN = 4, STATUS_VOLL = 5, STATUS_ENERGIE = 6;
 
@@ -66,6 +76,8 @@ public class WeltenformerBlockEntity extends IndustrieBlockEntity implements Rif
     private int mode = MODE_ESSENZ;
     private int schwerkraft = 1;
     private boolean gefahren = true;
+    /** Bauplan des Genoms: Stufe 0 … 4 je Merkmal oder {@link Genom#ZUFAELLIG}. */
+    private final int[] plan = GenomBauplaene.zufaellig();
     private int progress;
     private boolean formed;
     private int checkIn;
@@ -93,6 +105,33 @@ public class WeltenformerBlockEntity extends IndustrieBlockEntity implements Rif
     @Nullable
     public UniverseId letztes() {
         return letztes;
+    }
+
+    public int[] plan() {
+        return plan.clone();
+    }
+
+    /** Wie viele Merkmale fest eingestellt sind. */
+    public int festgelegt() {
+        int n = 0;
+        for (int v : plan) if (v != Genom.ZUFAELLIG) n++;
+        return n;
+    }
+
+    /** Setzt ein Merkmal (für Rauchtests): 0 … 4 oder {@link Genom#ZUFAELLIG}. */
+    public void setMerkmal(Merkmal m, int stufe) {
+        plan[m.ordinal()] = stufe < 0 || stufe > 4 ? Genom.ZUFAELLIG : stufe;
+        progress = 0;
+        setChanged();
+    }
+
+    /** Reihenfolge beim Durchklicken: zufällig → aus → schwach → mittel → stark → sehr stark → zufällig. */
+    private static int naechste(int stufe) {
+        return stufe == Genom.ZUFAELLIG ? 0 : stufe >= 4 ? Genom.ZUFAELLIG : stufe + 1;
+    }
+
+    private int konzentratBedarf() {
+        return mode == MODE_ESSENZ ? ESSENZ_KONZENTRAT : UNIVERSUM_KONZENTRAT + KONZENTRAT_JE_MERKMAL * festgelegt();
     }
 
     public void setParameter(int mode, int schwerkraft, boolean gefahren) {
@@ -152,7 +191,7 @@ public class WeltenformerBlockEntity extends IndustrieBlockEntity implements Rif
         fillFromCartridge();
 
         boolean working = false;
-        int need = mode == MODE_ESSENZ ? ESSENZ_KONZENTRAT : UNIVERSUM_KONZENTRAT;
+        int need = konzentratBedarf();
         int time = mode == MODE_ESSENZ ? ESSENZ_TIME : UNIVERSUM_TIME;
         ItemStack product = product();
         if (!formed) {
@@ -210,7 +249,7 @@ public class WeltenformerBlockEntity extends IndustrieBlockEntity implements Rif
         }
         Zucht z = zucht();
         if (z == null) return;
-        UniverseId id = erschaffen(sl, z);
+        UniverseId id = erschaffen(sl, z, plan);
         ItemStack karte = new ItemStack(ModItems.KOORDINATENKARTE.get());
         karte.set(ModDataComponents.ZIEL.get(), id);
         insertOutput(SLOT_OUT, karte, false);
@@ -227,9 +266,17 @@ public class WeltenformerBlockEntity extends IndustrieBlockEntity implements Rif
         }
     }
 
-    /** Vergibt die nächste Nummer dieser Bauart und gibt das neue Universum zurück. */
+    /** Vergibt die nächste Nummer dieser Bauart und gibt das neue Universum zurück (alle Merkmale zufällig). */
     public static UniverseId erschaffen(ServerLevel level, Zucht zucht) {
-        return zucht.id(MultiverseData.get(level.getServer()).nextZucht(zucht));
+        return erschaffen(level, zucht, GenomBauplaene.zufaellig());
+    }
+
+    /** Wie oben, mit dem Bauplan des Genoms; ein schon früher erschaffenes Universum behält seinen Bauplan. */
+    public static UniverseId erschaffen(ServerLevel level, Zucht zucht, int[] plan) {
+        MultiverseData data = MultiverseData.get(level.getServer());
+        UniverseId id = zucht.id(data.nextZucht(zucht));
+        data.bauplanSetzen(id, plan);
+        return id;
     }
 
     private Vec3 mitte() {
@@ -349,6 +396,21 @@ public class WeltenformerBlockEntity extends IndustrieBlockEntity implements Rif
 
     @Override
     public void onButton(int id, Player player) {
+        if (id >= BUTTON_MERKMAL && id < BUTTON_MERKMAL + Merkmal.ALLE.length) {
+            int i = id - BUTTON_MERKMAL;
+            plan[i] = naechste(plan[i]);
+            progress = 0;
+            setChanged();
+            return;
+        }
+        if (id >= BUTTON_GRUPPE && id < BUTTON_GRUPPE + Merkmal.Gruppe.values().length) {
+            Merkmal.Gruppe gr = Merkmal.Gruppe.values()[id - BUTTON_GRUPPE];
+            int neu = naechste(gruppenStufe(plan, gr));
+            for (Merkmal m : Merkmal.ALLE) if (m.gruppe == gr) plan[m.ordinal()] = neu;
+            progress = 0;
+            setChanged();
+            return;
+        }
         switch (id) {
             case BUTTON_MODUS -> mode = mode == MODE_ESSENZ ? MODE_UNIVERSUM : MODE_ESSENZ;
             case BUTTON_SCHWERKRAFT -> schwerkraft = (schwerkraft + 1) % Zucht.GRAVITATION.length;
@@ -433,6 +495,7 @@ public class WeltenformerBlockEntity extends IndustrieBlockEntity implements Rif
             case 1 -> mode;
             case 2 -> schwerkraft;
             case 3 -> gefahren ? 1 : 0;
+            case 4, 5, 6 -> planCode(index - 4);
             default -> 0;
         };
     }
@@ -443,8 +506,83 @@ public class WeltenformerBlockEntity extends IndustrieBlockEntity implements Rif
                 new GuiButton(BUTTON_GEFAHREN, 110, 57, 42));
     }
 
+    /** Fünf Merkmale je Zusatzwert, 3 Bit je Merkmal (0 … 4 Stufe, 5 zufällig). */
+    private int planCode(int teil) {
+        int code = 0;
+        for (int k = 0; k < 5; k++) {
+            int v = plan[teil * 5 + k];
+            code |= (v == Genom.ZUFAELLIG ? ZUFALL_CODE : v) << (3 * k);
+        }
+        return code;
+    }
+
+    /** Den Bauplan aus den Zusatzwerten der GUI lesen (Client). */
+    private static int[] planAus(int[] extra) {
+        int[] p = new int[Merkmal.ALLE.length];
+        for (int i = 0; i < p.length; i++) {
+            int v = (extra[4 + i / 5] >> (3 * (i % 5))) & 7;
+            p[i] = v >= ZUFALL_CODE ? Genom.ZUFAELLIG : v;
+        }
+        return p;
+    }
+
+    /** Stufe einer Gruppe: die gemeinsame Stufe ihrer Merkmale, sonst „gemischt“ (-2). */
+    private static int gruppenStufe(int[] p, Merkmal.Gruppe gr) {
+        int stufe = Integer.MIN_VALUE;
+        for (Merkmal m : Merkmal.ALLE) {
+            if (m.gruppe != gr) continue;
+            int v = p[m.ordinal()];
+            if (stufe == Integer.MIN_VALUE) stufe = v;
+            else if (stufe != v) return -2;
+        }
+        return stufe;
+    }
+
+    private static Component stufenText(int stufe, boolean kurz) {
+        if (stufe == Genom.ZUFAELLIG) return Component.translatable("gui.riftverse.weltenformer.zufaellig").withStyle(ChatFormatting.DARK_PURPLE);
+        if (stufe == -2) return Component.translatable("gui.riftverse.weltenformer.gemischt").withStyle(ChatFormatting.GRAY);
+        if (stufe == 0) return Component.translatable("gui.riftverse.weltenformer.aus").withStyle(ChatFormatting.DARK_GRAY);
+        if (kurz) return Component.literal("■".repeat(stufe) + "□".repeat(4 - stufe)).withStyle(ChatFormatting.AQUA);
+        return Component.translatable("gui.riftverse.weltenformer.stufe" + stufe).withStyle(ChatFormatting.AQUA);
+    }
+
+    @Override
+    public List<GuiButton> seitenKnoepfe(boolean erweitert) {
+        List<GuiButton> out = new java.util.ArrayList<>();
+        if (erweitert) {
+            for (int i = 0; i < Merkmal.ALLE.length; i++) {
+                out.add(new GuiButton(BUTTON_MERKMAL + i, 4 + (i / 8) * 106, (i % 8) * 15, 104));
+            }
+        } else {
+            Merkmal.Gruppe[] g = Merkmal.Gruppe.values();
+            for (int i = 0; i < g.length; i++) out.add(new GuiButton(BUTTON_GRUPPE + i, 4, i * 16, 140));
+        }
+        return out;
+    }
+
+    @Override
+    public int seitenBreite(boolean erweitert) {
+        return erweitert ? 220 : 148;
+    }
+
+    @Override
+    public List<Component> seitenZeilen(boolean erweitert, int[] extra) {
+        int fest = 0;
+        for (int v : planAus(extra)) if (v != Genom.ZUFAELLIG) fest++;
+        return List.of(Component.translatable("gui.riftverse.weltenformer.genom"),
+                Component.translatable("gui.riftverse.weltenformer.mehrkosten", fest * KONZENTRAT_JE_MERKMAL).withStyle(ChatFormatting.GRAY));
+    }
+
     @Override
     public Component buttonLabel(int id, int[] extra) {
+        if (id >= BUTTON_MERKMAL && id < BUTTON_MERKMAL + Merkmal.ALLE.length) {
+            Merkmal m = Merkmal.ALLE[id - BUTTON_MERKMAL];
+            return Component.translatable("merkmal.riftverse." + m.id + ".kurz").append(" ").append(stufenText(planAus(extra)[m.ordinal()], true));
+        }
+        if (id >= BUTTON_GRUPPE && id < BUTTON_GRUPPE + Merkmal.Gruppe.values().length) {
+            Merkmal.Gruppe gr = Merkmal.Gruppe.values()[id - BUTTON_GRUPPE];
+            return Component.translatable("gruppe.riftverse." + gr.id).append(": ").append(stufenText(gruppenStufe(planAus(extra), gr), false));
+        }
         return switch (id) {
             case BUTTON_MODUS -> Component.translatable(extra[1] == MODE_ESSENZ ? "gui.riftverse.weltenformer.essenz"
                     : "gui.riftverse.weltenformer.universum");
@@ -467,9 +605,11 @@ public class WeltenformerBlockEntity extends IndustrieBlockEntity implements Rif
     @Override
     public List<Component> progressTooltip(int work, int workMax, int[] extra) {
         boolean essenz = extra[1] == MODE_ESSENZ;
+        int fest = 0;
+        for (int v : planAus(extra)) if (v != Genom.ZUFAELLIG) fest++;
         return List.of(Component.translatable("tooltip.riftverse.progress", work * 100 / Math.max(1, workMax)),
                 Component.translatable(essenz ? "tooltip.riftverse.weltenformer.essenz" : "tooltip.riftverse.weltenformer.universum",
-                        essenz ? ESSENZ_KONZENTRAT : UNIVERSUM_KONZENTRAT),
+                        essenz ? ESSENZ_KONZENTRAT : UNIVERSUM_KONZENTRAT + fest * KONZENTRAT_JE_MERKMAL),
                 Component.translatable("tooltip.riftverse.consumption", CONSUMPTION));
     }
 
@@ -496,6 +636,7 @@ public class WeltenformerBlockEntity extends IndustrieBlockEntity implements Rif
         tag.putBoolean("Gefahren", gefahren);
         tag.putInt("Progress", progress);
         if (letztes != null) tag.put("Letztes", letztes.save());
+        tag.putIntArray("Genom", plan);
     }
 
     @Override
@@ -507,5 +648,10 @@ public class WeltenformerBlockEntity extends IndustrieBlockEntity implements Rif
         gefahren = !tag.contains("Gefahren") || tag.getBoolean("Gefahren");
         progress = tag.getInt("Progress");
         letztes = tag.contains("Letztes") ? UniverseId.load(tag.getCompound("Letztes")) : null;
+        int[] gespeichert = tag.getIntArray("Genom");
+        for (int i = 0; i < plan.length; i++) {
+            int v = i < gespeichert.length ? gespeichert[i] : Genom.ZUFAELLIG;
+            plan[i] = v < 0 || v > 4 ? Genom.ZUFAELLIG : v;
+        }
     }
 }

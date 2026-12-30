@@ -96,6 +96,10 @@ Portalfluid-Konzentrat.** Zwei Modi:
   Gefahren (an/aus) an den Knöpfen wählen, Papier einlegen – nach einer Minute kommt die Koordinatenkarte eines
   **gezüchteten Universums** heraus. Hin kommt man nur mit der Kanone Mk IV.
 
+In der **Seitenleiste** stellst du das [Genom](../reisen/genom.md) des neuen Universums ein: in der Standardansicht je
+Gruppe, in der erweiterten Ansicht alle 15 Merkmale einzeln (*zufällig*, *aus* bis *sehr stark*). Jedes festgelegte
+Merkmal kostet 250 mB Konzentrat mehr.
+
 Unten und oben ein Ring aus Null-Hülle, dazwischen Null-Hülle an den Ecken und Glas an den Seiten. Innen bleibt alles
 frei. Der Steuerblock sitzt vorne in der Mitte der Unterkante.
 

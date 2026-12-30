@@ -54,7 +54,7 @@ public final class Infoseiten {
             "weltenformer", "singularitaetskern", "eindaemmungsring",
             // Kanonen und Werkzeuge
             "portal_kanone_mk1", "portal_kanone_mk2", "portal_kanone_mk3", "portal_kanone_mk4", "fluid_kartusche",
-            "universe_scanner", "rift_anker", "garagen_hammer", "loetkolben", "universumsprobe", "koordinatenkarte",
+            "universe_scanner", "rift_anker", "garagen_hammer", "loetkolben", "universumsprobe", "koordinatenkarte", "genom_analysator",
             // Gadgets
             "einzweck_drohne", "holo_koeder", "schrumpfstrahler", "anti_grav_granate", "uebersetzer_halsband",
             "erinnerungsphiole", "tarn_detektor", "multiversal_multitool", "zeitstopper", "mutagen_spritze", "aufgaben_box");

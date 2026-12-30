@@ -114,6 +114,21 @@ public final class GenomGelaende implements Gelaende {
         return regionen;
     }
 
+    /** Regionsart an einer Stelle (0 ist die Hauptart). */
+    public int artBei(int x, int z) {
+        return regionen.bei(spiegel(x), z).art();
+    }
+
+    /**
+     * Wie dicht die Pflanzen in der Regionsart an dieser Stelle stehen, als Faktor auf die Vegetation des Genoms: die
+     * Hauptart 1, die anderen zwischen 0,4 und 1,6 (M11b-07).
+     */
+    public float pflanzenFaktor(int x, int z) {
+        int art = artBei(x, z);
+        if (art == 0) return 1f;
+        return (float) (0.4 + 1.2 * einheit(hash(art, 0, 0x50464C5AL), 8));
+    }
+
     /** Grundform der Regionsart an einer Stelle. */
     public Terrain formBei(int x, int z) {
         return formen[regionen.bei(spiegel(x), z).art()];
