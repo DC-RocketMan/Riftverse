@@ -179,7 +179,11 @@ public class Vorschau {
             boolean haengt = m.name.matches("amethyst_cluster|hanging_roots|cave_vines(_plant)?|glow_lichen|pointed_dripstone|riftverse:fluxkristall_cluster")
                     && (w.fest(x, y + 1, z) || w.m(x, y + 1, z).name.startsWith("cave_vines")
                     || m.name.endsWith("cluster") && (w.fest(x + 1, y, z) || w.fest(x - 1, y, z) || w.fest(x, y, z + 1) || w.fest(x, y, z - 1)));
-            if (unten && m.art == Material.Art.KREUZ && !haengt && !m.name.matches("riftverse:(lichtranke|kraeuterbuendel)")) {
+            // Lumora: Lianen, Ranken, Knollen und Blüten hängen von oben; Orchideen und Ranken sitzen seitlich an Stämmen
+            boolean lumora = m.name.matches("riftverse:(lichtliane|perlenranke|traenenranke)(_spitze)?|riftverse:(luftknolle|seufzerbluete|funkenorchidee|wuergranke|teppichflechte)")
+                    && !w.m(x, y + 1, z).name.equals("air");
+            if (m.name.matches("riftverse:(funkenorchidee|wuergranke)")) lumora = true;
+            if (unten && m.art == Material.Art.KREUZ && !haengt && !lumora && !m.name.matches("riftverse:(lichtranke|kraeuterbuendel)")) {
                 schwebt++; sp.merge(m.name, 1, Integer::sum);
                 if (wo.isEmpty()) wo = (w.x0 + x) + "/" + (w.minY + y) + "/" + (w.z0 + z);
             }

@@ -51,7 +51,9 @@ public final class UniverseProfile {
         // Meilenstein 10 der neuen Universen: Bridge's Inn (Fluss, See, Hügel, flache Dorfplätze; siehe DorfPlan)
         DORFLAND("Dorfland"),
         // Meilenstein 11 der neuen Universen: Testgelände mit 3D-Dichte (schwebende Berge, Bögen, Überhänge)
-        DICHTETEST("Dichte-Testgelände");
+        DICHTETEST("Dichte-Testgelände"),
+        // Meilenstein 12
+        LUMORA("Schwebende Lichtberge");
         public final String label;
         Terrain(String label) { this.label = label; }
     }
@@ -118,7 +120,10 @@ public final class UniverseProfile {
                     new Palette("Blütenwiese", Blocks.GRASS_BLOCK, Blocks.DIRT, Blocks.STONE, Blocks.SAND))),
             // Dichte-Testwelt: die Farben kommen aus den Regionen (TestGelaende), die Palette liefert Gestein und Seegrund
             Map.entry(UniverseType.TEST_DICHTE, List.of(
-                    new Palette("Prüfgestein", Blocks.WHITE_CONCRETE, Blocks.WHITE_TERRACOTTA, Blocks.STONE, Blocks.SAND))));
+                    new Palette("Prüfgestein", Blocks.WHITE_CONCRETE, Blocks.WHITE_TERRACOTTA, Blocks.STONE, Blocks.SAND))),
+            // Lumora: die Böden kommen aus den Regionen (LumoraGelaende), die Palette liefert Gestein und Seegrund
+            Map.entry(UniverseType.LUMORA, List.of(
+                    new Palette("Lichtwald", Blocks.GRASS_BLOCK, Blocks.DIRT, Blocks.STONE, Blocks.CLAY))));
 
     // ------------------------------------------------------------------ Cache
 
@@ -223,6 +228,7 @@ public final class UniverseProfile {
             case LEERE, GEZUECHTET, TEST_EINZIGARTIG -> Terrain.KERNE;
             case MAGISCHES_DORF -> Terrain.DORFLAND;
             case TEST_DICHTE -> Terrain.DICHTETEST;
+            case LUMORA -> Terrain.LUMORA;
         };
         this.terrain = einzigartig != null ? einzigartig.terrain() : gewuerfelt;
         List<Palette> palettes = PALETTES.get(look);
@@ -239,7 +245,7 @@ public final class UniverseProfile {
             case SPIEGEL -> 0.004f + r.nextFloat() * 0.008f;
             case LEERE, GEZUECHTET, TEST_EINZIGARTIG -> 0.3f + r.nextFloat() * 0.15f;   // Anteil der Raster-Felder mit einem Kern
             case MAGISCHES_DORF -> 0.012f;   // Funkelbäume
-            case TEST_DICHTE -> 0f;
+            case TEST_DICHTE, LUMORA -> 0f;
         };
         float plantAlt = switch (look) {
             case SCHROTT -> 0.01f + r.nextFloat() * 0.03f;
@@ -253,6 +259,7 @@ public final class UniverseProfile {
             case LEERE, GEZUECHTET, TEST_EINZIGARTIG -> 0f;
             case MAGISCHES_DORF -> 0.42f;   // kunterbunt: fast überall Blumen
             case TEST_DICHTE -> 0.05f;      // Kerzen in den Regionsfarben
+            case LUMORA -> 0.5f;            // Lumora pflanzt selbst (LumoraBau), das ist nur der Grundwert
         };
 
         if (genom != null) {
@@ -274,13 +281,15 @@ public final class UniverseProfile {
         this.biomeRoll = r.nextInt(1 << 20);
         boolean hoehlenWurf = r.nextFloat() < 0.75f;
         this.caves = genom != null ? genom.w(Merkmal.HOEHLEN) > 0.01 && look != UniverseType.LEERE
-                : hoehlenWurf && look != UniverseType.LEERE && look != UniverseType.MAGISCHES_DORF && look != UniverseType.TEST_DICHTE;
+                : look == UniverseType.LUMORA
+                || hoehlenWurf && look != UniverseType.LEERE && look != UniverseType.MAGISCHES_DORF && look != UniverseType.TEST_DICHTE;
         this.hoehlen = genom != null ? genom.w(Merkmal.HOEHLEN) : 0.35;
 
         // Schwebeinseln haben keine Seen: unter ihnen ist nur das Nichts
         boolean dry = palette.surface() == Blocks.RED_SAND || look == UniverseType.NIEDRIGGRAVITATION || look == UniverseType.LEERE;
         int fluidAlt = dry ? Integer.MIN_VALUE : terrain == Terrain.DORFLAND ? dev.riftverse.dorf.DorfPlan.WASSER
                 : terrain == Terrain.DICHTETEST ? 58
+                : terrain == Terrain.LUMORA ? dev.riftverse.universe.lumora.LumoraGelaende.WASSER
                 : (terrain == Terrain.ARCHIPELAGO ? 63 : 50 + r.nextInt(18));
 
         switch (terrain) {
@@ -315,7 +324,13 @@ public final class UniverseProfile {
         this.oreNoise = new ImprovedNoise(r);
 
         // Meilenstein 11: Gelände mit 3D-Dichte und Regionskarte (eigene Seeds, damit der Würfelstrom oben gleich bleibt)
-        if (terrain == Terrain.DICHTETEST) {
+        if (terrain == Terrain.LUMORA) {
+            // Meilenstein 12: feste Karte; sechs Bodenregionen, der Kronenwald (Art 0) in der Mitte und um die Ankunft
+            int mx = Multiverse.cellCenter(id.cellX()), mz = Multiverse.cellCenter(id.cellZ());
+            this.regionen = new Regionskarte(0x4C554D52454749L, 420, 6, 45, 0.3).anker(mx + dev.riftverse.universe.lumora.LumoraGelaende.ANKUNFT_DX, mz + dev.riftverse.universe.lumora.LumoraGelaende.ANKUNFT_DZ);
+            this.gelaende = new dev.riftverse.universe.lumora.LumoraGelaende(id.cellX(), id.cellZ(), regionen);
+            this.fluidLevel = fluidAlt;
+        } else if (terrain == Terrain.DICHTETEST) {
             this.regionen = new Regionskarte(seed ^ 0x5245474B41525445L, 256, TestGelaende.ARTEN, 16);
             this.gelaende = new TestGelaende(seed, id.cellX(), id.cellZ(), regionen);
             this.fluidLevel = fluidAlt;
@@ -640,6 +655,8 @@ public final class UniverseProfile {
 
     public boolean isCave(int x, int y, int z) {
         if (!caves) return false;
+        // Lumora: Höhlen nur im Boden, nie in den schwebenden Bergen
+        if (look == UniverseType.LUMORA && y > 100) return false;
         double n = caveNoise.noise(x / 26.0, y / 14.0, z / 26.0);
         if (genom == null) return Math.abs(n) < 0.055;
         // Gänge werden mit den Höhlen breiter, ab „mittel“ kommen große Hallen dazu (M11b-05)

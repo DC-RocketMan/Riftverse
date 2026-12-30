@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "riftverse:block/palmholz"
+    },
+    "axis=z": {
+      "model": "riftverse:block/palmholz_horizontal",
+      "x": 90
+    },
+    "axis=x": {
+      "model": "riftverse:block/palmholz_horizontal",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

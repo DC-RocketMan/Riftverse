@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "angeregt=false,leuchtet=false": {
+      "model": "riftverse:block/kristallrose"
+    },
+    "angeregt=true,leuchtet=false": {
+      "model": "riftverse:block/kristallrose_an"
+    },
+    "angeregt=false,leuchtet=true": {
+      "model": "riftverse:block/kristallrose_an"
+    },
+    "angeregt=true,leuchtet=true": {
+      "model": "riftverse:block/kristallrose_an"
+    }
+  }
+}

@@ -39,6 +39,7 @@ public class Riftverse {
         container.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
 
         dev.riftverse.registry.ModDorf.init();   // Bridge's Inn: Blöcke und Items hängen an ModBlocks/ModItems
+        dev.riftverse.registry.ModLumora.init();   // Lumora (Meilenstein 12a)
         ModFluids.FLUID_TYPES.register(modBus);
         ModFluids.FLUIDS.register(modBus);
         ModBlocks.BLOCKS.register(modBus);

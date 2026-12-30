@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "angeregt=false,leuchtet=false": {
+      "model": "riftverse:block/schwebsamen"
+    },
+    "angeregt=true,leuchtet=false": {
+      "model": "riftverse:block/schwebsamen_an"
+    },
+    "angeregt=false,leuchtet=true": {
+      "model": "riftverse:block/schwebsamen_an"
+    },
+    "angeregt=true,leuchtet=true": {
+      "model": "riftverse:block/schwebsamen_an"
+    }
+  }
+}

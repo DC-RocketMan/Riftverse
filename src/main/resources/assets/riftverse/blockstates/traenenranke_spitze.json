@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "angeregt=false,berries=false,leuchtet=false": {
+      "model": "riftverse:block/traenenranke_spitze"
+    },
+    "angeregt=true,berries=false,leuchtet=false": {
+      "model": "riftverse:block/traenenranke_spitze_an"
+    },
+    "angeregt=false,berries=false,leuchtet=true": {
+      "model": "riftverse:block/traenenranke_spitze_an"
+    },
+    "angeregt=true,berries=false,leuchtet=true": {
+      "model": "riftverse:block/traenenranke_spitze_an"
+    },
+    "angeregt=false,berries=true,leuchtet=false": {
+      "model": "riftverse:block/traenenranke_spitze"
+    },
+    "angeregt=true,berries=true,leuchtet=false": {
+      "model": "riftverse:block/traenenranke_spitze_an"
+    },
+    "angeregt=false,berries=true,leuchtet=true": {
+      "model": "riftverse:block/traenenranke_spitze_an"
+    },
+    "angeregt=true,berries=true,leuchtet=true": {
+      "model": "riftverse:block/traenenranke_spitze_an"
+    }
+  }
+}

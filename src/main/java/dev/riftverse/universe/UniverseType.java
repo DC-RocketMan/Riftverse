@@ -74,7 +74,14 @@ public enum UniverseType implements StringRepresentable {
      * 640 Blöcke hoch wie Lumora, Gipfelwelt und Himmelsreich, damit die Leistung unter Höchstlast gemessen wird.
      * Erreichbar mit {@code /riftverse dichtetest}.
      */
-    TEST_DICHTE("test_dichte", 99, 1.0, 0, true, true, -64, 640);
+    TEST_DICHTE("test_dichte", 99, 1.0, 0, true, true, -64, 640),
+
+    // --- Einzigartige Storywelten, Fortsetzung -------------------------------------------------------
+    /**
+     * Lumora (Meilenstein 12): schwebende Lichtberge über einem leuchtenden Regenwald. Einzigartig, ab Kanone Mk I,
+     * Gewicht 4 (M12-11), 640 Blöcke hoch (M12-02).
+     */
+    LUMORA("lumora", 1, 1.0, 4, true, false, -64, 640);
 
     /** Mehr Höhe kostet zu viel Arbeitsspeicher (Entscheidung M11-08). */
     public static final int MAX_HOEHE = 1024;

@@ -183,11 +183,17 @@ final class RauchTestM11 {
         messung = DichteBefehl.messenImHintergrund(server, 48);
     }
 
+    /** Ist die Messung durch (oder gar nicht gestartet)? */
+    static boolean fertig() {
+        return messung == null || messung.isDone();
+    }
+
     static void ergebnis() {
         DichteBefehl.Messung m = messung != null && messung.isDone() && !messung.isCompletedExceptionally()
                 ? messung.getNow(null) : null;
         if (m == null) {
-            check(false, "Leistungsmessung ist fertig geworden");
+            check(false, "Leistungsmessung: " + (messung == null ? "nicht gestartet"
+                    : messung.isDone() ? "abgebrochen, siehe Log" : "nicht rechtzeitig fertig geworden"));
             return;
         }
         String text = String.format(Locale.ROOT, "Dichteprobe %.2f ms/Chunk, Vanilla-Oberwelt %.2f ms/Chunk", m.dichteMs(), m.vanillaMs());

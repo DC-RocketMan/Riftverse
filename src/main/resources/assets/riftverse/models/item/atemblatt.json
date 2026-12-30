@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "riftverse:block/atemblatt_oben_an"
+  }
+}

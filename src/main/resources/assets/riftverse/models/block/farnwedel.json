@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/leaves",
+  "textures": {
+    "all": "riftverse:block/farnwedel"
+  },
+  "render_type": "minecraft:cutout_mipped"
+}

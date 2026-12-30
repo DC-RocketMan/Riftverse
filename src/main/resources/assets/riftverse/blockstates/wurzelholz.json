@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "riftverse:block/wurzelholz"
+    },
+    "axis=z": {
+      "model": "riftverse:block/wurzelholz_horizontal",
+      "x": 90
+    },
+    "axis=x": {
+      "model": "riftverse:block/wurzelholz_horizontal",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

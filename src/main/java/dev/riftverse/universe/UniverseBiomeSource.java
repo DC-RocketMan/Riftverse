@@ -53,6 +53,11 @@ public class UniverseBiomeSource extends BiomeSource {
         UniverseProfile p = UniverseProfile.get(id);
         // Meilenstein 11b (M11b-07): jede Regionsart hat ihr eigenes Biom
         int art = 0;
+        // Meilenstein 12: Lumora hat ein Biom je Region, der Berggarten hängt an der Höhe
+        if (p.gelaende instanceof dev.riftverse.universe.lumora.LumoraGelaende l) {
+            Holder<Biome> h = nachName().get(l.biomRegion(x, QuartPos.toBlock(quartY), z).biom);
+            if (h != null) return h;
+        }
         if (p.gelaende instanceof GenomGelaende g) {
             art = g.artBei(x, z);
             // Meilenstein 11c: Sonderbiome (Inselarten, Toter Wald, Glasseen …) haben ein eigenes Biom
@@ -75,6 +80,19 @@ public class UniverseBiomeSource extends BiomeSource {
     @Nullable
     private volatile Map<String, Holder<Biome>> sonder;
     private volatile int grundAnzahl = -1;
+
+    @Nullable
+    private volatile Map<String, Holder<Biome>> alle;
+
+    /** Alle Biome der Liste nach Namen. */
+    private Map<String, Holder<Biome>> nachName() {
+        Map<String, Holder<Biome>> m = alle;
+        if (m != null) return m;
+        m = new HashMap<>();
+        for (Holder<Biome> h : biomes) m.put(h.unwrapKey().map(k -> k.location().getPath()).orElse(""), h);
+        alle = m;
+        return m;
+    }
 
     /** Sonderbiome der Liste nach Namen. */
     private Map<String, Holder<Biome>> sonderbiome() {

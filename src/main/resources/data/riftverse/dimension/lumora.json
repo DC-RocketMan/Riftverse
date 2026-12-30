@@ -1,0 +1,21 @@
+{
+  "type": "riftverse:lumora",
+  "generator": {
+    "type": "riftverse:multiverse",
+    "universe": "lumora",
+    "biome_source": {
+      "type": "riftverse:universe",
+      "universe": "lumora",
+      "biomes": [
+        "riftverse:lumora_kronenwald",
+        "riftverse:lumora_farnschluchten",
+        "riftverse:lumora_sporental",
+        "riftverse:lumora_bluetenlichtungen",
+        "riftverse:lumora_leuchtsumpf",
+        "riftverse:lumora_wurzelkathedrale",
+        "riftverse:lumora_gischtgaerten",
+        "riftverse:lumora_berggarten"
+      ]
+    }
+  }
+}

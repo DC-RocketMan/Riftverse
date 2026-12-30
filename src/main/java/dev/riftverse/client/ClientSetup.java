@@ -132,6 +132,8 @@ public final class ClientSetup {
     @SubscribeEvent
     public static void registerDimensionEffects(RegisterDimensionSpecialEffectsEvent event) {
         event.register(SpiegelZeit.EFFECTS, new DimensionSpecialEffects.OverworldEffects());
+        // Lumora: Himmel wie die Oberwelt, der Gasriese kommt aus LumoraHimmel
+        event.register(Riftverse.id("lumora"), new DimensionSpecialEffects.OverworldEffects());
     }
 
     /** Portalfluid-Konzentrat durchscheinend rendern. */

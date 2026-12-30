@@ -1,6 +1,14 @@
 {
   "values": [
     "riftverse:biomasse_block",
-    "riftverse:funkellaub"
+    "riftverse:funkellaub",
+    "riftverse:lumenlaub",
+    "riftverse:schirmlaub",
+    "riftverse:schirmlaub_unterseite",
+    "riftverse:traenenlaub",
+    "riftverse:palmwedel",
+    "riftverse:hoehenbirke_laub",
+    "riftverse:farnwedel",
+    "riftverse:pulsmoos"
   ]
 }

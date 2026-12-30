@@ -194,6 +194,7 @@ public class MultiverseChunkGenerator extends ChunkGenerator {
             case LEERE -> decorateVoid(chunk, p, pos);
             case MAGISCHES_DORF -> dev.riftverse.dorf.DorfBau.gestalten(chunk, p, tops, pos);
             case TEST_DICHTE -> decorateDichteTest(chunk, p, tops, pos);
+            case LUMORA -> dev.riftverse.universe.lumora.LumoraBau.gestalten(chunk, p, tops, pos);
             case GEZUECHTET, TEST_EINZIGARTIG -> { }
         }
     }

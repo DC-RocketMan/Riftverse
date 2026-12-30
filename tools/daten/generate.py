@@ -2988,4 +2988,6 @@ if __name__ == '__main__':
     bridges_inn.alles()
     import welten_11c   # Meilenstein 11c: Sonderbiome
     welten_11c.alles()
+    import lumora   # Meilenstein 12: Lumora
+    lumora.alles()
     print('fertig')
