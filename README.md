@@ -6,6 +6,65 @@ Ein Minecraft-Modpack im Stil von Feed The Beast, inspiriert von Rick and Mortys
 Dieses Repo enthält den Riftverse-Mod für **NeoForge 1.21.1**. Die Anleitung für alles Weitere steht im
 Design-Dokument („Riftverse – Design-Dokument“), gebaut wird Meilenstein für Meilenstein.
 
+## Meilenstein 12a – Lumora, die Welt
+
+Lumora ist die erste eigene Storywelt mit 3D-Gelände: schwebende Berge über einem leuchtenden Regenwald. Sie ist
+**einzigartig** (eine Welt, feste Karte), schon mit der Kanone Mk I erreichbar (Gewicht 4) und 640 Blöcke hoch. 12a
+baut die Welt; Kreaturen, Lumenharz und Story-Orte kommen in 12b.
+
+| Teil | Neu |
+|---|---|
+| **Berge** | 35 schwebende Berge, davon drei Riesen, auf einer festen Karte. Die Form reicht vom umgedrehten Kegel bis zum Block mit senkrechten Wänden, der oben nicht breiter wird als in der Mitte. Zerklüftete Ränder, senkrechte Grate, unten hängende Felszapfen, Gesteinsbänder, Gesimse in den Wänden, daneben kleine schwebende Brocken. Spitzen bei Y 214 bis 300, Gipfel bei Y 330 bis 460 |
+| **Unterseiten** | Wurzeln, Haarwurzeln, Luftknollen und Lichtlianen (meist 6 bis 30, selten bis 80 Blöcke lang, kletterbar, nachts leuchtend) |
+| **Wasserfälle** | 28 Fälle: Quellteich auf dem Berg, Rinne zum Rand, eine Säule aus **Fallwasser** bis Y 100, dort eine Wolke aus **Gischt** (Nebel, Tropfen, Rauschen, manchmal ein Regenbogen). Fallwasser fließt nicht und flutet nichts; man fällt darin sanft und schwimmt mit Springen hoch. Rundherum sprühen Tropfen |
+| **Boden** | sechs Regionen auf einer Voronoi-Karte: Kronenwald (in der Mitte, etwa 28 %), Farnschluchten (Hochfläche mit engen, tiefen Tälern und Überhängen), Sporental (Mulde mit Kuppen), Blütenlichtungen (offen und sanft), Leuchtsumpf (flach mit Tümpeln), Wurzelkathedrale (bewegte Hügel mit Felsrücken); dazu Flüsse, Seen, Höhlen. Gischtgärten liegen in Ringen unter den großen Fällen, der Berggarten auf allen Bergen |
+| **Ankunft** | auf einem Aussichtsfelsen (Y 134) über dem Kronenwald, mit Blick auf einen Riesenberg und seine Wasserfälle. Nach Westen fällt der Felsen senkrecht ab; dort hängt eine Lichtliane bis zum Boden |
+| **Pflanzen** | alle 36 Pflanzen aus dem Plan: 10 Bodenpflanzen, 6 hohe, 5 hängende, 6 flache und Wasserpflanzen, dazu Bäume (Lumenbaum mit Harzadern, Schirmriese mit violetter Kronenunterseite, Wurzelturm mit hohlem Stamm und Brettwurzeln, Tränenweide, Spiralpalme, Höhenbirke, Riesenfarn) und Riesenpilze (Riesenschirmling, Sporenturm). Tagsüber normal, nachts leuchtend, beim Durchlaufen aufstrahlend. Grundmix 35 %, Regionsmix 65 %, jede Sorte in eigenen Klumpen, Lichtungen und Dickicht |
+| **Besonderheiten** | Dornenlicht sticht, Fächerfarn rollt sich ein, Federbusch bläst Sporen aus, Tauglocke füllt Flaschen, Pulsmoos glüht unter den Füßen nach, Seufzerblüte seufzt, Würgranke wächst am Stamm weiter, Perlenranke trägt Perlenbeeren, Spiegelseerose ist ein begehbares Blatt aus 3 × 3 Blöcken, Wirbelblüte und Atemblatt bewegen sich |
+| **Wunderorte** | Mutterbaum (120 Blöcke), Schlucht der tausend Tropfen, Hexenring, Lichtung der Schwebsamen, Spiegelteich, Kathedralenwurzel, Fall der sieben Bögen, Gipfelhain; an jedem tanzen Glühwürmchen |
+| **Himmel und Luft** | ein blasser Gasriese mit Ring (bis Meilenstein 14), dunkeltürkiser Nebel, Sporen je Region, nachts Glühwürmchen; keine Minecraft-Monster |
+
+Technik: `universe/lumora/LumoraGelaende` (Karte, Berge, Trabanten, Fälle, Wunderorte, Boden, Biome je Region und
+Höhe), `LumoraBau` (Wasserfälle, Unterseiten, Felsliane) und `LumoraPflanzen` (Bäume im festen Raster je Region,
+Bodenpflanzen, Wunderorte); jeder Chunk setzt nur seinen Teil. Die Blöcke stehen in `registry/ModLumora`, ihre Klassen
+in `lumora/` (`LumoraArt` beschreibt jede Pflanze, `LumoraVerhalten` ihre Besonderheiten). Daten erzeugt
+`tools/daten/lumora.py`, Texturen `tools/texturen/lumora.py` (Platzhalter-Pixelkunst, darf ersetzt werden). Der
+Gasriese und die Glühwürmchen kommen aus `client/LumoraHimmel`. Die Weltvorschau kennt alle neuen Blöcke (auch die
+hohen Pflanzen und die Seerosenteile). Rauchtest 12a: Typ, feste Karte, Biome, Ankunft mit Liane, Fallwasser und
+Gischt in echten Chunks, Wald, Pilze, Leuchten und Klettern.
+
+### Entscheidungen in Meilenstein 12
+
+| Nr. | Vorschlag | Entscheidung |
+|---|---|---|
+| M12-01 | Teilen in 12a Welt und 12b Leben, je eigener PR | ja |
+| M12-02 | 640 hoch, Boden Y 64–90, Bergspitzen Y 220–300, Gipfel Y 330–450 | ja |
+| M12-03 | 25–35 umgedrehte Kegel plus drei Riesen, feste Karte | ja, aber nicht zu kegelig: auch steile Wände, bei denen es oben nicht breiter wird als in der Mitte |
+| M12-04 | Wurzeln und kletterbare Lichtlianen bis 80 Blöcke | ja, die Lianen leuchten nachts |
+| M12-05 | Fallwasser-Block bis Y 100, dort Gischt | ja, mit Partikeln rundherum |
+| M12-06 | Regenwald, Flüsse, Seen, Farnschluchten, flacher Sumpf | ja |
+| M12-07 | Ankunft auf einem Aussichtsfelsen mit Blick auf einen Riesenberg | ja |
+| M12-08 | einfacher Gasriese jetzt, M14 ersetzt ihn | ja |
+| M12-09 | türkiser Nebel, Sporen, Glühwürmchen, Vanilla-Geräusche | ja |
+| M12-10 | keine Vanilla-Monster | ja; Gefahren sind die Raubtiere, manche friedlichen Tiere werden gefährlich, wenn man sie schlägt oder berührt (12b) |
+| M12-11 | Gewicht 4, ab Mk I | ja |
+| M12-12 | Berggarten auf den Bergen, Gischtgärten unter den Fällen, sechs Bodenregionen, Kronenwald in der Mitte | ja |
+| M12-13 | 35 % Grundmix, 65 % Regionsmix, Saum, Klumpen | ja, die Pflanzen interessanter machen |
+| M12-14 | ein Wunderort je Region | ja |
+| P01–P36 | die 36 Pflanzen wie vorgeschlagen | alle ja |
+| M12-15 | Grasfresser Lumbok | ja (12b) |
+| M12-16 | Gleitrochen | ja (12b) |
+| M12-17 | Nachtpirscher | ja (12b) |
+| — | alle Tiere | in Schleifen überarbeiten, bis sie im Spiel gut aussehen (12b) |
+| M12-18 | Modelle in Java statt GeckoLib | Tiere sollen super aussehen; Abhängigkeiten nur, wenn sie die Datei nicht zu schwer machen und mit FTB kompatibel sind (12b) |
+| M12-19 | Lumenharz aus nachwachsenden Harzadern | ja (12b; die Harzadern stehen schon in den Lumenbäumen) |
+| M12-20 | Lumenlinse, Lumenlampe, Nachtsicht-Linse, Lumenfackel | ja, als Work in Progress markiert (12b) |
+| M12-21 | Wunderorte als Story-Orte | ja als Platzhalter, Story kommt später (feste Ids in `LumoraGelaende.Wunderort`) |
+| M12-22 | Lumora-Karte im Handbuch | nein, man erkundet wie mit einer normalen Karte |
+| M12-23 | Sporennächte | ja (12b, mit dem Nachtpirscher) |
+| M12-24 | Herbarium mit Belohnung | ja (12b) |
+| M12-25 | Weltvorschau-Runden, Rauchtests, Handbuch, README | ja, so oft nötig, auch in mehreren Gängen |
+
 ## Meilenstein 11c – Mehr Details in vier Welten
 
 Nach den Bildern von 11b waren Kristallwelt, Niedriggravitation, Spiegelwelt und Toxische Welt zu eintönig. 11c gibt
