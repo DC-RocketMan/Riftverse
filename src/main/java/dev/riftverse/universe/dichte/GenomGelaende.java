@@ -937,7 +937,7 @@ public final class GenomGelaende implements Gelaende {
                 long hs = hash(gx + dx, gz + dz, 0x47454F44L);
                 if (einheit(hs, 0) > 0.75) continue;
                 double cx = (gx + dx + 0.15 + 0.7 * einheit(hs, 16)) * zelle, cz = (gz + dz + 0.15 + 0.7 * einheit(hs, 32)) * zelle;
-                double r = 9 + 8 * einheit(hs, 48);
+                double r = 11 + 9 * einheit(hs, 48);
                 if (Math.abs(x - cx) > r + 2 || Math.abs(z - cz) > r + 2) continue;
                 Geode g = geodeIn(gx + dx, gz + dz, hs, cx, cz, r);
                 if (g == KEINE_GEODE) continue;
@@ -960,7 +960,7 @@ public final class GenomGelaende implements Gelaende {
         if (!Double.isNaN(boden)) {
             double w = einheit(UniverseId.mix(hs), 0) * Math.PI * 2;
             double ny = 0.35, nh = Math.sqrt(1 - ny * ny);
-            g = new Geode(cx, boden - r * 0.35, cz, r, Math.cos(w) * nh, ny, Math.sin(w) * nh, farbeBei((int) cx, (int) cz));
+            g = new Geode(cx, boden - r * 0.25, cz, r, Math.cos(w) * nh, ny, Math.sin(w) * nh, farbeBei((int) cx, (int) cz));
         }
         geoden.put(key, g);
         return g;
