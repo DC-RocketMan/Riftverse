@@ -47,6 +47,15 @@ public final class GenomGelaende implements Gelaende {
     private final Terrain[] formen;
     private final Palette[] paletten;
     private final Block[] baender;
+    /** Sonderbiom jeder Regionsart (Meilenstein 11c); Art 0 ist immer {@link Unterart#GRUND}. */
+    private final Unterart[] unterarten;
+    /** Kristallfarbe jeder Regionsart (nur Kristallwelt, sonst null). */
+    @Nullable
+    private final Kristallfarbe[] farben;
+    /** Wasserspiegel, den das Profil gewählt hat (für Ufer), oder Integer.MIN_VALUE. */
+    private volatile int wasser = Integer.MIN_VALUE;
+    /** Brücken zwischen Schwebeinseln je Rasterzelle (Meilenstein 11c, M11c-11). */
+    private final java.util.concurrent.ConcurrentHashMap<Long, Bruecke> bruecken = new java.util.concurrent.ConcurrentHashMap<>();
 
     // Aus dem Genom abgeleitete Größen
     private final double massstab, amplitude, grund, steil, ueber, grate, schweb, schlucht, wunder, schichten;
@@ -54,6 +63,8 @@ public final class GenomGelaende implements Gelaende {
 
     private final SimplexNoise n1, n2, nDetail, nGrat, nTafel, nSchlucht, nInsel, nInselHoehe, nZacken, nHalde, nBand;
     private final ImprovedNoise r3Ueber, r3Wand, r3Fenster, r3Rauh;
+    // Meilenstein 11c: eigener Zufallsstrom, damit das Gelände von 11b gleich bleibt
+    private final SimplexNoise nFeld, nDekoFeld, nRelief, nUfer;
 
     /**
      * @param formen   Grundform jeder Regionsart (Art 0 ist die gewürfelte Grundform des Universums)
@@ -68,8 +79,26 @@ public final class GenomGelaende implements Gelaende {
         this.mitteZ = Multiverse.cellCenter(cellZ);
         this.regionen = regionen;
         this.formen = formen;
-        this.paletten = paletten;
         this.baender = baender(look);
+
+        // Sonderbiome (M11c): die Arten ab 1 bekommen die Sonderbiome des Typs in gewürfelter Reihenfolge
+        RandomSource ru = RandomSource.create(UniverseId.mix(seed ^ 0x554E544552L));
+        List<Unterart> sonder = new java.util.ArrayList<>(Unterart.fuer(look));
+        for (int i = sonder.size() - 1; i > 0; i--) java.util.Collections.swap(sonder, i, ru.nextInt(i + 1));
+        this.unterarten = new Unterart[formen.length];
+        this.paletten = paletten.clone();
+        for (int i = 0; i < formen.length; i++) {
+            unterarten[i] = i > 0 && i - 1 < sonder.size() ? sonder.get(i - 1) : Unterart.GRUND;
+            if (unterarten[i].palette != null) this.paletten[i] = unterarten[i].palette;
+        }
+        if (look == UniverseType.KRISTALL) {
+            Kristallfarbe[] alle = Kristallfarbe.values();
+            int start = ru.nextInt(alle.length);
+            this.farben = new Kristallfarbe[formen.length];
+            for (int i = 0; i < formen.length; i++) farben[i] = alle[(start + i) % alle.length];
+        } else {
+            this.farben = null;
+        }
 
         double b = genom.w(Merkmal.BERGHOEHE), w = genom.w(Merkmal.WEITE);
         this.amplitude = 6 + 70 * b + 120 * b * b;
@@ -104,6 +133,46 @@ public final class GenomGelaende implements Gelaende {
         this.r3Wand = new ImprovedNoise(r);
         this.r3Fenster = new ImprovedNoise(r);
         this.r3Rauh = new ImprovedNoise(r);
+        RandomSource r2 = RandomSource.create(UniverseId.mix(seed ^ 0x3131434445L));
+        this.nFeld = new SimplexNoise(r2);
+        this.nDekoFeld = new SimplexNoise(r2);
+        this.nRelief = new SimplexNoise(r2);
+        this.nUfer = new SimplexNoise(r2);
+    }
+
+    /** Vom Profil: der gewählte Wasserspiegel, für Ufer und Glasseen. */
+    public void wasserSetzen(int spiegel) {
+        this.wasser = spiegel;
+    }
+
+    /** Sonderbiom an einer Stelle. */
+    public Unterart unterartBei(int x, int z) {
+        return unterarten[artBei(x, z)];
+    }
+
+    /** Sonderbiom einer Regionsart (für das Biom). */
+    public Unterart unterart(int art) {
+        return unterarten[art];
+    }
+
+    /** Kristallfarbe an einer Stelle (Kristallwelt), sonst Violett. */
+    public Kristallfarbe farbeBei(int x, int z) {
+        return farben == null ? Kristallfarbe.VIOLETT : farben[artBei(x, z)];
+    }
+
+    /**
+     * Felder statt gleichmäßiger Streuung (M11c-01): Faktor auf die Pflanzendichte, 0 auf Lichtungen, bis 2 in dichten
+     * Feldern, im Mittel etwa 1.
+     */
+    public float feld(int x, int z) {
+        double v = glatt((fbm(nFeld, x / 85.0, z / 85.0, 2) + 0.3) * 1.7);
+        return (float) Math.min(2.0, 2.3 * Math.pow(v, 1.5));
+    }
+
+    /** Wie {@link #feld}, für die Typ-Deko (eigenes Rauschen, größere Flecken). */
+    public float dekoFeld(int x, int z) {
+        double v = glatt((fbm(nDekoFeld, x / 130.0, z / 130.0, 2) + 0.3) * 1.6);
+        return (float) Math.min(2.2, 2.4 * Math.pow(v, 1.6));
     }
 
     public Genom genom() {
@@ -186,10 +255,10 @@ public final class GenomGelaende implements Gelaende {
     public double bodenHoehe(int x, int z) {
         x = spiegel(x);
         Regionskarte.Region reg = regionen.bei(x, z);
-        double h = hoehe(formen[reg.art()], x, z);
+        double h = hoeheArt(reg.art(), x, z);
         double w = uebergang(reg);
         if (w > 0.001) {
-            double h2 = hoehe(formen[reg.nachbar()], x, z);
+            double h2 = hoeheArt(reg.nachbar(), x, z);
             if (Double.isNaN(h) || Double.isNaN(h2)) return Double.isNaN(h) ? h2 : h;
             h += (h2 - h) * w;
         }
@@ -244,6 +313,34 @@ public final class GenomGelaende implements Gelaende {
             if (wunderRaster > 0) h += wunderKrater(x, z);
         }
         return h;
+    }
+
+    /**
+     * Höhe einer Regionsart. Im Prismenfeld der Spiegelwelt (M11c-15, bewusst leicht) wird das Gelände zur Hälfte zu
+     * ebenen Facetten geschliffen: jede Zelle eines verzerrten Rasters bekommt die Tangentialebene an ihrem Mittelpunkt.
+     */
+    private double hoeheArt(int art, int x, int z) {
+        double h = hoehe(formen[art], x, z);
+        if (unterarten[art] != Unterart.PRISMENFELD || Double.isNaN(h)) return h;
+        final double zelle = 14;
+        int gx = (int) Math.floor(x / zelle), gz = (int) Math.floor(z / zelle);
+        double best = Double.MAX_VALUE, cx = 0, cz = 0;
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                long hs = hash(gx + dx, gz + dz, 0x5052494DL);
+                double px = (gx + dx + einheit(hs, 0)) * zelle, pz = (gz + dz + einheit(hs, 16)) * zelle;
+                double d = (x - px) * (x - px) + (z - pz) * (z - pz);
+                if (d < best) {
+                    best = d;
+                    cx = px;
+                    cz = pz;
+                }
+            }
+        }
+        int ix = (int) Math.round(cx), iz = (int) Math.round(cz);
+        double h0 = hoehe(formen[art], ix, iz);
+        double ebene = h0 + (hoehe(formen[art], ix + 3, iz) - h0) / 3 * (x - ix) + (hoehe(formen[art], ix, iz + 3) - h0) / 3 * (z - iz);
+        return h + (ebene - h) * 0.5;
     }
 
     /** Krater des Kraterfelds; Schluchten & Krater bestimmt, wie viele es gibt. */
@@ -425,15 +522,21 @@ public final class GenomGelaende implements Gelaende {
     public Spalte spalte(int xEcht, int z) {
         int x = spiegel(xEcht);
         Regionskarte.Region reg = regionen.bei(x, z);
-        Terrain formA = formen[reg.art()];
+        int artA = reg.art(), artB = reg.nachbar();
+        Terrain formA = formen[artA];
         double w = uebergang(reg);
-        Terrain formB = w > 0.001 ? formen[reg.nachbar()] : null;
+        Terrain formB = w > 0.001 ? formen[artB] : null;
 
-        Spalte a = formDichte(formA, x, z);
-        Spalte b = formB != null && formB != formA ? formDichte(formB, x, z) : null;
+        Spalte a = formDichte(artA, x, z);
+        Spalte b = formB != null && (formB != formA || unterarten[artB] != unterarten[artA]) ? formDichte(artB, x, z) : null;
         final double wb = w;
-        Spalte inseln = schwebendes(x, z, formA == Terrain.SCHWEBEINSELN || formB == Terrain.SCHWEBEINSELN);
+        boolean inselwelt = formA == Terrain.SCHWEBEINSELN || formB == Terrain.SCHWEBEINSELN;
+        Spalte inseln = inselwelt ? inselwelt(x, z) : schwebendes(x, z, false);
         Spalte wunderTeil = wunderSpalte(x, z);
+        Spalte extra = inselwelt ? inselExtras(x, z) : null;
+        Geode[] geoden = look == UniverseType.KRISTALL ? geodenNahe(x, z) : null;
+        // Spiegelnaht (M11c-14): eine Kluft genau auf der Spiegelachse, nicht an der Ankunft
+        double naht = look == UniverseType.SPIEGEL && Math.abs(z - mitteZ) > NAHT_FREI ? Math.abs(xEcht - mitteX) : Double.MAX_VALUE;
 
         return y -> {
             if (y > DECKE + 8) return -1;
@@ -441,19 +544,31 @@ public final class GenomGelaende implements Gelaende {
             if (b != null) d += (b.dichte(y) - d) * wb;
             if (inseln != null) d = Math.max(d, inseln.dichte(y));
             if (wunderTeil != null) d = Math.max(d, wunderTeil.dichte(y));
+            if (extra != null) d = Math.max(d, extra.dichte(y));
+            if (geoden != null) for (Geode g : geoden) d = g.dichte(x, y, z, d);
+            if (naht < 10 && y > grund - 28) {
+                double breite = 1.5 + 6 * glatt((y - (grund - 28)) / 40.0);
+                if (naht < breite) d = Math.min(d, -(breite - naht) / 1.5 - 0.2);
+            }
             if (y > DECKE) d = Math.min(d, (DECKE - y) / 2.0);
             return d;
         };
     }
 
+    /** Halbe Länge des Stücks der Spiegelachse an der Ankunft, das keine Kluft bekommt. */
+    public static final int NAHT_FREI = 70;
+
     /** Dichte einer Grundform in der Spalte: Höhe, Steilheit, Überhänge, Nadeln, Schluchten, Fenster. */
-    private Spalte formDichte(Terrain form, int x, int z) {
+    private Spalte formDichte(int art, int x, int z) {
+        Terrain form = formen[art];
         if (form == Terrain.SCHWEBEINSELN) return y -> -1;   // nur Inseln, darunter das Nichts
-        double h = hoehe(form, x, z);
+        double h = hoeheArt(art, x, z);
         double gefaelle = form == Terrain.PLATTGEDRUECKT ? 1.0 : 10 - 7 * steil;
-        double ueberhang = form == Terrain.PLATTGEDRUECKT ? 0 : ueber * 1.25;
-        boolean fenster = ueber > 0.4 && form != Terrain.PLATTGEDRUECKT;
-        double fensterBreite = 0.02 + 0.07 * (ueber - 0.4) / 0.6;
+        // Schleimgrotten (M11c-22): überall Überhänge und Felsfenster, unter denen der Schleim hängt
+        double uebLokal = unterarten[art] == Unterart.SCHLEIMGROTTEN ? Math.max(ueber, 0.8) : ueber;
+        double ueberhang = form == Terrain.PLATTGEDRUECKT ? 0 : uebLokal * 1.25;
+        boolean fenster = uebLokal > 0.4 && form != Terrain.PLATTGEDRUECKT;
+        double fensterBreite = 0.02 + 0.07 * (uebLokal - 0.4) / 0.6;
 
         // Schluchtennetz: in Schluchtenland immer, sonst je nach Schluchten & Krater
         double sk = form == Terrain.CANYON ? Math.max(0.55, schlucht) : form == Terrain.CRATERED || form == Terrain.PLATTGEDRUECKT ? 0 : schlucht * 0.8;
@@ -574,13 +689,292 @@ public final class GenomGelaende implements Gelaende {
         };
     }
 
+
+    // ------------------------------------------------------------------ Schwebeinseln (Meilenstein 11c)
+
+    /** Die Inseletagen einer Spalte: Ober- und Unterkante, Mittelhöhe und wie tief innen die Spalte liegt. */
+    private record Etagen(int n, double[] oben, double[] unten, double[] mitte, double[] k) {
+    }
+
+    /** Untere Etage: Kontinente, mittlere Etage: Inseln, obere Etage: kleine Inseln (M11c-07). */
+    private static final double[] ETAGE_SKALA = {0.5, 1.0, 2.1}, ETAGE_Y = {95, 160, 222}, ETAGE_DICKE = {1.0, 0.65, 0.4},
+            ETAGE_SCHWELLE = {0.70, 0.62, 0.68};
+
+    private Etagen etagen(int x, int z) {
+        double hx = x - mitteX, hz = z - mitteZ;
+        double heim = Math.max(0, 1 - Math.sqrt(hx * hx + hz * hz) / HEIMATINSEL_R);
+        double menge = Math.max(0.55, schweb), b = genom.w(Merkmal.BERGHOEHE);
+        Unterart ua = unterarten[regionen.bei(x, z).art()];
+        double fi = 1 / (massstab * 1.1 + 60);
+        double[] oben = new double[3], unten = new double[3], mitte = new double[3], kk = new double[3];
+        int n = 0;
+        for (int e = 0; e < 3; e++) {
+            if (e == 2 && menge < 0.6) continue;   // die oberste Etage erst ab etwas mehr Schwebendem
+            double s = ETAGE_SKALA[e];
+            double m = fbm(nInsel, x * fi * s + e * 41.7, z * fi * s - e * 13.3, 3);
+            if (e == 0) m = Math.max(m, heim * 1.4 - 0.3);
+            double schwelle = ETAGE_SCHWELLE[e] - 0.55 * menge;
+            if (m <= schwelle) continue;
+            double k = Math.min(1, (m - schwelle) / 0.5);
+            double rand = glatt(k * 6), dicke = ETAGE_DICKE[e];
+            double mi = ETAGE_Y[e] + 18 * fbm(nInselHoehe, x / 400.0 + e * 7.1, z / 400.0, 2) * (e == 0 ? 1 - heim : 1);
+            double zk = grat(nZacken, x / 11.0, z / 11.0, 2);
+            // Hügel, Gipfel und Mulden auf großen Inseln (M11c-09), nicht am Rand
+            double relief = glatt(k * 1.6 - 0.4) * (4 + 30 * b) * dicke * fbm(nRelief, x / 55.0 + e * 3.3, z / 55.0, 3);
+            double o = mi + rand * (4 + k * (10 + 10 * b) * dicke + 3 * fbm(nDetail, x / 24.0, z / 24.0, 2)) + Math.max(-6, relief) * (1 - heim);
+            if (ua == Unterart.SEEINSEL) o -= 9 * glatt((k - 0.45) / 0.3);   // Teich in der Inselmitte
+            double u = mi - rand * (3 + Math.pow(k, 1.4) * (20 + 30 * b) * dicke * (0.55 + 0.6 * zk));
+            if (ua == Unterart.FELSINSEL || ua == Unterart.KRISTALLINSEL) u -= zapfen(x, z, e) * rand;
+            oben[n] = o;
+            unten[n] = u;
+            mitte[n] = mi;
+            kk[n] = k;
+            n++;
+        }
+        return new Etagen(n, oben, unten, mitte, kk);
+    }
+
+    /** Felszapfen unter Fels- und Kristallinseln (M11c-10): Länge an dieser Stelle. */
+    private double zapfen(int x, int z, int etage) {
+        final double zelle = 11;
+        int gx = (int) Math.floor(x / zelle), gz = (int) Math.floor(z / zelle);
+        double tief = 0;
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                long hs = hash(gx + dx, gz + dz, 0x5A41504FL + etage);
+                if (einheit(hs, 0) > 0.55) continue;
+                double px = (gx + dx + einheit(hs, 16)) * zelle, pz = (gz + dz + einheit(hs, 32)) * zelle;
+                double r = 3.5 + 3 * einheit(hs, 48);
+                double d = Math.sqrt((x - px) * (x - px) + (z - pz) * (z - pz));
+                if (d >= r) continue;
+                double laenge = 8 + 26 * einheit(UniverseId.mix(hs), 0);
+                tief = Math.max(tief, laenge * Math.pow(1 - d / r, 1.3));
+            }
+        }
+        return tief;
+    }
+
+    /** Die Inselwelt der Niedriggravitation: drei Etagen, Zapfen, Teiche. */
+    private Spalte inselwelt(int x, int z) {
+        Etagen et = etagen(x, z);
+        if (et.n() == 0) return null;
+        return y -> {
+            double d = -1;
+            for (int i = 0; i < et.n(); i++) {
+                if (y < et.unten()[i] - 9 || y > et.oben()[i] + 9) continue;
+                double v = Math.min(et.oben()[i] - y, y - et.unten()[i]) / 5.0 + 0.3 * Math.max(-0.15, r3Rauh.noise(x / 14.0, y / 12.0, z / 14.0));
+                d = Math.max(d, v);
+            }
+            return d;
+        };
+    }
+
+    /**
+     * Höhe des Teichs auf einer Seeinsel, wenn die oberste feste Stelle {@code top} in der Inselmitte liegt, sonst
+     * Integer.MIN_VALUE.
+     */
+    public int teichSpiegel(int x, int z, int top) {
+        if (unterartBei(x, z) != Unterart.SEEINSEL) return Integer.MIN_VALUE;
+        Etagen et = etagen(x, z);
+        for (int i = 0; i < et.n(); i++) {
+            if (Math.abs(et.oben()[i] - top) > 4 || et.k()[i] < 0.5) continue;
+            int spiegel = (int) Math.floor(et.mitte()[i] + 6);
+            return top < spiegel ? spiegel : Integer.MIN_VALUE;
+        }
+        return Integer.MIN_VALUE;
+    }
+
+    /** Brücke aus Fels zwischen zwei Inseln: Endpunkte, Höhen, Bogenhöhe, Dicke. */
+    private record Bruecke(double ax, double az, double ay, double bx, double bz, double by, double bogen, double r) {
+        static final Bruecke KEINE = new Bruecke(0, 0, 0, 0, 0, 0, 0, 0);
+    }
+
+    private static final double BRUECKEN_ZELLE = 240;
+
+    private Bruecke brueckeIn(int gx, int gz) {
+        long key = ((long) gx << 32) ^ (gz & 0xFFFFFFFFL);
+        Bruecke b = bruecken.get(key);
+        if (b != null) return b;
+        if (bruecken.size() > 4096) bruecken.clear();
+        b = Bruecke.KEINE;
+        long hs = hash(gx, gz, 0x42525543L);
+        // „manchmal“ (M11c-11): mit den Überhängen & Bögen etwas öfter
+        if (einheit(hs, 0) < 0.22 + 0.2 * ueber) {
+            double ax = (gx + 0.2 + 0.6 * einheit(hs, 16)) * BRUECKEN_ZELLE, az = (gz + 0.2 + 0.6 * einheit(hs, 32)) * BRUECKEN_ZELLE;
+            double winkel = einheit(hs, 48) * Math.PI * 2, laenge = 50 + 70 * einheit(UniverseId.mix(hs), 0);
+            double bx = ax + Math.cos(winkel) * laenge, bz = az + Math.sin(winkel) * laenge;
+            double ya = inselOben((int) ax, (int) az), yb = inselOben((int) bx, (int) bz);
+            if (!Double.isNaN(ya) && !Double.isNaN(yb) && Math.abs(ya - yb) < 45) {
+                b = new Bruecke(ax, az, ya - 4, bx, bz, yb - 4, 6 + 14 * einheit(UniverseId.mix(hs), 16), 3.2 + 1.2 * einheit(UniverseId.mix(hs), 32));
+            }
+        }
+        bruecken.put(key, b);
+        return b;
+    }
+
+    /** Für Tests: Anzahl der Brücken in den Rasterzellen um eine Stelle. */
+    public int brueckenNahe(int x, int z, int zellen) {
+        int gx = (int) Math.floor(x / BRUECKEN_ZELLE), gz = (int) Math.floor(z / BRUECKEN_ZELLE), n = 0;
+        for (int dx = -zellen; dx <= zellen; dx++) for (int dz = -zellen; dz <= zellen; dz++) if (brueckeIn(gx + dx, gz + dz) != Bruecke.KEINE) n++;
+        return n;
+    }
+
+    /** Für Tests: Zahl der Inseletagen über dieser Stelle. */
+    public int etagenZahl(int x, int z) {
+        return etagen(x, z).n();
+    }
+
+    /** Oberkante der höchsten Inseletage, die tief genug innen liegt, oder NaN. */
+    private double inselOben(int x, int z) {
+        Etagen et = etagen(x, z);
+        double best = Double.NaN;
+        for (int i = 0; i < et.n(); i++) if (et.k()[i] > 0.35 && (Double.isNaN(best) || et.oben()[i] > best)) best = et.oben()[i];
+        return best;
+    }
+
+    /** Brücken und Brockenschwärme in der Spalte (M11c-07, M11c-11). */
+    @Nullable
+    private Spalte inselExtras(int x, int z) {
+        java.util.List<double[]> boegen = new java.util.ArrayList<>(2);
+        int gx = (int) Math.floor(x / BRUECKEN_ZELLE), gz = (int) Math.floor(z / BRUECKEN_ZELLE);
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                Bruecke b = brueckeIn(gx + dx, gz + dz);
+                if (b == Bruecke.KEINE) continue;
+                double vx = b.bx() - b.ax(), vz = b.bz() - b.az(), l2 = vx * vx + vz * vz;
+                double t = Mth.clamp(((x - b.ax()) * vx + (z - b.az()) * vz) / l2, 0, 1);
+                double qx = x - (b.ax() + vx * t), qz = z - (b.az() + vz * t), q = Math.sqrt(qx * qx + qz * qz);
+                double r = b.r() * (1 + 0.5 * (1 - 4 * t * (1 - t)));
+                if (q > r + 2) continue;
+                double mitteY = b.ay() + (b.by() - b.ay()) * t + b.bogen() * 4 * t * (1 - t);
+                boegen.add(new double[]{q, mitteY, r});
+            }
+        }
+        // Brockenschwärme zwischen den Inseln
+        final double zelle = 30;
+        double menge = Math.max(0.55, schweb);
+        int cx = (int) Math.floor(x / zelle), cz = (int) Math.floor(z / zelle);
+        java.util.List<double[]> brocken = new java.util.ArrayList<>(2);
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                long hs = hash(cx + dx, cz + dz, 0x42524F43L);
+                // in Schwärmen: ein grobes Rauschen sagt, wo welche fliegen
+                double schwarm = fbm(nRelief, (cx + dx) * zelle / 300.0 + 51.3, (cz + dz) * zelle / 300.0, 2);
+                if (einheit(hs, 0) > (menge - 0.35) * 1.2 * glatt(schwarm * 2 + 0.6)) continue;
+                double px = (cx + dx + einheit(hs, 16)) * zelle, pz = (cz + dz + einheit(hs, 32)) * zelle;
+                double py = 85 + 165 * einheit(hs, 48), r = 3.5 + 3.5 * einheit(UniverseId.mix(hs), 0);
+                double ddx = x - px, ddz = z - pz;
+                if (ddx * ddx + ddz * ddz < (r + 2) * (r + 2)) brocken.add(new double[]{ddx * ddx + ddz * ddz, py, r});
+            }
+        }
+        if (boegen.isEmpty() && brocken.isEmpty()) return null;
+        return y -> {
+            double d = -1;
+            for (double[] bg : boegen) {
+                double dy = y - bg[1];
+                d = Math.max(d, (bg[2] - Math.sqrt(bg[0] * bg[0] + dy * dy)) / 1.5);
+            }
+            for (double[] br : brocken) {
+                double dy = y - br[1];
+                d = Math.max(d, (br[2] - Math.sqrt(br[0] + dy * dy * 1.4)) / 1.5 + 0.15 * r3Rauh.noise(x / 5.0, y / 5.0, z / 5.0));
+            }
+            return d;
+        };
+    }
+
+    // ------------------------------------------------------------------ Geoden (Meilenstein 11c, M11c-03)
+
+    /** Eine aufgebrochene Riesengeode: Mitte, Radius, Richtung der offenen Seite, Kristallfarbe. */
+    public record Geode(double cx, double cy, double cz, double r, double nx, double ny, double nz, Kristallfarbe farbe) {
+        /** Wie weit ein Punkt innen liegt (0 Mitte, 1 Rand), oder &gt; 1 außerhalb. */
+        double anteil(double x, double y, double z) {
+            double dx = x - cx, dy = y - cy, dz = z - cz;
+            return Math.sqrt(dx * dx + dy * dy + dz * dz) / r;
+        }
+
+        /** Liegt der Punkt auf der aufgebrochenen Seite? */
+        boolean offen(double x, double y, double z) {
+            double dx = x - cx, dy = y - cy, dz = z - cz, l = Math.sqrt(dx * dx + dy * dy + dz * dz) + 1e-6;
+            return (dx * nx + dy * ny + dz * nz) / l > 0.42;
+        }
+
+        /** Hohl innen, Schale außen, offene Seite weg. */
+        double dichte(double x, double y, double z, double d) {
+            double a = anteil(x, y, z);
+            if (a > 1.15) return d;
+            if (a < 1 && offen(x, y, z)) return Math.min(d, (a - 1) * r / 1.5);
+            double innen = 1 - 4.2 / r;
+            if (a < innen) return Math.min(d, (a - innen) * r / 1.5);
+            return Math.max(d, (1 - a) * r / 1.5);
+        }
+
+        /** Schicht der Geode an einem festen Punkt: 0 innen (Kristall), 1 Mitte (Calcit), 2 außen (Basalt), -1 keine. */
+        public int schicht(double x, double y, double z) {
+            double a = anteil(x, y, z);
+            if (a > 1.05 || offen(x, y, z)) return -1;
+            double tief = (1 - a) * r;   // Blöcke von der Außenseite
+            return tief < 1.3 ? 2 : tief < 2.6 ? 1 : 0;
+        }
+
+        public boolean innen(double x, double y, double z) {
+            return anteil(x, y, z) < 1 - 4.2 / r && !offen(x, y, z);
+        }
+    }
+
+    private static final Geode[] KEINE_GEODEN = new Geode[0];
+    private static final Geode KEINE_GEODE = new Geode(0, 0, 0, 0, 0, 0, 0, Kristallfarbe.VIOLETT);
+    private final java.util.concurrent.ConcurrentHashMap<Long, Geode> geoden = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** Geoden, deren Kugel die Spalte berührt. */
+    public Geode[] geodenNahe(int x, int z) {
+        if (look != UniverseType.KRISTALL) return KEINE_GEODEN;
+        double zelle = 260 - 150 * ueber;
+        int gx = (int) Math.floor(x / zelle), gz = (int) Math.floor(z / zelle);
+        Geode[] out = null;
+        int n = 0;
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                long hs = hash(gx + dx, gz + dz, 0x47454F44L);
+                if (einheit(hs, 0) > 0.75) continue;
+                double cx = (gx + dx + 0.15 + 0.7 * einheit(hs, 16)) * zelle, cz = (gz + dz + 0.15 + 0.7 * einheit(hs, 32)) * zelle;
+                double r = 11 + 9 * einheit(hs, 48);
+                if (Math.abs(x - cx) > r + 2 || Math.abs(z - cz) > r + 2) continue;
+                Geode g = geodeIn(gx + dx, gz + dz, hs, cx, cz, r);
+                if (g == KEINE_GEODE) continue;
+                if (out == null) out = new Geode[9];
+                out[n++] = g;
+            }
+        }
+        return out == null ? KEINE_GEODEN : java.util.Arrays.copyOf(out, n);
+    }
+
+    /** Die Geode einer Rasterzelle, einmal berechnet (die Bodenhöhe ist teuer). */
+    private Geode geodeIn(int gx, int gz, long hs, double cx, double cz, double r) {
+        long key = ((long) gx << 32) ^ (gz & 0xFFFFFFFFL);
+        Geode g = geoden.get(key);
+        if (g != null) return g;
+        if (geoden.size() > 4096) geoden.clear();
+        g = KEINE_GEODE;
+        double ax = cx - mitteX, az = cz - mitteZ;
+        double boden = ax * ax + az * az < 90 * 90 ? Double.NaN : bodenHoehe((int) cx, (int) cz);   // nicht an der Ankunft
+        if (!Double.isNaN(boden)) {
+            double w = einheit(UniverseId.mix(hs), 0) * Math.PI * 2;
+            double ny = 0.35, nh = Math.sqrt(1 - ny * ny);
+            g = new Geode(cx, boden - r * 0.25, cz, r, Math.cos(w) * nh, ny, Math.sin(w) * nh, farbeBei((int) cx, (int) cz));
+        }
+        geoden.put(key, g);
+        return g;
+    }
+
     // ------------------------------------------------------------------ Blöcke
 
     /** Farbige Bänder für Gesteinsschichten, passend zum Typ. */
     private static Block[] baender(UniverseType look) {
         return switch (look) {
             case SCHROTT -> new Block[]{Blocks.TERRACOTTA, Blocks.BROWN_TERRACOTTA, Blocks.RED_TERRACOTTA, Blocks.ORANGE_TERRACOTTA, Blocks.TUFF};
-            case KRISTALL -> new Block[]{Blocks.CALCITE, Blocks.SMOOTH_BASALT, Blocks.TUFF, Blocks.DRIPSTONE_BLOCK, Blocks.LIGHT_BLUE_TERRACOTTA};
+            // M11c-04: dazu Kristalladern aus Amethyst und leuchtendem Froschlicht
+            case KRISTALL -> new Block[]{Blocks.CALCITE, Blocks.SMOOTH_BASALT, Blocks.TUFF, Blocks.DRIPSTONE_BLOCK, Blocks.LIGHT_BLUE_TERRACOTTA,
+                    Blocks.AMETHYST_BLOCK, Blocks.AMETHYST_BLOCK};
             case TOXISCH -> new Block[]{Blocks.GREEN_TERRACOTTA, Blocks.LIME_TERRACOTTA, Blocks.PACKED_MUD, Blocks.MUD};
             case NIEDRIGGRAVITATION -> new Block[]{Blocks.CALCITE, Blocks.ANDESITE, Blocks.DIORITE, Blocks.WHITE_TERRACOTTA};
             case ZEITDILATATION -> new Block[]{Blocks.YELLOW_TERRACOTTA, Blocks.ORANGE_TERRACOTTA, Blocks.PURPLE_TERRACOTTA, Blocks.SANDSTONE};
@@ -591,15 +985,49 @@ public final class GenomGelaende implements Gelaende {
         };
     }
 
+    /** Spiegelwelt: die dunkle Hälfte jenseits der Achse (M11c-13). */
+    private static Block dunkel(Block b) {
+        if (b == Blocks.QUARTZ_BLOCK) return Blocks.POLISHED_BLACKSTONE;
+        if (b == Blocks.CALCITE) return Blocks.BLACKSTONE;
+        if (b == Blocks.SMOOTH_STONE) return Blocks.POLISHED_DEEPSLATE;
+        if (b == Blocks.STONE) return Blocks.DEEPSLATE;
+        if (b == Blocks.DIORITE) return Blocks.POLISHED_BASALT;
+        if (b == Blocks.SAND) return Blocks.BLACK_CONCRETE_POWDER;
+        if (b == Blocks.GRAVEL) return Blocks.COBBLED_DEEPSLATE;
+        if (b == Blocks.SNOW_BLOCK) return Blocks.BLACK_CONCRETE;
+        if (b == Blocks.PACKED_ICE) return Blocks.OBSIDIAN;
+        if (b == Blocks.ICE) return Blocks.TINTED_GLASS;
+        if (b == Blocks.GRASS_BLOCK) return Blocks.MYCELIUM;
+        if (b == Blocks.WHITE_TERRACOTTA) return Blocks.BLACK_TERRACOTTA;
+        if (b == Blocks.LIGHT_GRAY_TERRACOTTA) return Blocks.GRAY_TERRACOTTA;
+        return b;
+    }
+
+    /** Liegt diese Stelle auf der dunklen Seite der Spiegelwelt? */
+    public boolean dunkleSeite(int xEcht) {
+        return look == UniverseType.SPIEGEL && xEcht > mitteX;
+    }
+
     @Override
     public Bloecke bloecke(int xEcht, int z) {
         int x = spiegel(xEcht);
         Regionskarte.Region reg = regionen.bei(x, z);
         int art = reg.gestreut(x, z, regionen.seed());
         Palette pal = paletten[art];
-        BlockState oben = pal.surface().defaultBlockState();
-        BlockState unter = pal.under().defaultBlockState();
-        Block stein = pal.stone();
+        boolean dunkel = dunkleSeite(xEcht);
+        BlockState oben = (dunkel ? dunkel(pal.surface()) : pal.surface()).defaultBlockState();
+        BlockState unter = (dunkel ? dunkel(pal.under()) : pal.under()).defaultBlockState();
+        Block stein = dunkel ? dunkel(pal.stone()) : pal.stone();
+        Block seegrund = dunkel ? dunkel(pal.seabed()) : pal.seabed();
+        Unterart ua = unterarten[reg.art()];
+        Geode[] geoden = look == UniverseType.KRISTALL ? geodenNahe(x, z) : null;
+        Kristallfarbe farbe = farben == null ? null : farben[art];
+        int ws = wasser;
+        // Ufer (M11c-06, M11c-19): Kristallkrusten bzw. Moos und Schlamm um den Wasserspiegel
+        double uferRausch = (look == UniverseType.KRISTALL || look == UniverseType.TOXISCH) && ws != Integer.MIN_VALUE
+                ? nUfer.getValue(x / 9.0, z / 9.0) : 0;
+        BlockState glasSee = ua == Unterart.GLASSEEN
+                ? (nUfer.getValue(x / 13.0, z / 13.0) > 0.25 ? Blocks.PACKED_ICE : Blocks.LIGHT_BLUE_STAINED_GLASS).defaultBlockState() : null;
         boolean inselwelt = formen[reg.art()] == Terrain.SCHWEBEINSELN;
         BlockState schweb = ModBlocks.SCHWEBSTEIN.get().defaultBlockState();
         // Schrottwelt: die Müllberge tragen eine Kruste aus Schrott und Geröll
@@ -612,7 +1040,45 @@ public final class GenomGelaende implements Gelaende {
             @Override
             public BlockState oberflaeche(int y) {
                 if (halde > 0.15) return (hash(xEcht, z, y) & 0xFF) < 90 ? schrott : kies;
+                if (ws != Integer.MIN_VALUE && y >= ws && y <= ws + 2) {
+                    if (look == UniverseType.KRISTALL && uferRausch > -0.35) {
+                        return (uferRausch > 0.45 && farbe != null ? farbe.koerper : Blocks.CALCITE).defaultBlockState();
+                    }
+                    if (look == UniverseType.TOXISCH && uferRausch > -0.4) {
+                        return (y == ws || uferRausch > 0.35 ? Blocks.MUD : Blocks.MOSS_BLOCK).defaultBlockState();
+                    }
+                }
                 return oben;
+            }
+
+            @Nullable
+            @Override
+            public BlockState seeboden(int y) {
+                if (ws != Integer.MIN_VALUE && y >= ws - 3) {
+                    if (look == UniverseType.KRISTALL) return Blocks.CALCITE.defaultBlockState();
+                    if (look == UniverseType.TOXISCH) return Blocks.MUD.defaultBlockState();
+                }
+                return seegrund.defaultBlockState();
+            }
+
+            @Nullable
+            @Override
+            public BlockState wasserflaeche(int y) {
+                return glasSee;
+            }
+
+            @Nullable
+            @Override
+            public BlockState vorrang(int y) {
+                if (geoden == null || geoden.length == 0) return null;
+                for (Geode g : geoden) {
+                    int sch = g.schicht(x + 0.5, y + 0.5, z + 0.5);
+                    if (sch < 0) continue;
+                    Block b = sch == 2 ? Blocks.SMOOTH_BASALT : sch == 1 ? g.farbe().fuss : g.farbe().koerper;
+                    if (sch == 2 && b == g.farbe().fuss) b = Blocks.CALCITE;
+                    return b.defaultBlockState();
+                }
+                return null;
             }
 
             @Override
@@ -633,7 +1099,14 @@ public final class GenomGelaende implements Gelaende {
                 if (schichten > 0 && tiefe < 70) {
                     long band = (long) Math.floor((y + bandVersatz) / bandDicke);
                     long hb = hash(band, 0, 0x42414E44L);
-                    if (einheit(hb, 0) < schichten * 0.85) return baender[(int) ((hb >>> 20) % baender.length)].defaultBlockState();
+                    if (einheit(hb, 0) < schichten * 0.85) {
+                        Block bandBlock = baender[(int) ((hb >>> 20) % baender.length)];
+                        // Kristalladern: in Amethystbändern glimmen Froschlicht-Funken
+                        if (bandBlock == Blocks.AMETHYST_BLOCK && (hash(xEcht, z, y) & 0x3F) == 0) return Blocks.PEARLESCENT_FROGLIGHT.defaultBlockState();
+                        if (bandBlock == Blocks.AMETHYST_BLOCK && farbe != null) bandBlock = farbe.koerper;
+                        if (dunkel) bandBlock = dunkel(bandBlock);
+                        return bandBlock.defaultBlockState();
+                    }
                 }
                 if (stein == Blocks.STONE && y < 0) return Blocks.DEEPSLATE.defaultBlockState();
                 return stein.defaultBlockState();

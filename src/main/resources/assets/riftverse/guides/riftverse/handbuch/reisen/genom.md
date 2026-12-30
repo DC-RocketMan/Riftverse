@@ -19,6 +19,17 @@ Müllberge, Schwebeinseln, Plattgedrückte Ebene) gibt die Gestalt vor, die Merk
 Universen haben mehrere **Regionen**: jede mit eigener Grundform, eigenem Gestein, eigenen Pflanzen und eigenem
 Himmel. Die Region, in der du ankommst, hat immer die Grundform des Universums.
 
+## Sonderbiome
+
+Manche Regionen sind etwas Besonderes, mit eigenem Himmel, eigenem Boden und eigenen Details:
+
+- **Niedriggravitation:** Schwebewald, Felsschollen, Kristallschollen, Teichinseln
+- **Spiegelwelt:** Prismenfeld, Glasseen
+- **Toxische Welt:** Toter Wald, Knochenbecken (mit Riesenskeletten), Schleimgrotten
+
+Je mehr Regionsvielfalt ein Universum hat, desto mehr davon findest du. In der Spiegelwelt ist außerdem die Hälfte
+jenseits der Spiegelachse dunkel, und auf der Achse läuft die Spiegelnaht mit ihren Glassäulen.
+
 ## Die 15 Merkmale
 
 | Gruppe | Merkmal | Was es bewirkt |

@@ -965,5 +965,14 @@
   "gruppe.riftverse.drei_d": "3D shapes",
   "gruppe.riftverse.untergrund": "Underground",
   "gruppe.riftverse.leben": "Life",
-  "gruppe.riftverse.vielfalt": "Variety"
+  "gruppe.riftverse.vielfalt": "Variety",
+  "biome.riftverse.schwebe_wald": "Floating Woods",
+  "biome.riftverse.schwebe_fels": "Rock Floes",
+  "biome.riftverse.schwebe_kristall": "Crystal Floes",
+  "biome.riftverse.schwebe_see": "Pond Isles",
+  "biome.riftverse.spiegel_prisma": "Prism Field",
+  "biome.riftverse.spiegel_glasseen": "Glass Lakes",
+  "biome.riftverse.toxisch_totwald": "Dead Forest",
+  "biome.riftverse.toxisch_knochen": "Bone Basin",
+  "biome.riftverse.toxisch_schleim": "Slime Grottoes"
 }

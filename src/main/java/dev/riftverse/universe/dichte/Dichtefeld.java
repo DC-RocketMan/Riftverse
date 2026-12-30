@@ -182,7 +182,7 @@ public final class Dichtefeld {
                         if (!fest[base + ly]) {
                             tiefe = -1;
                             nass = fluid != null && y <= fluidLevel;
-                            if (nass) setzen(chunk, ocean, world, lx, y, lz, fluid);
+                            if (nass) setzen(chunk, ocean, world, lx, y, lz, y == fluidLevel ? oder(bl.wasserflaeche(y), fluid) : fluid);
                             continue;
                         }
                         if (tiefe < 0) {
@@ -192,20 +192,23 @@ public final class Dichtefeld {
                             tiefe++;
                         }
                         boolean untenLuft = ly > 0 && !fest[base + ly - 1];
-                        BlockState state;
+                        BlockState state, vor;
                         if (ly == 0) {
                             state = bedrock;
                         } else if (hoehle != null && hoehle[base + ly]) {
                             // Höhlen (und Felsfetzen, die in ihnen schweben würden)
                             if (ly < 10) setzen(chunk, ocean, world, lx, y, lz, p.caveFluid());
                             continue;
+                        } else if ((vor = bl.vorrang(y)) != null) {
+                            if (tiefe == 0 && tops[lx][lz] == NO_LAND) tops[lx][lz] = y;
+                            state = vor;
                         } else if (tiefe == 0) {
                             if (tops[lx][lz] == NO_LAND) tops[lx][lz] = y;
-                            state = obenNass ? seabed : oder(bl.oberflaeche(y), surface);
+                            state = obenNass ? oder(bl.seeboden(y), seabed) : oder(bl.oberflaeche(y), surface);
                         } else if (untenLuft) {
                             state = oder(bl.unterseite(y), p.stoneAt(y));
                         } else if (tiefe <= 3) {
-                            state = obenNass ? seabed : oder(bl.unterschicht(y), under);
+                            state = obenNass ? oder(bl.seeboden(y), seabed) : oder(bl.unterschicht(y), under);
                         } else {
                             // Höhlen nur tief im Fels: Sie brechen nie zu Seen durch und bleiben trocken
                             BlockState ore = p.oreAt(x, y, z);

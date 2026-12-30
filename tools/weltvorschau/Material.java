@@ -46,6 +46,10 @@ final class Material {
                 + "red_mushroom d02828 crimson_roots 8a1020 sweet_berry_bush 3c6a34 amethyst_cluster a678f1 potted_fern 6fa238 potted_red_mushroom d02828 "
                 + "white_concrete cfd5d6 orange_concrete e06101 magenta_concrete a9309f light_blue_concrete 2489c7 yellow_concrete f1af15 lime_concrete 5ea919 "
                 + "brown_terracotta 4d3324 red_terracotta 8f3d2e green_terracotta 4c532a pink_terracotta a24e4f purple_terracotta 764656 light_gray_terracotta 876b62 gray_terracotta 392a23 black_terracotta 251610 cyan_terracotta 575b5b blue_terracotta 4a3b5b "
+                + "slime_block 70c05a lime_stained_glass 80c71a pearlescent_froglight f2dcef verdant_froglight dff4d8 black_concrete_powder 191b20 black_concrete 08090e polished_basalt 5c5b60 polished_blackstone 35303b "
+                + "mushroom_stem cbc4b9 red_mushroom_block c62e2c brown_mushroom_block 957051 warped_wart_block 16827f cave_vines 5f7a2c cave_vines_plant 5f7a2c glow_lichen 7fa08e hanging_roots a1735c pointed_dripstone 856b5c "
+                + "magenta_stained_glass b44fd8 pink_stained_glass f08cb2 purple_stained_glass 7f3fb4 light_blue_stained_glass 6aa0dc white_stained_glass f4f4f4 green_stained_glass 667f33 tinted_glass 2c2632 prismarine 63a395 "
+                + "oak_log 6d5532 oak_leaves 4a7d2a birch_leaves 6a9a42 azalea_leaves 5a7d2e vine 4a6c20 end_rod e6dcd2 spruce_log 3b2814 spruce_leaves 3d5c3d dark_oak_log 3c2c18 "
                 + "white_terracotta d2b2a1 orange_terracotta a25426 magenta_terracotta 96586d light_blue_terracotta 716d8a yellow_terracotta ba8523 lime_terracotta 687635 "
                 + "white_candle e8eeee orange_candle f07818 magenta_candle c040b0 light_blue_candle 40a8e0 yellow_candle f8c830 lime_candle 78c828 "
                 + "pink_bed ef8dac purple_bed 7b2aad light_blue_bed 3ab0da lime_bed 70b919 yellow_bed f8c628 magenta_carpet bf45b4 pink_carpet ef8dac");

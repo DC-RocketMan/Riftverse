@@ -22,7 +22,16 @@
         "riftverse:hochgrav_basalt",
         "riftverse:hochgrav_druck",
         "riftverse:spiegel_silber",
-        "riftverse:spiegel_glas"
+        "riftverse:spiegel_glas",
+        "riftverse:schwebe_wald",
+        "riftverse:schwebe_fels",
+        "riftverse:schwebe_kristall",
+        "riftverse:schwebe_see",
+        "riftverse:spiegel_prisma",
+        "riftverse:spiegel_glasseen",
+        "riftverse:toxisch_totwald",
+        "riftverse:toxisch_knochen",
+        "riftverse:toxisch_schleim"
       ]
     }
   }

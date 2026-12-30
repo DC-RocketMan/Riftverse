@@ -8,7 +8,9 @@
       "universe": "spiegelwelt",
       "biomes": [
         "riftverse:spiegel_silber",
-        "riftverse:spiegel_glas"
+        "riftverse:spiegel_glas",
+        "riftverse:spiegel_prisma",
+        "riftverse:spiegel_glasseen"
       ]
     }
   }

@@ -2986,4 +2986,6 @@ if __name__ == '__main__':
     lang(pack_de)
     import bridges_inn   # Meilenstein 10 der neuen Universen
     bridges_inn.alles()
+    import welten_11c   # Meilenstein 11c: Sonderbiome
+    welten_11c.alles()
     print('fertig')

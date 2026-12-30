@@ -8,7 +8,10 @@
       "universe": "toxische_welt",
       "biomes": [
         "riftverse:toxisch_gruen",
-        "riftverse:toxisch_schwefel"
+        "riftverse:toxisch_schwefel",
+        "riftverse:toxisch_totwald",
+        "riftverse:toxisch_knochen",
+        "riftverse:toxisch_schleim"
       ]
     }
   }

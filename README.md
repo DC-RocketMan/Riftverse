@@ -6,6 +6,58 @@ Ein Minecraft-Modpack im Stil von Feed The Beast, inspiriert von Rick and Mortys
 Dieses Repo enthält den Riftverse-Mod für **NeoForge 1.21.1**. Die Anleitung für alles Weitere steht im
 Design-Dokument („Riftverse – Design-Dokument“), gebaut wird Meilenstein für Meilenstein.
 
+## Meilenstein 11c – Mehr Details in vier Welten
+
+Nach den Bildern von 11b waren Kristallwelt, Niedriggravitation, Spiegelwelt und Toxische Welt zu eintönig. 11c gibt
+ihnen Details, die alle an Merkmalen des Genoms hängen, und neun **Sonderbiome**: Regionsarten mit eigenem Biom, eigener
+Palette und eigenen Details. Sie tauchen nur auf, wenn ein Universum genug Regionsarten hat. Die Region mit der Ankunft
+ist immer das Grundbiom.
+
+| Welt | Neu |
+|---|---|
+| **alle** | Pflanzen und Typ-Deko stehen in Feldern, lockeren Bereichen und Lichtungen statt gleichmäßig (`GenomGelaende.feld`, `dekoFeld`) |
+| **Kristallwelt** | Kristallsäulen in Bündeln (10–40 Blöcke, schräg, sechseckig), im Wasser als kleine Kristallinseln; aufgebrochene Riesengeoden an Hängen (Basalt, Calcit, Kristall, innen mit Clustern); Kristalladern mit Froschlicht-Funken in den Gesteinsschichten; jede Region hat ihre eigene Kristallfarbe (violett, türkis, weiß, rosa, grün); Ufer aus Calcit und Kristall |
+| **Niedriggravitation** | drei Inseletagen (Kontinente um Y 95, Inseln um Y 160, kleine Inseln um Y 220), Brockenschwärme dazwischen, Hügel und Mulden auf großen Inseln, manchmal Felsbrücken zwischen Inseln, ab und zu ein Wasserfall ins Nichts. Sonderbiome **Schwebewald** (Bäume, Leuchtbeeren-Ranken), **Felsschollen** (Felsbrocken, Zapfen und Tropfsteine unten), **Kristallschollen** (Amethyst oben und unten) und **Teichinseln** (Teich in der Mitte); unter Wiese und Wald hängen Wurzeln |
+| **Spiegelwelt** | die Hälfte jenseits der Spiegelachse ist dunkel (Schwarzstein, Obsidian, getöntes Glas); an der Achse eine Spiegelnaht, eine Kluft mit Glassäulen, hell auf der hellen, getönt auf der dunklen Seite (an der Ankunft bleibt sie zu). Sonderbiome **Prismenfeld** (Gelände zur Hälfte zu Facetten geschliffen, bewusst leicht) und **Glasseen** (Seen mit Glas- und Eisdecke) |
+| **Toxische Welt** | Riesenpilze in Gruppen, Giftschlote aus Basalt mit Rauchsäule und Säurepfützen, Säureufer aus Moos und Schlamm, leuchtende Stellen im Säuresee. Sonderbiome **Toter Wald** (dichte tote Bäume, umgestürzte Stämme), **Knochenbecken** (ausgebleichter Boden, halb vergrabene Riesenskelette) und **Schleimgrotten** (Überhänge mit Leuchtbeeren, Leuchtflechten und Schleim) |
+
+Technik: `dichte/Unterart` (Sonderbiome mit Biom und Palette), `dichte/Kristallfarbe`, neue Haken in `Gelaende.Bloecke`
+(`vorrang`, `seeboden`, `wasserflaeche`), Gelände-Teile in `GenomGelaende` (Geoden, Inseletagen, Zapfen, Brücken,
+Brocken, Spiegelnaht, Prismen), Bauten in `universe/WeltDetails`: Sie liegen in einem festen Raster der Welt, und jeder
+Chunk setzt nur seinen Teil, deshalb passen sie über Chunkgrenzen. Die Sonderbiome erzeugt `tools/daten/welten_11c.py`.
+Sie stehen hinten in den Biomlisten, damit die Auswahl der Grundbiome gleich bleibt. Das Gelände von 11b bleibt, wo
+kein neues Detail liegt, unverändert. Die Weltvorschau kennt die neuen Blöcke, und ihre Prüfung lässt hängende
+Pflanzen gelten. Rauchtest 11c: Biome registriert und geliefert, Felder, Geoden, dunkle Seite, Naht, Inseletagen,
+Brücken und echte Chunks mit den neuen Bauten in allen vier Welten.
+
+### Entscheidungen in Meilenstein 11c
+
+| Nr. | Vorschlag | Entscheidung |
+|---|---|---|
+| M11c-01 | Deko und Pflanzen in Feldern statt gleichmäßig (alle Welten) | ja |
+| M11c-02 | Kristallwelt: Kristallsäulen in Bündeln | ja |
+| M11c-03 | Kristallwelt: aufgebrochene Riesengeoden | ja |
+| M11c-04 | Kristallwelt: leuchtende Kristalladern | ja |
+| M11c-05 | Kristallwelt: Kristallfarbe je Region | ja |
+| M11c-06 | Kristallwelt: Kristallufer und Kristallinseln | ja |
+| M11c-07 | Niedriggravitation: Inselgrößen und Etagen | ja |
+| M11c-08 | Niedriggravitation: Inselarten | ja |
+| M11c-09 | Niedriggravitation: Relief auf großen Inseln | ja |
+| M11c-10 | Niedriggravitation: Wurzeln, Ranken, Zapfen | ja, je nach Biom |
+| M11c-11 | Niedriggravitation: Brücken zwischen Inseln | ja, nur manchmal |
+| M11c-12 | Niedriggravitation: Wasserfälle ins Nichts | ja |
+| M11c-13 | Spiegelwelt: Negativ-Seite | ja |
+| M11c-14 | Spiegelwelt: Spiegelnaht | ja |
+| M11c-15 | Spiegelwelt: Prismenfelsen | ja, leicht und nur in einem Biom; die Geländeform der Spiegelwelt bleibt |
+| M11c-16 | Spiegelwelt: Glasseen | ja, nur in einem Biom |
+| M11c-17 | Toxische Welt: Riesenpilze | ja |
+| M11c-18 | Toxische Welt: Giftschlote | ja |
+| M11c-19 | Toxische Welt: Säureufer | ja; Blasen gehen in Säure nicht, dafür leuchtende Stellen am Seeboden |
+| M11c-20 | Toxische Welt: tote Wälder | ja, als eigenes Biom |
+| M11c-21 | Toxische Welt: Riesenskelette | ja, nur im Knochenbecken |
+| M11c-22 | Toxische Welt: hängender Schleim | ja, in den Schleimgrotten |
+| M11c-23 | als kleiner Meilenstein 11c vor Lumora | ja |
+
 ## Meilenstein 11b – Das Universums-Genom
 
 Kein Zufallsuniversum gleicht mehr dem anderen. Jedes würfelt ein **Genom** aus 15 Merkmalen, jedes von 0 (aus) bis 1

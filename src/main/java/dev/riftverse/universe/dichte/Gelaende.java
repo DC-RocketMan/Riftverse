@@ -80,5 +80,23 @@ public interface Gelaende {
         default BlockState gestein(int y, int tiefe) {
             return null;
         }
+
+        /** Seeboden: Oberfläche und Unterschicht unter Wasser, oder null für den Seeboden der Palette (Meilenstein 11c). */
+        @Nullable
+        default BlockState seeboden(int y) {
+            return null;
+        }
+
+        /** Oberste Wasserschicht am Wasserspiegel, etwa Glas oder Eis über den Glasseen, oder null für Wasser. */
+        @Nullable
+        default BlockState wasserflaeche(int y) {
+            return null;
+        }
+
+        /** Block, der jeden festen Block dieser Höhe ersetzt (etwa die Schichten einer Geode), oder null. */
+        @Nullable
+        default BlockState vorrang(int y) {
+            return null;
+        }
     }
 }
