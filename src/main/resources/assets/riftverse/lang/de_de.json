@@ -979,5 +979,21 @@
   "biome.riftverse.spiegel_glasseen": "Glasseen",
   "biome.riftverse.toxisch_totwald": "Toter Wald",
   "biome.riftverse.toxisch_knochen": "Knochenbecken",
-  "biome.riftverse.toxisch_schleim": "Schleimgrotten"
+  "biome.riftverse.toxisch_schleim": "Schleimgrotten",
+  "universe.riftverse.lumora": "Lumora",
+  "dimension.riftverse.lumora": "Lumora",
+  "einzigartig.riftverse.lumora.erster_besuch": "Über dir hängen Berge im Himmel. Wasser stürzt von ihren Rändern und zerstäubt, bevor es den Wald erreicht.",
+  "einzigartig.riftverse.lumora.rueckkehr.1": "Die Berge schweben noch, wo du sie gelassen hast.",
+  "einzigartig.riftverse.lumora.rueckkehr.2": "Lumora leuchtet für dich.",
+  "einzigartig.riftverse.lumora.rueckkehr.3": "Irgendwo rauscht ein Wasserfall ins Leere.",
+  "einzigartig.riftverse.lumora.rueckkehr.4": "Der Wald atmet. Willkommen zurück.",
+  "halsband.riftverse.welt.lumora": "Die Berge fliegen! Und warum leuchtet alles?",
+  "biome.riftverse.lumora_kronenwald": "Kronenwald",
+  "biome.riftverse.lumora_farnschluchten": "Farnschluchten",
+  "biome.riftverse.lumora_sporental": "Sporental",
+  "biome.riftverse.lumora_bluetenlichtungen": "Blütenlichtungen",
+  "biome.riftverse.lumora_leuchtsumpf": "Leuchtsumpf",
+  "biome.riftverse.lumora_wurzelkathedrale": "Wurzelkathedrale",
+  "biome.riftverse.lumora_gischtgaerten": "Gischtgärten",
+  "biome.riftverse.lumora_berggarten": "Berggarten"
 }

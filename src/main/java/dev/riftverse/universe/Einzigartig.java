@@ -44,7 +44,11 @@ public record Einzigartig(UniverseType type, UniverseType vorlage, UniverseProfi
             // Meilenstein 11: Dichte-Testwelt, Ankunft zwischen dem schwebenden Testberg (Osten) und dem Bogen (Westen)
             UniverseType.TEST_DICHTE, new Einzigartig(UniverseType.TEST_DICHTE, UniverseType.TEST_DICHTE,
                     UniverseProfile.Terrain.DICHTETEST, 0, "Dichteprobe",
-                    dev.riftverse.universe.dichte.TestGelaende.ANKUNFT_DX, dev.riftverse.universe.dichte.TestGelaende.ANKUNFT_DZ));
+                    dev.riftverse.universe.dichte.TestGelaende.ANKUNFT_DX, dev.riftverse.universe.dichte.TestGelaende.ANKUNFT_DZ),
+            // Meilenstein 12: Ankunft auf dem Aussichtsfelsen über dem Kronenwald (M12-07)
+            UniverseType.LUMORA, new Einzigartig(UniverseType.LUMORA, UniverseType.LUMORA,
+                    UniverseProfile.Terrain.LUMORA, 0, "Lumora",
+                    dev.riftverse.universe.lumora.LumoraGelaende.ANKUNFT_DX, dev.riftverse.universe.lumora.LumoraGelaende.ANKUNFT_DZ));
 
     @Nullable
     public static Einzigartig of(UniverseType type) {

@@ -25,6 +25,7 @@ def quellen():
     d = JAVA / "dev/riftverse"
     out = [d / (e + ".java") for e in ECHT]
     out += [f for f in sorted((d / "universe/dichte").glob("*.java")) if f.stem not in NICHT]
+    out += sorted((d / "universe/lumora").glob("*.java"))
     return [f for f in out if f.exists()]
 
 

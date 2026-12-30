@@ -974,5 +974,21 @@
   "biome.riftverse.spiegel_glasseen": "Glass Lakes",
   "biome.riftverse.toxisch_totwald": "Dead Forest",
   "biome.riftverse.toxisch_knochen": "Bone Basin",
-  "biome.riftverse.toxisch_schleim": "Slime Grottoes"
+  "biome.riftverse.toxisch_schleim": "Slime Grottoes",
+  "universe.riftverse.lumora": "Lumora",
+  "dimension.riftverse.lumora": "Lumora",
+  "einzigartig.riftverse.lumora.erster_besuch": "Mountains hang in the sky above you. Water pours from their edges and turns to mist before it reaches the forest.",
+  "einzigartig.riftverse.lumora.rueckkehr.1": "The mountains still float where you left them.",
+  "einzigartig.riftverse.lumora.rueckkehr.2": "Lumora glows for you.",
+  "einzigartig.riftverse.lumora.rueckkehr.3": "Somewhere a waterfall roars into nothing.",
+  "einzigartig.riftverse.lumora.rueckkehr.4": "The forest breathes. Welcome back.",
+  "halsband.riftverse.welt.lumora": "The mountains are flying! And why is everything glowing?",
+  "biome.riftverse.lumora_kronenwald": "Canopy Forest",
+  "biome.riftverse.lumora_farnschluchten": "Fern Gorges",
+  "biome.riftverse.lumora_sporental": "Spore Vale",
+  "biome.riftverse.lumora_bluetenlichtungen": "Blossom Glades",
+  "biome.riftverse.lumora_leuchtsumpf": "Glow Marsh",
+  "biome.riftverse.lumora_wurzelkathedrale": "Root Cathedral",
+  "biome.riftverse.lumora_gischtgaerten": "Spray Gardens",
+  "biome.riftverse.lumora_berggarten": "Summit Gardens"
 }
