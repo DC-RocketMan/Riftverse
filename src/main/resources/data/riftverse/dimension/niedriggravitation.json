@@ -8,7 +8,11 @@
       "universe": "niedriggravitation",
       "biomes": [
         "riftverse:schwebe_himmel",
-        "riftverse:schwebe_daemmerung"
+        "riftverse:schwebe_daemmerung",
+        "riftverse:schwebe_wald",
+        "riftverse:schwebe_fels",
+        "riftverse:schwebe_kristall",
+        "riftverse:schwebe_see"
       ]
     }
   }

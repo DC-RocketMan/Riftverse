@@ -156,6 +156,7 @@ public final class RauchTest {
         RauchTestBridgesInn.aufbauen(server, level, base.south(360));
         RauchTestM11.aufbauen(server);
         RauchTestM11b.aufbauen(server);
+        RauchTestM11c.aufbauen(server);
         ticks = 0;
     }
 

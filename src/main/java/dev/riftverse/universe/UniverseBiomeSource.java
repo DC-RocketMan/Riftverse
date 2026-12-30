@@ -3,6 +3,11 @@ package dev.riftverse.universe;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.riftverse.universe.dichte.GenomGelaende;
+import dev.riftverse.universe.dichte.Unterart;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.HashMap;
+import java.util.Map;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.QuartPos;
@@ -47,12 +52,49 @@ public class UniverseBiomeSource extends BiomeSource {
         UniverseId id = new UniverseId(type, Multiverse.cellOf(x), Multiverse.cellOf(z));
         UniverseProfile p = UniverseProfile.get(id);
         // Meilenstein 11b (M11b-07): jede Regionsart hat ihr eigenes Biom
-        int art = p.gelaende instanceof GenomGelaende g ? g.artBei(x, z) : 0;
-        int index = Math.floorMod(p.biomeRoll + art, biomes.size());
+        int art = 0;
+        if (p.gelaende instanceof GenomGelaende g) {
+            art = g.artBei(x, z);
+            // Meilenstein 11c: Sonderbiome (Inselarten, Toter Wald, Glasseen …) haben ein eigenes Biom
+            Unterart u = g.unterart(art);
+            if (u.biom != null) {
+                Holder<Biome> sonder = sonderbiome().get(u.biom);
+                if (sonder != null) return sonder;
+            }
+        }
+        // Die Grundbiome stehen vorne in der Liste, die Sonderbiome dahinter
+        int grund = grundbiome();
+        int index = Math.floorMod(p.biomeRoll + art, grund);
         // Gezüchtete Universen: zwei Biome je Grundtyp, in der Reihenfolge von Zucht.BASIS
-        if (p.zucht != null && biomes.size() >= Zucht.BASIS.size() * 2) {
+        if (p.zucht != null && grund >= Zucht.BASIS.size() * 2) {
             index = Zucht.BASIS.indexOf(p.look) * 2 + Math.floorMod(p.biomeRoll + art, 2);
         }
         return biomes.get(index);
+    }
+
+    @Nullable
+    private volatile Map<String, Holder<Biome>> sonder;
+    private volatile int grundAnzahl = -1;
+
+    /** Sonderbiome der Liste nach Namen. */
+    private Map<String, Holder<Biome>> sonderbiome() {
+        Map<String, Holder<Biome>> m = sonder;
+        if (m != null) return m;
+        m = new HashMap<>();
+        for (Holder<Biome> h : biomes) {
+            String name = h.unwrapKey().map(k -> k.location().getPath()).orElse("");
+            if (Unterart.istSonderbiom(name)) m.put(name, h);
+        }
+        sonder = m;
+        return m;
+    }
+
+    /** Anzahl der Grundbiome vorne in der Liste (mindestens 1). */
+    private int grundbiome() {
+        int n = grundAnzahl;
+        if (n >= 0) return n;
+        n = biomes.size() - sonderbiome().size();
+        grundAnzahl = Math.max(1, n);
+        return grundAnzahl;
     }
 }

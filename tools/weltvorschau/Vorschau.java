@@ -137,6 +137,8 @@ public class Vorschau {
         Matcher m = Pattern.compile("\"biomes\"\\s*:\\s*\\[([^\\]]*)").matcher(Files.readString(dim));
         if (!m.find()) return f;
         String[] b = m.group(1).replaceAll("[\"\\s]", "").split(",");
+        // Sonderbiome (Meilenstein 11c) hängen hinten an; Himmel und Nebel kommen aus den Grundbiomen
+        b = java.util.Arrays.stream(b).filter(n -> !dev.riftverse.universe.dichte.Unterart.istSonderbiom(n.replace("riftverse:", ""))).toArray(String[]::new);
         int i = Math.floorMod(p.biomeRoll, b.length);
         if (p.zucht != null && b.length >= 16) i = Zucht.BASIS.indexOf(p.look) * 2 + Math.floorMod(p.biomeRoll, 2);
         Path bio = daten.resolve("worldgen/biome/" + b[i].replace("riftverse:", "") + ".json");
@@ -173,7 +175,11 @@ public class Vorschau {
             if (m.art == Material.Art.LUFT) continue;
             arten.merge(m.name, 1, Integer::sum);
             boolean unten = w.m(x, y - 1, z).art == Material.Art.LUFT;
-            if (unten && m.art == Material.Art.KREUZ && !m.name.matches("riftverse:(lichtranke|kraeuterbuendel|fluxkristall_cluster)")) {
+            // Hängendes (Ranken, Wurzeln, Tropfsteine, nach unten gerichtete Kristalle) darf unten frei sein, wenn es oben hält
+            boolean haengt = m.name.matches("amethyst_cluster|hanging_roots|cave_vines(_plant)?|glow_lichen|pointed_dripstone|riftverse:fluxkristall_cluster")
+                    && (w.fest(x, y + 1, z) || w.m(x, y + 1, z).name.startsWith("cave_vines")
+                    || m.name.endsWith("cluster") && (w.fest(x + 1, y, z) || w.fest(x - 1, y, z) || w.fest(x, y, z + 1) || w.fest(x, y, z - 1)));
+            if (unten && m.art == Material.Art.KREUZ && !haengt && !m.name.matches("riftverse:(lichtranke|kraeuterbuendel)")) {
                 schwebt++; sp.merge(m.name, 1, Integer::sum);
                 if (wo.isEmpty()) wo = (w.x0 + x) + "/" + (w.minY + y) + "/" + (w.z0 + z);
             }

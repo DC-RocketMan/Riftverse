@@ -343,6 +343,7 @@ public final class UniverseProfile {
             }
             this.fluidLevel = look == UniverseType.NIEDRIGGRAVITATION ? Integer.MIN_VALUE
                     : gg.wasserspiegel(Math.pow(wasser, 1.5) * 0.75);
+            gg.wasserSetzen(this.fluidLevel);
         } else {
             this.regionen = null;
             this.gelaende = null;

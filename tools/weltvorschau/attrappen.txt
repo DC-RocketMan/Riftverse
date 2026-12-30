@@ -251,6 +251,7 @@ public class ChunkPos {
   public ChunkPos(int x, int z) { this.x = x; this.z = z; }
   public int getMinBlockX() { return x << 4; } public int getMinBlockZ() { return z << 4; }
   public int getMiddleBlockX() { return (x << 4) + 8; } public int getMiddleBlockZ() { return (z << 4) + 8; }
+  public int getMaxBlockX() { return (x << 4) + 15; } public int getMaxBlockZ() { return (z << 4) + 15; }
   public long toLong() { return (x & 0xFFFFFFFFL) | (z & 0xFFFFFFFFL) << 32; }
   public BlockPos getWorldPosition() { return new BlockPos(x << 4, 0, z << 4); }
 }
@@ -342,6 +343,7 @@ public class ChunkAccess implements LevelHeightAccessor {
     if (p.getX() >> 4 != cp.x || p.getZ() >> 4 != cp.z) DANEBEN.incrementAndGet();
     return sec[y >> 4].setBlockState(p.getX() & 15, y & 15, p.getZ() & 15, s, m);
   }
+  public void markPosForPostprocessing(BlockPos p) {}
   public void setBlockEntity(net.minecraft.world.level.block.entity.BlockEntity b) {} public void removeBlockEntity(BlockPos p) {} public void setBlockEntityNbt(CompoundTag t) {}
 }
 //// net/minecraft/world/level/block/entity/BlockEntity.java

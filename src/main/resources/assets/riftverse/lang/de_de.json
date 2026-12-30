@@ -970,5 +970,14 @@
   "gruppe.riftverse.drei_d": "3D-Formen",
   "gruppe.riftverse.untergrund": "Untergrund",
   "gruppe.riftverse.leben": "Leben",
-  "gruppe.riftverse.vielfalt": "Vielfalt"
+  "gruppe.riftverse.vielfalt": "Vielfalt",
+  "biome.riftverse.schwebe_wald": "Schwebewald",
+  "biome.riftverse.schwebe_fels": "Felsschollen",
+  "biome.riftverse.schwebe_kristall": "Kristallschollen",
+  "biome.riftverse.schwebe_see": "Teichinseln",
+  "biome.riftverse.spiegel_prisma": "Prismenfeld",
+  "biome.riftverse.spiegel_glasseen": "Glasseen",
+  "biome.riftverse.toxisch_totwald": "Toter Wald",
+  "biome.riftverse.toxisch_knochen": "Knochenbecken",
+  "biome.riftverse.toxisch_schleim": "Schleimgrotten"
 }

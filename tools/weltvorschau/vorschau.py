@@ -16,7 +16,7 @@ JAVA = WURZEL / "src/main/java"
 BAU = WURZEL / "build/weltvorschau"
 # Dateien, die 1:1 aus dem Mod kommen
 ECHT = ["universe/MultiverseChunkGenerator", "universe/UniverseProfile", "universe/UniverseType", "universe/UniverseId",
-        "universe/Multiverse", "universe/UniverseModifier", "universe/Einzigartig", "universe/Zucht", "story/NameGen",
+        "universe/Multiverse", "universe/WeltDetails", "universe/UniverseModifier", "universe/Einzigartig", "universe/Zucht", "story/NameGen",
         "dorf/DorfBau", "dorf/DorfPlan", "dorf/HausBauer", "dorf/HausTyp", "dorf/Naturorte", "dorf/Beruf"]
 NICHT = {"DichteBefehl"}  # Befehle brauchen einen Server
 
