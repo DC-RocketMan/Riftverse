@@ -208,7 +208,7 @@ public final class Dichtefeld {
                                 continue;
                             }
                             BlockState ore = p.oreAt(x, y, z);
-                            state = ore != null ? ore : p.stoneAt(y);
+                            state = ore != null ? ore : oder(bl.gestein(y, tiefe), p.stoneAt(y));
                         }
                         setzen(chunk, ocean, world, lx, y, lz, state);
                     }

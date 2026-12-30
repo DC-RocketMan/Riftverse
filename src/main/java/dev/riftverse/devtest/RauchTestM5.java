@@ -266,8 +266,8 @@ final class RauchTestM5 {
     private static void nullkern(UniverseProfile p) {
         int c0 = Multiverse.cellCenter(0) - Multiverse.CELL / 2;
         UniverseProfile.Kern found = null;
-        for (int gx = c0 / UniverseProfile.KERN_RASTER + 2; gx < (c0 + Multiverse.CELL) / UniverseProfile.KERN_RASTER - 2 && found == null; gx++) {
-            for (int gz = c0 / UniverseProfile.KERN_RASTER + 2; gz < (c0 + Multiverse.CELL) / UniverseProfile.KERN_RASTER - 2 && found == null; gz++) {
+        for (int gx = c0 / p.kernRaster + 2; gx < (c0 + Multiverse.CELL) / p.kernRaster - 2 && found == null; gx++) {
+            for (int gz = c0 / p.kernRaster + 2; gz < (c0 + Multiverse.CELL) / p.kernRaster - 2 && found == null; gz++) {
                 UniverseProfile.Kern k = p.kernIn(gx, gz);
                 if (k != null && k.nullkern()) found = k;
             }

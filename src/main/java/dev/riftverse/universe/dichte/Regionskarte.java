@@ -35,6 +35,10 @@ public final class Regionskarte {
     private final int groesse, arten;
     private final double saumBreite, verbiegung;
     private final SimplexNoise warpX, warpZ;
+    /** Anteil der Hauptart 0 (0 = alle Arten gleich häufig). */
+    private final double haupt;
+    /** Zelle, die immer die Hauptart hat (die Ankunft), oder 0. */
+    private long anker;
 
     /**
      * @param groesse    mittlere Größe einer Region in Blöcken
@@ -42,6 +46,15 @@ public final class Regionskarte {
      * @param saumBreite Breite des Übergangssaums in Blöcken (16 nach M11-11)
      */
     public Regionskarte(long seed, int groesse, int arten, int saumBreite) {
+        this(seed, groesse, arten, saumBreite, 0);
+    }
+
+    /**
+     * @param haupt Anteil der Regionen mit der Hauptart 0; die übrigen Arten teilen sich den Rest (Meilenstein 11b:
+     *              die gewürfelte Grundform soll das Universum prägen)
+     */
+    public Regionskarte(long seed, int groesse, int arten, int saumBreite, double haupt) {
+        this.haupt = arten > 1 ? haupt : 0;
         this.seed = seed;
         this.groesse = Math.max(16, groesse);
         this.arten = Math.max(1, arten);
@@ -50,6 +63,35 @@ public final class Regionskarte {
         RandomSource r = RandomSource.create(seed ^ 0x524547494F4EL);
         this.warpX = new SimplexNoise(r);
         this.warpZ = new SimplexNoise(r);
+    }
+
+    /** Die Region an dieser Stelle bekommt immer die Hauptart (für die Ankunft). */
+    public Regionskarte anker(int x, int z) {
+        this.anker = 0;
+        this.anker = zelleBei(x, z);
+        return this;
+    }
+
+    private long zelleBei(int x, int z) {
+        double f = 1.0 / (groesse * 0.8);
+        double wx = x + verbiegung * (warpX.getValue(x * f, z * f) + 0.4 * warpX.getValue(x * f * 3.1, z * f * 3.1));
+        double wz = z + verbiegung * (warpZ.getValue(x * f, z * f) + 0.4 * warpZ.getValue(x * f * 3.1, z * f * 3.1));
+        int gx = (int) Math.floor(wx / groesse), gz = (int) Math.floor(wz / groesse);
+        double d1 = Double.MAX_VALUE;
+        long beste = 0;
+        for (int dx = -2; dx <= 2; dx++) {
+            for (int dz = -2; dz <= 2; dz++) {
+                long h = hash(gx + dx, gz + dz);
+                double qx = (gx + dx + 0.1 + 0.8 * ((h & 0xFFFF) / 65535.0)) * groesse;
+                double qz = (gz + dz + 0.1 + 0.8 * (((h >>> 16) & 0xFFFF) / 65535.0)) * groesse;
+                double d = (wx - qx) * (wx - qx) + (wz - qz) * (wz - qz);
+                if (d < d1) {
+                    d1 = d;
+                    beste = h;
+                }
+            }
+        }
+        return beste;
     }
 
     public int groesse() {
@@ -124,6 +166,11 @@ public final class Regionskarte {
     }
 
     private int art(long h) {
+        if (anker != 0 && h == anker) return 0;
+        if (haupt > 0) {
+            if (((h >>> 32) & 0xFFFF) / 65536.0 < haupt) return 0;
+            return 1 + (int) Math.floorMod(h >>> 48, (long) (arten - 1));
+        }
         return (int) Math.floorMod(h >>> 32, (long) arten);
     }
 

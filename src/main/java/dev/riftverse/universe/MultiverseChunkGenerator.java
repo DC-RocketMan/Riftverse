@@ -90,7 +90,7 @@ public class MultiverseChunkGenerator extends ChunkGenerator {
         // Meilenstein 11: Gelände mit 3D-Dichte (Überhänge, Bögen, schwebende Berge)
         if (p.gelaende != null) {
             int[][] tops = p.dichtefeld().fuellen(chunk, p);
-            if (p.look == UniverseType.TEST_DICHTE) decorateDichteTest(chunk, p, tops, new BlockPos.MutableBlockPos());
+            dekorieren(chunk, p, tops, new BlockPos.MutableBlockPos());
             return CompletableFuture.completedFuture(chunk);
         }
 
@@ -154,6 +154,12 @@ public class MultiverseChunkGenerator extends ChunkGenerator {
             }
         }
 
+        dekorieren(chunk, p, tops, pos);
+        return CompletableFuture.completedFuture(chunk);
+    }
+
+    /** Deko des Typs: Wracks, Kristallnadeln, Pflanzen … (für beide Wege, Höhenkarte und 3D-Dichte). */
+    private void dekorieren(ChunkAccess chunk, UniverseProfile p, int[][] tops, BlockPos.MutableBlockPos pos) {
         switch (p.look) {
             case SCHROTT -> decorateScrap(chunk, p, tops, pos);
             case KRISTALL -> decorateCrystal(chunk, p, tops, pos);
@@ -165,9 +171,9 @@ public class MultiverseChunkGenerator extends ChunkGenerator {
             case SPIEGEL -> decorateMirror(chunk, p, tops, pos);
             case LEERE -> decorateVoid(chunk, p, pos);
             case MAGISCHES_DORF -> dev.riftverse.dorf.DorfBau.gestalten(chunk, p, tops, pos);
-            case GEZUECHTET, TEST_EINZIGARTIG, TEST_DICHTE -> { }
+            case TEST_DICHTE -> decorateDichteTest(chunk, p, tops, pos);
+            case GEZUECHTET, TEST_EINZIGARTIG -> { }
         }
-        return CompletableFuture.completedFuture(chunk);
     }
 
     private static RandomSource decoRandom(UniverseProfile p, ChunkAccess chunk) {
@@ -491,8 +497,8 @@ public class MultiverseChunkGenerator extends ChunkGenerator {
     private void decorateVoid(ChunkAccess chunk, UniverseProfile p, BlockPos.MutableBlockPos pos) {
         ChunkPos cp = chunk.getPos();
         int x0 = cp.getMinBlockX(), z0 = cp.getMinBlockZ();
-        int gx0 = Math.floorDiv(x0, UniverseProfile.KERN_RASTER), gx1 = Math.floorDiv(x0 + 15, UniverseProfile.KERN_RASTER);
-        int gz0 = Math.floorDiv(z0, UniverseProfile.KERN_RASTER), gz1 = Math.floorDiv(z0 + 15, UniverseProfile.KERN_RASTER);
+        int gx0 = Math.floorDiv(x0, p.kernRaster), gx1 = Math.floorDiv(x0 + 15, p.kernRaster);
+        int gz0 = Math.floorDiv(z0, p.kernRaster), gz1 = Math.floorDiv(z0 + 15, p.kernRaster);
         for (int gx = gx0; gx <= gx1; gx++) {
             for (int gz = gz0; gz <= gz1; gz++) {
                 UniverseProfile.Kern k = p.kernIn(gx, gz);

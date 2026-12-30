@@ -3,6 +3,11 @@ package dev.riftverse.universe;
 import dev.riftverse.registry.ModBlocks;
 import dev.riftverse.story.NameGen;
 import dev.riftverse.universe.dichte.Dichtefeld;
+import dev.riftverse.universe.dichte.Genom;
+import dev.riftverse.universe.dichte.GenomBauplaene;
+import dev.riftverse.universe.dichte.GenomBereiche;
+import dev.riftverse.universe.dichte.GenomGelaende;
+import dev.riftverse.universe.dichte.Merkmal;
 import dev.riftverse.universe.dichte.Gelaende;
 import dev.riftverse.universe.dichte.Regionskarte;
 import dev.riftverse.universe.dichte.TestGelaende;
@@ -164,6 +169,13 @@ public final class UniverseProfile {
     /** Anteil der Oberfläche mit Deko (Kristallnadeln, tote Bäume, Wracks). */
     public final float featureDensity;
     public final float plantDensity;
+    /** Das Genom (Meilenstein 11b), oder null für Story- und Testwelten. */
+    @Nullable
+    public final Genom genom;
+    /** Raster der schwebenden Kerne in der Leeren Welt (Weite bestimmt den Abstand). */
+    public final int kernRaster;
+    /** Anteil der Kerne mit Nullmaterie in der Leeren Welt (Typ-Deko). */
+    private final double nullkernAnteil;
 
     private final double base, amplitude, frequency;
     /** Hochgravitation: Krater flacher. */
@@ -186,6 +198,10 @@ public final class UniverseProfile {
         this.gefahren = zucht == null || zucht.gefahren();
         this.name = einzigartig != null ? einzigartig.name() : NameGen.universeName(r);
         this.modifiers = einzigartig != null ? List.of() : UniverseModifier.roll(r);
+        // Meilenstein 11b: das Genom, eigener Würfelstrom; gezüchtete Universen nehmen ihren Bauplan
+        UniverseType genomTyp = zucht != null ? zucht.landschaft() : type;
+        this.genom = einzigartig != null ? null
+                : Genom.wuerfeln(genomTyp, seed, zucht != null ? GenomBauplaene.get(id) : null);
         this.gravity = zucht != null ? zucht.gravity() : type.gravity();
         this.atmosphere = look == UniverseType.TOXISCH && gefahren ? Atmosphere.TOXIC : Atmosphere.NORMAL;
         this.temperature = Temperature.TEMPERATE;
@@ -207,7 +223,7 @@ public final class UniverseProfile {
         List<Palette> palettes = PALETTES.get(look);
         int paletteRoll = r.nextInt(palettes.size());
         this.palette = palettes.get(einzigartig != null ? Math.floorMod(einzigartig.palette(), palettes.size()) : paletteRoll);
-        this.featureDensity = switch (look) {
+        float featureAlt = switch (look) {
             case SCHROTT -> 0.15f + r.nextFloat() * 0.2f;
             case KRISTALL -> 0.006f + r.nextFloat() * 0.012f;
             case TOXISCH -> 0.004f + r.nextFloat() * 0.012f;
@@ -220,7 +236,7 @@ public final class UniverseProfile {
             case MAGISCHES_DORF -> 0.012f;   // Funkelbäume
             case TEST_DICHTE -> 0f;
         };
-        this.plantDensity = switch (look) {
+        float plantAlt = switch (look) {
             case SCHROTT -> 0.01f + r.nextFloat() * 0.03f;
             case KRISTALL -> 0.02f + r.nextFloat() * 0.05f;
             case TOXISCH -> 0.08f + r.nextFloat() * 0.2f;
@@ -234,16 +250,31 @@ public final class UniverseProfile {
             case TEST_DICHTE -> 0.05f;      // Kerzen in den Regionsfarben
         };
 
+        if (genom != null) {
+            // Vegetation und Typ-Deko als Faktor auf die bisherige Dichte des Typs (M11b-05)
+            this.featureDensity = look == UniverseType.LEERE ? (float) (0.12 + 0.6 * genom.w(Merkmal.SCHWEBENDES))
+                    : (float) (FEATURE_MAX.getOrDefault(look, 0.01) * genom.w(Merkmal.TYPDEKO));
+            this.plantDensity = (float) (PLANT_MAX.getOrDefault(look, 0.1) * genom.w(Merkmal.VEGETATION));
+        } else {
+            this.featureDensity = featureAlt;
+            this.plantDensity = plantAlt;
+        }
+        this.kernRaster = genom != null && look == UniverseType.LEERE ? 28 + (int) Math.round(24 * genom.w(Merkmal.WEITE)) : 40;
+        this.nullkernAnteil = genom != null && look == UniverseType.LEERE ? 0.06 + 0.5 * genom.w(Merkmal.TYPDEKO) : 40 / 256.0;
+
         double richness = Mth.clamp(0.5 + r.nextGaussian() * 0.25, 0.1, 1.0);
+        if (genom != null) richness = 0.08 + 1.0 * genom.w(Merkmal.ROHSTOFFE);
         this.oreRichness = modifiers.contains(UniverseModifier.DOPPELTE_ERZE) ? Math.min(2.0, richness * 2.0) : richness;
         this.danger = 1 + r.nextInt(5);
         this.biomeRoll = r.nextInt(1 << 20);
-        this.caves = r.nextFloat() < 0.75f && look != UniverseType.LEERE && look != UniverseType.MAGISCHES_DORF
-                && look != UniverseType.TEST_DICHTE;
+        boolean hoehlenWurf = r.nextFloat() < 0.75f;
+        this.caves = genom != null ? genom.w(Merkmal.HOEHLEN) > 0.01 && look != UniverseType.LEERE
+                : hoehlenWurf && look != UniverseType.LEERE && look != UniverseType.MAGISCHES_DORF && look != UniverseType.TEST_DICHTE;
+        this.hoehlen = genom != null ? genom.w(Merkmal.HOEHLEN) : 0.35;
 
         // Schwebeinseln haben keine Seen: unter ihnen ist nur das Nichts
         boolean dry = palette.surface() == Blocks.RED_SAND || look == UniverseType.NIEDRIGGRAVITATION || look == UniverseType.LEERE;
-        this.fluidLevel = dry ? Integer.MIN_VALUE : terrain == Terrain.DORFLAND ? dev.riftverse.dorf.DorfPlan.WASSER
+        int fluidAlt = dry ? Integer.MIN_VALUE : terrain == Terrain.DORFLAND ? dev.riftverse.dorf.DorfPlan.WASSER
                 : terrain == Terrain.DICHTETEST ? 58
                 : (terrain == Terrain.ARCHIPELAGO ? 63 : 50 + r.nextInt(18));
 
@@ -282,10 +313,61 @@ public final class UniverseProfile {
         if (terrain == Terrain.DICHTETEST) {
             this.regionen = new Regionskarte(seed ^ 0x5245474B41525445L, 256, TestGelaende.ARTEN, 16);
             this.gelaende = new TestGelaende(seed, id.cellX(), id.cellZ(), regionen);
+            this.fluidLevel = fluidAlt;
+        } else if (genom != null && terrain != Terrain.KERNE) {
+            // Meilenstein 11b: alle Grundformen als 3D-Dichte, eingestellt durch das Genom
+            int arten = 1 + (int) Math.round(genom.w(Merkmal.REGIONSVIELFALT) * 5);
+            int groesse = 280 + (int) Math.round(320 * genom.w(Merkmal.WEITE));
+            this.regionen = new Regionskarte(seed ^ 0x52454749304EL, groesse, arten, 16, 0.45)
+                    .anker(Multiverse.cellCenter(id.cellX()), Multiverse.cellCenter(id.cellZ()));
+            Terrain[] formen = new Terrain[arten];
+            Palette[] pal = new Palette[arten];
+            for (int i = 0; i < arten; i++) {
+                RandomSource ri = RandomSource.create(UniverseId.mix(seed ^ (0x464F524DL + i * 0x9E37L)));
+                formen[i] = i == 0 ? terrain : grundform(look, ri);
+                pal[i] = palettes.get(Math.floorMod(paletteRoll + i, palettes.size()));
+            }
+            GenomGelaende gg = new GenomGelaende(look, genom, seed, id.cellX(), id.cellZ(), regionen, formen, pal);
+            this.gelaende = gg;
+            // Wasser: Anteil der Fläche unter dem Spiegel; die Seenplatte nimmt das Maximum ihres Bereichs,
+            // die Schwebeinseln behalten ihr Nichts
+            double wasser = genom.w(Merkmal.WASSER);
+            if (terrain == Terrain.ARCHIPELAGO) {
+                GenomBereiche.Bereich[] b = GenomBereiche.fuer(zucht != null ? zucht.landschaft() : type);
+                if (b != null) wasser = Math.max(wasser, 0.8 * b[Merkmal.WASSER.ordinal()].bis());
+            }
+            this.fluidLevel = look == UniverseType.NIEDRIGGRAVITATION ? Integer.MIN_VALUE
+                    : gg.wasserspiegel(Math.pow(wasser, 1.5) * 0.75);
         } else {
             this.regionen = null;
             this.gelaende = null;
+            this.fluidLevel = fluidAlt;
         }
+    }
+
+    /** Wie dicht Pflanzen und Typ-Deko bei Vegetation bzw. Typ-Deko „sehr stark“ stehen (bisheriges Maximum × 1,25). */
+    private static final Map<UniverseType, Double> PLANT_MAX = Map.of(
+            UniverseType.SCHROTT, 0.05, UniverseType.KRISTALL, 0.09, UniverseType.TOXISCH, 0.35,
+            UniverseType.NIEDRIGGRAVITATION, 0.19, UniverseType.ZEITDILATATION, 0.38, UniverseType.ORGANISCH, 0.1,
+            UniverseType.HOCHGRAVITATION, 0.03, UniverseType.SPIEGEL, 0.22);
+    private static final Map<UniverseType, Double> FEATURE_MAX = Map.of(
+            UniverseType.SCHROTT, 0.44, UniverseType.KRISTALL, 0.024, UniverseType.TOXISCH, 0.02,
+            UniverseType.NIEDRIGGRAVITATION, 0.015, UniverseType.ZEITDILATATION, 0.012, UniverseType.ORGANISCH, 0.02,
+            UniverseType.HOCHGRAVITATION, 0.013, UniverseType.SPIEGEL, 0.015);
+
+    /** Grundform einer weiteren Regionsart, mit denselben Gewichten wie die Grundform des Universums. */
+    private static Terrain grundform(UniverseType look, RandomSource r) {
+        return switch (look) {
+            case SCHROTT -> weighted(r, Terrain.values(), 15, 0, 0, 0, 0, 25, 60);
+            case KRISTALL -> weighted(r, Terrain.values(), 30, 15, 20, 35, 0, 0, 0);
+            case TOXISCH -> weighted(r, Terrain.values(), 35, 0, 15, 0, 35, 15, 0);
+            case NIEDRIGGRAVITATION -> Terrain.SCHWEBEINSELN;
+            case ZEITDILATATION -> weighted(r, Terrain.values(), 40, 25, 15, 0, 10, 10, 0);
+            case ORGANISCH -> weighted(r, Terrain.values(), 45, 0, 15, 10, 30, 0, 0);
+            case HOCHGRAVITATION -> weighted(r, Terrain.values(), 0, 0, 0, 0, 0, 30, 0, 0, 70);
+            case SPIEGEL -> weighted(r, Terrain.values(), 35, 20, 20, 15, 10, 0, 0);
+            default -> Terrain.ROLLING;
+        };
     }
 
     /** Gelände mit 3D-Dichte, oder null für den alten Weg über die Höhenkarte ({@link #column}). */
@@ -443,7 +525,7 @@ public final class UniverseProfile {
 
     // ------------------------------------------------------------------ Leere Welt
 
-    /** Raster der schwebenden Kerne in der Leeren Welt. */
+    /** Raster der schwebenden Kerne in der Leeren Welt ohne Genom; mit Genom siehe {@link #kernRaster}. */
     public static final int KERN_RASTER = 40;
     /** Um die Zellmitte schwebt der große Ankunftskern; im Umkreis davon gibt es keine anderen Kerne. */
     public static final int ANKUNFT_RADIUS = 14, ANKUNFT_Y = 80;
@@ -460,8 +542,9 @@ public final class UniverseProfile {
         int cx = Multiverse.cellCenter(id.cellX()), cz = Multiverse.cellCenter(id.cellZ());
         long h = UniverseId.mix(seed ^ ((long) gx * 0x632BE59BD9B4E019L) ^ ((long) gz * 0x85157AF5L) ^ 0x4B45524EL);
         if ((h & 0xFFFF) / 65535.0 > featureDensity) return null;
-        int x = gx * KERN_RASTER + 11 + (int) ((h >>> 16) & 15);
-        int z = gz * KERN_RASTER + 11 + (int) ((h >>> 20) & 15);
+        int frei = Math.max(4, kernRaster - 24);
+        int x = gx * kernRaster + 11 + (int) (((h >>> 16) & 15) * frei / 16);
+        int z = gz * kernRaster + 11 + (int) (((h >>> 20) & 15) * frei / 16);
         if ((x & 15) < 2) x += 2;
         if ((x & 15) > 13) x -= 2;
         if ((z & 15) < 2) z += 2;
@@ -470,7 +553,7 @@ public final class UniverseProfile {
         if (dx * dx + dz * dz < 44 * 44) return null;
         int radius = 4 + (int) ((h >>> 24) % 6);
         int y = 40 + (int) ((h >>> 32) % 120);
-        boolean nullkern = look == UniverseType.LEERE && radius >= 6 && ((h >>> 40) & 0xFF) < 40;
+        boolean nullkern = look == UniverseType.LEERE && radius >= 6 && ((h >>> 40) & 0xFF) < nullkernAnteil * 256;
         return new Kern(x, y, z, radius, nullkern);
     }
 
@@ -485,7 +568,7 @@ public final class UniverseProfile {
             out[1] = (int) (ANKUNFT_Y + Math.min(3, k * 0.25) + rough);
             return true;
         }
-        int gx = Math.floorDiv(x, KERN_RASTER), gz = Math.floorDiv(z, KERN_RASTER);
+        int gx = Math.floorDiv(x, kernRaster), gz = Math.floorDiv(z, kernRaster);
         Kern k = kernIn(gx, gz);
         if (k == null) return false;
         double d = Math.sqrt((double) (x - k.x()) * (x - k.x()) + (double) (z - k.z()) * (z - k.z()));
@@ -546,10 +629,18 @@ public final class UniverseProfile {
         return palette.stone().defaultBlockState();
     }
 
+    /** Stärke der Höhlen (Genom), 0,35 bei Welten ohne Genom. */
+    private final double hoehlen;
+
     public boolean isCave(int x, int y, int z) {
         if (!caves) return false;
         double n = caveNoise.noise(x / 26.0, y / 14.0, z / 26.0);
-        return Math.abs(n) < 0.055;
+        if (genom == null) return Math.abs(n) < 0.055;
+        // Gänge werden mit den Höhlen breiter, ab „mittel“ kommen große Hallen dazu (M11b-05)
+        if (Math.abs(n) < 0.018 + 0.07 * hoehlen) return true;
+        if (hoehlen < 0.5) return false;
+        double halle = caveNoise.noise(x / 70.0 + 113.3, y / 34.0, z / 70.0);
+        return halle > 0.62 - (hoehlen - 0.5) * 0.5;
     }
 
     public BlockState caveFluid() {

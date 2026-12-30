@@ -45,6 +45,7 @@ final class Material {
                 + "cornflower 466aeb azure_bluet f0f4f0 allium b878e8 lily_of_the_valley f8f8f8 oxeye_daisy f4f4f0 rose_bush d02818 peony e8b8e0 lilac c898c0 brown_mushroom 9a7554 "
                 + "red_mushroom d02828 crimson_roots 8a1020 sweet_berry_bush 3c6a34 amethyst_cluster a678f1 potted_fern 6fa238 potted_red_mushroom d02828 "
                 + "white_concrete cfd5d6 orange_concrete e06101 magenta_concrete a9309f light_blue_concrete 2489c7 yellow_concrete f1af15 lime_concrete 5ea919 "
+                + "brown_terracotta 4d3324 red_terracotta 8f3d2e green_terracotta 4c532a pink_terracotta a24e4f purple_terracotta 764656 light_gray_terracotta 876b62 gray_terracotta 392a23 black_terracotta 251610 cyan_terracotta 575b5b blue_terracotta 4a3b5b "
                 + "white_terracotta d2b2a1 orange_terracotta a25426 magenta_terracotta 96586d light_blue_terracotta 716d8a yellow_terracotta ba8523 lime_terracotta 687635 "
                 + "white_candle e8eeee orange_candle f07818 magenta_candle c040b0 light_blue_candle 40a8e0 yellow_candle f8c830 lime_candle 78c828 "
                 + "pink_bed ef8dac purple_bed 7b2aad light_blue_bed 3ab0da lime_bed 70b919 yellow_bed f8c628 magenta_carpet bf45b4 pink_carpet ef8dac");
