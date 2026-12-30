@@ -36,7 +36,7 @@ public final class LumoraGelaende implements Gelaende {
     /** Wasserspiegel von Flüssen, Seen und Sumpf. */
     public static final int WASSER = 63;
     /** Ankunft (muss zu {@code Einzigartig} passen): oben auf dem Aussichtsfelsen im Kronenwald (M12-07). */
-    public static final int ANKUNFT_DX = -60, ANKUNFT_DZ = 80, FELS_Y = 118;
+    public static final int ANKUNFT_DX = -60, ANKUNFT_DZ = 80, FELS_Y = 134;
     /** Ab dieser Höhe gehört alles Feste zu einem schwebenden Berg. */
     public static final int BERG_Y = 160;
     /** Unter dieser Höhe löst sich ein Wasserfall in Gischt auf (M12-05). */
@@ -93,8 +93,16 @@ public final class LumoraGelaende implements Gelaende {
     public record Fall(int x, int z, int oben, int ix, int iz, Berg berg, boolean gross) {
     }
 
+    /**
+     * Ein Wunderort (M12-14), einer je Region. Die Namen ({@code lumora.riftverse.wunder.<id>}) sind feste Platzhalter
+     * für spätere Storylines (M12-21).
+     */
+    public record Wunderort(String id, int x, int z, Region region) {
+    }
+
     private final Regionskarte regionen;
     private final int mitteX, mitteZ;
+    private final List<Wunderort> wunder;
     private final List<Berg> berge;
     private final List<Trabant> trabanten;
     private final List<Fall> faelle;
@@ -132,6 +140,55 @@ public final class LumoraGelaende implements Gelaende {
         for (Berg b : berge) eintragen(b, b.x(), b.z(), b.reichweite());
         for (Trabant t : trabanten) eintragen(t, t.x(), t.z(), t.r() * 1.6 + 4);
         this.faelle = Collections.unmodifiableList(faelleLegen(RandomSource.create(KARTE ^ 0x46414C4CL)));
+        this.wunder = Collections.unmodifiableList(wunderLegen());
+    }
+
+    /** Sucht für jede Region einen Wunderort, möglichst nahe der Mitte. */
+    private List<Wunderort> wunderLegen() {
+        List<Wunderort> out = new ArrayList<>();
+        int ax = ankunftX(), az = ankunftZ();
+        // Mutterbaum: im Kronenwald in Sichtweite der Ankunft
+        out.add(suchen("mutterbaum", Region.KRONENWALD, ax + 110, az + 40, 34));
+        out.add(suchen("tausend_tropfen", Region.FARNSCHLUCHTEN, mitteX, mitteZ, 30));
+        out.add(suchen("hexenring", Region.SPORENTAL, mitteX, mitteZ, 26));
+        out.add(suchen("schwebsamen", Region.BLUETENLICHTUNGEN, mitteX, mitteZ, 34));
+        out.add(suchen("spiegelteich", Region.LEUCHTSUMPF, mitteX, mitteZ, 34));
+        out.add(suchen("kathedralenwurzel", Region.WURZELKATHEDRALE, mitteX, mitteZ, 34));
+        // Fall der sieben Bögen: der erste Fall des ersten Riesenbergs, der zur Ankunft zeigt
+        Fall erster = null;
+        for (Fall f : faelle) if (f.berg().nummer() == 0 && f.gross() && erster == null) erster = f;
+        if (erster != null) out.add(new Wunderort("sieben_boegen", erster.x(), erster.z(), Region.GISCHTGAERTEN));
+        // Gipfelhain: oben auf dem ersten Riesenberg
+        Berg g = berge.get(0);
+        out.add(new Wunderort("gipfelhain", g.x(), g.z(), Region.BERGGARTEN));
+        return out;
+    }
+
+    private Wunderort suchen(String id, Region r, int sx, int sz, int rand) {
+        for (int rad = 0; rad < 1800; rad += 24) {
+            for (int k = 0; k < Math.max(1, rad / 12); k++) {
+                double w = k * Math.PI * 2 / Math.max(1, rad / 12);
+                int x = sx + (int) (rad * Math.cos(w)), z = sz + (int) (rad * Math.sin(w));
+                if (passt(r, x, z, rand)) return new Wunderort(id, x, z, r);
+            }
+        }
+        return new Wunderort(id, sx, sz, r);
+    }
+
+    private boolean passt(Region r, int x, int z, int rand) {
+        if (Math.hypot(x - ankunftX(), z - ankunftZ()) < rand + 40) return false;
+        for (int[] d : new int[][]{{0, 0}, {rand, 0}, {-rand, 0}, {0, rand}, {0, -rand}}) {
+            int px = x + d[0], pz = z + d[1];
+            if (Region.values()[regionen.bei(px, pz).art()] != r || regionen.bei(px, pz).abstand() < 20) return false;
+            if (gischtNahe(px, pz) < GISCHT_R + 10) return false;
+            double h = bodenHoehe(px, pz);
+            if (r != Region.LEUCHTSUMPF && h < WASSER + 1) return false;
+        }
+        return true;
+    }
+
+    public List<Wunderort> wunder() {
+        return wunder;
     }
 
     // ------------------------------------------------------------------ Karte
@@ -513,7 +570,7 @@ public final class LumoraGelaende implements Gelaende {
         }
         return y -> {
             double d;
-            if (y < 130) {
+            if (y < 140) {
                 d = (h - y) / 4.0;
                 if (fUeber > 0 && y > WASSER && y < h + 4) d += fUeber * schicht.noise(x / 22.0, y / 9.0, z / 22.0);
                 if (fels) d = Math.max(d, felsDichte(x, y, z, fd));
@@ -543,7 +600,7 @@ public final class LumoraGelaende implements Gelaende {
         // Westwand: Winkel um 180 Grad
         double w = Math.abs(Math.atan2(dz, dx));
         double wand = glatt((w - Math.PI * 0.80) / (Math.PI * 0.08));
-        double t = glatt((FELS_Y - y) / 55.0);
+        double t = glatt((FELS_Y - y) / 70.0);
         double rr = 8 + (14 * t * t + 2.5 * rauh.noise(x / 6.0, y / 5.0, z / 6.0) + 2 * wandN.noise(x / 12.0, y / 14.0, z / 12.0)) * (1 - wand)
                 + 0.5 * wand * rauh.noise(x / 4.0, y / 4.0, z / 4.0);
         return Math.min((rr - d) / 2.0, (FELS_Y - y) / 2.0);
@@ -658,6 +715,31 @@ public final class LumoraGelaende implements Gelaende {
                 return y < 0 ? SCHIEFER : null;
             }
         };
+    }
+
+    /** Klumpenfeld einer Pflanzensorte (−1 bis 1): Pflanzen wachsen in Gruppen statt gleichmäßig (M12-13). */
+    public double klumpen(int sorte, int x, int z) {
+        return boden.getValue(x / 13.0 + sorte * 37.13, z / 13.0 - sorte * 11.71);
+    }
+
+    /** Dichte des Bewuchses (0 in Lichtungen bis etwa 1,4 im Dickicht). */
+    public double bewuchs(int x, int z) {
+        double n = 0.6 * huegel.getValue(x / 70.0 + 300, z / 70.0 - 200) + 0.4 * detail.getValue(x / 23.0 - 50, z / 23.0 + 80);
+        return Mth.clamp(0.8 + 0.9 * n, 0, 1.4);
+    }
+
+    /**
+     * Höhe der Gipfelfläche eines Bergs an dieser Stelle, oder {@link Double#NaN}, wenn hier keine sichere Gipfelfläche
+     * liegt (nicht am Rand).
+     */
+    public double bergOben(int x, int z) {
+        for (Object o : nahe(x, z)) {
+            if (o instanceof Berg b) {
+                double d = Math.hypot(x - b.x(), z - b.z());
+                if (d < b.r() * 0.72) return gipfelFlaeche(b, x, z, d);
+            }
+        }
+        return Double.NaN;
     }
 
     /** Großes Fleckenrauschen für Bodenmischungen (−1 bis 1). */

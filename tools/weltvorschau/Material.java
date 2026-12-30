@@ -88,7 +88,7 @@ final class Material {
         name = n;
         licht = LICHT.getOrDefault(n, 0);
         leuchtet = licht >= 7;
-        if (n.equals("air") || n.equals("riftverse:gischt")) { art = Art.LUFT; return; }
+        if (n.equals("air") || n.equals("riftverse:gischt") || n.equals("riftverse:gluehwuermchen")) { art = Art.LUFT; return; }
         if (n.startsWith("riftverse:")) mod(lumora(n.substring(10), s), nacht);
         else vanilla(n);
         form(n, s);
@@ -186,6 +186,17 @@ final class Material {
         } else if (n.endsWith("_candle")) kisten = k(.4375, 0, .4375, .5625, .375, .5625);
         else if (n.equals("riftverse:gischt")) art = Art.LUFT;
         else if (n.equals("riftverse:pulsmoos") || n.equals("riftverse:spiegelseerose")) kisten = k(0, 0, 0, 1, .07, 1);
+        else if (n.matches("riftverse:(teppichflechte|funkenorchidee|wuergranke)")) {
+            Direction f = s.wert("facing") instanceof Direction d ? d : Direction.UP;
+            kisten = switch (f) {
+                case UP -> k(0, 0, 0, 1, .07, 1);
+                case DOWN -> k(0, .93, 0, 1, 1, 1);
+                case SOUTH -> k(0, 0, 0, 1, 1, .07);
+                case NORTH -> k(0, 0, .93, 1, 1, 1);
+                case EAST -> k(0, 0, 0, .07, 1, 1);
+                default -> k(.93, 0, 0, 1, 1, 1);
+            };
+        }
         else if (n.endsWith("_carpet") || n.equals("lily_pad") || n.equals("pink_petals") || n.endsWith("pressure_plate")) kisten = k(0, 0, 0, 1, .07, 1);
         else if (n.equals("snow")) kisten = k(0, 0, 0, 1, .125, 1);
         else if (n.endsWith("_wall")) kisten = k(.25, 0, .25, .75, 1, .75);

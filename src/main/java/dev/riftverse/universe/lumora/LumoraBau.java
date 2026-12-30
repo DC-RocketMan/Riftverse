@@ -161,19 +161,19 @@ public final class LumoraBau {
                         // Unterseite bei y + 1
                         long h = LumoraGelaende.hash(x, z, 0x554E5445L + y);
                         double w = LumoraGelaende.einheit(h, 0);
-                        if (w < 0.045) {
+                        if (w < 0.03) {
                             // Lichtliane: meist 6 bis 30 Blöcke, selten bis 80
                             double u = LumoraGelaende.einheit(h, 16);
                             int laenge = 6 + (int) (u * u * u * 74);
                             int wur = LumoraGelaende.einheit(h, 32) < 0.4 ? 1 + (int) (LumoraGelaende.einheit(h, 40) * 4) : 0;
                             haengen(c, pos, x, y, z, wur, wurzel, laenge, liane, spitze);
-                        } else if (w < 0.075) {
+                        } else if (w < 0.06) {
                             haengen(c, pos, x, y, z, 1 + (int) (LumoraGelaende.einheit(h, 16) * 9), wurzel, 0, liane, spitze);
                             int u = y - 1 - (int) (LumoraGelaende.einheit(h, 16) * 9);
                             if (frei(c, pos, x, u, z)) setzen(c, pos, x, u, z, haar);
-                        } else if (w < 0.12) {
+                        } else if (w < 0.105) {
                             setzen(c, pos, x, y, z, haar);
-                        } else if (w < 0.128) {
+                        } else if (w < 0.113) {
                             setzen(c, pos, x, y, z, knolle);
                         }
                     }

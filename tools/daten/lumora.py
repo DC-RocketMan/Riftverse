@@ -203,6 +203,8 @@ def modelle():
     blockstate('fallwasser', {'': variant('fallwasser')})
     write(os.path.join(ASSETS, 'models', 'block', 'gischt.json'), {'textures': {'particle': 'minecraft:block/water_still'}})
     blockstate('gischt', {'': variant('gischt')})
+    write(os.path.join(ASSETS, 'models', 'block', 'gluehwuermchen.json'), {'textures': {'particle': 'minecraft:block/glowstone'}})
+    blockstate('gluehwuermchen', {'': variant('gluehwuermchen')})
     write(os.path.join(ASSETS, 'models', 'item', 'perlenbeere.json'), {
         'parent': 'minecraft:item/generated', 'textures': {'layer0': f'{NS}:item/perlenbeere'}})
 
@@ -281,7 +283,7 @@ NAMEN = {
     'schirmling_hut': ('Riesenschirmling-Hut', 'Giant Parasol Cap'), 'schirmling_lamellen': ('Leuchtlamellen', 'Glowing Gills'),
     'schirmling_stiel': ('Riesenschirmling-Stiel', 'Giant Parasol Stem'), 'sporenturm_stiel': ('Sporenturm-Stiel', 'Spore Tower Stem'),
     'sporenturm_kappe': ('Sporenturm-Kappe', 'Spore Tower Cap'), 'fallwasser': ('Fallwasser', 'Falling Water'),
-    'gischt': ('Gischt', 'Spray'),
+    'gischt': ('Gischt', 'Spray'), 'gluehwuermchen': ('Glühwürmchenschwarm', 'Firefly Swarm'),
 }
 
 

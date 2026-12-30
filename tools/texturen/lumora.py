@@ -577,22 +577,29 @@ def laub(name, grund, akzent=None, dichte=0.0):
 
 
 def palmwedel():
-    t = Tex()
-    for x0 in range(0, 16, 4):
-        for y in range(16):
-            setz(t, x0 + (y % 2), y, BL[1])
-            for q in (1, 2):
-                setz(t, x0 + 1 + q, y - q, BL[3] if q == 1 else BL[2])
+    t, rng = Tex(), r_('palmwedel')
+    # schräge Fiederblätter mit Lücken
+    for k in range(-16, 16, 5):
+        for i in range(16):
+            x, y = i, i + k
+            setz(t, x, y, BL[1])
+            for q in (1, 2, 3):
+                if rng.random() < 0.8:
+                    setz(t, x + q, y - q + 1, mix(BL[2], BL[4], q / 4))
     return t
 
 
 def farnwedel():
-    t = Tex()
-    for y0 in range(0, 16, 3):
-        for x in range(16):
-            setz(t, x, y0, BL[1])
-            if x % 2 == 0:
-                setz(t, x, y0 + 1, BL[3]); setz(t, x + 1, y0 + 2, BL[2])
+    t, rng = Tex(), r_('farnwedel')
+    for _ in range(5):
+        x0, y0 = rng.randint(0, 15), rng.randint(0, 15)
+        w = rng.uniform(0, math.tau)
+        for s_ in range(9):
+            x, y = x0 + math.cos(w) * s_, y0 + math.sin(w) * s_
+            setz(t, round(x) % 16, round(y) % 16, BL[1])
+            for q in (-2, -1, 1, 2):
+                if (s_ + q) % 2 == 0 and rng.random() < 0.85:
+                    setz(t, round(x - math.sin(w) * q) % 16, round(y + math.cos(w) * q) % 16, BL[3] if abs(q) == 1 else BL[2])
     return t
 
 

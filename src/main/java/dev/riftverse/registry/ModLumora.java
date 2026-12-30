@@ -117,14 +117,14 @@ public final class ModLumora {
 
     // ------------------------------------------------------------------ Pilze (P23, P24)
 
-    public static final DeferredBlock<Block> SCHIRMLING_HUT = ModBlocks.BLOCKS.register("schirmling_hut",
+    public static final DeferredBlock<Block> SCHIRMLING_HUT = baustein("schirmling_hut",
             () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).strength(0.2f).sound(SoundType.WOOD).lightLevel(s -> 3)));
-    public static final DeferredBlock<LumoraLeuchtblock> SCHIRMLING_LAMELLEN = ModBlocks.BLOCKS.register("schirmling_lamellen",
+    public static final DeferredBlock<LumoraLeuchtblock> SCHIRMLING_LAMELLEN = baustein("schirmling_lamellen",
             () -> new LumoraLeuchtblock(0x7AF0FF, false, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_BLUE)
                     .strength(0.2f).sound(SoundType.WOOD).lightLevel(s -> 11)));
     public static final DeferredBlock<RotatedPillarBlock> SCHIRMLING_STIEL = holz("schirmling_stiel", MapColor.WOOL, 0);
     public static final DeferredBlock<RotatedPillarBlock> SPORENTURM_STIEL = holz("sporenturm_stiel", MapColor.TERRACOTTA_PURPLE, 0);
-    public static final DeferredBlock<LumoraLeuchtblock> SPORENTURM_KAPPE = ModBlocks.BLOCKS.register("sporenturm_kappe",
+    public static final DeferredBlock<LumoraLeuchtblock> SPORENTURM_KAPPE = baustein("sporenturm_kappe",
             () -> new LumoraLeuchtblock(0xB060FF, true, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_MAGENTA)
                     .strength(0.2f).sound(SoundType.WOOD).lightLevel(s -> 9)));
 
@@ -138,6 +138,11 @@ public final class ModLumora {
     public static final DeferredBlock<Gischt> GISCHT = ModBlocks.BLOCKS.register("gischt",
             () -> new Gischt(BlockBehaviour.Properties.of().strength(100f).noCollission().noOcclusion().noLootTable()
                     .sound(SoundType.EMPTY).replaceable().pushReaction(PushReaction.DESTROY)));
+
+    /** Glühwürmchenschwarm an den Wunderorten (Hexenring, P26). */
+    public static final DeferredBlock<dev.riftverse.lumora.Schwarm> SCHWARM = ModBlocks.BLOCKS.register("gluehwuermchen",
+            () -> new dev.riftverse.lumora.Schwarm(BlockBehaviour.Properties.of().strength(100f).noCollission().noOcclusion()
+                    .noLootTable().sound(SoundType.EMPTY).replaceable().pushReaction(PushReaction.DESTROY)));
 
     // ------------------------------------------------------------------ Items
 
@@ -209,6 +214,13 @@ public final class ModLumora {
                 .pushReaction(PushReaction.DESTROY).lightLevel(st -> LeuchtLogik.licht(st, art.nacht, art.tag)));
         DeferredBlock<LumoraAufsitzer> b = ModBlocks.BLOCKS.register(name, s);
         PFLANZEN.put(name, b);
+        ModItems.ITEMS.register(name, () -> new BlockItem(b.get(), new Item.Properties()));
+        return b;
+    }
+
+    /** Baustein mit Item (Pilzhüte, Lamellen, Kappen). */
+    private static <B extends Block> DeferredBlock<B> baustein(String name, Supplier<B> s) {
+        DeferredBlock<B> b = ModBlocks.BLOCKS.register(name, s);
         ModItems.ITEMS.register(name, () -> new BlockItem(b.get(), new Item.Properties()));
         return b;
     }
