@@ -222,7 +222,8 @@ public final class Fotograf {
                 y = p.getY() + 1;
             }
             if (m.group(4) != null) y += Double.parseDouble(m.group(4));
-            m.appendReplacement(sb, String.format(Locale.ROOT, "%.2f", y));
+            // ganze Zahlen ohne Komma: fill und setblock nehmen nichts anderes
+            m.appendReplacement(sb, y == Math.rint(y) ? String.valueOf((long) y) : String.format(Locale.ROOT, "%.2f", y));
         }
         return m.appendTail(sb).toString();
     }

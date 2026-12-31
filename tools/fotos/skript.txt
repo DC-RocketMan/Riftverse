@@ -1,50 +1,61 @@
-# Lumbok, Runde 3 im Spiel
+# Lumbok, Runde 4 im Spiel: Abnahmebilder
 welt lumora
 befehl time set 5000
 befehl weather clear
 kamera 2150 {u:2156,2064,+3} 2075 nach 2164 {u:2160,2060,+1} 2060
 warte 40
+befehl fill 2150 {u:2160,2064,-1} 2050 2174 {u:2160,2064,-1} 2074 minecraft:grass_block
+befehl fill 2150 {u:2160,2064} 2050 2174 {u:2160,2064,+9} 2074 minecraft:air
+warte 10
 befehl kill @e[type=!player]
-befehl fill 2152 {u:2160,2064,-1} 2052 2172 {u:2160,2064,-1} 2072 minecraft:grass_block
-befehl fill 2152 {u:2160,2064} 2052 2172 {u:2160,2064,+8} 2072 minecraft:air
-befehl summon riftverse:lumbok 2160.5 {u:2160,2064} 2062.5 {NoAI:1b,Rotation:[0f,0f]}
+befehl summon riftverse:lumbok 2160 {u:2160,2064} 2062 {NoAI:1b,Rotation:[0f,0f]}
 sicht 45
 kamera 2163.6 {u:2160,2064,+2.4} 2067 nach 2160.5 {u:2160,2064,+1.1} 2062.8
-foto a_schraeg
-kamera 2166.4 {u:2160,2064,+1.7} 2063 nach 2160.5 {u:2160,2064,+1.1} 2063
-foto b_seite
-kamera 2160.5 {u:2160,2064,+1.5} 2068.8 nach 2160.5 {u:2160,2064,+1.1} 2062.8
-foto c_vorne
-kamera 2156.9 {u:2160,2064,+4.0} 2058 nach 2160.5 {u:2160,2064,+1.1} 2062.8
-foto d_hinten
-kamera 2166.2 {u:2160,2064,+1.8} 2064.6 nach 2160.5 {u:2160,2064,+1.1} 2063
+foto lumbok_schraeg
+kamera 2166.4 {u:2160,2064,+1.6} 2063 nach 2160.5 {u:2160,2064,+1.1} 2063
+foto lumbok_seite
+kamera 2160.5 {u:2160,2064,+1.4} 2068.8 nach 2160.5 {u:2160,2064,+1.1} 2062.8
+foto lumbok_vorne
+kamera 2156.9 {u:2160,2064,+3.6} 2058 nach 2160.5 {u:2160,2064,+1.1} 2062.8
+foto lumbok_hinten
+kamera 2166.4 {u:2160,2064,+1.6} 2063.6 nach 2160.5 {u:2160,2064,+1.1} 2063
+befehl tick rate 4
 anim gehen
-warte 20
-serie gif_gehen 12 2
+warte 8
+serie g_gehen 24 1
+anim fressen
+serie g_fressen 30 2
 anim drohen
-serie gif_drohen 12 2
-befehl time set 18000
-befehl gamerule randomTickSpeed 400
-warte 60
-anim stehen
-kamera 2163.6 {u:2160,2064,+2.4} 2067 nach 2160.5 {u:2160,2064,+1.1} 2062.8
-foto h_nacht
-# eine echte Herde mit Verhalten
+serie g_drohen 26 1
+befehl tick rate 20
+# Herde aus der Nähe
 befehl kill @e[type=!player]
-befehl summon riftverse:lumbok 2160 {u:2160,2064} 2060
-befehl summon riftverse:lumbok 2164 {u:2160,2064} 2063
-befehl summon riftverse:lumbok 2157 {u:2160,2064} 2057
-befehl summon riftverse:lumbok 2167 {u:2160,2064} 2057
-befehl summon riftverse:lumbok 2162 {u:2160,2064} 2065 {Age:-24000}
+befehl summon riftverse:lumbok 2158 {u:2160,2064} 2058 {NoAI:1b,Rotation:[20f,0f]}
+befehl summon riftverse:lumbok 2162 {u:2160,2064} 2061 {NoAI:1b,Rotation:[-60f,0f]}
+befehl summon riftverse:lumbok 2165 {u:2160,2064} 2056 {NoAI:1b,Rotation:[60f,0f]}
+befehl summon riftverse:lumbok 2160 {u:2160,2064} 2064 {NoAI:1b,Age:-24000,Rotation:[-20f,0f]}
 sicht 60
-kamera 2154 {u:2160,2064,+2.6} 2071 nach 2163 {u:2160,2064,+0.8} 2060
-warte 60
-foto j_herde_nacht
-befehl gamerule randomTickSpeed 3
+kamera 2155.5 {u:2160,2064,+2.2} 2067.5 nach 2161.5 {u:2160,2064,+1.0} 2060
+anim fressen
+warte 25
+sofort lumbok_herde
+befehl time set 18000
+befehl gamerule randomTickSpeed 500
+warte 120
+befehl gamerule randomTickSpeed 0
+foto lumbok_herde_nacht
 befehl time set 5000
-warte 40
-foto i_herde
-# Licht unter dem Riesenberg
+befehl gamerule randomTickSpeed 3
+# Sturm: ein Husk schlägt zu, die Herde antwortet
+befehl kill @e[type=!player]
+befehl summon minecraft:husk 2171 {u:2160,2064} 2062 {NoAI:1b,PersistenceRequired:1b,Rotation:[90f,0f],Health:20f}
+befehl summon riftverse:lumbok 2153 {u:2160,2064} 2058 {Rotation:[-90f,0f]}
+befehl summon riftverse:lumbok 2152 {u:2160,2064} 2062 {Rotation:[-90f,0f]}
+befehl summon riftverse:lumbok 2153 {u:2160,2064} 2066 {Rotation:[-90f,0f]}
 sicht 70
-kamera 2150 {u:2150,1965,+4} 1965 nach 2180 {u:2150,1965,+14} 1925
-foto l_unter_dem_berg
+kamera 2162 {u:2160,2064,+3.2} 2073.5 nach 2162 {u:2160,2064,+1} 2062
+warte 10
+befehl damage @e[type=riftverse:lumbok,limit=1] 1 minecraft:mob_attack by @e[type=minecraft:husk,limit=1]
+befehl tick rate 5
+serie g_sturm 50 2
+befehl tick rate 20

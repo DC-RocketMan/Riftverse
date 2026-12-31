@@ -20,3 +20,6 @@ Eine Zeile ist ein Schritt, `#` leitet einen Kommentar ein:
 
 `{b:x,z}` wird durch die Höhe des obersten Bodenblocks plus eins ersetzt, `{b:x,z,+3}` durch drei Blöcke darüber.
 `{u:x,z}` macht dasselbe für den Boden unter schwebenden Bergen.
+
+**Bewegtbilder:** Die Software-Grafik schafft nur wenige Bilder pro Sekunde. Mit `befehl tick rate 5` läuft das Spiel
+langsamer, dann zeigt `serie <name> <anzahl> 1` jeden Tick. Danach `befehl tick rate 20`.
