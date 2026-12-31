@@ -41,3 +41,4 @@ warte 60
 foto b_nacht_siedlung
 kamera 1851 133 2286 nach 1844 131.5 2280
 foto b_kraftwerk_innen
+# Runde 1b

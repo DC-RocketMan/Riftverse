@@ -245,6 +245,7 @@ final class Zeichner {
     }
 
     BlockState waag(Block b, int r) {
+        if (b == dev.riftverse.registry.ModMinen.FLUTLICHT.get()) return an(b, r);   // kennt alle sechs Richtungen
         return b.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, richtung(r));
     }
 

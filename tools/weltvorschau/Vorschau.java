@@ -13,7 +13,7 @@ import net.minecraft.world.level.chunk.ChunkAccess;
 /** Kommandozeile der Weltvorschau, siehe vorschau.py. */
 public class Vorschau {
     static Path wurzel;
-    static final Map<String, String> opt = new HashMap<>();
+    public static final Map<String, String> opt = new HashMap<>();
 
     public static void main(String[] a) throws Exception {
         wurzel = Path.of(a[0]);
@@ -40,6 +40,7 @@ public class Vorschau {
                 List<UniverseType> typen = rest.size() > 1 ? List.of(UniverseType.byId(rest.get(1))) : List.of(UniverseType.values());
                 boolean gut = true;
                 for (UniverseType t : typen) for (int z = 0; z < (t.einzigartig() ? 1 : zahl("zellen", 3)); z++) gut &= pruefen(t, t.einzigartig() ? 0 : z * 7 - 5, t.einzigartig() ? 0 : z * 3 - 2);
+                if (opt.containsKey("eigenschaften")) for (String e : new TreeSet<>(net.minecraft.world.level.block.state.Property.GESETZT)) System.out.println("    " + e);
                 if (!gut) System.exit(1);
             }
             default -> System.out.println("bild <typ> [--zelle x,z] [--mitte dx,dz] [--radius 128] [--kamera schraeg|schnitt|spieler|karte,…] [--az 35] [--neig -30] [--zoom 1] [--y 90] [--nacht] [--groesse 1280x720] [--ss 2] [--aus datei.png]\npruefen [typ] [--zellen 3]");
@@ -166,7 +167,8 @@ public class Vorschau {
         UniverseId id = new UniverseId(typ, zx, zz);
         UniverseProfile p = UniverseProfile.get(id);
         ChunkAccess.DANEBEN.set(0); ChunkAccess.ZU_HOCH.set(0);
-        Welt w = new Welt(typ, Multiverse.cellCenter(zx), Multiverse.cellCenter(zz), 128);
+        int[] m0 = paar("mitte", ",");
+        Welt w = new Welt(typ, Multiverse.cellCenter(zx) + (m0 == null ? 0 : m0[0]), Multiverse.cellCenter(zz) + (m0 == null ? 0 : m0[1]), zahl("radius", 128));
         w.materialien(false);
         int min = 9999, max = -1, land = 0, wasser = 0, einzel = 0, schwebt = 0, stufe = 0;
         String wo = "", woE = "";
