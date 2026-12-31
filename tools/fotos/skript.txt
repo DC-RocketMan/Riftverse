@@ -1,27 +1,75 @@
-# Teil 2, Runde 2: Sporennacht, Fächerfarn, Seufzerblüten, Bäume mit festen Ästen
+# Abschluss 12b: Klippenschwinge in freier Wildbahn, alle Tiere, Angriffe
 welt lumora
 befehl time set 5000
 befehl weather clear
-sicht 65
-kamera 2490 {u:2490,2316,+3} 2316 nach 2510 {u:2498,2307,+3} 2300
+befehl gamerule doMobSpawning true
+sicht 60
+kamera 2150 {u:2150,2080,+20} 2080 nach 2160 {u:2150,2080,+30} 2060
+warte 900
+zaehle Lichtung
+tier klippenschwinge 9 2
 warte 60
-foto b_farnschlucht
-kamera 2470 {u:2470,2330,+8} 2330 nach 2490 {u:2470,2330,+2} 2320
-foto b_farnschlucht_2
-herbarium b_buch 36
-kamera 2120 {u:2120,2160,+18} 2160 nach 2150 {u:2150,2110,+22} 2110
-foto b_wald
-kamera 2150 {u:2156,2064,+4} 2084 nach 2175 {u:2160,2060,+6} 2050
+tier klippenschwinge 7 1.5
+sofort z_schwinge_1
+warte 30
+tier klippenschwinge 7 -2
+sofort z_schwinge_2
+tier gleitrochen 12 -4
+warte 60
+tier gleitrochen 11 -4
+sofort z_rochen
+befehl gamerule doMobSpawning false
+kamera 2150 {u:2156,2064,+3} 2075 nach 2164 {u:2160,2060,+1} 2060
+warte 60
+befehl fill 2146 {u:2160,2064,-1} 2048 2178 {u:2160,2064,-1} 2076 minecraft:grass_block
+befehl fill 2146 {u:2160,2064} 2048 2178 {u:2160,2064,+12} 2076 minecraft:air
+befehl kill @e[type=!player]
+befehl kill @e[type=item]
+befehl summon riftverse:nachtpirscher 2154 {u:2160,2064} 2062 {NoAI:1b,Rotation:[-30f,0f]}
+befehl summon riftverse:sumpflauerer 2160 {u:2160,2064} 2063 {NoAI:1b,Rotation:[10f,0f]}
+befehl summon riftverse:stachelroller 2164.5 {u:2160,2064} 2065 {NoAI:1b,Rotation:[40f,0f]}
+befehl summon riftverse:glimmhuepfer 2157 {u:2160,2064} 2065.5 {NoAI:1b,Rotation:[-25f,0f]}
+befehl summon riftverse:lumbok 2167 {u:2160,2064} 2058 {NoAI:1b,Rotation:[50f,0f]}
+befehl summon riftverse:schleierqualle 2150.5 {u:2160,2064,+1.5} 2060 {NoAI:1b,Rotation:[0f,0f]}
+befehl summon riftverse:gleitrochen 2155 {u:2160,2064,+5} 2056 {NoAI:1b,Rotation:[-30f,0f]}
+befehl summon riftverse:klippenschwinge 2162 {u:2160,2064,+5} 2057 {NoAI:1b,Rotation:[30f,0f]}
+sicht 65
+kamera 2159 {u:2160,2064,+3.2} 2073 nach 2159 {u:2160,2064,+2.4} 2060
+foto z_alle_tiere
 befehl time set 18000
-befehl gamerule randomTickSpeed 400
-warte 150
-befehl gamerule randomTickSpeed 3
-befehl time set 66000
-warte 160
-foto b_sporennacht_wiese
-kamera 2110 {u:2110,2150,+4} 2150 nach 2130 {u:2110,2150,+10} 2120
-warte 160
-foto b_sporennacht_wald
-kamera 1732 {u:1732,1976,+3} 1976 nach 1739 {u:1732,1976,+6} 1950
-warte 160
-foto b_sporennacht_sporental
+warte 60
+foto z_alle_tiere_nacht
+befehl kill @e[type=!player]
+befehl kill @e[type=item]
+befehl summon minecraft:husk 2166 {u:2160,2064} 2062 {NoAI:1b,PersistenceRequired:1b,Rotation:[90f,0f],Health:20f}
+befehl summon riftverse:nachtpirscher 2157.5 {u:2160,2064} 2062 {Rotation:[-90f,0f]}
+sicht 50
+kamera 2162 {u:2160,2064,+2.2} 2070 nach 2162 {u:2160,2064,+0.9} 2062
+warte 30
+befehl tick rate 4
+befehl damage @e[type=riftverse:nachtpirscher,limit=1] 1 minecraft:mob_attack by @e[type=minecraft:husk,limit=1]
+film g_pirscher 38 2
+befehl tick rate 20
+befehl time set 5000
+befehl kill @e[type=!player]
+befehl kill @e[type=item]
+befehl summon minecraft:husk 2166 {u:2160,2064} 2062 {NoAI:1b,PersistenceRequired:1b,Rotation:[90f,0f],Health:20f}
+befehl summon riftverse:sumpflauerer 2160.5 {u:2160,2064} 2062 {Rotation:[-90f,0f]}
+kamera 2163 {u:2160,2064,+2.2} 2070 nach 2163 {u:2160,2064,+0.8} 2062
+warte 30
+befehl tick rate 4
+befehl damage @e[type=riftverse:sumpflauerer,limit=1] 1 minecraft:mob_attack by @e[type=minecraft:husk,limit=1]
+film g_lauerer 14 2
+befehl tick rate 20
+befehl kill @e[type=!player]
+befehl kill @e[type=item]
+befehl summon minecraft:husk 2164 {u:2160,2064} 2062 {NoAI:1b,PersistenceRequired:1b,Rotation:[90f,0f],Health:20f}
+befehl summon riftverse:klippenschwinge 2158 {u:2160,2064,+10} 2060 {Rotation:[-90f,0f]}
+sicht 70
+kamera 2158 {u:2160,2064,+4} 2075 nach 2163 {u:2160,2064,+5.5} 2062
+warte 20
+befehl damage @e[type=riftverse:klippenschwinge,limit=1] 1 minecraft:mob_attack by @e[type=minecraft:husk,limit=1]
+warte 40
+befehl tick rate 5
+film g_schwinge 36 2
+befehl tick rate 20
