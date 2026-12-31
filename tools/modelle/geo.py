@@ -258,7 +258,7 @@ class Modell:
             p = os.path.join(RES, *pfad)
             os.makedirs(os.path.dirname(p), exist_ok=True)
             with open(p, 'w', encoding='utf-8') as fh:
-                json.dump(obj, fh, indent=1)
+                json.dump(obj, fh, separators=(',', ':'))   # kompakt, Blockbench liest es genauso
                 fh.write('\n')
         d = os.path.join(RES, 'textures', 'entity')
         os.makedirs(d, exist_ok=True)
