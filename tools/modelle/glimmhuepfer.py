@@ -27,7 +27,7 @@ def kopf(p, n, i):
 def auge(p, n, i):
     if abs(n[0]) < 0.5 and n[2] > -0.5:
         return WALD, None
-    if i['ty'] == 0 and i['tx'] == (0 if n[2] < -0.5 else 1):
+    if abs(n[0]) > 0.5 and i['ty'] == 0 and p[2] < -6.2:      # ein Glanzpunkt, nur von der Seite
         return rgb('#ffffff'), rgb('#ffffff') * 0.6
     return NACHT * 0.5, None
 

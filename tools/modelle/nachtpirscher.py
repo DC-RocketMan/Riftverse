@@ -8,7 +8,7 @@ from geo import Modell, korn, mix, rgb, welle, x, y, z
 from stil import HORN_H, MAGENTA, NACHT, VIOLETT, blatt, matt, sterne, stufen
 
 SCHWARZ, PFLAUME, FLIEDER = rgb('#1c1436'), rgb('#3b2a68'), rgb('#7c5cae')
-MOND = rgb('#c8fff0')
+MOND = rgb('#7affd8')
 STERN_TAG = rgb('#b48ae0')
 
 
@@ -49,19 +49,17 @@ def auge(p, n, i):
     aussen = abs(p[0]) > 3.2
     if i['ty'] == 0 and not aussen:
         return SCHWARZ, None
-    return MOND, MOND
+    return MOND, MOND * 0.6
 
 
 def maul(p, n, i):
     if n[1] > 0.5:
         return rgb('#8a2a52'), None
-    if n[2] < -0.5 and i['ty'] == 0:
-        return HORN_H, None
-    return matt(FLIEDER * 0.8, p), None
+    return matt(FLIEDER * 0.7, p), None
 
 
 def zahn(p, n, i):
-    return (HORN_H * 1.05, None) if (i['tx'] in (0, i['w'] - 1) or (i['tx'] % 2 == 0 and i['ty'] == 0)) else (None, None)
+    return (HORN_H * 1.05, None) if i['tx'] in (0, i['w'] - 1) else (None, None)
 
 
 def klaue(p, n, i):
