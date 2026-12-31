@@ -250,6 +250,9 @@ final class Bauwerke {
             if (x % 12 == 6) q.set(x, y + 4, 0, q.an(LAMPE, 5));
             if (x % 12 == 6) q.set(x, y + 4, -1, q.saeule(TRAEGER, 2));
             if (x % 12 == 6) q.set(x, y + 4, 1, q.saeule(TRAEGER, 2));
+            // Warnlichter an den Kanten, Scheinwerfer an den Stützen
+            if (x % 15 == 7 && !ende) for (int s = -1; s <= 1; s += 2) q.set(x, y + 5, s * 2, q.an(WARNL, 4));
+            if (x % 30 == 14 && !ende) for (int s = -1; s <= 1; s += 2) q.set(x, y, s * 3, q.waag(FLUT, s > 0 ? 1 : 3));
             // Stützen bis zum Boden
             if (x % 30 == 14 && !ende) {
                 int boden = (int) Math.floor(g.hoehe(q.weltX(x, 0), q.weltZ(x, 0))) - q.weltY(0) - 2;
@@ -376,6 +379,11 @@ final class Bauwerke {
             q.set(s * 4, 31, k, GITTER);
         }
         q.leer(0, 30, -1, 0, 30, 1);
+        for (int s = -1; s <= 1; s += 2) for (int k = -2; k <= 2; k += 4) {
+            q.set(s * 5, 30, k, q.waag(FLUT, s > 0 ? 0 : 2));
+            q.set(k, 30, s * 5, q.waag(FLUT, s > 0 ? 1 : 3));
+        }
+        q.set(10, 6, 0, q.waag(FLUT, 0));
         // Zwei Seilscheiben
         for (int s = -1; s <= 1; s += 2) q.rad(1, 34, s, 3.6, STAHL.defaultBlockState(), GITTER.defaultBlockState(), 4);
         q.linie(1, 34, -3, 1, 34, 3, TRAEGER);
@@ -434,6 +442,8 @@ final class Bauwerke {
             for (int x = cx - 1; x <= cx + 1; x++) q.set(x, 8, 0, Blocks.COBBLED_DEEPSLATE);
             q.box(cx, 0, 2, cx, 0, 2, STAHL);
         }
+        for (int x = -8; x <= 8; x += 8) for (int s = -1; s <= 1; s += 2) q.set(x, 14, s * 9, q.waag(FLUT, s > 0 ? 1 : 3));
+        q.set(-14, 9, 0, q.waag(FLUT, 2));
         // Umlaufende Bühne und Treppe
         for (int x = -12; x <= 12; x++) for (int s = -1; s <= 1; s += 2) {
             for (int z = 5; z <= 6; z++) q.set(x, 6, s * z, ROSTB);
@@ -515,6 +525,8 @@ final class Bauwerke {
             q.set(cx, hoch - 1, cz + 3 * s, q.an(WARNL, s > 0 ? 1 : 3));
             q.box(cx, 3, s * 9, cx, 5, s * 10, stein);
         }
+        for (int x = -4; x <= 8; x += 6) for (int s = -1; s <= 1; s += 2) q.set(x + 1, 9, s * 9, q.waag(FLUT, s > 0 ? 1 : 3));
+        q.set(12, 8, 0, q.waag(FLUT, 0));
         // Kessel und Turbine
         for (int x = -9; x <= -4; x++) for (int y = 0; y <= 5; y++) for (int z = -5; z <= 5; z++) {
             double d = Math.hypot(y - 2.5, Math.abs(z) - 3);

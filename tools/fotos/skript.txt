@@ -1,41 +1,26 @@
-# Verlassene Minen (13a), Runde 4: andere Gruben und die Nacht
+# Verlassene Minen (13a), Runde 6: die Stromwelle als Bildfolge, letzte Winkel
 welt verlassene_minen
-befehl time set 5000
+befehl time set 18000
 befehl weather clear
 befehl gamerule doMobSpawning false
 sicht 75
-kamera 730 168 1010 nach 910 10 1210
-foto a_frieda
-kamera 3040 172 890 nach 3240 0 1100
-foto a_hermine
-kamera 3230 165 3010 nach 3060 10 3190
-foto a_walburga
-kamera 800 170 2850 nach 1015 0 3070
-foto a_irmgard
-kamera 2019 106 1836 nach 2003 102 1818
-foto a_kipper
-kamera 1480 150 2480 nach 1476 60 2483
-foto a_gerda
-befehl time set 18000
-kamera 2040 90 2010 nach 2168 -40 2060
+kamera 1905 165 1900 nach 2080 70 2060
+foto a_vorher
 befehl riftverse minen strom an
-warte 260
-foto c_grube_nacht_1
-kamera 2300 20 2200 nach 2100 70 2000
+film welle 22 4
+warte 200
+foto a_nachher
+kamera 1752 152 2010 nach 1850 146 2050
 warte 60
-foto c_grube_nacht_2
-kamera 2160 -62 2040 nach 2080 40 1900
-warte 40
-foto c_sohle_nacht
-kamera 1905 128 2095 nach 1850 145 2045
-warte 60
-foto c_bagger_nacht
-kamera 1770 150 2100 nach 1830 140 2048
-foto c_bagger_nacht_2
-kamera 2230 150 2405 nach 2168 145 2475
-warte 60
-foto c_foerderturm_nacht
-kamera 1905 150 2235 nach 1845 140 2283
-foto c_kraftwerk_nacht
-kamera 1965 150 1700 nach 1914 137 1741
-foto c_brecher_nacht
+foto b_bagger_hinten
+kamera 1880 128 2030 nach 1862 137 2047
+foto b_schaufelrad
+kamera 2100 -40 2060 nach 2240 40 1900
+foto b_sohle
+befehl time set 5000
+kamera 1660 140 1868 nach 1642 137 1842
+foto c_kapelle
+kamera 1822 150 2075 nach 1850 143 2048
+foto c_bagger
+kamera 2290 150 1800 nach 2100 20 2050
+foto c_grube

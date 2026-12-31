@@ -28,10 +28,10 @@ Erst kommt die Technik, die alle neuen Welten brauchen. Dann die Story-Welten, w
 
 | Nr. | Name | Was kommt | Status |
 |---|---|---|---|
-| 11 | **Tiefe Fundamente** | Neuer Weltengenerator mit Überhängen, Bögen und schwebenden Bergen | 🔧 fast fertig, letzte Feedback-Runde |
-| 11b | **Das Universums-Genom** | Kein Universum gleicht mehr dem anderen | 🔜 als Nächstes |
+| 11 | **Tiefe Fundamente** | Neuer Weltengenerator mit Überhängen, Bögen und schwebenden Bergen | ✅ fertig |
+| 11b | **Das Universums-Genom** | Kein Universum gleicht mehr dem anderen | ✅ fertig |
 | 12 | **Lichter von Lumora** | Story-Welt mit schwebenden Lichtbergen | ✅ fertig |
-| 13 | **Was in der Tiefe schläft** | Story-Welt „Verlassene Minen“ mit dem Gräber | ⏳ geplant |
+| 13 | **Was in der Tiefe schläft** | Story-Welt „Verlassene Minen“ mit dem Gräber | 🔧 im Bau: Die Welt steht, der Gräber folgt |
 | 14 | **Fremde Himmel** | Planeten und zwei Sonnen am Himmel, vier ruhige Welten | ⏳ geplant |
 | 15 | **Fels, Eis und Echo** | Gipfelwelt, Eiswelt, Höhlenwelt und Spiegeltürme | ⏳ geplant |
 | 16 | **Versunkene Schätze** | Maya-Dschungel und Tiefsee | ⏳ geplant |
@@ -57,7 +57,7 @@ Bisher war jede Welt eine einfache Höhenkarte. Ab jetzt kann das Gelände wirkl
 Felsbögen, schwebende Berge und riesige Höhlen. Welten können außerdem in Regionen mit eigenem Charakter aufgeteilt
 werden. Du siehst davon noch keine neue Welt, aber jede kommende Welt baut darauf auf.
 
-Gebaut ist der Umbau schon, gerade läuft noch eine Feedback-Runde im Spiel, bevor er fertig ist.
+Der Umbau ist fertig.
 
 ### 11b · Das Universums-Genom
 

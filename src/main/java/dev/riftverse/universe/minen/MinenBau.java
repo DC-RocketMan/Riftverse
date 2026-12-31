@@ -99,14 +99,14 @@ public final class MinenBau {
     /** Fahrzeuge und Flutlichter an der Fahrstraße einer Grube. */
     private static void strasse(List<Werk> out, MinenGelaende g, MinenGelaende.Grube gr, RandomSource r) {
         double n = Math.abs(gr.runden());
-        int lampen = gr.riese() ? 22 : 6;
+        int lampen = gr.riese() ? 34 : 8;
         for (int i = 1; i < lampen; i++) {
             double t = (i + 0.2 * r.nextDouble()) / lampen;
             double w = gr.start() + Math.signum(gr.runden()) * t * n * 2 * Math.PI;
             double d = g.rand(gr, w) - (t * (gr.r() - gr.rBoden())) * g.rand(gr, w) / gr.r() - 3;
             int x = gr.x() + (int) (Math.cos(w) * (d + 7)), z = gr.z() + (int) (Math.sin(w) * (d + 7));
             out.add(new Werk("flutmast", x, boden(g, x, z), z, richtungZu(x, z, gr.x(), gr.z()), 4, 6 + r.nextInt(3), 0));
-            if (gr.riese() && i % 6 == 3) {
+            if (gr.riese() && i % 9 == 4) {
                 int kx = gr.x() + (int) (Math.cos(w) * d), kz = gr.z() + (int) (Math.sin(w) * d);
                 // Kipper längs zur Straße, also quer zur Richtung zur Mitte
                 out.add(new Werk("kipper", kx, boden(g, kx, kz), kz, richtungZu(kx, kz, gr.x(), gr.z()) + 1 + (r.nextBoolean() ? 2 : 0), 13, r.nextInt(3), 0));

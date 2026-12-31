@@ -6,6 +6,7 @@ import dev.riftverse.minen.Grubengenerator;
 import dev.riftverse.minen.MinenNotizen;
 import dev.riftverse.minen.MinenStrom;
 import dev.riftverse.minen.MinenTakt;
+import dev.riftverse.minen.StromBlock;
 import dev.riftverse.minen.StromLicht;
 import dev.riftverse.recipe.MachineRecipeInput;
 import dev.riftverse.registry.ModItems;
@@ -171,7 +172,6 @@ final class RauchTestM13a {
             Grubengenerator.einschalten(welt, generator);
             check(MinenStrom.von(welt).hat(0) && !MinenStrom.von(welt).hat(1), "13a: nur Grube Barbara hat Strom");
         } else if (ticks == 120) {
-            check(!MinenTakt.unterwegs() || ticks < 400, "13a: Stromwelle läuft durch");
             check(welt.getBlockState(lampe).getValue(StromLicht.AN) && welt.getBlockState(lampe).getLightEmission() == 15, "13a: Lampen im Kraftwerk brennen");
             MinenGelaende.Schacht s = g.schaechte().get(0);
             List<Foerderkorb> l = welt.getEntitiesOfClass(Foerderkorb.class, new AABB(s.x() - 4, -192, s.z() - 4, s.x() + 5, 255, s.z() + 5));
@@ -187,15 +187,54 @@ final class RauchTestM13a {
             fracht = new ItemEntity(welt, band.getX() + 0.5, band.getY() + 1.1, band.getZ() + 0.5, new ItemStack(Items.COAL), 0, 0, 0);
             frachtStart = fracht.getX();
             welt.addFreshEntity(fracht);
+            // Maschinen mit Strom: Flutlicht, Gleis und Brecher auf dem Dach des Kraftwerks
+            BlockPos dach = generator.above(8);
+            BlockState flut = ModMinen.FLUTLICHT.get().defaultBlockState().setValue(net.minecraft.world.level.block.DirectionalBlock.FACING, net.minecraft.core.Direction.EAST);
+            StromBlock b = ModMinen.FLUTLICHT.get();
+            check(b.mitStrom(flut, true, true).getValue(StromLicht.AN) && !b.mitStrom(flut, true, false).getValue(StromLicht.AN)
+                    && !b.mitStrom(flut, false, true).getValue(StromLicht.AN), "13a: Flutlicht brennt nur mit Strom und bei Nacht");
+            BlockPos frei = dach.above(30);
+            welt.setBlock(frei, flut.setValue(StromLicht.AN, false), 2);
+            welt.setBlock(frei, flut.setValue(StromLicht.AN, true), 2);
+            check(lichter(frei) >= 1, "13a: Flutlicht macht den Boden hell");
+            welt.setBlock(frei, flut.setValue(StromLicht.AN, false), 2);
+            check(lichter(frei) == 0, "13a: ausgeschaltet verschwindet das Bodenlicht");
+            welt.removeBlock(frei, false);
+            for (var r : List.of(ModMinen.GRUBENGLEIS.get(), ModMinen.BRECHER.get(), ModMinen.FOERDERBAND.get(), ModMinen.SCHAUFELRAD.get())) {
+                BlockState aus = ((StromBlock) r).mitStrom(r.defaultBlockState(), false, false);
+                check(((StromBlock) r).mitStrom(aus, true, false) != aus, "13a: " + r.getName().getString() + " hört auf den Strom");
+            }
+            mahlen(dach.above(4));
         } else if (ticks == 170) {
             check(fracht.getX() - frachtStart > 1.5, "13a: das Förderband trägt (" + String.format(java.util.Locale.ROOT, "%.1f", fracht.getX() - frachtStart) + " Blöcke)");
         } else if (ticks >= 420) {
+            check(!MinenTakt.unterwegs(), "13a: Stromwelle ist durchgelaufen");
             if (korb != null) {
                 int halt = g.schaechte().get(0).halte().get(1) + 1;
                 check(Math.abs(korb.getY() - halt) < 0.1 && korb.steht(), "13a: Förderkorb hält an der ersten Sohle (Y " + korb.getY() + ", soll " + halt + ")");
             }
             fertig = true;
         }
+    }
+
+    /** Unsichtbare Lichtblöcke auf dem Strahl eines Flutlichts nach Osten. */
+    private static int lichter(BlockPos von) {
+        int n = 0;
+        for (BlockPos p : BlockPos.betweenClosed(von.offset(0, -40, -1), von.offset(46, 0, 1))) if (welt.getBlockState(p).is(Blocks.LIGHT)) n++;
+        return n;
+    }
+
+    /** Ein Klick mit rohem Tiefenerz auf einen laufenden Brecher. */
+    private static void mahlen(BlockPos pos) {
+        BlockState brecher = ModMinen.BRECHER.get().defaultBlockState().setValue(StromLicht.AN, true);
+        welt.setBlock(pos, brecher, 2);
+        var spieler = net.neoforged.neoforge.common.util.FakePlayerFactory.getMinecraft(welt);
+        ItemStack erz = new ItemStack(ModMinen.ROHES_TIEFENERZ.get(), 2);
+        brecher.useItemOn(erz, welt, spieler, net.minecraft.world.InteractionHand.MAIN_HAND,
+                new net.minecraft.world.phys.BlockHitResult(pos.getCenter(), net.minecraft.core.Direction.NORTH, pos, false));
+        int staub = welt.getEntitiesOfClass(ItemEntity.class, new AABB(pos).inflate(2)).size();
+        check(erz.getCount() == 1 && staub >= 2, "13a: der Brecher mahlt Tiefenerz (" + staub + " Sorten)");
+        welt.removeBlock(pos, false);
     }
 
     private static Map<Block, Integer> zaehlen(int x, int z, int r) {
