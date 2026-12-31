@@ -44,7 +44,7 @@ jobs:
           export LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe
           timeout 2100 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runFotos --no-daemon 2>&1 | tee fotos.log || true
           grep "RIFTVERSE-FOTOS" fotos.log || true
-          ls -la run/fotos/screenshots
+          ls -la run/fotos/screenshots || echo "keine Bilder in diesem Lauf"
           grep -q "RIFTVERSE-FOTOS: ENDE (alle" fotos.log
 
       - name: Bilder hochladen
