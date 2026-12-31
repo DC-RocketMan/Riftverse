@@ -151,6 +151,47 @@ public final class Fotograf {
                 });
                 warten = 10;
             }
+            case "tier" -> {
+                // tier <typ> <abstand> <höhe>: Kamera schräg vor das nächste Tier dieser Art, mit freier Sicht
+                auf(srv, () -> {
+                    String[] z = rest.strip().split("\\s+");
+                    ServerLevel l = level(srv);
+                    ServerPlayer p = spieler(srv);
+                    Entity ziel = null;
+                    for (Entity e : l.getAllEntities()) {
+                        if (net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getPath().equals(z[0])
+                                && (ziel == null || e.distanceToSqr(p) < ziel.distanceToSqr(p))) ziel = e;
+                    }
+                    if (ziel == null) {
+                        Riftverse.LOGGER.warn("RIFTVERSE-FOTOS: kein {} in der Nähe", z[0]);
+                        return;
+                    }
+                    double weit = Double.parseDouble(z[1]), hoch = Double.parseDouble(z[2]);
+                    Vec3 mitte = ziel.getBoundingBox().getCenter(), beste = null;
+                    for (int grad : new int[]{35, -35, 70, -70, 0, 110, -110, 180}) {
+                        Vec3 k = mitte.add(Vec3.directionFromRotation(0, ziel.getYRot() + grad).scale(weit)).add(0, hoch, 0);
+                        if (l.clip(new net.minecraft.world.level.ClipContext(mitte, k, net.minecraft.world.level.ClipContext.Block.VISUAL,
+                                net.minecraft.world.level.ClipContext.Fluid.NONE, ziel)).getType() == net.minecraft.world.phys.HitResult.Type.MISS) {
+                            beste = k;
+                            break;
+                        }
+                    }
+                    if (beste == null) beste = mitte.add(0, weit, 0.1);
+                    Vec3 v = mitte.subtract(beste);
+                    p.setGameMode(GameType.CREATIVE);
+                    p.getAbilities().flying = true;
+                    p.onUpdateAbilities();
+                    p.setInvisible(true);
+                    p.teleportTo(l, beste.x, beste.y - 1.62, beste.z, (float) Math.toDegrees(Math.atan2(-v.x, v.z)),
+                            (float) -Math.toDegrees(Math.atan2(v.y, Math.hypot(v.x, v.z))));
+                });
+                warten = 3;
+            }
+            case "zaehle" -> auf(srv, () -> {
+                java.util.Map<String, Integer> n = new java.util.TreeMap<>();
+                for (Entity e : level(srv).getAllEntities()) if (e instanceof GeoEntity) n.merge(e.getType().toShortString(), 1, Integer::sum);
+                Riftverse.LOGGER.info("RIFTVERSE-FOTOS: Tiere bei {}: {}", rest.strip(), n);
+            });
             case "sicht" -> mc.options.fov().set(Integer.parseInt(rest.strip()));
             case "warte" -> warten = Integer.parseInt(rest.strip());
             case "anim" -> auf(srv, () -> {

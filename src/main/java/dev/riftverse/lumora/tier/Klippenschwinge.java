@@ -70,8 +70,8 @@ public class Klippenschwinge extends LumoraFlieger {
                     return;
                 }
                 Vec3 ziel = z.position().add(0, z.getBbHeight() * 0.7, 0);
-                steuern(ziel.add(ziel.subtract(position()).normalize().scale(3)), 1.0, 0.16);
-                if (getBoundingBox().inflate(0.6).intersects(z.getBoundingBox())) {
+                steuern(ziel.add(ziel.subtract(position()).normalize().scale(3)), 0.95, 0.32);
+                if (getBoundingBox().inflate(0.8, 0.5, 0.8).intersects(z.getBoundingBox())) {
                     aktion("krallen");
                     doHurtTarget(z);
                     hochziehen();
