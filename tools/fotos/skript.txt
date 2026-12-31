@@ -43,3 +43,4 @@ foto t_rochen_nacht
 sicht 65
 kamera 2160.5 {u:2160,2064,+3} 2072 nach 2160.5 {u:2160,2064,+2.6} 2060
 foto t_alle_nacht
+# Runde 1b

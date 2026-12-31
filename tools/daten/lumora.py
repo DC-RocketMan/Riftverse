@@ -298,6 +298,7 @@ def tier_modelle():
 
 
 def tags():
+    tag('entity_type', 'minecraft:can_breathe_under_water', ['sumpflauerer'])
     tag('item', 'riftverse:vertreibt_nachtpirscher', LICHT)
     tag('block', 'riftverse:vertreibt_nachtpirscher', LICHT + ['minecraft:wall_torch', 'minecraft:soul_wall_torch', 'minecraft:fire', 'minecraft:lava'])
     tag('item', 'minecraft:meat', ['lumbok_fleisch', 'lumbok_braten'])

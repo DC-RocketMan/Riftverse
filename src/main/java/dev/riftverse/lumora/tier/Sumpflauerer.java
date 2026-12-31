@@ -28,7 +28,8 @@ import java.util.EnumSet;
 
 /**
  * Sumpflauerer (M12b-09): liegt Tag und Nacht reglos im Leuchtsumpf und sieht aus wie eine bewachsene Insel. Kommt jemand
- * nah genug, reißt er das Maul auf und schnellt vor. Verraten kann ihn nur der Leuchtköder.
+ * nah genug, reißt er das Maul auf und schnellt vor. Verraten kann ihn nur der Leuchtköder. Unter Wasser atmet er über
+ * den Tag {@code can_breathe_under_water}.
  */
 public class Sumpflauerer extends LumoraWesen {
     static final int LAUERT = 0, DROHT = 1, STOESST = 2, VERFOLGT = 3;
@@ -60,11 +61,6 @@ public class Sumpflauerer extends LumoraWesen {
 
     public void jage(LivingEntity z) {
         setTarget(z);
-    }
-
-    @Override
-    public boolean canBreatheUnderwater() {
-        return true;
     }
 
     @Override
