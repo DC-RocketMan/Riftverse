@@ -1,64 +1,55 @@
-# Verlassene Minen (13b), Runde 1b: Gräber, Klopfer, Rostkäfer, Lampenmotten im Spiel
+# Verlassene Minen (13b), Runde 2: Porträts mit freier Sicht, Ausbruch als Bildfolge
 welt verlassene_minen
 befehl time set 5000
 befehl weather clear
 befehl gamerule doMobSpawning false
 sicht 70
-# Porträts auf der Straße der Siedlung
-kamera 1712 135 1852 nach 1712 133 1843
-befehl summon riftverse:graeber 1712 131 1840 {NoAI:1b,Rotation:[20f,0f]}
-befehl summon riftverse:klopfer 1718 131 1846 {NoAI:1b,Rotation:[20f,0f]}
-befehl summon riftverse:rostkaefer 1706 131 1846 {NoAI:1b,Rotation:[-20f,0f]}
-befehl summon riftverse:lampenmotte 1709 133 1848 {NoAI:1b,Rotation:[10f,0f]}
+kamera 1717.5 134 1850 nach 1717.5 133 1838
+befehl summon riftverse:graeber 1717.5 131 1837 {NoAI:1b,Rotation:[25f,0f]}
+befehl summon riftverse:klopfer 1720.5 131 1844.5 {NoAI:1b,Rotation:[25f,0f]}
+befehl summon riftverse:rostkaefer 1714.5 131 1844.5 {NoAI:1b,Rotation:[-25f,0f]}
+befehl summon riftverse:lampenmotte 1717 133 1847 {NoAI:1b,Rotation:[10f,0f]}
 warte 40
 foto a_alle
-tier graeber 6 0.5
-warte 20
-foto a_graeber
-tier klopfer 2.4 0.5
-warte 10
-foto a_klopfer
-tier rostkaefer 2.6 0.8
-warte 10
-foto a_rostkaefer
-tier lampenmotte 1.6 0.5
-warte 10
-foto a_lampenmotte
-tier graeber 8 1
-warte 5
+kamera 1711.5 133.5 1846 nach 1717.5 133.8 1837
+foto a_graeber_links
+kamera 1717.5 132.5 1829 nach 1717.5 134 1837
+foto a_graeber_hinten
+kamera 1726 134 1840 nach 1717.5 133.8 1837
+foto a_graeber_seite
+kamera 1713.5 132.6 1846 nach 1717.5 134.5 1837
 anim schreien
 warte 18
 sofort a_graeber_schreit
 warte 40
 anim schlagen
-warte 9
-sofort a_graeber_schlaegt
-befehl kill @e[type=riftverse:graeber]
-# Im Schlund
-kamera 2208 -168 1912 nach 2232 -176 1930
-warte 60
-foto b_dunkel
-befehl item replace entity @s armor.head with riftverse:grubenhelm
+warte 7
+sofort a_graeber_schlaegt_1
+warte 3
+sofort a_graeber_schlaegt_2
+anim horchen
 warte 20
+sofort a_graeber_horcht
+befehl kill @e[type=!player]
+# Ausbruch und Eingraben oben auf der Straße, damit man alles sieht
+kamera 1717.5 134 1852 nach 1717.5 132.5 1842
+warte 40
+befehl execute positioned 1717.5 131 1846 run riftverse minen graeber rufen
+warte 1
+tier graeber 9 1.5
+film ausbruch 24 3
+# Im Schlund mit Helm
+kamera 2208 -168 1912 nach 2232 -176 1930
+befehl item replace entity @s armor.head with riftverse:grubenhelm
+warte 80
 foto b_helm
-befehl riftverse minen graeber warnung
-warte 90
-foto b_warnung_1
-warte 60
-foto b_warnung_2
-befehl riftverse minen graeber ruhe
 befehl riftverse minen graeber rufen
-film ausbruch 20 4
-tier graeber 7 0.6
-sofort c_graeber_1
-warte 30
-tier graeber 6 0.2
-sofort c_graeber_2
-befehl riftverse minen graeber ruhe
-warte 60
-befehl summon riftverse:klopfer 2216 -165 1916
-befehl summon riftverse:klopfer 2220 -165 1920
-warte 60
-tier klopfer 3 0.6
+warte 2
+tier graeber 8 -0.5
+film schlund 26 3
+befehl effect clear @s
 warte 10
-foto c_klopfer
+tier graeber 7 0
+sofort b_graeber_nah
+warte 4
+sofort b_graeber_nah_2

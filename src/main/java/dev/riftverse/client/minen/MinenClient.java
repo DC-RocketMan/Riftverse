@@ -27,10 +27,10 @@ public final class MinenClient {
         event.registerBlockEntityRenderer(ModBlockEntities.SEILROLLE.get(), SeilRenderer::new);
         event.registerEntityRenderer(ModEntities.FOERDERKORB.get(), Korb::new);
         // Meilenstein 13b
-        event.registerEntityRenderer(ModEntities.GRAEBER.get(), c -> new dev.riftverse.client.lumora.LumoraTierRenderer<>(c, "graeber", null, 1.6f, 1).gross(1.2f));
+        event.registerEntityRenderer(ModEntities.GRAEBER.get(), c -> new dev.riftverse.client.lumora.LumoraTierRenderer<>(c, "graeber", null, 2f, 1).gross(1.5f));
         event.registerEntityRenderer(ModEntities.KLOPFER.get(), c -> new dev.riftverse.client.lumora.LumoraTierRenderer<>(c, "klopfer", null, 0.45f, 1));
         event.registerEntityRenderer(ModEntities.ROSTKAEFER.get(), c -> new dev.riftverse.client.lumora.LumoraTierRenderer<>(c, "rostkaefer", null, 0.6f, 1));
-        event.registerEntityRenderer(ModEntities.LAMPENMOTTE.get(), c -> new dev.riftverse.client.lumora.LumoraTierRenderer<>(c, "lampenmotte", null, 0.2f, 1).gross(0.8f));
+        event.registerEntityRenderer(ModEntities.LAMPENMOTTE.get(), c -> new dev.riftverse.client.lumora.LumoraTierRenderer<>(c, "lampenmotte", null, 0.15f, 1).gross(0.55f));
         event.registerEntityRenderer(ModEntities.KLOPFSTEIN.get(), net.minecraft.client.renderer.entity.ThrownItemRenderer::new);
     }
 

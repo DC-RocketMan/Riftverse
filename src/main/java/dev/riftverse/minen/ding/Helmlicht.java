@@ -95,7 +95,10 @@ public class Helmlicht extends Block {
         ServerLevel level = p.serverLevel();
         // Auch die Helmlampe flackert, wenn er kommt
         if (GraeberTakt.stufe() >= 1 && GraeberTakt.imSchlund(level, p.position()) && level.random.nextInt(3) == 0) return;
-        setzen(level, ziel(p));
+        BlockPos z = ziel(p);
+        setzen(level, z);
+        // Auf halbem Weg noch eines, damit der Weg dorthin nicht dunkel bleibt
+        if (z.distToCenterSqr(p.getEyePosition()) > 36) setzen(level, BlockPos.containing(p.getEyePosition().lerp(Vec3.atCenterOf(z), 0.5)));
         setzen(level, BlockPos.containing(p.getEyePosition()));
     }
 

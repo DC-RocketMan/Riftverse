@@ -210,7 +210,7 @@ public final class GraeberTakt {
         }
         if (stufe >= 2) {
             if (stufeZeit == 1) {
-                p.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 120, 0, false, false));
+                p.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 60, 0, false, false));
                 level.playSound(null, p.blockPosition(), SoundEvents.WARDEN_DIG, SoundSource.HOSTILE, 1.4f, 0.5f);
             }
             if (t % 20 == 0) {
@@ -273,11 +273,11 @@ public final class GraeberTakt {
         Vec3 best = null;
         double wert = -1e9;
         for (int i = 0; i < 90; i++) {
-            double w = r.nextDouble() * Math.PI * 2, l = 5 + r.nextDouble() * (i < 50 ? 7 : 14);
+            double w = r.nextDouble() * Math.PI * 2, l = 6 + r.nextDouble() * (i < 50 ? 7 : 14);
             Vec3 q = boden(level, bei.add(Math.cos(w) * l, 0, Math.sin(w) * l), g);
             if (q == null) continue;
             double nah = level.players().stream().filter(p -> !p.isSpectator()).mapToDouble(p -> p.distanceToSqr(q)).min().orElse(1e9);
-            if (nah < 16) continue;
+            if (nah < 20) continue;
             // Je mehr Fels im Rücken, desto besser
             int wand = 0;
             for (Direction d : Direction.Plane.HORIZONTAL) for (int k = 2; k <= 3; k++) {

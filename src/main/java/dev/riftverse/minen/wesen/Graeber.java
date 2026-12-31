@@ -192,7 +192,7 @@ public class Graeber extends LumoraWesen {
             case SCHREIT -> {
                 if (ziel != null) drehen(ziel, 8);
                 if (zeit == SCHREI - 10) for (ServerPlayer p : level.players()) {
-                    if (p.distanceToSqr(this) < 28 * 28) p.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 140, 0, false, false));
+                    if (p.distanceToSqr(this) < 28 * 28) p.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 70, 0, false, false));
                 }
                 if (zeit <= 0) nachstes();
             }
@@ -233,7 +233,7 @@ public class Graeber extends LumoraWesen {
             return;
         }
         double dx = ziel.x - getX(), dz = ziel.z - getZ(), d = Math.sqrt(dx * dx + dz * dz);
-        if (d < 3.4 && Math.abs(ziel.y - getY()) < 4) {
+        if (d < 4.2 && Math.abs(ziel.y - getY()) < 4) {
             schlagen();
             return;
         }
@@ -281,8 +281,8 @@ public class Graeber extends LumoraWesen {
 
     /** Schlägt dorthin, wo das Geräusch war (M13-22): Wer schon weg ist, wird nicht getroffen. */
     private void treffen(ServerLevel level) {
-        Vec3 vor = Vec3.directionFromRotation(0, yBodyRot), mitte = position().add(vor.scale(2.7)).add(0, 1, 0);
-        for (LivingEntity z : level.getEntitiesOfClass(LivingEntity.class, GraeberTakt.umkreis(mitte, 2.4), this::beute)) {
+        Vec3 vor = Vec3.directionFromRotation(0, yBodyRot), mitte = position().add(vor.scale(3.4)).add(0, 1, 0);
+        for (LivingEntity z : level.getEntitiesOfClass(LivingEntity.class, GraeberTakt.umkreis(mitte, 2.8), this::beute)) {
             if (z.hurt(damageSources().mobAttack(this), (float) getAttributeValue(Attributes.ATTACK_DAMAGE))) {
                 z.knockback(1.3, -vor.x, -vor.z);
                 if (z instanceof Player p) p.disableShield();

@@ -111,10 +111,12 @@ def haare(p, n, i):
     if r > 1 or r < 0.06:
         return None, None
     w = math.atan2(1 - v, u) / (math.pi / 2)
-    strahl = (w * 9) % 1
-    if r > 0.93 - 0.1 * (int(w * 9) % 2) and strahl < 0.62:
+    strahl = (w * 6 + 0.25) % 1
+    # nach außen dünner, damit die Strahlen als Linien lesbar bleiben
+    dick = max(0.34, min(1.0, 1.5 / (r * i['w'] * math.pi / 12)))
+    if r > 0.9 - 0.12 * (int(w * 6 + 0.25) % 2) and strahl < dick:
         return TASTM, TAST * 0.8
-    if strahl < 0.42:
+    if strahl < dick:
         return bleich(mix(TIEF, HAUT, 0.2 + 0.35 * r), p), None
     # dünne Haut dazwischen nur nahe am Kopf
     return (bleich(mix(WUND, TIEF, 0.5), p), None) if r < 0.5 - 0.1 * strahl else (None, None)

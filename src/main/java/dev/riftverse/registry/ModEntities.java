@@ -121,7 +121,7 @@ public final class ModEntities {
     /** Der Gräber (M13-19). Wird nicht gespeichert: Im Fels führt {@code GraeberTakt} ihn weiter, sein Leben steht im Spielstand. */
     public static final DeferredHolder<EntityType<?>, EntityType<dev.riftverse.minen.wesen.Graeber>> GRAEBER =
             ENTITIES.register("graeber", () -> EntityType.Builder.<dev.riftverse.minen.wesen.Graeber>of(
-                    dev.riftverse.minen.wesen.Graeber::new, MobCategory.MISC).sized(2.2f, 3.3f).eyeHeight(2.6f).noSave()
+                    dev.riftverse.minen.wesen.Graeber::new, MobCategory.MISC).sized(2.6f, 4.1f).eyeHeight(3.2f).noSave()
                     .clientTrackingRange(12).build("graeber"));
     public static final DeferredHolder<EntityType<?>, EntityType<dev.riftverse.minen.wesen.Klopfer>> KLOPFER =
             ENTITIES.register("klopfer", () -> EntityType.Builder.<dev.riftverse.minen.wesen.Klopfer>of(
