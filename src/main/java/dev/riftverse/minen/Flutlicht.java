@@ -20,7 +20,7 @@ import org.jetbrains.annotations.Nullable;
  */
 public class Flutlicht extends StromLicht implements EntityBlock {
     /** So weit reicht der Kegel. */
-    public static final int WEITE = 26;
+    public static final int WEITE = 44;
     /** Neigung nach unten (Blöcke je Block nach vorne). */
     public static final double NEIGUNG = 0.55;
 

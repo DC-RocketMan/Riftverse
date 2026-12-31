@@ -120,6 +120,11 @@ final class Bauwerke {
         q.set(1, 46, 2, q.waag(FLUT, 0));
         q.set(1, 46, -2, q.waag(FLUT, 0));
         q.set(-4, 46, 0, q.waag(FLUT, 2));
+        // Arbeitslicht rundum: Maschinenhaus, Ausleger, Radkopf
+        for (int x = -16; x <= -4; x += 6) for (int k = -1; k <= 1; k += 2) q.set(x, 18, k * 7, q.waag(FLUT, k > 0 ? 1 : 3));
+        q.set(21, 17, 6, q.waag(FLUT, 0));
+        q.set(21, 17, 9, q.waag(FLUT, 0));
+        for (int x : new int[]{22, 36, 54}) for (int k = -1; k <= 1; k += 2) q.set(x, auslegerY(x) - 5, k * 4, q.waag(FLUT, k > 0 ? 1 : 3));
         // Ausleger: Fachwerk mit Laufsteg oben und Förderband im Innern
         for (int x = 6; x <= 58; x++) {
             int y = auslegerY(x);

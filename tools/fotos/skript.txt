@@ -1,43 +1,41 @@
-# Verlassene Minen (13a), Runde 3: Einzelheiten
+# Verlassene Minen (13a), Runde 4: andere Gruben und die Nacht
 welt verlassene_minen
 befehl time set 5000
 befehl weather clear
 befehl gamerule doMobSpawning false
 sicht 75
-kamera 1853.5 142.7 2053.5 nach 2168 20 2150
-foto a_ankunft
-kamera 1885 143 2075 nach 1840 150 2048
-foto a_bagger_seile
-kamera 1693.5 133.2 1781.5 nach 1707 131.2 1775
-foto a_kantine
-kamera 1640 136 1868 nach 1645 135 1842
-foto a_kapelle
-kamera 1990 108 1795 nach 2003 102 1818
+kamera 730 168 1010 nach 910 10 1210
+foto a_frieda
+kamera 3040 172 890 nach 3240 0 1100
+foto a_hermine
+kamera 3230 165 3010 nach 3060 10 3190
+foto a_walburga
+kamera 800 170 2850 nach 1015 0 3070
+foto a_irmgard
+kamera 2019 106 1836 nach 2003 102 1818
 foto a_kipper
-kamera 1920 170 1790 nach 1950 165 1840
-foto a_kran
-befehl riftverse minen strom an
-warte 200
-kamera 2168.5 66.6 2452.5 nach 2168.5 66 2465
-foto b_schacht
-kamera 2240 67 2457.5 nach 2255 65.5 2457.5
-warte 40
-foto b_bunker
-kamera 2247.5 66.6 2459.5 nach 2239.5 66.3 2456.5
-foto b_bunker_innen
-kamera 2065 -70 2067 nach 2025 -92 2070
-foto b_bohrtunnel
-kamera 2030 -97.5 2070.5 nach 2000 -100 2071.5
-foto b_bohrer
-kamera 2196 -160 1950 nach 2232 -170 1922
-foto b_gerippe
-kamera 2255 -172 1905 nach 2220 -165 1930
-foto b_gerippe_2
+kamera 1480 150 2480 nach 1476 60 2483
+foto a_gerda
 befehl time set 18000
-kamera 1700 139 1838 nach 1760 134 1838
-warte 120
-foto c_siedlung_nacht
-kamera 1885 143 2075 nach 1840 150 2048
+kamera 2040 90 2010 nach 2168 -40 2060
+befehl riftverse minen strom an
+warte 260
+foto c_grube_nacht_1
+kamera 2300 20 2200 nach 2100 70 2000
+warte 60
+foto c_grube_nacht_2
+kamera 2160 -62 2040 nach 2080 40 1900
+warte 40
+foto c_sohle_nacht
+kamera 1905 128 2095 nach 1850 145 2045
+warte 60
 foto c_bagger_nacht
-kamera 2100 60 1830 nach 2200 -10 1960
-foto c_terrassen_nacht
+kamera 1770 150 2100 nach 1830 140 2048
+foto c_bagger_nacht_2
+kamera 2230 150 2405 nach 2168 145 2475
+warte 60
+foto c_foerderturm_nacht
+kamera 1905 150 2235 nach 1845 140 2283
+foto c_kraftwerk_nacht
+kamera 1965 150 1700 nach 1914 137 1741
+foto c_brecher_nacht
