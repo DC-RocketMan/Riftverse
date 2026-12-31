@@ -1,15 +1,11 @@
-# Bestand nach langer Zeit zählen
+# Beispiel: Bestand zählen und ein Tier in freier Wildbahn fotografieren
 welt lumora
 befehl time set 5000
 befehl weather clear
 befehl gamerule doMobSpawning true
+sicht 60
 kamera 2150 {u:2150,2080,+20} 2080 nach 2160 {u:2150,2080,+30} 2060
-warte 900
-zaehle nach 45 Sekunden
-warte 2400
-zaehle nach knapp 3 Minuten
-warte 2400
-zaehle nach knapp 5 Minuten
-befehl time set 18000
-warte 1200
-zaehle nachts
+warte 700
+zaehle Lichtung am Tag
+tier lumbok 7 2
+foto lumbok
