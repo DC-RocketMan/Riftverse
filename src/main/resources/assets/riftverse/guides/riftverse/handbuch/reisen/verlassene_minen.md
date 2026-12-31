@@ -61,7 +61,7 @@ erreichbar.
 - **Fünf große Gruben:** Barbara in der Mitte, Frieda, Hermine, Walburga und Irmgard weiter draußen. Sie sind 170 bis 200
   Blöcke tief. Eine **Fahrstraße** windet sich an der Wand bis zur Sohle hinunter. Dazu kommen neun kleinere Gruben.
 - **Oben** liegen der Grubenrand, die Abraumhalden, der Stumpfwald, der Rostsee und die Arbeitersiedlung.
-- **Normale Monster** gibt es hier nicht. Das heißt nicht, dass du allein bist.
+- **Normale Monster** gibt es hier nicht. Du bist trotzdem nicht allein.
 
 | Ebene | Was dich erwartet |
 |---|---|

@@ -9,6 +9,7 @@ import dev.riftverse.minen.ding.Helmlicht;
 import dev.riftverse.minen.wesen.Graeber;
 import dev.riftverse.minen.wesen.Klopfer;
 import dev.riftverse.minen.wesen.Lampenmotte;
+import dev.riftverse.minen.wesen.MinenBestand;
 import dev.riftverse.minen.wesen.Rostkaefer;
 import dev.riftverse.registry.ModEntities;
 import dev.riftverse.registry.ModMinen;
@@ -28,6 +29,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
@@ -242,6 +244,7 @@ final class RauchTestM13b {
             case 9 -> {
                 if (!warten(120, stand.lebt(), "13b: nach sieben Tagen kommt der Nachfolger")) return;
                 check(stand.raecher() && stand.feind(gemerkt) && stand.leben() == 250, "13b: er ist gleich stark und kennt seinen Feind");
+                bestand();
                 ende(stand);
             }
             default -> {
@@ -250,6 +253,20 @@ final class RauchTestM13b {
     }
 
     private static UUID gemerkt;
+
+    /** Der Bestand füllt sich, hält die Obergrenzen, und unten leben Klopfer statt Rostkäfer. */
+    private static void bestand() {
+        MinenBestand.auffuellen(welt, ort(0, 0), 400);
+        AABB um = AABB.ofSize(ort(0, 0), 200, 120, 200);
+        List<Klopfer> k = welt.getEntitiesOfClass(Klopfer.class, um);
+        List<Lampenmotte> m = welt.getEntitiesOfClass(Lampenmotte.class, um);
+        List<Rostkaefer> r = welt.getEntitiesOfClass(Rostkaefer.class, um);
+        check(!k.isEmpty() && k.size() <= MinenBestand.KLOPFER && m.size() <= MinenBestand.MOTTEN + 4 && k.stream().allMatch(x -> GraeberTakt.imSchlund(welt, x.position()))
+                && r.stream().noneMatch(x -> GraeberTakt.imSchlund(welt, x.position())), "13b: Bestand im Schlund (" + k.size() + " Klopfer, " + m.size() + " Motten, " + r.size() + " Rostkäfer)");
+        k.forEach(x -> x.discard());
+        m.forEach(x -> x.discard());
+        r.forEach(x -> x.discard());
+    }
 
     private static void ende(GraeberStand stand) {
         Graeber.alle(welt, g -> g.discard());

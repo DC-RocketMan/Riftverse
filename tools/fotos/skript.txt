@@ -1,55 +1,34 @@
-# Verlassene Minen (13b), Runde 2: Porträts mit freier Sicht, Ausbruch als Bildfolge
+# Verlassene Minen (13b), Runde 3: Tiere, wie sie von selbst kommen
 welt verlassene_minen
-befehl time set 5000
+befehl time set 18000
 befehl weather clear
-befehl gamerule doMobSpawning false
 sicht 70
-kamera 1717.5 134 1850 nach 1717.5 133 1838
-befehl summon riftverse:graeber 1717.5 131 1837 {NoAI:1b,Rotation:[25f,0f]}
-befehl summon riftverse:klopfer 1720.5 131 1844.5 {NoAI:1b,Rotation:[25f,0f]}
-befehl summon riftverse:rostkaefer 1714.5 131 1844.5 {NoAI:1b,Rotation:[-25f,0f]}
-befehl summon riftverse:lampenmotte 1717 133 1847 {NoAI:1b,Rotation:[10f,0f]}
-warte 40
-foto a_alle
-kamera 1711.5 133.5 1846 nach 1717.5 133.8 1837
-foto a_graeber_links
-kamera 1717.5 132.5 1829 nach 1717.5 134 1837
-foto a_graeber_hinten
-kamera 1726 134 1840 nach 1717.5 133.8 1837
-foto a_graeber_seite
-kamera 1713.5 132.6 1846 nach 1717.5 134.5 1837
-anim schreien
-warte 18
-sofort a_graeber_schreit
-warte 40
-anim schlagen
-warte 7
-sofort a_graeber_schlaegt_1
-warte 3
-sofort a_graeber_schlaegt_2
-anim horchen
-warte 20
-sofort a_graeber_horcht
-befehl kill @e[type=!player]
-# Ausbruch und Eingraben oben auf der Straße, damit man alles sieht
-kamera 1717.5 134 1852 nach 1717.5 132.5 1842
-warte 40
-befehl execute positioned 1717.5 131 1846 run riftverse minen graeber rufen
-warte 1
-tier graeber 9 1.5
-film ausbruch 24 3
-# Im Schlund mit Helm
+kamera 1702 134 1851 nach 1740 133 1842
+befehl riftverse minen strom an
+warte 500
+zaehle Siedlung bei Nacht
+foto a_siedlung_nacht
+tier lampenmotte 2.5 0.4
+warte 10
+foto a_motten
+tier rostkaefer 3 1
+warte 10
+foto a_kaefer
 kamera 2208 -168 1912 nach 2232 -176 1930
 befehl item replace entity @s armor.head with riftverse:grubenhelm
-warte 80
-foto b_helm
-befehl riftverse minen graeber rufen
-warte 2
-tier graeber 8 -0.5
-film schlund 26 3
-befehl effect clear @s
+warte 500
+zaehle Schlund
+foto b_schlund
+tier klopfer 3.4 0.8
 warte 10
-tier graeber 7 0
-sofort b_graeber_nah
-warte 4
-sofort b_graeber_nah_2
+foto b_klopfer
+tier klopfer 2.6 0.5
+anim kreischen
+film kreischen 12 3
+tier lampenmotte 2.5 0.4
+warte 6
+foto b_motten
+befehl riftverse minen graeber ruhe
+warte 20
+befehl riftverse minen graeber warnung
+film warnung 24 8
