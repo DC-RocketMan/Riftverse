@@ -161,8 +161,9 @@ public final class Fotograf {
                 bild(mc, rest.strip());
                 warten = 2;
             }
-            case "serie" -> {
-                if (!gezeichnet(mc)) return false;
+            case "serie", "film" -> {
+                // film beginnt sofort, damit kurze Aktionen nicht schon vorbei sind
+                if (t[0].equalsIgnoreCase("serie") && !gezeichnet(mc)) return false;
                 String[] z = rest.strip().split("\\s+");
                 int n = Integer.parseInt(z[1]), abstand = Integer.parseInt(z[2]);
                 schritte.poll();
