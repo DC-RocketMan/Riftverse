@@ -31,8 +31,8 @@ import software.bernie.geckolib.animation.AnimatableManager;
 import java.util.EnumSet;
 
 /**
- * Nachtpirscher (M12b-07): das gefährlichste Tier von Lumora. Schleicht sich nachts an, faucht (dabei erlöschen die Sterne
- * in seinem Fell) und springt. Licht hält ihn fern, drei Treffer vertreiben ihn. Am Tag meidet er jeden Spieler.
+ * Nachtpirscher (M12b-07): das gefährlichste Tier von Lumora. Schleicht sich nachts an, faucht (dabei erlischt seine
+ * Leuchtzeichnung) und springt. Licht hält ihn fern, drei Treffer vertreiben ihn. Am Tag meidet er jeden Spieler.
  */
 public class Nachtpirscher extends LumoraWesen {
     static final int RUHIG = 0, SCHLEICHT = 1, FAUCHT = 2, SPRINGT = 3, FLIEHT = 4;
@@ -52,8 +52,8 @@ public class Nachtpirscher extends LumoraWesen {
     }
 
     public static AttributeSupplier.Builder createAttributes() {
-        return PathfinderMob.createMobAttributes().add(Attributes.MAX_HEALTH, 36).add(Attributes.MOVEMENT_SPEED, 0.27)
-                .add(Attributes.ATTACK_DAMAGE, 6).add(Attributes.ATTACK_KNOCKBACK, 0.6).add(Attributes.FOLLOW_RANGE, 36)
+        return PathfinderMob.createMobAttributes().add(Attributes.MAX_HEALTH, 50).add(Attributes.MOVEMENT_SPEED, 0.27)
+                .add(Attributes.ATTACK_DAMAGE, 6.5).add(Attributes.ATTACK_KNOCKBACK, 0.6).add(Attributes.FOLLOW_RANGE, 36)
                 .add(Attributes.STEP_HEIGHT, 1.1).add(Attributes.SAFE_FALL_DISTANCE, 12);
     }
 
@@ -249,13 +249,13 @@ public class Nachtpirscher extends LumoraWesen {
                     }
                     getLookControl().setLookAt(z, 30, 30);
                     if (tickCount % 5 == 0 && zeit <= 0) getNavigation().moveTo(z, d > 14 * 14 ? 1.15 : 0.85);
-                    if (d < 6.5 * 6.5 && d > 2 && onGround() && zeit <= 0 && getSensing().hasLineOfSight(z)) {
+                    if (d < 7.5 * 7.5 && d > 2.5 * 2.5 && onGround() && zeit <= 0 && getSensing().hasLineOfSight(z)) {
                         getNavigation().stop();
                         setZustand(FAUCHT);
                         zeit = 24;
                         aktion("fauchen");
                         playSound(SoundEvents.CAT_HISS, 1.6f, 0.5f);
-                    } else if (d <= 2 * 2) {
+                    } else if (d <= 2.5 * 2.5) {
                         setZustand(FAUCHT);
                         zeit = 14;
                         aktion("fauchen");

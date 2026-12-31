@@ -163,9 +163,9 @@ public final class ModLumora {
     /** Stachel des Stachelrollers; er wirft auch von selbst ab und zu einen ab. */
     public static final DeferredItem<Item> STACHEL = ModItems.ITEMS.register("leuchtstachel", () -> new Item(new Item.Properties()));
     public static final DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> GLEITROCHEN_SPAWN_EGG = ei("gleitrochen", ModEntities.GLEITROCHEN, 0x2C6A94, 0xE88AB8);
-    public static final DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> NACHTPIRSCHER_SPAWN_EGG = ei("nachtpirscher", ModEntities.NACHTPIRSCHER, 0x1C1436, 0xFF5AD0);
+    public static final DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> NACHTPIRSCHER_SPAWN_EGG = ei("nachtpirscher", ModEntities.NACHTPIRSCHER, 0x3F2468, 0xFF5AD0);
     public static final DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> SCHLEIERQUALLE_SPAWN_EGG = ei("schleierqualle", ModEntities.SCHLEIERQUALLE, 0xC890F0, 0xFF9AD8);
-    public static final DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> SUMPFLAUERER_SPAWN_EGG = ei("sumpflauerer", ModEntities.SUMPFLAUERER, 0x3F4A2C, 0xFFC24A);
+    public static final DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> SUMPFLAUERER_SPAWN_EGG = ei("sumpflauerer", ModEntities.SUMPFLAUERER, 0x1F5A52, 0xFFC24A);
     public static final DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> KLIPPENSCHWINGE_SPAWN_EGG = ei("klippenschwinge", ModEntities.KLIPPENSCHWINGE, 0x2C3A4E, 0xF0803A);
     public static final DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> STACHELROLLER_SPAWN_EGG = ei("stachelroller", ModEntities.STACHELROLLER, 0x3F8A5A, 0x38F0D8);
     public static final DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> GLIMMHUEPFER_SPAWN_EGG = ei("glimmhuepfer", ModEntities.GLIMMHUEPFER, 0x9AC84A, 0xFFC24A);

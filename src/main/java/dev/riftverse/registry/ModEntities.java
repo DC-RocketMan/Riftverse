@@ -89,7 +89,7 @@ public final class ModEntities {
                     .clientTrackingRange(12).build("gleitrochen"));
     public static final DeferredHolder<EntityType<?>, EntityType<dev.riftverse.lumora.tier.Nachtpirscher>> NACHTPIRSCHER =
             ENTITIES.register("nachtpirscher", () -> EntityType.Builder.<dev.riftverse.lumora.tier.Nachtpirscher>of(
-                    dev.riftverse.lumora.tier.Nachtpirscher::new, MobCategory.CREATURE).sized(1.2f, 1.45f).eyeHeight(1.25f)
+                    dev.riftverse.lumora.tier.Nachtpirscher::new, MobCategory.CREATURE).sized(1.5f, 1.9f).eyeHeight(1.65f)
                     .clientTrackingRange(10).build("nachtpirscher"));
     public static final DeferredHolder<EntityType<?>, EntityType<dev.riftverse.lumora.tier.Schleierqualle>> SCHLEIERQUALLE =
             ENTITIES.register("schleierqualle", () -> EntityType.Builder.<dev.riftverse.lumora.tier.Schleierqualle>of(
@@ -97,7 +97,7 @@ public final class ModEntities {
                     .clientTrackingRange(10).build("schleierqualle"));
     public static final DeferredHolder<EntityType<?>, EntityType<dev.riftverse.lumora.tier.Sumpflauerer>> SUMPFLAUERER =
             ENTITIES.register("sumpflauerer", () -> EntityType.Builder.<dev.riftverse.lumora.tier.Sumpflauerer>of(
-                    dev.riftverse.lumora.tier.Sumpflauerer::new, MobCategory.CREATURE).sized(1.6f, 0.95f).eyeHeight(0.7f)
+                    dev.riftverse.lumora.tier.Sumpflauerer::new, MobCategory.CREATURE).sized(1.8f, 1.5f).eyeHeight(1.2f)
                     .clientTrackingRange(10).build("sumpflauerer"));
     public static final DeferredHolder<EntityType<?>, EntityType<dev.riftverse.lumora.tier.Klippenschwinge>> KLIPPENSCHWINGE =
             ENTITIES.register("klippenschwinge", () -> EntityType.Builder.<dev.riftverse.lumora.tier.Klippenschwinge>of(
