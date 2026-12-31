@@ -205,8 +205,9 @@ class Modell:
                             info = {'tx': tx - int(u0), 'ty': ty - int(v0), 'w': int(u1 - u0), 'h': int(v1 - v0), 'kasten': k}
                             c, g = k.stoff(q, (-n[0], n[1], n[2]), info)
                             if c is not None:
-                                grund[ty, tx, :3] = np.clip(c, 0, 255)
-                                grund[ty, tx, 3] = 255
+                                # vierter Wert = Deckkraft (nur für durchscheinende Tiere)
+                                grund[ty, tx, :3] = np.clip(c[:3], 0, 255)
+                                grund[ty, tx, 3] = 255 if len(c) == 3 else int(max(0, min(255, c[3])))
                             if g is not None:
                                 licht[ty, tx, :3] = np.clip(g, 0, 255)
                                 licht[ty, tx, 3] = 255
@@ -264,6 +265,17 @@ class Modell:
         os.makedirs(d, exist_ok=True)
         Image.fromarray(self.grund).save(os.path.join(d, self.name + '.png'))
         Image.fromarray(self.licht).save(os.path.join(d, self.name + '_leuchten.png'))
+
+    def schreiben_teil(self, kasten, endung):
+        """Leuchtbild nur für Kästen mit diesem Namen, als eigene Datei `<tier>_<endung>.png`."""
+        teil = np.zeros_like(self.licht)
+        for b in self.reihen:
+            for k in b.kaesten:
+                if k.name == kasten:
+                    X, Y, Z = (math.floor(g) for g in k.gr)
+                    u, v = k.uv
+                    teil[v:v + Y + Z, u:u + 2 * (X + Z)] = self.licht[v:v + Y + Z, u:u + 2 * (X + Z)]
+        Image.fromarray(teil).save(os.path.join(RES, 'textures', 'entity', f'{self.name}_{endung}.png'))
 
     # -------------------------------------------------------------- Vorschau
     @staticmethod
@@ -357,16 +369,17 @@ class Modell:
         ok = drin & (g[..., 3] > 0) & (z > T + 1e-6)
         T[ok] = z[ok]
         farbe = g[..., :3] * hell + l[..., :3] * (l[..., 3:] / 255.0) * glut
-        img[y0:y1, x0:x1][ok] = farbe[ok]
+        deck = np.minimum(1.0, g[..., 3:] / 255.0 + (l[..., 3:] / 255.0) * l[..., :3].max(-1, keepdims=True) / 255.0 * glut)
+        img[y0:y1, x0:x1][ok] = (farbe * deck + img[y0:y1, x0:x1] * (1 - deck))[ok]
 
-    def tafel(self, pfad, anims=(), s=8, zelle=(440, 360), mitte=None):
+    def tafel(self, pfad, anims=(), s=8, zelle=(440, 360), mitte=None, ruhe=None, seite=75):
         """Kontaktbogen: vorne, schräg, Seite, hinten, oben, Nacht und Bewegungsphasen."""
         ans = [dict(az=0, neig=5), dict(az=35, neig=18), dict(az=90, neig=5), dict(az=150, neig=20), dict(az=30, neig=55),
                dict(az=40, neig=12, nacht=True)]
-        bilder = [self.bild(s=s, groesse=zelle, mitte=mitte, **a) for a in ans]
+        bilder = [self.bild(s=s, groesse=zelle, mitte=mitte, anim=ruhe, **a) for a in ans]
         for name in anims:
             for t in (0.0, 0.25, 0.5, 0.75)[:3]:
-                bilder.append(self.bild(az=75, neig=8, s=s, groesse=zelle, mitte=mitte, anim=name, t=t))
+                bilder.append(self.bild(az=seite, neig=8, s=s, groesse=zelle, mitte=mitte, anim=name, t=t))
         sp = 3
         o = Image.new('RGB', (sp * zelle[0], -(-len(bilder) // sp) * zelle[1]))
         for i, b in enumerate(bilder):

@@ -3,7 +3,16 @@ package dev.riftverse.devtest;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import dev.riftverse.Riftverse;
+import dev.riftverse.lumora.tier.Gleitrochen;
+import dev.riftverse.lumora.tier.Klippenschwinge;
 import dev.riftverse.lumora.tier.Lumbok;
+import dev.riftverse.lumora.tier.LumoraBestand;
+import dev.riftverse.lumora.tier.LumoraWesen;
+import dev.riftverse.lumora.tier.Nachtpirscher;
+import dev.riftverse.lumora.tier.Schleierqualle;
+import dev.riftverse.lumora.tier.Stachelroller;
+import dev.riftverse.lumora.tier.Sumpflauerer;
+import dev.riftverse.universe.Einzigartig;
 import dev.riftverse.registry.ModEntities;
 import dev.riftverse.registry.ModLumora;
 import dev.riftverse.universe.UniverseType;
@@ -13,7 +22,11 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.monster.Husk;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
@@ -24,6 +37,7 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.BooleanSupplier;
 
 import static dev.riftverse.devtest.RauchTest.check;
 
@@ -43,12 +57,26 @@ final class RauchTestM12b {
     static void aufbauen(MinecraftServer server, ServerLevel level, BlockPos base) {
         dateien("lumbok", "stehen", "gehen", "rennen", "fressen", "drohen", "stoss");
 
-        var biome = server.registryAccess().registryOrThrow(Registries.BIOME);
-        var wiese = biome.get(ResourceLocation.fromNamespaceAndPath("riftverse", "lumora_bluetenlichtungen"));
-        check(wiese != null && wiese.getMobSettings().getMobs(MobCategory.CREATURE).unwrap().stream().anyMatch(s -> s.type == ModEntities.LUMBOK.get()),
-                "12b: Lumboks leben auf den Blütenlichtungen");
+        dateien("gleitrochen", "gleiten", "schlagen", "hieb");
+        dateien("nachtpirscher", "stehen", "gehen", "schleichen", "rennen", "fauchen", "sprung", "biss");
+        dateien("schleierqualle", "schweben", "nesseln");
+        dateien("sumpflauerer", "stehen", "gehen", "schwimmen", "drohen", "biss");
+        dateien("klippenschwinge", "kreisen", "schlagen", "sturz", "schrei", "krallen");
+        dateien("stachelroller", "stehen", "gehen", "kugel", "rollen");
+        dateien("glimmhuepfer", "stehen", "huepfen");
+        check(LumoraBestand.lebtIn(ModEntities.LUMBOK.get(), biom("bluetenlichtungen")) && !LumoraBestand.lebtIn(ModEntities.LUMBOK.get(), biom("leuchtsumpf"))
+                && LumoraBestand.lebtIn(ModEntities.SUMPFLAUERER.get(), biom("leuchtsumpf")) && LumoraBestand.lebtIn(ModEntities.GLIMMHUEPFER.get(), biom("sporental")),
+                "12b: jede Art lebt in ihren Biomen");
         ServerLevel lumora = server.getLevel(UniverseType.LUMORA.dimension());
         check(lumora != null && lumora.dimensionType().ambientLight() > 0.05f, "12b: unter den schwebenden Bergen ist es nicht stockdunkel");
+
+        // Bestand: rund um die Ankunft auffüllen, die Obergrenze hält
+        BlockPos ank = Einzigartig.of(UniverseType.LUMORA).ankunft();
+        for (int cx = -3; cx <= 3; cx++) for (int cz = -3; cz <= 3; cz++) lumora.setChunkForced((ank.getX() >> 4) + cx, (ank.getZ() >> 4) + cz, true);
+        int neu = LumoraBestand.auffuellen(lumora, ank.getCenter(), 150);
+        check(neu > 3 && neu <= LumoraBestand.HOECHSTENS, "12b: der Bestand füllt sich und bleibt unter " + LumoraBestand.HOECHSTENS + " (" + neu + " Tiere)");
+        check(LumoraWesen.beiAnkunft(lumora, ank.getCenter()) && !LumoraWesen.beiAnkunft(lumora, ank.getCenter().add(60, 0, 0)), "12b: an der Ankunft jagt nichts");
+        gehegeBauen(level, base.south(40));
 
         // Gehege: 22 × 22 mit Glaswand
         for (int cx = base.getX() >> 4; cx <= (base.getX() + 22) >> 4; cx++) {
@@ -84,7 +112,91 @@ final class RauchTestM12b {
     }
 
     static boolean fertig() {
-        return phase == 3;
+        return phase == 3 && versuchPhase == 2;
+    }
+
+    private static ResourceKey<Biome> biom(String name) {
+        return ResourceKey.create(Registries.BIOME, ResourceLocation.fromNamespaceAndPath("riftverse", "lumora_" + name));
+    }
+
+    // ------------------------------------------------------------------ die übrigen Tiere
+
+    /** Ein Tier, sein Gegner (ein stiller Wüstenzombie), was es auslöst und was danach gelten muss. */
+    private record Versuch(String text, LivingEntity tier, Husk gegner, Runnable los, BooleanSupplier ziel) {
+    }
+
+    private static final List<Versuch> versuche = new ArrayList<>();
+    private static int versuchPhase, versuchStart;
+
+    /** Sechs Boxen nebeneinander, 12 × 12, oben offen. */
+    private static void gehegeBauen(ServerLevel level, BlockPos b) {
+        for (int i = 0; i < 6; i++) {
+            BlockPos e = b.east(i * 13);
+            for (int cx = e.getX() >> 4; cx <= (e.getX() + 12) >> 4; cx++) for (int cz = e.getZ() >> 4; cz <= (e.getZ() + 12) >> 4; cz++) level.setChunkForced(cx, cz, true);
+            for (int x = 0; x < 13; x++) for (int z = 0; z < 13; z++) {
+                level.setBlock(e.offset(x, -1, z), Blocks.GRASS_BLOCK.defaultBlockState(), Block.UPDATE_ALL);
+                boolean wand = x == 0 || z == 0 || x == 12 || z == 12;
+                for (int y = 0; y < 3; y++) level.setBlock(e.offset(x, y, z), wand ? Blocks.GLASS.defaultBlockState() : Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+            }
+        }
+        Nachtpirscher np = tier(level, ModEntities.NACHTPIRSCHER.get(), b.offset(3, 0, 6));
+        Husk g1 = gegner(level, b.offset(9, 0, 6));
+        versuche.add(new Versuch("der Nachtpirscher faucht und springt sein Opfer an", np, g1, () -> np.jage(g1), () -> g1.getHealth() < g1.getMaxHealth()));
+        Sumpflauerer sl = tier(level, ModEntities.SUMPFLAUERER.get(), b.offset(13 + 3, 0, 6));
+        Husk g2 = gegner(level, b.offset(13 + 8, 0, 6));
+        versuche.add(new Versuch("der Sumpflauerer schnellt vor und beißt", sl, g2, () -> sl.jage(g2), () -> g2.getHealth() < g2.getMaxHealth()));
+        Klippenschwinge ks = tier(level, ModEntities.KLIPPENSCHWINGE.get(), b.offset(26 + 6, 16, 6));
+        Husk g3 = gegner(level, b.offset(26 + 6, 0, 6));
+        versuche.add(new Versuch("die Klippenschwinge stößt herab", ks, g3, () -> ks.jage(g3), () -> g3.getHealth() < g3.getMaxHealth()));
+        Gleitrochen gr = tier(level, ModEntities.GLEITROCHEN.get(), b.offset(39 + 6, 8, 6));
+        Husk g4 = gegner(level, b.offset(39 + 6, 0, 6));
+        versuche.add(new Versuch("ein geschlagener Gleitrochen wehrt sich", gr, g4, () -> gr.hurt(level.damageSources().mobAttack(g4), 1), () -> g4.getHealth() < g4.getMaxHealth()));
+        Schleierqualle sq = tier(level, ModEntities.SCHLEIERQUALLE.get(), b.offset(52 + 6, 1, 6));
+        Husk g5 = gegner(level, b.offset(52 + 6, 0, 6));
+        versuche.add(new Versuch("die Schleierqualle nesselt bei Berührung und lässt schweben", sq, g5, () -> sq.setPos(g5.position().add(0, 0.6, 0)),
+                () -> g5.getHealth() < g5.getMaxHealth() && g5.hasEffect(MobEffects.LEVITATION)));
+        Stachelroller sr = tier(level, ModEntities.STACHELROLLER.get(), b.offset(65 + 5, 0, 6));
+        Husk g6 = gegner(level, b.offset(65 + 7, 0, 6));
+        versuche.add(new Versuch("der Stachelroller rollt sich ein und sticht", sr, g6, () -> sr.hurt(level.damageSources().mobAttack(g6), 1), () -> {
+            if (sr.eingerollt() && sr.invulnerableTime <= 10 && g6.getHealth() == g6.getMaxHealth()) sr.hurt(level.damageSources().mobAttack(g6), 1);
+            return sr.eingerollt() && g6.getHealth() < g6.getMaxHealth() && sr.isAlive();
+        }));
+    }
+
+    private static <T extends Mob> T tier(ServerLevel level, EntityType<T> typ, BlockPos p) {
+        T t = typ.create(level);
+        t.moveTo(p.getX() + 0.5, p.getY(), p.getZ() + 0.5, -90, 0);
+        t.setPersistenceRequired();
+        level.addFreshEntity(t);
+        return t;
+    }
+
+    private static Husk gegner(ServerLevel level, BlockPos p) {
+        Husk h = tier(level, EntityType.HUSK, p);
+        h.setNoAi(true);
+        return h;
+    }
+
+    private static void versucheTick() {
+        if (versuche.isEmpty() || versuchPhase == 2) return;
+        if (versuchPhase == 0) {
+            if (serverTicks > 2000 || versuche.stream().allMatch(v -> v.tier.tickCount >= 20)) {
+                versuche.forEach(v -> v.los.run());
+                versuchPhase = 1;
+                versuchStart = serverTicks;
+            }
+            return;
+        }
+        versuche.removeIf(v -> {
+            boolean ok = v.ziel.getAsBoolean();
+            if (ok) check(true, "12b: " + v.text);
+            return ok;
+        });
+        if (versuche.isEmpty() || serverTicks - versuchStart > 500) {
+            for (Versuch v : versuche) check(false, "12b: " + v.text + " (Tier " + v.tier.position() + " Alter " + v.tier.tickCount + ", Gegner " + v.gegner.position()
+                    + ", Zustand " + (v.tier instanceof LumoraWesen w ? w.zustand() : -1) + ")");
+            versuchPhase = 2;
+        }
     }
 
     /**
@@ -93,8 +205,10 @@ final class RauchTestM12b {
      * (HurtByTargetGoal vergleicht den Zeitpunkt mit 0).
      */
     static void tick(ServerLevel level) {
-        if (phase == 3 || herde.isEmpty()) return;
+        if (fertig() || herde.isEmpty()) return;
         serverTicks++;
+        versucheTick();
+        if (phase == 3) return;
         int alter = herde.stream().mapToInt(l -> l.tickCount).min().orElse(0);
         if (phase == 0 && alter >= 20) {
             Riftverse.LOGGER.info("RIFTVERSE-RAUCHTEST: 12b: Tiere sind nach {} Server-Ticks 20 Ticks alt", serverTicks);

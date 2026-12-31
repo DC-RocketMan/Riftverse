@@ -437,6 +437,3 @@ public class Gleeb { public void moveTo(double x, double y, double z, float a, f
 //// dev/riftverse/registry/ModEntities.java
 package dev.riftverse.registry;
 public class ModEntities { public static class Typ { public dev.riftverse.dorf.Gleeb create(Object l) { return null; } public Typ get() { return this; } } public static final Typ GLEEB = new Typ(); }
-//// dev/riftverse/lumora/tier/LumoraSpawn.java
-package dev.riftverse.lumora.tier;
-public class LumoraSpawn { public static void ersteHerden(net.minecraft.server.level.WorldGenRegion level) { } }

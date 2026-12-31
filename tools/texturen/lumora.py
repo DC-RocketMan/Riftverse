@@ -728,6 +728,18 @@ def lumbok_fleisch(gebraten):
                      ".obbg..oooo.....", "obbbg...........", ".ogbg...........", "..oo............"], r)
 
 
+def leuchtklaue():
+    f = {'o': H('#1c1436'), 'd': H('#6a2a7a'), 'm': H('#c040b0'), 'h': H('#ff7adc'), 'w': H('#ffe0f8'), 'b': H('#d8c4b8')}
+    return bild_aus(["................", "..o.............", "..oho...........", "..ohho..........", "...ohmo.........", "...ohhmo........", "....ohhmo.......", "....ohhmmo......",
+                     ".....ohwmmo.....", ".....ohwhmmo....", "......ohwhmdo...", ".......ohhmddo..", "........oommdbo.", ".........oodbbo.", "...........oobo.", ".............o.."], f)
+
+
+def leuchtstachel():
+    f = {'o': H('#1f4a3a'), 'm': H('#3f8a5a'), 'h': H('#8ad080'), 't': H('#38f0d8'), 'w': H('#d0fff0')}
+    return bild_aus(["................", ".............tw.", "............twt.", "...........twt..", "..........oht...", ".........ohm....", "........ohmo....", ".......ohmo.....",
+                     "......ohmo......", ".....ohmo.......", "....ohmo........", "...ohmo.........", "..omho..........", "..omo...........", "...o............", "................"], f)
+
+
 # ============================================================================== Ausgabe
 
 EINFACH = {'glockenbusch': glockenbusch, 'dornenlicht': dornenlicht, 'federbusch': federbusch, 'sternenklee': sternenklee,
@@ -818,6 +830,8 @@ def alles(wurzel):
     os.makedirs(env, exist_ok=True)
     gasriese().save(os.path.join(env, 'lumora_gasriese.png'))
     speichern(os.path.join(wurzel, 'item'), 'perlenbeere', perlenbeere())
+    speichern(os.path.join(wurzel, 'item'), 'leuchtklaue', leuchtklaue())
+    speichern(os.path.join(wurzel, 'item'), 'leuchtstachel', leuchtstachel())
     speichern(os.path.join(wurzel, 'item'), 'lumbok_haut', lumbok_haut())
     speichern(os.path.join(wurzel, 'item'), 'lumbok_fleisch', lumbok_fleisch(False))
     speichern(os.path.join(wurzel, 'item'), 'lumbok_braten', lumbok_fleisch(True))

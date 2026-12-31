@@ -108,8 +108,23 @@ public class Lumbok extends Animal implements GeoEntity {
     }
 
     @Override
-    public boolean removeWhenFarAway(double distance) {
-        return false;
+    public boolean removeWhenFarAway(double distanzQuadrat) {
+        return distanzQuadrat > LumoraWesen.FERN * LumoraWesen.FERN;
+    }
+
+    /** Wer gefüttert wurde, gehört jemandem und verschwindet nicht mehr. */
+    @Override
+    public net.minecraft.world.InteractionResult mobInteract(Player player, net.minecraft.world.InteractionHand hand) {
+        boolean futter = isFood(player.getItemInHand(hand));
+        net.minecraft.world.InteractionResult r = super.mobInteract(player, hand);
+        if (futter && r.consumesAction()) setPersistenceRequired();
+        return r;
+    }
+
+    @Override
+    public void finalizeSpawnChildFromBreeding(ServerLevel level, Animal partner, @Nullable AgeableMob kind) {
+        super.finalizeSpawnChildFromBreeding(level, partner, kind);
+        if (kind != null) kind.setPersistenceRequired();
     }
 
     // ------------------------------------------------------------------ Verhalten

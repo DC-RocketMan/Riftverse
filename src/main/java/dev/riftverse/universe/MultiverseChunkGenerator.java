@@ -712,8 +712,6 @@ public class MultiverseChunkGenerator extends ChunkGenerator {
         if (Multiverse.inBorder(cp.getMiddleBlockX(), cp.getMiddleBlockZ())) return;
         UniverseProfile p = profileAt(cp.getMinBlockX(), cp.getMinBlockZ());
         if (p.look == UniverseType.MAGISCHES_DORF) dev.riftverse.dorf.DorfBau.beleben(level, p);
-        // Lumora: erste Herden gleich mit dem Gelände, wie in der Oberwelt
-        if (p.look == UniverseType.LUMORA) dev.riftverse.lumora.tier.LumoraSpawn.ersteHerden(level);
     }
 
     @Override

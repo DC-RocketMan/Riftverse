@@ -39,4 +39,26 @@ public final class TierAnim {
         for (String d : new String[]{stehen, gehen, rennen}) if (d != null) aktion.triggerableAnim(d, dauernd(d));
         c.add(aktion);
     }
+
+    /**
+     * Freie Auswahl: {@code wahl} nennt die Schleife, die gerade laufen soll.
+     *
+     * @param dauernde  alle Schleifen des Tiers
+     * @param einmalige Aktionen, die einmal ablaufen
+     */
+    public static <T extends Mob & GeoEntity> void eintragen(T tier, AnimatableManager.ControllerRegistrar c, int uebergang,
+                                                             java.util.function.Function<T, String> wahl, String[] dauernde, String[] einmalige) {
+        java.util.Map<String, RawAnimation> schleifen = new java.util.HashMap<>();
+        for (String d : dauernde) schleifen.put(d, dauernd(d));
+        c.add(new AnimationController<>(tier, "bewegung", uebergang, s -> s.setAndContinue(schleifen.get(wahl.apply(s.getAnimatable())))));
+        AnimationController<T> aktion = new AnimationController<>(tier, AKTION, 2, s -> PlayState.STOP);
+        for (String e : einmalige) aktion.triggerableAnim(e, RawAnimation.begin().thenPlay(e));
+        schleifen.forEach(aktion::triggerableAnim);
+        c.add(aktion);
+    }
+
+    /** Läuft das Tier gerade? Gilt auf dem Client, wo die Geschwindigkeit nicht ankommt. */
+    public static boolean laeuft(Mob m) {
+        return m.walkAnimation.speed() > 0.08f;
+    }
 }

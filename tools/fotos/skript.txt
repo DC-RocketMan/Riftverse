@@ -1,57 +1,45 @@
-# Lumbok (51 Teile): passt er in die Welt? Unberührte Natur, dazu Minecraft-Tiere als Vergleich
+# Alle neuen Tiere im Studio, Runde 1
 welt lumora
 befehl time set 5000
 befehl weather clear
 befehl gamerule doMobSpawning false
 kamera 2150 {u:2156,2064,+3} 2075 nach 2164 {u:2160,2060,+1} 2060
 warte 60
+befehl fill 2146 {u:2160,2064,-1} 2048 2178 {u:2160,2064,-1} 2076 minecraft:grass_block
+befehl fill 2146 {u:2160,2064} 2048 2178 {u:2160,2064,+12} 2076 minecraft:air
+warte 10
 befehl kill @e[type=!player]
 befehl kill @e[type=item]
-befehl summon riftverse:lumbok 2168 {u:2168,2070} 2070 {NoAI:1b,Rotation:[30f,0f]}
-befehl summon riftverse:lumbok 2175 {u:2175,2066} 2066 {NoAI:1b,Rotation:[-50f,0f]}
-befehl summon riftverse:lumbok 2163 {u:2163,2064} 2064 {NoAI:1b,Rotation:[80f,0f]}
-befehl summon minecraft:cow 2163.5 {u:2163,2070} 2070 {NoAI:1b,Rotation:[20f,0f]}
-befehl summon minecraft:horse 2171.5 {u:2171,2073} 2073 {NoAI:1b,Tame:1b,Rotation:[-20f,0f]}
+befehl summon riftverse:nachtpirscher 2154 {u:2160,2064} 2062 {NoAI:1b,Rotation:[-20f,0f]}
+befehl summon riftverse:sumpflauerer 2160 {u:2160,2064} 2062 {NoAI:1b,Rotation:[10f,0f]}
+befehl summon riftverse:stachelroller 2164.5 {u:2160,2064} 2064 {NoAI:1b,Rotation:[30f,0f]}
+befehl summon riftverse:glimmhuepfer 2157 {u:2160,2064} 2065 {NoAI:1b,Rotation:[-20f,0f]}
+befehl summon riftverse:schleierqualle 2167.5 {u:2160,2064,+1.5} 2062 {NoAI:1b,Rotation:[0f,0f]}
+befehl summon riftverse:gleitrochen 2156 {u:2160,2064,+5} 2058 {NoAI:1b,Rotation:[-30f,0f]}
+befehl summon riftverse:klippenschwinge 2165 {u:2160,2064,+5.5} 2058 {NoAI:1b,Rotation:[40f,0f]}
 sicht 65
-kamera 2166.5 {u:2166,2081,+2.2} 2081 nach 2168.5 {u:2168,2069,+1.2} 2069
-warte 40
-foto w_wiese
-kamera 2160 {u:2160,2090,+5} 2090 nach 2169 {u:2168,2069,+2} 2067
-foto w_weit
-kamera 2164.8 {u:2163,2075,+2.4} 2075.8 nach 2168 {u:2168,2070,+1.8} 2070
-foto w_nah
-kamera 2178 {u:2178,2078,+2.0} 2078 nach 2168 {u:2168,2069,+1.6} 2068
-foto w_seite
-befehl tick rate 4
-anim drohen
-film w_drohen 12 1
-befehl tick rate 20
-warte 30
-kamera 2160.5 {u:2163,2075,+2.4} 2076.5 nach 2166 {u:2168,2070,+1.6} 2069
-foto w_gruppe
-befehl time set 12600
-warte 40
-foto w_abend
+kamera 2160.5 {u:2160,2064,+3} 2072 nach 2160.5 {u:2160,2064,+2.6} 2060
+foto t_alle
+sicht 40
+kamera 2156.5 {u:2160,2064,+1.8} 2067 nach 2154.2 {u:2160,2064,+0.9} 2062
+foto t_pirscher
+kamera 2161.5 {u:2160,2064,+2.2} 2068 nach 2160 {u:2160,2064,+0.7} 2062
+foto t_lauerer
+kamera 2165.8 {u:2160,2064,+1.1} 2067 nach 2164.5 {u:2160,2064,+0.4} 2064
+foto t_roller
+kamera 2157.4 {u:2160,2064,+0.9} 2067.4 nach 2157 {u:2160,2064,+0.4} 2065
+foto t_huepfer
+kamera 2168 {u:2160,2064,+2.8} 2067 nach 2167.5 {u:2160,2064,+2.3} 2062
+foto t_qualle
+sicht 50
+kamera 2156 {u:2160,2064,+7} 2065 nach 2156 {u:2160,2064,+5.2} 2058
+foto t_rochen
+kamera 2165 {u:2160,2064,+7} 2064 nach 2165 {u:2160,2064,+5.8} 2058
+foto t_schwinge
 befehl time set 18000
-befehl gamerule randomTickSpeed 500
-warte 120
-befehl gamerule randomTickSpeed 0
-kamera 2166.5 {u:2166,2081,+2.2} 2081 nach 2168.5 {u:2168,2069,+1.2} 2069
-foto w_nacht
-# Herdensturm auf der Wiese
-befehl time set 5000
-befehl gamerule randomTickSpeed 3
-befehl kill @e[type=!player]
-befehl kill @e[type=item]
-befehl fill 2148 {u:2160,2064,-1} 2050 2176 {u:2160,2064,-1} 2074 minecraft:grass_block
-befehl fill 2148 {u:2160,2064} 2050 2176 {u:2160,2064,+9} 2074 minecraft:air
-befehl summon minecraft:husk 2169 {u:2160,2064} 2062 {NoAI:1b,PersistenceRequired:1b,Rotation:[90f,0f],Health:20f}
-befehl summon riftverse:lumbok 2153 {u:2160,2064} 2058 {Rotation:[-90f,0f]}
-befehl summon riftverse:lumbok 2151 {u:2160,2064} 2062 {Rotation:[-90f,0f]}
-befehl summon riftverse:lumbok 2153 {u:2160,2064} 2066 {Rotation:[-90f,0f]}
-kamera 2160 {u:2160,2064,+3.0} 2072.5 nach 2160 {u:2160,2064,+1.2} 2062
-warte 40
-befehl tick rate 4
-befehl damage @e[type=riftverse:lumbok,limit=1] 1 minecraft:mob_attack by @e[type=minecraft:husk,limit=1]
-film g_sturm 40 2
-befehl tick rate 20
+warte 60
+kamera 2156 {u:2160,2064,+2} 2064 nach 2156 {u:2160,2064,+5.2} 2058
+foto t_rochen_nacht
+sicht 65
+kamera 2160.5 {u:2160,2064,+3} 2072 nach 2160.5 {u:2160,2064,+2.6} 2060
+foto t_alle_nacht

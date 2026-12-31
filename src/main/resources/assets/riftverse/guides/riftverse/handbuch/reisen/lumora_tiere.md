@@ -9,12 +9,34 @@ item_ids:
   - riftverse:lumbok_fleisch
   - riftverse:lumbok_braten
   - riftverse:lumbok_spawn_egg
+  - riftverse:leuchtklaue
+  - riftverse:leuchtstachel
+  - riftverse:gleitrochen_spawn_egg
+  - riftverse:nachtpirscher_spawn_egg
+  - riftverse:schleierqualle_spawn_egg
+  - riftverse:sumpflauerer_spawn_egg
+  - riftverse:klippenschwinge_spawn_egg
+  - riftverse:stachelroller_spawn_egg
+  - riftverse:glimmhuepfer_spawn_egg
 ---
 
 # Tiere von Lumora
 
 In [Lumora](lumora.md) leben eigene Tiere. Manche sind friedlich, manche nicht, und manche nur so lange, bis du sie
 ärgerst.
+
+| Tier | Wo | Gefahr |
+|---|---|---|
+| [Lumbok](#lumbok) | Blütenlichtungen, Kronenwald | nur, wenn du einen schlägst |
+| [Gleitrochen](#gleitrochen) | in der Luft zwischen den Bergen | nur, wenn du ihn schlägst |
+| [Nachtpirscher](#nachtpirscher) | Kronenwald, Wurzelkathedrale | **sehr hoch**, nur nachts |
+| [Schleierqualle](#schleierqualle) | Sporental, Gischtgärten | nicht anfassen |
+| [Sumpflauerer](#sumpflauerer) | Leuchtsumpf | **sehr hoch**, Tag und Nacht |
+| [Klippenschwinge](#klippenschwinge) | an den schwebenden Bergen | hoch, nur am Tag |
+| [Stachelroller](#stachelroller) | Farnschluchten | nicht anfassen, wenn er eingerollt ist |
+| [Glimmhüpfer](#glimmhüpfer) | überall | keine |
+
+Rund um den Ankunftspunkt jagt 40 Blöcke weit nichts. Und jedes Raubtier warnt dich, bevor es angreift.
 
 ## Lumbok
 
@@ -38,3 +60,65 @@ Lumboks ziehen in Herden über die Blütenlichtungen und durch den Kronenwald.
 <RecipeFor id="lumbok_braten" />
 
 > **Garagen-Notiz:** Ich wollte nur ein Blatt pflücken. Es waren acht Lumboks. Ich habe jetzt vier Hufabdrücke.
+
+## Gleitrochen
+
+Segelt in kleinen Schwärmen zwischen den schwebenden Bergen. Von unten siehst du nachts seinen leuchtenden Bauch.
+
+- **Friedlich.** Schlägst du ihn, dreht er um und peitscht dich mit dem Schwanz. Das kostet gut drei Herzen und wirft dich
+  weit. Auf einem Bergrand ist das keine gute Idee.
+- **Beute:** manchmal eine Phantomhaut.
+
+## Nachtpirscher
+
+<ItemImage id="leuchtklaue" scale="2" />
+
+Schwarzviolettes Raubtier mit einem Fell wie ein Sternenhimmel. Er schleicht sich lautlos an.
+
+- **Das Zeichen:** Er faucht, und **die Sterne in seinem Fell erlöschen**. Eine gute Sekunde später springt er. Geh zur
+  Seite.
+- **Der Sprung kostet ohne Rüstung sechs Herzen**, danach schlägt er mit den Krallen zu.
+- **Licht hilft:** Halte eine Fackel oder Laterne in der Hand oder stell dich an eine. Dann faucht er nur und verzieht
+  sich. Leuchtpflanzen beeindrucken ihn nicht.
+- **Drei Treffer** vertreiben ihn für eine Weile.
+- **Am Tag** geht er dir aus dem Weg.
+- **Beute:** Leuchtklauen.
+
+## Schleierqualle
+
+Schwebt langsam durch Sporental und Gischtgärten und tut niemandem etwas. **Berühren** solltest du sie trotzdem nicht: Sie
+nesselt, und zwei Sekunden lang hebst du ab. Manche nutzen das als Fahrstuhl.
+
+## Sumpflauerer
+
+Was im Leuchtsumpf wie eine kleine Insel mit Schilf aussieht, hat manchmal Zähne.
+
+- **Das Zeichen:** ein einzelnes goldenes Licht, das über dem Wasser wippt. Das ist sein Köder.
+- Kommst du näher als acht Blöcke, reißt er das Maul auf und schnellt vor. **Ein Biss kostet ohne Rüstung sechseinhalb
+  Herzen** und macht dich langsam.
+- Lauf aufs Trockene und bleib nicht stehen. Weit folgt er dir nicht.
+- **Beute:** Leuchttintenbeutel und Leder.
+
+## Klippenschwinge
+
+Raubvogel mit vier Flügeln. Jagt nur am Tag.
+
+- **Das Zeichen:** Sie kreist über dir und **schreit**. Danach stößt sie herab.
+- Stell dich unter ein Dach oder einen Baum, dann gibt sie auf. Triffst du sie im Sturzflug, bricht sie ab.
+- **Wer klettert, bleibt verschont**, auch in den Wasserfällen.
+- Nach drei Sturzflügen hat sie genug.
+- **Beute:** Federn.
+
+## Stachelroller
+
+<ItemImage id="leuchtstachel" scale="2" />
+
+Kleiner Käfersucher der Farnschluchten. Läufst du auf ihn zu, rollt er sich ein. **Eingerollt sticht er**, wenn du ihn
+berührst oder mit der Hand schlägst. Schleichst du, bleibt er offen.
+
+- Ab und zu wirft er von selbst einen **Leuchtstachel** ab. Du musst ihm also nichts tun.
+
+## Glimmhüpfer
+
+Klein, schnell und mit einer Laterne am Schwanz. Er flieht vor dir, und der Nachtpirscher frisst ihn. Hüpfen viele
+Glimmhüpfer in eine Richtung davon, schau lieber einmal hinter dich.

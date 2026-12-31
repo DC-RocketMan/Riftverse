@@ -34,13 +34,6 @@ BIOME = {
 }
 
 
-# Tiere je Biom (Meilenstein 12b): Biom → [(Tier, Gewicht, von, bis)]
-TIERE = {
-    'lumora_bluetenlichtungen': [('lumbok', 12, 4, 8)],
-    'lumora_kronenwald': [('lumbok', 6, 3, 5)],
-}
-
-
 def welt():
     for name, (himmel, nebel, wasser, wnebel, gras, laub, teil, wk, regen, _, _) in BIOME.items():
         write(os.path.join(DATA, NS, 'worldgen', 'biome', name + '.json'), {
@@ -50,8 +43,9 @@ def welt():
                         'particle': {'options': {'type': teil}, 'probability': wk},
                         'music': {'sound': 'minecraft:music.overworld.jungle', 'min_delay': 12000, 'max_delay': 24000,
                                   'replace_current_music': False}},
-            # Keine Minecraft-Monster (M12-10); die Lumora-Kreaturen kommen in Meilenstein 12b
-            'spawners': {'monster': [], 'creature': [spawn(rl(t), g, a, b) for t, g, a, b in TIERE.get(name, [])], 'ambient': [], 'axolotls': [], 'underground_water_creature': [],
+            # Keine Minecraft-Monster (M12-10). Die Lumora-Tiere setzt LumoraBestand.java: Sie leben unter den Bergen, im Wasser
+            # und in der Luft, das trifft Minecraft mit seinen Listen nicht.
+            'spawners': {'monster': [], 'creature': [], 'ambient': [], 'axolotls': [], 'underground_water_creature': [],
                          'water_creature': [], 'water_ambient': [spawn('minecraft:tropical_fish', 10, 3, 6)], 'misc': []},
             'spawn_costs': {}, 'carvers': {'air': [], 'liquid': []}, 'features': []})
     write(os.path.join(DATA, NS, 'dimension_type', DIM + '.json'), {
@@ -252,6 +246,13 @@ def loot():
 
     # Tiere (Meilenstein 12b)
     tierbeute('lumbok', [('lumbok_haut', 1, 3), ('lumbok_fleisch', 2, 4)])
+    tierbeute('gleitrochen', [('minecraft:phantom_membrane', 0, 2)])
+    tierbeute('nachtpirscher', [('leuchtklaue', 1, 2)])
+    tierbeute('schleierqualle', [('minecraft:slime_ball', 0, 2)])
+    tierbeute('sumpflauerer', [('minecraft:glow_ink_sac', 1, 3), ('minecraft:leather', 0, 2)])
+    tierbeute('klippenschwinge', [('minecraft:feather', 2, 5)])
+    tierbeute('stachelroller', [('leuchtstachel', 2, 5)])
+    tierbeute('glimmhuepfer', [('minecraft:glowstone_dust', 0, 1)])
 
 
 def tierbeute(tier, dinge):
@@ -264,7 +265,7 @@ def tierbeute(tier, dinge):
         if ding.endswith('_fleisch'):
             f.insert(1, {'function': 'minecraft:furnace_smelt', 'conditions': [{
                 'condition': 'minecraft:entity_properties', 'entity': 'this', 'predicate': {'flags': {'is_on_fire': True}}}]})
-        pools.append({'rolls': 1, 'bonus_rolls': 0, 'entries': [{'type': 'minecraft:item', 'name': rl(ding), 'functions': f}]})
+        pools.append({'rolls': 1, 'bonus_rolls': 0, 'entries': [{'type': 'minecraft:item', 'name': ding if ':' in ding else rl(ding), 'functions': f}]})
     write(os.path.join(DATA, NS, 'loot_table', 'entities', tier + '.json'), {
         'type': 'minecraft:entity', 'pools': pools, 'random_sequence': f'{NS}:entities/{tier}'})
 
@@ -277,8 +278,15 @@ def rezepte():
 
 
 TIER_ITEMS = {'lumbok_haut': ('Lumbok-Haut', 'Lumbok Hide'), 'lumbok_fleisch': ('Rohes Lumbok-Fleisch', 'Raw Lumbok'),
-              'lumbok_braten': ('Lumbok-Braten', 'Cooked Lumbok')}
-TIER_NAMEN = {'lumbok': ('Lumbok', 'Lumbok')}
+              'lumbok_braten': ('Lumbok-Braten', 'Cooked Lumbok'), 'leuchtklaue': ('Leuchtklaue', 'Glow Claw'),
+              'leuchtstachel': ('Leuchtstachel', 'Glow Quill')}
+TIER_NAMEN = {'lumbok': ('Lumbok', 'Lumbok'), 'gleitrochen': ('Gleitrochen', 'Glider Ray'), 'nachtpirscher': ('Nachtpirscher', 'Night Stalker'),
+              'schleierqualle': ('Schleierqualle', 'Veil Jelly'), 'sumpflauerer': ('Sumpflauerer', 'Marsh Lurker'),
+              'klippenschwinge': ('Klippenschwinge', 'Cliffwing'), 'stachelroller': ('Stachelroller', 'Quill Roller'),
+              'glimmhuepfer': ('Glimmhüpfer', 'Glimmer Hopper')}
+# Was den Nachtpirscher vertreibt (Block und Item)
+LICHT = ['minecraft:' + n for n in ('torch', 'lantern', 'soul_torch', 'soul_lantern', 'campfire', 'soul_campfire', 'glowstone', 'sea_lantern',
+                                    'jack_o_lantern', 'end_rod', 'shroomlight', 'redstone_lamp')]
 
 
 def tier_modelle():
@@ -290,6 +298,8 @@ def tier_modelle():
 
 
 def tags():
+    tag('item', 'riftverse:vertreibt_nachtpirscher', LICHT)
+    tag('block', 'riftverse:vertreibt_nachtpirscher', LICHT + ['minecraft:wall_torch', 'minecraft:soul_wall_torch', 'minecraft:fire', 'minecraft:lava'])
     tag('item', 'minecraft:meat', ['lumbok_fleisch', 'lumbok_braten'])
     tag('block', 'minecraft:climbable', ['lichtliane', 'lichtliane_spitze', 'fallwasser', 'riesenfarn_stamm'])
     tag('block', 'minecraft:leaves', LAUB)
