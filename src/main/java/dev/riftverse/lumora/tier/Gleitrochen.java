@@ -88,6 +88,11 @@ public class Gleitrochen extends LumoraFlieger {
         zielZeit = 200 + random.nextInt(200);
         for (int i = 0; i < 10; i++) {
             double w = Math.toRadians(getYRot() + 90) + (random.nextDouble() - 0.5) * (1.6 + i * 0.4), l = 30 + random.nextInt(35);
+            // nicht aus der Gegend verschwinden: Wer weit weg ist, dreht zum Spieler um
+            net.minecraft.world.entity.player.Player p = level().getNearestPlayer(this, -1);
+            if (p != null && p.position().subtract(position()).horizontalDistance() > 60) {
+                w = Math.atan2(p.getZ() - getZ(), p.getX() - getX()) + (random.nextDouble() - 0.5) * 1.2;
+            }
             Vec3 z = new Vec3(getX() + Math.cos(w) * l, Mth.clamp(getY() + random.nextInt(41) - 20, 105, 235), getZ() + Math.sin(w) * l);
             if (geladen(z) && freieBahn(position(), z)) {
                 ziel = z;
