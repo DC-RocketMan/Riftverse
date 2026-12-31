@@ -2,6 +2,7 @@ package dev.riftverse.devtest;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import dev.riftverse.Riftverse;
 import dev.riftverse.lumora.tier.Lumbok;
 import dev.riftverse.registry.ModEntities;
 import dev.riftverse.registry.ModLumora;
@@ -34,6 +35,7 @@ final class RauchTestM12b {
     private static final List<Lumbok> herde = new ArrayList<>();
     private static Lumbok kalb;
     private static Husk gegner;
+    private static int phase, serverTicks, schlagBei;
 
     private RauchTestM12b() {
     }
@@ -81,19 +83,49 @@ final class RauchTestM12b {
         level.addFreshEntity(gegner);
     }
 
+    static boolean fertig() {
+        return phase == 3;
+    }
+
+    /**
+     * Läuft jeden Server-Tick. Der Ablauf richtet sich nach dem Alter der Tiere, nicht nach der Tickzahl des Servers: In frisch
+     * erzwungenen Chunks ticken Tiere je nach Rechner erst später los, und ein Schlag im Alter 0 löst keine Gegenwehr aus
+     * (HurtByTargetGoal vergleicht den Zeitpunkt mit 0).
+     */
+    static void tick(ServerLevel level) {
+        if (phase == 3 || herde.isEmpty()) return;
+        serverTicks++;
+        int alter = herde.stream().mapToInt(l -> l.tickCount).min().orElse(0);
+        if (phase == 0 && alter >= 20) {
+            Riftverse.LOGGER.info("RIFTVERSE-RAUCHTEST: 12b: Tiere sind nach {} Server-Ticks 20 Ticks alt", serverTicks);
+            schlagen(level);
+            schlagBei = alter;
+            phase = 1;
+        } else if (phase == 1 && alter >= schlagBei + 15) {
+            herdePruefen();
+            phase = 2;
+        } else if (phase == 2 && (gegner.getHealth() < gegner.getMaxHealth() || alter >= schlagBei + 320)) {
+            ergebnis();
+            phase = 3;
+        } else if (serverTicks > 2400) {
+            check(false, "12b: die Tiere ticken nicht (Alter " + alter + " nach " + serverTicks + " Server-Ticks)");
+            phase = 3;
+        }
+    }
+
     /** Die Tiere laufen schon: einen Lumbok schlagen. */
-    static void schlagen(ServerLevel level) {
+    private static void schlagen(ServerLevel level) {
         check(herde.stream().allMatch(l -> l.getTarget() == null), "12b: Lumboks sind friedlich, solange keiner schlägt");
         herde.getFirst().hurt(level.damageSources().mobAttack(gegner), 1);
     }
 
     /** Kurz danach: Die ganze Herde hat das Ziel, das Kalb nicht. */
-    static void herdePruefen() {
+    private static void herdePruefen() {
         long n = herde.stream().filter(l -> l.getTarget() == gegner).count();
         check(n == herde.size(), "12b: die ganze Herde stürmt los (" + n + " von " + herde.size() + ")");
     }
 
-    static void ergebnis() {
+    private static void ergebnis() {
         check(gegner.isDeadOrDying() || gegner.getHealth() < gegner.getMaxHealth(),
                 "12b: der Sturm trifft (Gegner hat noch " + gegner.getHealth() + " von " + gegner.getMaxHealth() + ")");
         check(kalb.isAlive() && herde.stream().allMatch(Lumbok::isAlive), "12b: die Herde lebt noch");

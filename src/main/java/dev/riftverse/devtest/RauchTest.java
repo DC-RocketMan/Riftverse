@@ -363,6 +363,7 @@ public final class RauchTest {
     }
 
     private static void onTick(ServerTickEvent.Post event) {
+        if (wartet || ticks >= 0) RauchTestM12b.tick(event.getServer().overworld());
         if (wartet) {
             messungenAbwarten(event.getServer());
             return;
@@ -370,8 +371,6 @@ public final class RauchTest {
         if (ticks < 0) return;
         // Frisch erzwungene Chunks laden ihre Entities erst nach ein paar Ticks: Tests mit Mobs laufen in der Mitte
         if (++ticks == ZWISCHEN_TICK) RauchTestM6.zwischen(event.getServer(), event.getServer().overworld());
-        if (ticks == ZWISCHEN_TICK) RauchTestM12b.schlagen(event.getServer().overworld());
-        if (ticks == ZWISCHEN_TICK + 15) RauchTestM12b.herdePruefen();
         if (ticks == MESS_TICK) RauchTestM11.messenStarten(event.getServer());
         if (ticks == MESS_TICK) RauchTestM11b.messenStarten(event.getServer());
         if (ticks < RUN_TICKS) return;
@@ -398,7 +397,6 @@ public final class RauchTest {
         RauchTestM7.ergebnis(server, level);
         RauchTestM8.ergebnis(server, level);
         RauchTestEinzigartig.ergebnis(server, level);
-        RauchTestM12b.ergebnis();
         // Die übrigen Prüfungen hängen an ihrer Tickzahl und sind jetzt fertig; nur auf die Messungen wird gewartet
         wartet = true;
         wartetSeit = System.nanoTime();
@@ -408,9 +406,9 @@ public final class RauchTest {
     /** Beendet den Test, sobald beide Leistungsmessungen fertig sind (oder die Höchstdauer um ist). */
     private static void messungenAbwarten(MinecraftServer server) {
         double sekunden = (System.nanoTime() - wartetSeit) / 1e9;
-        if (!(RauchTestM11.fertig() && RauchTestM11b.fertig()) && sekunden < MESS_WARTEN_S) return;
+        if (!(RauchTestM11.fertig() && RauchTestM11b.fertig() && RauchTestM12b.fertig()) && sekunden < MESS_WARTEN_S) return;
         wartet = false;
-        Riftverse.LOGGER.info("RIFTVERSE-RAUCHTEST: {} s auf die Leistungsmessungen gewartet", String.format(java.util.Locale.ROOT, "%.1f", sekunden));
+        Riftverse.LOGGER.info("RIFTVERSE-RAUCHTEST: {} s auf Leistungsmessungen und Tiere gewartet", String.format(java.util.Locale.ROOT, "%.1f", sekunden));
         RauchTestM11.ergebnis();
         RauchTestM11b.ergebnis();
 
