@@ -1,7 +1,8 @@
-# Verlassene Minen (13b), Runde 3: Tiere, wie sie von selbst kommen
+# Verlassene Minen (13b), Runde 3b: Tiere, wie sie von selbst kommen
 welt verlassene_minen
 befehl time set 18000
 befehl weather clear
+befehl gamerule doMobSpawning true
 sicht 70
 kamera 1702 134 1851 nach 1740 133 1842
 befehl riftverse minen strom an
