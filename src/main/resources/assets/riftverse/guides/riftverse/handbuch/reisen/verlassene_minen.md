@@ -49,8 +49,8 @@ erreichbar.
 
 ## Die Welt
 
-- **Ankunft:** Du stehst auf dem Ausleger des größten Baggers, unter dir die Grube Barbara. Zurück geht es über den Laufsteg
-  und die Treppe an der Seite.
+- **Ankunft:** Du stehst auf einer Kanzel am Ausleger des größten Baggers, unter dir die Grube Barbara. Zurück geht es über
+  den Laufsteg und die Treppe an der Seite.
 - **Fünf große Gruben:** Barbara in der Mitte, Frieda, Hermine, Walburga und Irmgard weiter draußen. Sie sind 170 bis 200
   Blöcke tief. Eine **Fahrstraße** windet sich an der Wand bis zur Sohle hinunter. Dazu kommen neun kleinere Gruben.
 - **Oben** liegen der Grubenrand, die Abraumhalden, der Stumpfwald, der Rostsee und die Arbeitersiedlung.

@@ -6,6 +6,53 @@ Ein Minecraft-Modpack im Stil von Feed The Beast, inspiriert von Rick and Mortys
 Dieses Repo enthält den Riftverse-Mod für **NeoForge 1.21.1**. Die Anleitung für alles Weitere steht im
 Design-Dokument („Riftverse – Design-Dokument“), gebaut wird Meilenstein für Meilenstein.
 
+## Meilenstein 13a – Verlassene Minen, die Welt
+
+Die zweite eigene Storywelt: fünf riesige Tagebaugruben, verrostete Maschinen und eine leere Siedlung. Sie ist
+**einzigartig** (eine Welt, feste Karte), ab der Kanone Mk I erreichbar (Gewicht 4) und reicht von Y −192 bis 256. 13a baut
+die Welt und den Strom; der Gräber, die Tiere und ihre Gegenstände kommen in 13b.
+
+| Teil | Neu |
+|---|---|
+| **Gruben** | Barbara in der Mitte (660 Blöcke breit, 200 tief), dazu Frieda, Hermine, Walburga und Irmgard (510 bis 620 breit) und neun kleinere. Stufen alle 8 Blöcke, eine Fahrstraße bis zur Sohle, Rutschungen, farbige Gesteinsbänder von Rost oben bis Blau unten |
+| **Vier Ebenen** | Terrassen, drei Stollensohlen mit Gleisen, Kammern und Bunkern, die halb geflutete Sohle, der **Schlund** unter Barbara mit großen Hallen |
+| **Gegenden oben** | Grubenrand, Abraumhalden, Stumpfwald, Rostsee, drei Siedlungen |
+| **Maschinen** | begehbarer Schaufelradbagger (110 Blöcke) mit Ankunft auf einer Kanzel am Ausleger, Bandbrücken, Turmdrehkräne, Fördertürme mit Schacht, Brecherwerke, Kraftwerke, Muldenkipper, entgleiste Züge, Flutlichtmasten, ein Riesenbohrer im Fels. Stahlseile und Stromleitungen hängen durch |
+| **Strom** | Jede große Grube hat ein Kraftwerk. Mit 4 Eisenplatten, 8 Kupferdraht, 1 Keilriemen und 16 Kohle läuft der Generator wieder. Der Strom rollt als Welle durch die Grube, gilt für alle Spieler und bleibt für immer |
+| **Was dann geht** | Grubenlampen, Flutlichter mit sichtbaren Kegeln bei Nacht, Förderkörbe, Förderbänder, Grubengleise, Brecher, Bunkertüren und das 21 Blöcke große Schaufelrad. Außerhalb der Minen schaltet Redstone diese Blöcke |
+| **Spuren** | zwölf Notizen in Kisten und auf Pulten, Dienstpläne, Zettel, Uhren auf 3:17, Bunker voller Strichlisten und Kratzspuren, ein Gerippe in der größten Halle |
+| **Tiefenerz** | gibt in der Erzmühle Eisen-, Kupfer- und Zinnstaub auf einmal. Schon in 13a, weil die Welt nur einmal erzeugt wird |
+
+Technik: `universe/minen/MinenGelaende` (Karte und 3D-Dichte), `MinenBau` (Bauwerke planen, Stollen, Schlund), `Bauwerke`
+(die Maschinen, Block für Block berechnet, ohne NBT-Dateien) und `Zeichner` (dreht und schneidet sie je Chunk zu). Blöcke in
+`registry/ModMinen`, Verhalten in `minen/`: `MinenStrom` speichert fünf Netze, `MinenTakt` schickt die Welle und gleicht
+später geladene Chunks an. Zum Ausprobieren: `/riftverse minen strom an|aus` und `/riftverse minen notiz <1..12>`. Daten
+erzeugt `tools/daten/minen.py`, Texturen `tools/texturen/minen.py`. Rauchtest 13a: Typ, Karte, Ankunft, Generator, Welle,
+Lampen, Flutlicht, Band, Gleis, Brecher, Förderkorb, Notizen und Tiefenerz.
+
+### Entscheidungen in Meilenstein 13
+
+| Nr. | Vorschlag | Entscheidung |
+|---|---|---|
+| M13-01 | zwei Teile mit eigenem PR: 13a Welt, 13b Leben | ja |
+| M13-02 | eine große Grube, dazu 5–7 kleinere | ja, aber eine große Welt mit mehreren riesigen Gruben: es sind fünf riesige und neun kleinere |
+| M13-03 bis 05 | vier Ebenen, fünf Gegenden, Farben von Rost bis Blau | alle ja |
+| M13-06 | Ankunft auf dem Ausleger des größten Baggers | ja, auf einer Kanzel neben dem Laufsteg |
+| M13-07 | Gewicht 4, ab Mk I, keine Minecraft-Monster | ja |
+| M13-08 | begehbarer Schaufelradbagger | ja, mit vielen Iterationen |
+| M13-09, 10, 12 | Bandbrücken, Kräne und Fördertürme, Brecherwerk | alle ja |
+| M13-11 | Loren und Gleise | ja, mit eigenem Gleisblock |
+| M13-13 bis 15 | Siedlung, Bunker mit Kratzspuren, Riesenbohrer vor dem Schlund | alle ja |
+| M13-16 | Generator reparieren schaltet den Strom für alle ein | unbedingt: Danach funktioniert vieles wieder, auch die Lichter bei Nacht |
+| M13-17, 18 | Dienstpläne, Uhren, zwölf Notizen als Entwurf | ja |
+| M13-19 | Gräber: riesig, blind, bleich | ja, er soll sehr creepy sein (13b) |
+| M13-20 bis 23 | Gehör, drei Warnstufen, greift das Geräusch an, 250 Leben | alle ja (13b) |
+| M13-24 | Sieg gilt für alle, nach 7 Tagen ein Nachfolger | ja, der Nachfolger will Rache und ist gleich stark (13b) |
+| M13-25 bis 27 | Klopfer, Rostkäfer, Lampenmotten | alle ja (13b) |
+| M13-28 | Tiefenerz gibt drei Metalle | ja |
+| M13-29 bis 31 | Grubenhelm, Filzsohlen, Klopfstein | alle ja (13b) |
+| M13-32 | Bilderrunden, Rauchtests, Handbuch, README | ja, viele Runden aus vielen Winkeln |
+
 ## Meilenstein 12b – Lumora, das Leben
 
 Lumora bekommt Tiere. 12b kommt in zwei Teilen: **Teil 1** die acht Tiere, **Teil 2** Lumenharz, Gegenstände, Herbarium
