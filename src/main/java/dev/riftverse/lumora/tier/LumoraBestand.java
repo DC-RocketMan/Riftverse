@@ -95,7 +95,8 @@ public final class LumoraBestand {
             // eine Stelle würfeln, dann eine Art, die dort lebt
             double w = r.nextDouble() * Math.PI * 2, l = NAH + r.nextDouble() * (WEIT - NAH);
             int x = (int) Math.floor(um.x + Math.cos(w) * l), z = (int) Math.floor(um.z + Math.sin(w) * l);
-            if (!level.hasChunk(x >> 4, z >> 4)) continue;
+            // nur dort, wo Tiere auch laufen: In halb geladenen Chunks sieht man die schon gesetzten nicht
+            if (!level.isPositionEntityTicking(new BlockPos(x, 64, z))) continue;
             int boden = LumoraSpawn.bodenUnter(level, x, z, 150);
             ResourceKey<Biome> biom = level.getBiome(new BlockPos(x, boden, z)).unwrapKey().orElse(null);
             if (biom == null) continue;
@@ -136,7 +137,7 @@ public final class LumoraBestand {
         for (int i = 0; i < anzahl * 3 && neu < anzahl; i++) {
             int streu = a.ort == Ort.HOCH ? 7 : 4;
             int px = x + r.nextInt(streu * 2 + 1) - streu, pz = z + r.nextInt(streu * 2 + 1) - streu;
-            if (!level.hasChunk(px >> 4, pz >> 4)) continue;
+            if (!level.isPositionEntityTicking(new BlockPos(px, 64, pz))) continue;
             int py = switch (a.ort) {
                 case BODEN, SUMPF -> LumoraSpawn.bodenUnter(level, px, pz, boden + 6);
                 default -> hoehe + r.nextInt(5) - 2;

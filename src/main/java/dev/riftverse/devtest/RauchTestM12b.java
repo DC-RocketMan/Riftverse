@@ -73,8 +73,6 @@ final class RauchTestM12b {
         // Bestand: rund um die Ankunft auffüllen, die Obergrenze hält
         BlockPos ank = Einzigartig.of(UniverseType.LUMORA).ankunft();
         for (int cx = -3; cx <= 3; cx++) for (int cz = -3; cz <= 3; cz++) lumora.setChunkForced((ank.getX() >> 4) + cx, (ank.getZ() >> 4) + cz, true);
-        int neu = LumoraBestand.auffuellen(lumora, ank.getCenter(), 150);
-        check(neu > 3 && neu <= LumoraBestand.HOECHSTENS, "12b: der Bestand füllt sich und bleibt unter " + LumoraBestand.HOECHSTENS + " (" + neu + " Tiere)");
         check(LumoraWesen.beiAnkunft(lumora, ank.getCenter()) && !LumoraWesen.beiAnkunft(lumora, ank.getCenter().add(60, 0, 0)), "12b: an der Ankunft jagt nichts");
         gehegeBauen(level, base.south(40));
 
@@ -177,10 +175,19 @@ final class RauchTestM12b {
         return h;
     }
 
-    private static void versucheTick() {
+    /** Zweimal auffüllen: Die Obergrenze gilt auch, wenn schon Tiere da sind. */
+    private static void bestandPruefen(MinecraftServer server) {
+        ServerLevel lumora = server.getLevel(UniverseType.LUMORA.dimension());
+        BlockPos ank = Einzigartig.of(UniverseType.LUMORA).ankunft();
+        int neu = LumoraBestand.auffuellen(lumora, ank.getCenter(), 200) + LumoraBestand.auffuellen(lumora, ank.getCenter(), 200);
+        check(neu > 3 && neu <= LumoraBestand.HOECHSTENS, "12b: der Bestand füllt sich und bleibt bei höchstens " + LumoraBestand.HOECHSTENS + " (" + neu + " Tiere)");
+    }
+
+    private static void versucheTick(MinecraftServer server) {
         if (versuche.isEmpty() || versuchPhase == 2) return;
         if (versuchPhase == 0) {
             if (serverTicks > 2000 || versuche.stream().allMatch(v -> v.tier.tickCount >= 20)) {
+                bestandPruefen(server);
                 versuche.forEach(v -> v.los.run());
                 versuchPhase = 1;
                 versuchStart = serverTicks;
@@ -207,7 +214,7 @@ final class RauchTestM12b {
     static void tick(ServerLevel level) {
         if (fertig() || herde.isEmpty()) return;
         serverTicks++;
-        versucheTick();
+        versucheTick(level.getServer());
         if (phase == 3) return;
         int alter = herde.stream().mapToInt(l -> l.tickCount).min().orElse(0);
         if (phase == 0 && alter >= 20) {
