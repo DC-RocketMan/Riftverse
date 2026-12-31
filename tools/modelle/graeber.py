@@ -12,7 +12,7 @@ HAUT, SCHATTEN, TIEF = rgb('#ddd3c8'), rgb('#a8979a'), rgb('#5b4a58')
 ADER, WUND = rgb('#8a6a86'), rgb('#9a3a44')
 KLAUE, KLAUE_H = rgb('#1c181c'), rgb('#6b5f5c')
 KNOCHEN, SCHLUND = rgb('#efe6d2'), rgb('#4a0f18')
-TAST = rgb('#7fe8dc')
+TAST, TASTM = rgb('#a8f0dc'), rgb('#9fb0a4')
 
 
 def bleich(c, p):
@@ -54,13 +54,18 @@ def kopf(p, n, i):
             return mix(c, TIEF, 0.55), None
     if n[1] < -0.5:
         return mix(WUND, SCHLUND, 0.4), None
+    # Zahnfleisch ohne Lippen, bis weit hinter die Stelle, an der ein Maul enden sollte
+    if i['kasten'].name in ('schaedel', 'schnauze') and abs(n[1]) < 0.5 and p[1] < 31.6 + 0.5 * rausch(p, 3.0, 4):
+        return bleich(mix(WUND, SCHLUND, 0.3), p), None
     return c, g
 
 
 def maul(p, n, i):
     if n[1] > 0.5:
         return bleich(SCHLUND, p), rgb('#7a1420') * 0.45
-    return haut((p[0], p[1] + 2, p[2]), n, i)
+    # keine Lippen: Der Kiefer liegt außen roh
+    roh = mix(WUND, SCHLUND, 0.35 + 0.5 * rausch(p, 3.0, 9))
+    return bleich(mix(roh, TIEF, 0.75 if i['ty'] >= i['h'] - 1 else 0), p), None
 
 
 def zahn(p, n, i):
@@ -72,7 +77,11 @@ def zahn(p, n, i):
 
 def arm(p, n, i):
     c, g = haut((p[0], p[1] + 8, p[2]), n, i)
-    return mix(c, TIEF, max(0, min(0.6, (13 - p[1]) / 16))), g
+    c = mix(c, TIEF, max(0, min(0.85, (17 - p[1]) / 17)))
+    # Hände und Unterarme sind von altem Blut dunkel
+    if p[1] < 9 and rausch(p, 4.0, 6) > 0.5:
+        c = mix(c, SCHLUND, 0.6)
+    return c, g
 
 
 def duenn(p, n, i):
@@ -80,7 +89,7 @@ def duenn(p, n, i):
 
 
 def klaue(p, n, i):
-    return bleich(mix(KLAUE, KLAUE_H, max(0, min(1, (p[2] + 34) / 16))), p), None
+    return bleich(mix(KLAUE_H, KLAUE, max(0, min(1, (p[2] + 42) / 14))), p), None
 
 
 def wirbel(p, n, i):
@@ -90,7 +99,7 @@ def wirbel(p, n, i):
 def finger(p, n, i):
     """Tastfinger des Sterns: fleischig, die Spitze leuchtet schwach."""
     v = i['ty'] if abs(n[2]) > 0.5 else 0
-    return (TAST * 0.75, TAST * 0.8) if abs(n[2]) > 0.5 and v == 0 else (bleich(mix(WUND, HAUT, 0.45), p), None)
+    return (TASTM, TAST * 0.7) if abs(n[2]) > 0.5 and v == 0 else (bleich(mix(WUND, HAUT, 0.45), p), None)
 
 
 def haare(p, n, i):
@@ -104,9 +113,9 @@ def haare(p, n, i):
     w = math.atan2(1 - v, u) / (math.pi / 2)
     strahl = (w * 9) % 1
     if r > 0.93 - 0.1 * (int(w * 9) % 2) and strahl < 0.62:
-        return TAST * 0.8, TAST
+        return TASTM, TAST * 0.8
     if strahl < 0.42:
-        return bleich(mix(TIEF, HAUT, 0.35 + 0.4 * r), p), None
+        return bleich(mix(TIEF, HAUT, 0.2 + 0.35 * r), p), None
     # dünne Haut dazwischen nur nahe am Kopf
     return (bleich(mix(WUND, TIEF, 0.5), p), None) if r < 0.5 - 0.1 * strahl else (None, None)
 
@@ -115,26 +124,26 @@ def bauen():
     m = Modell('graeber', 7, 5)
     m.bone('wurzel', (0, 0, 0))
     m.bone('koerper', (0, 24, 18), 'wurzel')
-    m.box('koerper', (-10, 24, -18), (20, 19, 22), brust, rot=(-14, 0, 0), pivot=(0, 32, -6), name='brust')
-    m.box('koerper', (-6, 21, 1), (12, 12, 13), haut, rot=(4, 0, 0), pivot=(0, 27, 8), name='bauch')
+    m.box('koerper', (-9.5, 27, -18), (19, 19, 20), brust, rot=(-20, 0, 0), pivot=(0, 34, -6), name='brust')
+    m.box('koerper', (-4, 25, 0), (8, 10, 14), brust, rot=(20, 0, 0), pivot=(0, 30, 6), name='bauch')
     m.box('koerper', (-7.5, 17, 11), (15, 13, 11), haut, rot=(16, 0, 0), pivot=(0, 24, 18), name='becken')
-    for k, (wy, wz, h) in enumerate(((45, -14, 7), (45.5, -8, 8), (43.5, -2, 6.5), (38, 4, 5), (34, 10, 4))):
+    for k, (wy, wz, h) in enumerate(((51, -13, 8), (50, -7, 9), (46, -1, 8), (39, 5, 6), (34, 11, 5))):
         m.box('koerper', (-1, wy - 3, wz - 1), (2, h, 2.4), wirbel, rot=(-24, 0, 0), name='wirbel')
     # Hals und Kopf hängen tief
     m.bone('hals', (0, 38, -17), 'koerper')
-    m.stab('hals', (0, 38, -15), (0, 35, -29), 9, 9, haut, 'hals')
+    m.stab('hals', (0, 41, -15), (0, 34.5, -30), 8, 9, haut, 'hals')
     m.bone('kopf', (0, 35, -28), 'hals')
     m.box('kopf', (-5.5, 30.5, -44), (11, 9, 17), kopf, name='schaedel')
     m.box('kopf', (-4, 38, -39), (8, 3, 12), kopf, name='kamm')
     m.box('kopf', (-3.5, 30, -51), (7, 6, 8), kopf, name='schnauze')
-    m.box('kopf', (-3.5, 25.4, -50.8), (7, 5, 0), zahn, name='oben')
+    m.box('kopf', (-3.5, 26.6, -50.8), (7, 4, 0), zahn, name='oben')
     for s in (1, -1):
-        m.box('kopf', (s * 3.6, 25.6, -50.6), (0, 5, 20), zahn, name='oseite')
-    m.bone('kiefer', (0, 29.5, -29), 'kopf', (-14, 0, 0))
-    m.box('kiefer', (-4, 26.6, -49), (8, 2.6, 20), maul, name='kiefer')
-    m.box('kiefer', (-3.5, 28.6, -48.8), (7, 4, 0), zahn, name='unten')
+        m.box('kopf', (s * 3.4, 26.6, -50.6), (0, 4, 19), zahn, name='oseite')
+    m.bone('kiefer', (0, 29, -30), 'kopf', (5, 0, 0))
+    m.box('kiefer', (-4, 24.4, -49.5), (8, 2.4, 20), maul, name='kiefer')
+    m.box('kiefer', (-3.5, 26.6, -49.2), (7, 4, 0), zahn, name='unten')
     for s in (1, -1):
-        m.box('kiefer', (s * 3.7, 28.6, -48.6), (0, 4, 18), zahn, name='useite')
+        m.box('kiefer', (s * 3.8, 26.6, -49), (0, 4, 18), zahn, name='useite')
     # Stern: acht Tastfinger um die Schnauze
     m.bone('stern', (0, 33, -51), 'kopf')
     for k in range(8):
@@ -147,16 +156,16 @@ def bauen():
         m.bone('faecher2_' + sn, (s * 5, 35, -30), 'kopf', (-52, s * 52, s * -20))
         m.box('faecher2_' + sn, (s * 5, 35, -31), (0, 15, 15), haare, name='haare')
         # Grabarm: Schulter, Ellbogen weit außen, Hand vorn auf dem Boden
-        a, b, c = (s * 11, 39, -11), (s * 20, 25, -2), (s * 15, 5, -18)
+        a, b, c = (s * 10.5, 43, -11), (s * 23, 27, 0), (s * 16, 5, -20)
         m.bone('arm_' + sn, a, 'koerper')
-        m.stab('arm_' + sn, a, b, 8, 9, arm, 'oberarm')
+        m.stab('arm_' + sn, a, b, 6, 7, arm, 'oberarm')
         m.bone('unterarm_' + sn, b, 'arm_' + sn)
-        m.stab('unterarm_' + sn, b, c, 7, 8, arm, 'unterarm')
+        m.stab('unterarm_' + sn, b, c, 5, 6, arm, 'unterarm')
         m.bone('hand_' + sn, c, 'unterarm_' + sn)
-        m.box('hand_' + sn, (s * 15 - 5, 1.6, -25), (10, 5, 9), arm, name='hand')
+        m.box('hand_' + sn, (s * 16 - 5, 1.6, -27), (10, 5, 9), arm, name='hand')
         for k in range(4):
-            fx = s * 15 - 4.2 + k * 2.8
-            m.box('hand_' + sn, (fx - 0.9, 1.4, -38 + abs(k - 1.5) * 2), (1.8, 2.6, 14), klaue, rot=(5, (1.5 - k) * 8, 0), pivot=(fx, 2.5, -24), name='klaue')
+            fx = s * 16 - 4.2 + k * 2.8
+            m.box('hand_' + sn, (fx - 0.9, 1.4, -43 + abs(k - 1.5) * 3), (1.8, 2.8, 17), klaue, rot=(5, (1.5 - k) * 8, 0), pivot=(fx, 2.5, -26), name='klaue')
         # Dünne Arme vor der Brust
         a, b, c = (s * 5, 27, -17), (s * 8, 17, -13), (s * 4, 11, -21)
         m.bone('klein_' + sn, a, 'koerper')
@@ -224,7 +233,7 @@ def animieren(m):
     aus = lambda t: weich(t, 0, 0.36) - weich(t, 0.40, 0.55)
     durch = lambda t: weich(t, 0.40, 0.55) - weich(t, 0.65, 1)
     m.anim('schlagen', 0.9, {
-        'koerper': {'rot': lambda t: (-12 * aus(t) + 14 * durch(t), 20 * aus(t) - 26 * durch(t), 0)},
+        'koerper': {'rot': lambda t: (-12 * aus(t) + 7 * durch(t), 20 * aus(t) - 26 * durch(t), 0)},
         'arm_l': {'rot': lambda t: (-96 * aus(t) - 34 * durch(t), 0, 26 * aus(t) - 30 * durch(t))}, 'unterarm_l': {'rot': x(lambda t: -44 * aus(t) - 20 * durch(t))},
         'hand_l': {'rot': x(lambda t: -34 * aus(t) + 30 * durch(t))},
         'hals': {'rot': x(lambda t: -10 * aus(t) + 12 * durch(t))}, 'kiefer': {'rot': x(lambda t: 34 * max(aus(t), durch(t)))},
@@ -234,7 +243,7 @@ def animieren(m):
     m.anim('schreien', 2.2, {
         'koerper': {'rot': x(lambda t: -30 * auf(t) + 1.5 * S(t, 16) * auf(t)), 'pos': y(lambda t: 4 * auf(t))},
         'hals': {'rot': x(lambda t: -8 * auf(t))}, 'kopf': {'rot': lambda t: (10 * auf(t), 7 * S(t, 5) * auf(t), 0)}, 'kiefer': {'rot': x(lambda t: 58 * auf(t))},
-        'arm_l': {'rot': lambda t: (-38 * auf(t), 0, 34 * auf(t))}, 'arm_r': {'rot': lambda t: (-38 * auf(t), 0, -34 * auf(t))},
+        'arm_l': {'rot': lambda t: (-10 * auf(t), 0, 62 * auf(t))}, 'arm_r': {'rot': lambda t: (-10 * auf(t), 0, -62 * auf(t))},
         'faecher_l': {'rot': y(lambda t: 34 * auf(t) + 5 * S(t, 18) * auf(t))}, 'faecher_r': {'rot': y(lambda t: -34 * auf(t) - 5 * S(t, 18) * auf(t))},
         'stern': {'gr': lambda t: (1 + 0.8 * auf(t),) * 3}, 'klein_l': {'rot': x(lambda t: -70 * auf(t))}, 'klein_r': {'rot': x(lambda t: -70 * auf(t))}}, schleife=False, bilder=36)
     # Ausbruch: Er schiebt sich aus dem Fels
@@ -251,4 +260,4 @@ if __name__ == '__main__':
     m.schreiben()
     print(m.name, m.tw, 'x', m.th, len([k for b in m.reihen for k in b.kaesten]), 'Kästen')
     if len(sys.argv) > 1:
-        m.tafel(sys.argv[1], ('horchen', 'schlagen', 'schreien'), s=5.2, zelle=(560, 440), mitte=(0, 24, -4), ruhe='stehen')
+        m.tafel(sys.argv[1], ('horchen', 'schlagen', 'schreien'), s=5.0, zelle=(600, 440), mitte=(0, 24, -8), ruhe='stehen')
