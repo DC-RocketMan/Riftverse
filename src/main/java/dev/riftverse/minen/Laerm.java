@@ -27,7 +27,7 @@ public final class Laerm {
     public enum Art {
         /** weit: so weit hört es der Gräber; klopfer: so weit hören es die Klopfer; wert: so sehr weckt es ihn */
         SCHRITT(16, 7, 2), RENNEN(28, 12, 4.5), LANDEN(24, 10, 6), KLEIN(20, 9, 5), SETZEN(40, 14, 8), ABBAU(64, 20, 14),
-        TREFFER(32, 14, 9), WURF(80, 24, 24), KREISCHEN(110, 0, 34), KNALL(9999, 48, 95);
+        TREFFER(32, 14, 9), WURF(80, 24, 24), KREISCHEN(110, 0, 34), KNALL(9999, 48, 105);
 
         public final double weit, klopfer, wert;
 

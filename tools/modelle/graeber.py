@@ -251,7 +251,13 @@ def animieren(m):
     m.anim('ausbrechen', 1.6, {
         'wurzel': {'pos': lambda t: (0, -30 * (1 - raus(t)), 26 * (1 - raus(t)))}, 'koerper': {'rot': x(lambda t: -34 * (1 - raus(t)))},
         'arm_l': {'rot': x(lambda t: -80 * (1 - raus(t)) + 26 * S(t, 3) * (t < 0.8))}, 'arm_r': {'rot': x(lambda t: -80 * (1 - raus(t)) + 26 * S(t, 3, 0.5) * (t < 0.8))},
-        'kiefer': {'rot': x(lambda t: 30 * (1 - raus(t)))}}, schleife=False, bilder=24)
+        'kiefer': {'rot': x(lambda t: 30 * (1 - raus(t)))}}, bilder=24)
+    # Eingraben: Kopf voran in den Boden, die Klauen schaufeln
+    rein = lambda t: weich(t, 0.2, 1.0)
+    m.anim('eingraben', 1.5, {
+        'wurzel': {'pos': lambda t: (0, -58 * rein(t), 6 * rein(t))}, 'koerper': {'rot': x(lambda t: 38 * weich(t, 0, 0.4))},
+        'arm_l': {'rot': x(lambda t: 34 * S(t, 4))}, 'arm_r': {'rot': x(lambda t: 34 * S(t, 4, 0.5))}, 'hals': {'rot': x(lambda t: 20 * weich(t, 0, 0.3))},
+        'schwanz1': {'rot': lambda t: (-20 * rein(t), 20 * S(t, 3), 0)}}, bilder=28)
 
 
 if __name__ == '__main__':

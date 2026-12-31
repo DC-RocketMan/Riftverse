@@ -23,6 +23,14 @@ public final class ModArmorMaterials {
     public static final DeferredHolder<ArmorMaterial, ArmorMaterial> KALIBRIERT = material("multiversal_kalibriert", 4, 9, 7, 4, 15);
     public static final DeferredHolder<ArmorMaterial, ArmorMaterial> PERFEKTIONIERT = material("multiversal_perfektioniert", 5, 10, 8, 4, 20);
 
+    /** Grubenhelm (M13-29): etwas schwächer als Eisen, wird mit Eisen repariert. */
+    public static final DeferredHolder<ArmorMaterial, ArmorMaterial> GRUBENHELM = MATERIALS.register("grubenhelm", () -> {
+        EnumMap<ArmorItem.Type, Integer> defense = new EnumMap<>(ArmorItem.Type.class);
+        for (ArmorItem.Type t : ArmorItem.Type.values()) defense.put(t, 2);
+        return new ArmorMaterial(defense, 9, SoundEvents.ARMOR_EQUIP_IRON, () -> Ingredient.of(net.minecraft.world.item.Items.IRON_INGOT),
+                List.of(new ArmorMaterial.Layer(Riftverse.id("grubenhelm"))), 0, 0);
+    });
+
     private static DeferredHolder<ArmorMaterial, ArmorMaterial> material(String name, int helm, int brust, int hose, int stiefel, int ench) {
         return MATERIALS.register(name, () -> {
             EnumMap<ArmorItem.Type, Integer> defense = new EnumMap<>(ArmorItem.Type.class);

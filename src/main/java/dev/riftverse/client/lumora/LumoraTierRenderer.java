@@ -46,7 +46,7 @@ public class LumoraTierRenderer<T extends LivingEntity & GeoEntity> extends GeoE
     }
 
     /** Größe im Spiel im Vergleich zum Modell. */
-    LumoraTierRenderer<T> gross(float faktor) {
+    public LumoraTierRenderer<T> gross(float faktor) {
         withScale(faktor);
         return this;
     }
@@ -100,7 +100,7 @@ public class LumoraTierRenderer<T extends LivingEntity & GeoEntity> extends GeoE
                            @Nullable VertexConsumer buffer, float partial, int licht, int overlay) {
             if (tier.isInvisible()) return;
             // eyes addiert die Farbe: je dunkler die Tönung, desto schwächer das Leuchten
-            float hell = LumoraVerhalten.nachtStaerke(tier.level());
+            float hell = dev.riftverse.minen.MinenStrom.istMine(tier.level()) ? 1 : LumoraVerhalten.nachtStaerke(tier.level());
             float kraft = !immer && tier instanceof LumoraWesen w ? w.leuchtkraft(partial) : 1;
             int g = (int) (255 * (0.22f + 0.78f * hell) * kraft);
             if (g <= 2) return;

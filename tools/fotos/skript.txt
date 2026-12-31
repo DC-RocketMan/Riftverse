@@ -1,26 +1,64 @@
-# Verlassene Minen (13a), Runde 6: die Stromwelle als Bildfolge, letzte Winkel
+# Verlassene Minen (13b), Runde 1: Gräber, Klopfer, Rostkäfer, Lampenmotten im Spiel
 welt verlassene_minen
-befehl time set 18000
+befehl time set 5000
 befehl weather clear
 befehl gamerule doMobSpawning false
-sicht 75
-kamera 1905 165 1900 nach 2080 70 2060
-foto a_vorher
-befehl riftverse minen strom an
-film welle 22 4
-warte 200
-foto a_nachher
-kamera 1752 152 2010 nach 1850 146 2050
+sicht 70
+# Porträts auf der Straße der Siedlung
+kamera 1712 135 1852 nach 1712 133 1843
+befehl summon riftverse:graeber 1712 131 1840 {NoAI:1b,Rotation:[20f,0f]}
+befehl summon riftverse:klopfer 1718 131 1846 {NoAI:1b,Rotation:[20f,0f]}
+befehl summon riftverse:rostkaefer 1706 131 1846 {NoAI:1b,Rotation:[-20f,0f]}
+befehl summon riftverse:lampenmotte 1709 133 1848 {NoAI:1b,Rotation:[10f,0f]}
+warte 40
+foto a_alle
+tier graeber 6 0.5
+warte 20
+foto a_graeber
+tier klopfer 2.4 0.5
+warte 10
+foto a_klopfer
+tier rostkaefer 2.6 0.8
+warte 10
+foto a_rostkaefer
+tier lampenmotte 1.6 0.5
+warte 10
+foto a_lampenmotte
+tier graeber 8 1
+warte 5
+anim schreien
+warte 18
+sofort a_graeber_schreit
+warte 40
+anim schlagen
+warte 9
+sofort a_graeber_schlaegt
+befehl kill @e[type=riftverse:graeber]
+# Im Schlund
+kamera 2208 -168 1912 nach 2232 -176 1930
 warte 60
-foto b_bagger_hinten
-kamera 1880 128 2030 nach 1862 137 2047
-foto b_schaufelrad
-kamera 2100 -40 2060 nach 2240 40 1900
-foto b_sohle
-befehl time set 5000
-kamera 1660 140 1868 nach 1642 137 1842
-foto c_kapelle
-kamera 1822 150 2075 nach 1850 143 2048
-foto c_bagger
-kamera 2290 150 1800 nach 2100 20 2050
-foto c_grube
+foto b_dunkel
+befehl item replace entity @s armor.head with riftverse:grubenhelm
+warte 20
+foto b_helm
+befehl riftverse minen graeber warnung
+warte 90
+foto b_warnung_1
+warte 60
+foto b_warnung_2
+befehl riftverse minen graeber ruhe
+befehl riftverse minen graeber rufen
+film ausbruch 20 4
+tier graeber 7 0.6
+sofort c_graeber_1
+warte 30
+tier graeber 6 0.2
+sofort c_graeber_2
+befehl riftverse minen graeber ruhe
+warte 60
+befehl summon riftverse:klopfer 2216 -165 1916
+befehl summon riftverse:klopfer 2220 -165 1920
+warte 60
+tier klopfer 3 0.6
+warte 10
+foto c_klopfer

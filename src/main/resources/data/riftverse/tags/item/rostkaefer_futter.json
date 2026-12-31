@@ -1,0 +1,18 @@
+{
+  "values": [
+    "minecraft:iron_nugget",
+    "minecraft:iron_ingot",
+    "minecraft:raw_iron",
+    "minecraft:iron_bars",
+    "minecraft:rail",
+    "minecraft:chain",
+    "minecraft:bucket",
+    "riftverse:rohes_tiefenerz",
+    "riftverse:rostblech",
+    "riftverse:rostgitter",
+    "riftverse:eisen_platte",
+    "riftverse:eisen_staub",
+    "riftverse:alien_schrott",
+    "riftverse:schrottplatte"
+  ]
+}

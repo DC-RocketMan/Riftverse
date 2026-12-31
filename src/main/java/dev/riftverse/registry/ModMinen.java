@@ -98,6 +98,35 @@ public final class ModMinen {
     /** Ersatzteil für den Generator; liegt in den Brecherwerken oder wird aus Leder gebaut. */
     public static final DeferredItem<Item> KEILRIEMEN = ModItems.ITEMS.register("keilriemen", () -> new Item(new Item.Properties().stacksTo(16)));
 
+    // ------------------------------------------------------------------ Meilenstein 13b: Leben und Ausrüstung
+
+    /** Helm mit Lampe (M13-29): macht hell, wohin man schaut. */
+    public static final DeferredItem<net.minecraft.world.item.ArmorItem> GRUBENHELM = ModItems.ITEMS.register("grubenhelm",
+            () -> new net.minecraft.world.item.ArmorItem(ModArmorMaterials.GRUBENHELM, net.minecraft.world.item.ArmorItem.Type.HELMET,
+                    new Item.Properties().durability(net.minecraft.world.item.ArmorItem.Type.HELMET.getDurability(15))) {
+                @Override
+                public void appendHoverText(net.minecraft.world.item.ItemStack s, TooltipContext c, java.util.List<net.minecraft.network.chat.Component> t,
+                                            net.minecraft.world.item.TooltipFlag f) {
+                    t.add(net.minecraft.network.chat.Component.translatable("item.riftverse.grubenhelm.info").withStyle(net.minecraft.ChatFormatting.GRAY));
+                }
+            });
+    /** Unsichtbares Licht des Grubenhelms, löscht sich selbst. */
+    public static final DeferredBlock<dev.riftverse.minen.ding.Helmlicht> HELMLICHT = fest("helmlicht",
+            () -> new dev.riftverse.minen.ding.Helmlicht(BlockBehaviour.Properties.of().replaceable().noCollission().noOcclusion().noLootTable().air()
+                    .strength(-1f, 3_600_000f).lightLevel(s -> 14).pushReaction(PushReaction.DESTROY)));
+    public static final DeferredItem<dev.riftverse.minen.ding.Filzsohlen> FILZSOHLEN = ModItems.ITEMS.register("filzsohlen",
+            () -> new dev.riftverse.minen.ding.Filzsohlen(new Item.Properties().stacksTo(16)));
+    public static final DeferredItem<dev.riftverse.minen.ding.Klopfstein> KLOPFSTEIN = ModItems.ITEMS.register("klopfstein",
+            () -> new dev.riftverse.minen.ding.Klopfstein(new Item.Properties().stacksTo(16)));
+    public static final DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> GRAEBER_SPAWN_EGG = ei("graeber", ModEntities.GRAEBER, 0xDDD3C8, 0x4A0F18);
+    public static final DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> KLOPFER_SPAWN_EGG = ei("klopfer", ModEntities.KLOPFER, 0x8F8794, 0xB0606A);
+    public static final DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> ROSTKAEFER_SPAWN_EGG = ei("rostkaefer", ModEntities.ROSTKAEFER, 0xA8522A, 0xD8A828);
+    public static final DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> LAMPENMOTTE_SPAWN_EGG = ei("lampenmotte", ModEntities.LAMPENMOTTE, 0x8A7C6C, 0xFFCF6A);
+
+    private static DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> ei(String name, Supplier<? extends net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.Mob>> typ, int a, int b) {
+        return ModItems.ITEMS.register(name + "_spawn_egg", () -> new net.neoforged.neoforge.common.DeferredSpawnEggItem(typ, a, b, new Item.Properties()));
+    }
+
     private ModMinen() {
     }
 

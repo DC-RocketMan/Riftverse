@@ -404,6 +404,74 @@ def brocken():
     return t
 
 
+def grubenhelm():
+    """Gelber Helm mit Krempe und Stirnlampe."""
+    t = Tex(16, 16, T)
+    for y, (a, b) in enumerate(((5, 10), (3, 12), (2, 13), (2, 13), (2, 13), (2, 13), (2, 13)), 3):
+        for x in range(a, b + 1):
+            t.p(x, y, GELB[4] if x - a < 2 and y < 6 else GELB[3] if x < 8 else GELB[2] if x < 12 else GELB[1])
+    for y in range(3, 9):
+        t.p(8, y, GELB[4]); t.p(4, y + 1, dunkel(GELB[2], 0.1)); t.p(11, y + 1, GELB[1])
+    t.rect(1, 10, 14, 10, GELB[1]); t.rect(1, 11, 14, 11, GELB[0])
+    t.rect(6, 5, 9, 8, STAHL[1]); t.rect(6, 5, 9, 5, STAHL[3]); t.rect(7, 6, 8, 7, LICHT[2]); t.p(7, 6, LICHT[3])
+    for x, y in ((3, 8), (12, 6), (5, 4)):
+        t.p(x, y, ROST[3])
+    t.outline()
+    return t
+
+
+def filzsohlen():
+    t = Tex(16, 16, T)
+    rnd = r_('filz')
+    F = [H('#5a5148'), H('#746a5e'), H('#8d8274'), H('#a69a8a')]
+    for ox, oy in ((1, 1), (8, 3)):
+        for y in range(12):
+            b = (2, 3, 3, 3, 3, 2, 2, 2, 3, 3, 3, 2)[y]
+            m = 2.5 if y < 6 else 3
+            for x in range(6):
+                if abs(x + 0.5 - m) <= b * 0.95:
+                    t.p(ox + x, oy + y, F[min(3, max(0, 2 + rnd.randint(-1, 1) - (x > 3)))])
+        for y in range(1, 11, 2):
+            t.p(ox + 2, oy + y, H('#c8bca8'))
+    t.outline()
+    return t
+
+
+def klopfstein():
+    t = Tex(16, 16, T)
+    t.shaded_disc(7.5, 8.5, 4.9, [H('#2c2c33'), H('#3b3b43'), H('#4d4d56'), H('#62626b'), H('#7d7d86')])
+    for x, y in ((5, 9), (6, 10), (7, 9), (8, 10), (9, 9)):      # eingeritztes Zeichen
+        t.p(x, y, H('#c9bfae'))
+    t.p(7, 6, H('#c9bfae')); t.p(8, 6, H('#c9bfae'))
+    for x, y in ((13, 4), (14, 6), (12, 2), (2, 3), (1, 5)):     # Schall
+        t.p(x, y, H('#e8dcc0'))
+    t.outline()
+    return t
+
+
+def helm_schicht():
+    """Rüstungsbild 64 × 32: nur der Kopf, vorne die Lampe."""
+    t = Tex(64, 32, T)
+    rnd = r_('helmschicht')
+    def flaeche(x0, y0, w, h):
+        for y in range(h):
+            for x in range(w):
+                t.p(x0 + x, y0 + y, GELB[max(0, min(4, 3 - (y > h // 2) + rnd.choice((0, 0, 0, -1)))) ])
+    flaeche(8, 0, 8, 8)                                          # oben
+    for x in (0, 8, 16, 24):
+        flaeche(x, 8, 8, 4)
+        t.rect(x, 12, x + 7, 12, GELB[0])
+        t.p(x + rnd.randint(1, 6), 9 + rnd.randint(0, 2), ROST[3])
+    t.rect(11, 0, 12, 7, GELB[4])                                # Grat
+    t.rect(10, 8, 13, 11, STAHL[1]); t.rect(10, 8, 13, 8, STAHL[3]); t.rect(11, 9, 12, 10, LICHT[3])
+    t.rect(16, 10, 31, 10, H('#2a2622')); t.rect(0, 10, 7, 10, H('#2a2622'))     # Riemen
+    # Zweite Schicht: Krempe rundherum und die Lampe steht vor
+    for x in (32, 40, 48, 56):
+        t.rect(x, 12, x + 7, 12, GELB[2]); t.rect(x, 13, x + 7, 13, GELB[0])
+    t.rect(42, 8, 45, 11, STAHL[2]); t.rect(43, 9, 44, 10, LICHT[3])
+    return t
+
+
 def alles(wurzel):
     blk, itm = os.path.join(wurzel, 'block'), os.path.join(wurzel, 'item')
     b = {'rostblech': blech('rostblech', [H('#3f2a22'), H('#5a3a2c'), H('#744b37'), H('#8d6249'), H('#ab8064')], 0.42), 'maschinenblech': blech('maschinenblech', GELB, 0.5),
@@ -424,7 +492,9 @@ def alles(wurzel):
     with open(os.path.join(blk, 'foerderband_top_an.png.mcmeta'), 'w') as fh:
         json.dump({'animation': {'frametime': 2}}, fh, indent=2)
     speichern(itm, 'keilriemen', keilriemen()); speichern(itm, 'rohes_tiefenerz', brocken()); speichern(itm, 'bunkertuer', tuer(True))
-    return len(b) + 3
+    speichern(itm, 'grubenhelm', grubenhelm()); speichern(itm, 'filzsohlen', filzsohlen()); speichern(itm, 'klopfstein', klopfstein())
+    speichern(os.path.join(wurzel, 'models', 'armor'), 'grubenhelm_layer_1', helm_schicht())
+    return len(b) + 7
 
 
 if __name__ == '__main__':

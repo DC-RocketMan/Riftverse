@@ -35,6 +35,13 @@ item_ids:
   - riftverse:dienstplan
   - riftverse:zettel
   - riftverse:warnplakat
+  - riftverse:grubenhelm
+  - riftverse:filzsohlen
+  - riftverse:klopfstein
+  - riftverse:graeber_spawn_egg
+  - riftverse:klopfer_spawn_egg
+  - riftverse:rostkaefer_spawn_egg
+  - riftverse:lampenmotte_spawn_egg
 ---
 
 # Verlassene Minen
@@ -100,6 +107,64 @@ Außerhalb der Minen schaltet Redstone diese Blöcke.
 
 Ein Mischerz, das es nur hier gibt. Die Erzmühle macht daraus **Eisen-, Kupfer- und Zinnstaub** auf einmal. Oben ist es selten,
 in den Stollen häufiger, im Schlund steckt es überall im Fels. Dort unten leuchten nur die bleichen **Blindschirme**.
+
+## Was dort lebt
+
+| Tier | Wo | Verhalten |
+|---|---|---|
+| **Rostkäfer** | überall über dem Schlund | friedlich, knabbert an rostigen Blöcken (sie bleiben ganz) und frisst Eisen, das am Boden liegt. Schlägst du einen, wehrt sich die ganze Gruppe |
+| **Lampenmotte** | an brennenden Lampen, an Blindschirmen, an der Lampe deines Helms | harmlos. Fliegen alle auf einmal weg, kommt der Gräber |
+| **Klopfer** | nur im Schlund | blind und scheu. Beim ersten Geräusch erstarrt er, beim zweiten **kreischt** er, und das hört der Gräber sehr weit |
+
+## Der Gräber
+
+Er lebt im Schlund, er ist blind, und er hört alles. Nach oben kommt er nie.
+
+| Geräusch | So weit hört er es |
+|---|---|
+| Schleichen | gar nicht |
+| Gehen | 16 Blöcke |
+| Rennen | 28 Blöcke |
+| Setzen, Kisten, Türen | 20 bis 40 Blöcke |
+| Abbauen | 64 Blöcke |
+| Klopfstein | 80 Blöcke |
+| Kreischen eines Klopfers | 110 Blöcke |
+| Explosion | im ganzen Schlund |
+
+Er warnt dich dreimal, jedes Mal hast du mindestens drei Sekunden:
+
+1. Die **Lampen flackern**, auch die an deinem Helm. Du hörst ein Herz schlagen.
+2. Der **Boden bebt**, Staub fällt von der Decke, es wird dunkel.
+3. Er **bricht aus der Wand**.
+
+Bleib stehen oder schleiche, dann beruhigt er sich wieder. Ist er schon da, schlägt er immer dorthin, **wo er dich zuletzt
+gehört hat**. Geh leise zur Seite und wirf einen Klopfstein weit weg. Komm ihm nicht zu nahe: Was seine Tasthaare berühren,
+findet er auch ohne Geräusch. Ein Treffer kostet ohne Rüstung acht Herzen, er selbst hat 250 Leben.
+
+Gräbt er sich ein, bleiben seine Wunden. Wer ihn besiegt, tut es für alle Spieler, und sein Gerippe bleibt liegen. Nach
+**sieben Tagen** kommt ein Nachfolger. Er ist genauso stark, und er weiß, wer seinen Vorgänger getötet hat: Diese Spieler hört
+er anderthalbmal so weit, und er bleibt immer in ihrer Nähe.
+
+## Ausrüstung für unten
+
+<Row>
+  <ItemImage id="grubenhelm" scale="3" />
+  <ItemImage id="filzsohlen" scale="3" />
+  <ItemImage id="klopfstein" scale="3" />
+</Row>
+
+- **Grubenhelm:** Die Lampe macht hell, wohin du schaust, bis 18 Blöcke weit. Licht stört den Gräber nicht.
+- **Filzsohlen:** Rechtsklick klebt sie unter die Stiefel, die du trägst, egal welche. Schritte, Sprünge und Rennen sind dann nur
+  noch 40 % so weit zu hören.
+- **Klopfstein:** Werfen. Wo er aufschlägt, ist es laut. Zwei von drei kannst du wieder aufheben.
+
+<Row>
+  <RecipeFor id="grubenhelm" />
+  <RecipeFor id="filzsohlen" />
+  <RecipeFor id="klopfstein" />
+</Row>
+
+Alle drei liegen auch in den Kisten der Minen.
 
 ## Bauen mit Rost
 

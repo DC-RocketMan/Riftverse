@@ -308,7 +308,7 @@ final class RauchTestM12b {
     }
 
     /** Modell, Texturen und Animationen liegen im Mod, und jede benutzte Animation gibt es. */
-    private static void dateien(String tier, String... anims) {
+    static void dateien(String tier, String... anims) {
         StringBuilder fehlt = new StringBuilder();
         for (String d : new String[]{"geo/entity/" + tier + ".geo.json", "textures/entity/" + tier + ".png", "textures/entity/" + tier + "_leuchten.png"}) {
             if (RauchTestM12b.class.getResource("/assets/riftverse/" + d) == null) fehlt.append(' ').append(d);
@@ -319,6 +319,6 @@ final class RauchTestM12b {
         } catch (Exception e) {
             fehlt.append(" Animationen (").append(e).append(')');
         }
-        check(fehlt.isEmpty(), "12b: " + tier + " hat Modell, Texturen und Animationen" + fehlt);
+        check(fehlt.isEmpty(), "Tier " + tier + " hat Modell, Texturen und Animationen" + fehlt);
     }
 }
