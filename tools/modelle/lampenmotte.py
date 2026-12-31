@@ -55,10 +55,10 @@ def bauen():
     m.box('leib', (-1.4, 2.4, 1.2), (2.8, 2.8, 1.2), pelz, rot=(-12, 0, 0), pivot=(0, 4, 1.4), name='kragen')
     for s, sn in ((1, 'l'), (-1, 'r')):
         m.bone('fluegel_' + sn, (s * 1.2, 5, -1), 'koerper')
-        m.box('fluegel_' + sn, (1.2 if s > 0 else -11.2, 5, -5), (10, 0, 8), fluegel, name='vorn')
+        m.box('fluegel_' + sn, (1.2 if s > 0 else -11.2, 5, -5), (10, 0.3, 8), fluegel, name='vorn')
         m.bone('fluegel2_' + sn, (s * 1.2, 4.7, 1), 'koerper')
-        m.box('fluegel2_' + sn, (1.2 if s > 0 else -8.2, 4.7, 0), (7, 0, 7), fluegel, name='hinten')
-        m.box('koerper', (0.2 if s > 0 else -3.2, 4.6, -4), (3, 5, 0), fuehler, rot=(40, 0, s * -12), pivot=(s * 0.8, 4.6, -4), name='fuehler')
+        m.box('fluegel2_' + sn, (1.2 if s > 0 else -8.2, 4.7, 0), (7, 0.3, 7), fluegel, name='hinten')
+        m.box('koerper', (0.2 if s > 0 else -3.2, 4.6, -4), (3, 5, 0.2), fuehler, rot=(40, 0, s * -12), pivot=(s * 0.8, 4.6, -4), name='fuehler')
     m.packen()
     m.malen()
     animieren(m)

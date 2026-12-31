@@ -1,35 +1,38 @@
-# Verlassene Minen (13b), Runde 3b: Tiere, wie sie von selbst kommen
+# Verlassene Minen (13b), Runde 4: ohne Flimmern, Tiere in ihrer Umgebung
 welt verlassene_minen
 befehl time set 18000
 befehl weather clear
-befehl gamerule doMobSpawning true
-sicht 70
+sicht 60
 kamera 1702 134 1851 nach 1740 133 1842
 befehl riftverse minen strom an
-warte 500
-zaehle Siedlung bei Nacht
-foto a_siedlung_nacht
-tier lampenmotte 2.5 0.4
+warte 300
+befehl summon riftverse:lampenmotte 1717.5 134.2 1846 {NoAI:1b,Rotation:[25f,0f]}
 warte 10
-foto a_motten
-tier rostkaefer 3 1
+kamera 1716 134.8 1848.2 nach 1717.5 134.4 1846
 warte 10
-foto a_kaefer
+foto a_motte
+befehl gamerule doMobSpawning true
+warte 400
+befehl tp @e[type=riftverse:lampenmotte] 1709 136 1843
+kamera 1706 136.5 1847 nach 1710.5 135.7 1843.5
+warte 60
+foto a_motten_lampe
+befehl kill @e[type=!player]
+befehl gamerule doMobSpawning false
 kamera 2208 -168 1912 nach 2232 -176 1930
 befehl item replace entity @s armor.head with riftverse:grubenhelm
-warte 500
-zaehle Schlund
-foto b_schlund
-tier klopfer 3.4 0.8
-warte 10
+befehl summon riftverse:klopfer 2214.5 -170 1917.5 {Rotation:[120f,0f]}
+warte 60
+tier klopfer 2.4 0.6
+warte 5
 foto b_klopfer
-tier klopfer 2.6 0.5
-anim kreischen
-film kreischen 12 3
-tier lampenmotte 2.5 0.4
-warte 6
-foto b_motten
-befehl riftverse minen graeber ruhe
+befehl kill @e[type=!player]
+kamera 2208 -168 1912 nach 2232 -176 1930
 warte 20
-befehl riftverse minen graeber warnung
-film warnung 24 8
+befehl riftverse minen graeber rufen
+warte 40
+tier graeber 8 0.5
+warte 3
+sofort b_graeber
+tier graeber 4.5 0.8
+sofort b_graeber_kopf

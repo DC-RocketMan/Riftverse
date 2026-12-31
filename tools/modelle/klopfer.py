@@ -69,7 +69,7 @@ def bauen():
     m.box('sack', (-2.4, 2.2, -6.6), (4.8, 4, 4.4), sack, name='sack')
     for s, sn in ((1, 'l'), (-1, 'r')):
         m.bone('ohr_' + sn, (s * 3.4, 10.5, -4), 'kopf', (0, s * 34, s * -16))
-        m.box('ohr_' + sn, (s * 3.4, 6.5, -4), (0, 9, 8), ohr, name='ohr')
+        m.box('ohr_' + sn, (s * 3.4, 6.5, -4), (0.3, 9, 8), ohr, name='ohr')
         # Vorderbein mit langen Fingern
         m.bone('arm_' + sn, (s * 3.6, 7, -2.6), 'koerper')
         m.stab('arm_' + sn, (s * 3.6, 7.4, -2.6), (s * 6, 4, -1.6), 2, 2.4, haut, 'arm')

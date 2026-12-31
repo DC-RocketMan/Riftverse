@@ -138,14 +138,14 @@ def bauen():
     m.box('kopf', (-5.5, 30.5, -44), (11, 9, 17), kopf, name='schaedel')
     m.box('kopf', (-4, 38, -39), (8, 3, 12), kopf, name='kamm')
     m.box('kopf', (-3.5, 30, -51), (7, 6, 8), kopf, name='schnauze')
-    m.box('kopf', (-3.5, 26.6, -50.8), (7, 4, 0), zahn, name='oben')
+    m.box('kopf', (-3.5, 26.6, -50.8), (7, 4, 0.2), zahn, name='oben')
     for s in (1, -1):
-        m.box('kopf', (s * 3.4, 26.6, -50.6), (0, 4, 19), zahn, name='oseite')
+        m.box('kopf', (s * 3.4, 26.6, -50.6), (0.2, 4, 19), zahn, name='oseite')
     m.bone('kiefer', (0, 29, -30), 'kopf', (5, 0, 0))
     m.box('kiefer', (-4, 24.4, -49.5), (8, 2.4, 20), maul, name='kiefer')
-    m.box('kiefer', (-3.5, 26.6, -49.2), (7, 4, 0), zahn, name='unten')
+    m.box('kiefer', (-3.5, 26.6, -49.2), (7, 4, 0.2), zahn, name='unten')
     for s in (1, -1):
-        m.box('kiefer', (s * 3.8, 26.6, -49), (0, 4, 18), zahn, name='useite')
+        m.box('kiefer', (s * 3.8, 26.6, -49), (0.2, 4, 18), zahn, name='useite')
     # Stern: acht Tastfinger um die Schnauze
     m.bone('stern', (0, 33, -51), 'kopf')
     for k in range(8):
@@ -154,9 +154,9 @@ def bauen():
     # Fächer aus Tasthaaren zu beiden Seiten
     for s, sn in ((1, 'l'), (-1, 'r')):
         m.bone('faecher_' + sn, (s * 5, 38, -30), 'kopf', (18, s * 38, s * -8))
-        m.box('faecher_' + sn, (s * 5, 38, -31), (0, 20, 20), haare, name='haare')
+        m.box('faecher_' + sn, (s * 5, 38, -31), (0.3, 20, 20), haare, name='haare')
         m.bone('faecher2_' + sn, (s * 5, 35, -30), 'kopf', (-52, s * 52, s * -20))
-        m.box('faecher2_' + sn, (s * 5, 35, -31), (0, 15, 15), haare, name='haare')
+        m.box('faecher2_' + sn, (s * 5, 35, -31), (0.3, 15, 15), haare, name='haare')
         # Grabarm: Schulter, Ellbogen weit außen, Hand vorn auf dem Boden
         a, b, c = (s * 10.5, 43, -11), (s * 23, 27, 0), (s * 16, 5, -20)
         m.bone('arm_' + sn, a, 'koerper')
