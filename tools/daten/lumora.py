@@ -251,7 +251,7 @@ def loot():
 
 
     # Tiere (Meilenstein 12b)
-    tierbeute('lumbok', [('lumbok_fell', 1, 3), ('lumbok_fleisch', 2, 4)])
+    tierbeute('lumbok', [('lumbok_haut', 1, 3), ('lumbok_fleisch', 2, 4)])
 
 
 def tierbeute(tier, dinge):
@@ -276,7 +276,7 @@ def rezepte():
             'ingredient': {'item': rl('lumbok_fleisch')}, 'result': {'id': rl('lumbok_braten')}})
 
 
-TIER_ITEMS = {'lumbok_fell': ('Lumbok-Fell', 'Lumbok Hide'), 'lumbok_fleisch': ('Rohes Lumbok-Fleisch', 'Raw Lumbok'),
+TIER_ITEMS = {'lumbok_haut': ('Lumbok-Haut', 'Lumbok Hide'), 'lumbok_fleisch': ('Rohes Lumbok-Fleisch', 'Raw Lumbok'),
               'lumbok_braten': ('Lumbok-Braten', 'Cooked Lumbok')}
 TIER_NAMEN = {'lumbok': ('Lumbok', 'Lumbok')}
 

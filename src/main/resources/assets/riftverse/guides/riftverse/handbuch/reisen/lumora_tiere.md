@@ -2,10 +2,10 @@
 navigation:
   parent: reisen/index.md
   title: Tiere von Lumora
-  icon: riftverse:lumbok_fell
+  icon: riftverse:lumbok_haut
   position: 23
 item_ids:
-  - riftverse:lumbok_fell
+  - riftverse:lumbok_haut
   - riftverse:lumbok_fleisch
   - riftverse:lumbok_braten
   - riftverse:lumbok_spawn_egg
@@ -19,7 +19,7 @@ In [Lumora](lumora.md) leben eigene Tiere. Manche sind friedlich, manche nicht, 
 ## Lumbok
 
 <Row>
-  <ItemImage id="lumbok_fell" scale="2" />
+  <ItemImage id="lumbok_haut" scale="2" />
   <ItemImage id="lumbok_fleisch" scale="2" />
   <ItemImage id="lumbok_braten" scale="2" />
 </Row>
@@ -33,7 +33,7 @@ Lumboks ziehen in Herden über die Blütenlichtungen und durch den Kronenwald.
 - **So weichst du aus:** Vor jedem Sturm stellt der Lumbok seinen Mantel auf und scharrt mit dem Vorderbein. Er rennt danach nur geradeaus. Mach
   im letzten Moment einen Schritt zur Seite. Nach vier Stürmen beruhigt er sich.
 - **Zucht:** mit Laternengras.
-- **Beute:** Lumbok-Fell und Fleisch. Der Braten macht richtig satt.
+- **Beute:** Lumbok-Haut und Fleisch. Der Braten macht richtig satt.
 
 <RecipeFor id="lumbok_braten" />
 

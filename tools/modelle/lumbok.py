@@ -1,7 +1,7 @@
 """Lumbok (M12b-05): großer, glatthäutiger Grasfresser mit hohen Schultern und einem Mantel aus lebenden Blättern.
 
 Der Mantel liegt in Ruhe an den Flanken an. Droht der Lumbok, stellt er ihn auf und wirkt doppelt so groß.
-Der Lumbok legt den Stil der Lumora-Tiere fest (docs/lumora_tiere_stil.md).
+Der Lumbok legt den Stil der Lumora-Tiere fest (docs/lumora_tiere_stil.md): wenige klare Kästen, starker Umriss.
 """
 import math
 
@@ -9,56 +9,37 @@ from geo import Modell, korn, mix, rausch, rgb, welle, x, y, z
 
 NACHT, TINTE, PETROL = rgb('#23152f'), rgb('#3b2752'), rgb('#2f7480')
 KORALLE, PFIRSICH, CREME = rgb('#c9584f'), rgb('#eda070'), rgb('#f7d9a8')
-TAGLINIE = rgb('#79c4b4')   # so sehen die Leuchtlinien am Tag aus
+TAGLINIE = rgb('#58aaa0')   # so sehen die Leuchtlinien am Tag aus
 MINT, TUERKIS, GOLD = rgb('#9dffe0'), rgb('#38f0d8'), rgb('#ffc24a')
 BLATT_D, BLATT, BLATT_R = rgb('#123c46'), rgb('#1f8a7a'), rgb('#e0567e')
 HORN_D, HORN_H = rgb('#3a2f48'), rgb('#d8c4b8')
 
 
-def zeichnung(p):
-    """Leuchtzeichnung der Flanke: eine geschwungene Linie von der Schulter zur Hüfte, darunter eine Perlenreihe."""
-    yy, zz = p[1], p[2]
-    linie = 27.2 - 0.12 * (zz + 5) + 1.7 * math.sin((zz + 4) * 0.27)
-    # Perlen: abwechselnd groß und klein
-    k = math.floor(zz) % 6
-    perle = abs(yy - linie + 3.0) < (1.0 if k in (0, 1) else 0.5) and k in (0, 1, 3)
-    return abs(yy - linie), perle
-
-
-def haut(p, n, i, hell=0.0, muster=True):
-    """Glatte Haut: oben tintenblau, an den Flanken petrol, der Bauch glüht korallenrot. Darüber feine Leuchtlinien."""
-    unten = 16.5 - 0.10 * (p[2] + 6)
-    h = (p[1] - unten) / 16 + 0.09 * (rausch(p, 7, 3) - 0.5) + hell
-    if h < 0.14:
-        c = mix(CREME, PFIRSICH, (h + 0.12) / 0.26)
-    elif h < 0.30:
-        c = mix(PFIRSICH, KORALLE, (h - 0.14) / 0.16)
-    elif h < 0.44:
-        c = mix(KORALLE, PETROL, (h - 0.30) / 0.14)
-    else:
-        c = mix(PETROL, TINTE, (h - 0.50) / 0.34)
-        c = mix(c, NACHT, (h - 0.90) / 0.35)
-    c = c * (0.95 + 0.10 * korn(p, 2))
-    if muster and h > 0.34 and abs(n[0]) > 0.3:
-        d, tupfen = zeichnung(p)
-        if d < 0.5 or tupfen:
+def haut(p, n, i, h0=18.0, muster=True):
+    h = (p[1] - h0 + 0.10 * (p[2] + 6)) / 16
+    c = PFIRSICH if h < 0.10 else KORALLE if h < 0.24 else mix(PETROL, TINTE, (h - 0.45) / 0.35)
+    c = c * (0.94 + 0.12 * korn(p, 2))
+    if muster and abs(n[0]) > 0.5:
+        linie = 27.5 - 0.12 * (p[2] + 5) + 1.6 * math.sin((p[2] + 4) * 0.27)
+        if abs(p[1] - linie) < 0.5 or (abs(p[1] - linie + 3) < 1.0 and math.floor(p[2]) % 6 in (0, 1)):
             return TAGLINIE, TUERKIS * 0.9
-        if d < 1.4:
-            return c * 0.78, None
-    elif muster and h > 0.95 and korn(p, 17) > 0.97:
-        return MINT, MINT * 0.8
+    return c, None
+
+
+def halshaut(p, n, i):
+    c, _ = haut((p[0], p[1] - 0.35 * (-p[2] - 18), p[2]), n, i, 20, False)
+    if abs(n[0]) > 0.5 and abs(p[1] - 31.5 - 0.3 * (-p[2] - 18)) < 0.55: return TAGLINIE, TUERKIS * 0.9
     return c, None
 
 
 def kopfhaut(p, n, i):
-    c, _ = haut((p[0], p[1] - 6 - 0.55 * (p[2] + 34), p[2]), n, i, 0.0, False)
-    # eine Linie vom Auge zum Maul und Tupfen auf der Wange
-    linie = 33.6 + 0.62 * (p[2] + 41)
-    if abs(n[0]) > 0.3 and p[2] < -36 and abs(p[1] - linie + 1.6) < 0.55:
-        return TAGLINIE, TUERKIS * 0.9
-    if abs(n[0]) > 0.3 and -38 < p[2] < -31 and abs(p[1] - 34.4) < 2.2 and (math.floor(p[1]) + math.floor(p[2])) % 3 == 0 and math.floor(p[1]) % 2 == 0:
-        return MINT, MINT * 0.7
-    return c, None
+    m = 34 + 0.6 * (p[2] + 37)
+    if abs(n[0]) > 0.5 and p[2] < -40.5 and abs(p[1] - m) < 0.6: return TAGLINIE, TUERKIS * 0.9
+    c = TINTE if p[1] > m + 0.5 else mix(PETROL, TINTE, 0.2) if p[1] > m - 3 else KORALLE * 0.8
+    if n[2] < -0.5 and p[2] < -46: 
+        c = KORALLE * 0.7
+        if 1 < abs(p[0]) < 2.2 and 28.2 < p[1] < 30: c = NACHT * 0.6
+    return c * (0.94 + 0.12 * korn(p, 2)), None
 
 
 def maske(p, n, i):
@@ -72,10 +53,6 @@ def maske(p, n, i):
 def maul(p, n, i):
     c = mix(KORALLE, NACHT, 0.35 + 0.4 * rausch(p, 3, 4)) * (0.94 + 0.12 * korn(p, 2))
     return c, None
-
-
-def nuester(p, n, i):
-    return NACHT * 0.6, None
 
 
 def horn(p, n, i):
@@ -109,31 +86,13 @@ def kehlsack(p, n, i):
     return c, mix(PFIRSICH, GOLD, v) * (0.35 + 0.45 * v)
 
 
-def halshaut(p, n, i):
-    c, _ = haut((p[0], p[1] - 0.42 * (-p[2] - 18), p[2]), n, i, 0.02, False)
-    mitte = 31.0 + 0.36 * (-p[2] - 18)
-    if abs(n[0]) > 0.3:
-        if abs(p[1] - mitte) < 0.55:
-            return TAGLINIE, TUERKIS * 0.9
-        if abs(p[1] - mitte + 2.4) < 0.6 and math.floor(p[2]) % 3 == 0:
-            return TAGLINIE, MINT * 0.8
-    return c, None
-
-
 def bein(p, n, i):
-    c = mix(NACHT, PETROL, (p[1] - 1) / 17) * (0.94 + 0.12 * korn(p, 2))
-    if abs(n[0]) < 0.3 and n[2] > 0.3 or n[0] * p[0] < -0.3:      # Innen- und Rückseite warm
-        c = mix(c, KORALLE, 0.5 * min(1, max(0, (p[1] - 7) / 10)))
-    if abs(p[1] - 4.8) < 0.55:
-        return TAGLINIE, TUERKIS * 0.9
-    if n[0] * p[0] > 0.3:
-        # Ringe auf Schulter und Schenkel, darunter lösen sie sich in Perlen auf
-        m0 = (22.5, -12.6) if p[2] < 0 else (20.5, 11.0)
-        r = math.hypot(p[1] - m0[0], (p[2] - m0[1]) * 1.15)
-        if abs(r - 3.4) < 0.5 or r < 0.9:
-            return TAGLINIE, TUERKIS * 0.9
-        if 6 < p[1] < m0[0] - 5 and abs(p[2] - i['kasten'].mitte_z(p[1])) < 0.55 and math.floor(p[1]) % 3 == 0:
-            return TAGLINIE, MINT * 0.8
+    c = mix(NACHT, PETROL, (p[1] - 1) / 18) * (0.94 + 0.12 * korn(p, 2))
+    if abs(p[1] - 4.8) < 0.55: return TAGLINIE, TUERKIS * 0.9
+    if n[0] * p[0] > 0.3 and i['kasten'].name == 'schenkel':
+        m0 = (22.0, -12) if p[2] < 0 else (20.5, 11.0)
+        r = math.hypot(p[1] - m0[0], p[2] - m0[1])
+        if abs(r - 2.7) < 0.55: return TAGLINIE, TUERKIS * 0.9
     return c, None
 
 
@@ -142,24 +101,13 @@ def zehe(p, n, i):
 
 
 def blatt(p, n, i):
-    """Ein Mantelblatt: spitz zulaufend, mit leuchtender Mittelrippe und Adern, der Rand rosa."""
-    # Fläche in der z-y-Ebene: ty = 0 ist die Spitze oben
-    w, h = i['w'], i['h']
-    v = (i['ty'] + 0.5) / h                # 0 Spitze, 1 Ansatz
-    u = (i['tx'] + 0.5) / w * 2 - 1        # −1 bis 1 quer
-    halb = min(1.0, 0.16 + 1.5 * v ** 0.8) * (1 if v < 0.62 else 1 - 1.25 * (v - 0.62))
-    if abs(u) > halb:
-        return None, None
-    rand = abs(u) / halb
-    c = mix(mix(BLATT, BLATT_D, v * 1.1), BLATT_R, (rand - 0.45) * 1.3 + (0.45 - v) * 0.9) * (0.93 + 0.14 * korn(p, 2))
-    if abs(u) < 1.0 / w:
-        return mix(TAGLINIE, MINT, 1 - v), TUERKIS * 0.95
-    ader = (i['ty'] + int(abs(u) * w * 0.5)) % 4 == 0
-    if ader and rand < 0.8:
-        return mix(c, TAGLINIE, 0.4), TUERKIS * 0.4
-    if v < 0.16:
-        return MINT, MINT * 0.8
-    return c, (BLATT_R * 0.35 if rand > 0.8 else None)
+    w, h = i['w'], i['h']; v = (i['ty'] + .5) / h; u = (i['tx'] + .5) / w * 2 - 1
+    halb = min(1.0, 0.2 + 1.6 * v ** 0.8) * (1 if v < 0.6 else 1 - 1.1 * (v - 0.6))
+    if abs(u) > halb: return None, None
+    if abs(u) < 1.0 / w: return TAGLINIE, TUERKIS * 0.95
+    if v < 0.14: return MINT, MINT * 0.8
+    r = abs(u) / halb
+    return mix(mix(BLATT, BLATT_D, v * 1.1), BLATT_R, (r - 0.6) * 0.9 + (0.4 - v) * 0.7) * (0.95 + 0.1 * korn(p, 2)), None
 
 
 def laterne(p, n, i):
@@ -167,104 +115,73 @@ def laterne(p, n, i):
     return mix(rgb('#d8743a'), GOLD, 0.3 + 0.7 * k), GOLD * (0.65 + 0.3 * k)
 
 
-def schwanzhaut(p, n, i):
-    return haut((p[0], p[1] + 5, p[2]), n, i, 0.0, False)
-
-
 def bartel(p, n, i):
     s = max(0.0, min(1.0, (25 - p[1]) / 9))
     return mix(KORALLE, TUERKIS, s), (TUERKIS * s if s > 0.45 else None)
 
 
-# Mantel: (z, Ansatzhöhe, Breite, Länge) von vorn nach hinten
-MANTEL = [(-19, 35.5, 9, 11), (-14, 38.2, 11, 17), (-8, 37.2, 12, 19), (-2, 35.0, 11, 18), (4, 32.6, 10, 15), (9.5, 30.6, 9, 12), (14, 29, 7, 9)]
-BEINE = [('vl', 7.0, -13.0), ('vr', -7.0, -13.0), ('hl', 5.8, 12.0), ('hr', -5.8, 12.0)]
+def schwanzhaut(p, n, i):
+    return mix(TINTE, PETROL, (p[2] - 14) / 14) * (0.94 + 0.12 * korn(p, 2)), None
+
+
+# Mantel: (z, Ansatzhöhe, Breite, Länge) von vorn nach hinten und die Ruhelage der Blätter (Neigung nach außen in Grad)
+MANTEL = [(-16, 37.6, 11, 15), (-9, 37.4, 13, 19), (-2, 34.4, 13, 18), (5, 32.6, 11, 15), (11.5, 31.0, 9, 11)]
+RUHE = [96, 106, 114, 116, 110]
+BEINE = [('vl', 6.6, -13.0), ('vr', -6.6, -13.0), ('hl', 5.4, 12.0), ('hr', -5.4, 12.0)]
 
 
 def bauen():
     m = Modell('lumbok', 5, 3.6)
     m.bone('wurzel', (0, 0, 0))
     m.bone('koerper', (0, 26, 0), 'wurzel')
-    m.schlauch('koerper', [(23.5, 18, 2.6, 3), (24.5, 14, 5.2, 6), (24.8, 6, 6.2, 7), (25.5, -2, 7.4, 8.6), (27.5, -10, 8.4, 10.4),
-                           (29.5, -17, 7.4, 9), (30.5, -21, 5.2, 7)], haut, 'rumpf')
-    # Schulterblätter und Hüfte als weiche Muskelwülste
-    for s in (1, -1):
-        m.stab('koerper', (s * 6.6, 34, -15), (s * 7.4, 23, -12.5), 4, 9, haut, 'schulter', kante=0.3)
-        m.stab('koerper', (s * 4.6, 28.5, 12.5), (s * 5.8, 20, 11), 4, 8, haut, 'huefte', kante=0.3)
-    # Hals: lang und kräftig, trägt den Kopf tief vor der Brust
+    m.box('koerper', (-6, 19, -7), (12, 13, 23), haut, rot=(-5, 0, 0), pivot=(0, 25, -7), name='rumpf')
+    m.box('koerper', (-7.5, 18.5, -20), (15, 18, 15), haut, name='rumpf')
+    m.box('koerper', (-4.5, 35.5, -18), (9, 3, 13), haut, name='rumpf')
     m.bone('hals', (0, 31, -19), 'koerper')
-    m.schlauch('hals', [(30.8, -18, 5.4, 7), (32.6, -24, 4.3, 5.8), (34.2, -30, 3.7, 5.0), (34.4, -34, 3.5, 4.4)], halshaut, 'hals')
+    m.stab('hals', (0, 30, -18), (0, 33.6, -33), 8, 10, halshaut, 'hals')
     m.bone('kehle', (0, 27.5, -23), 'hals')
-    m.schlauch('kehle', [(27.2, -19.5, 1.6, 1.4), (26.4, -23, 2.6, 2.4), (28.0, -28, 2.2, 1.9), (30.0, -32, 1.3, 1.2)], kehlsack, 'kehlsack')
+    m.stab('kehle', (0, 26.0, -21), (0, 28.6, -30), 4, 4, kehlsack, 'kehlsack')
     m.bone('kopf', (0, 34, -33), 'hals')
-    m.schlauch('kopf', [(35.0, -32, 3.6, 4.6), (34.0, -37, 4.2, 4.6), (31.6, -42, 3.2, 3.5), (28.8, -47, 2.6, 2.6)], kopfhaut, 'kopf')
-    m.stab('kopf', (0, 28.6, -46.2), (0, 26.6, -49.6), 6, 4.2, maul, 'maul', kante=0.25)
-    m.paar('kopf', (1.4, 28.6, -50.2), (1, 1, 2), nuester, rot=(30, 0, 0))
-    # Stirnschild: läuft vom Nasenrücken über den Schädel nach hinten
-    m.stab('kopf', (0, 39.6, -33), (0, 37.6, -39.5), 6, 2, maske, 'schild')
-    m.stab('kopf', (0, 37.8, -39), (0, 32.6, -46), 4, 2, maske, 'schild')
-    m.paar('kopf', (3.5, 34.0, -40.6), (1, 3, 4), auge, rot=(18, 0, 0))
-    m.paar('kopf', (3.3, 37.2, -40.8), (1.5, 1, 5), maske, rot=(18, 0, 0))
+    m.box('kopf', (-4.5, 30, -41), (9, 9, 9), kopfhaut, rot=(12, 0, 0), pivot=(0, 34, -33), name='kopf')
+    m.stab('kopf', (0, 33, -39), (0, 28.0, -49), 6, 6, kopfhaut, 'kopf')
+    m.stab('kopf', (0, 41.2, -32.5), (0, 33.6, -46.5), 5, 2, maske, 'schild')
+    m.paar('kopf', (3.9, 33.0, -40), (1, 3, 4), auge, rot=(12, 0, 0), pivot=(3.9, 34, -33))
     m.bone('kiefer', (0, 30.6, -37), 'kopf')
-    m.stab('kiefer', (0, 29.6, -36), (0, 25.4, -47.4), 4.4, 2.2, maul, 'kiefer')
-    for s in (1, -1):
-        m.stab('kiefer', (s * 1.8, 25.6, -46), (s * 2.6, 20.5, -46.5), 1, 1, bartel, 'bartel')
-        m.stab('kiefer', (s * 2.6, 20.5, -46.5), (s * 2.9, 16.5, -44.8), 1, 1, bartel, 'bartel')
-        # Hörner: schwingen wie eine Leier nach hinten außen und dann nach vorn oben
-        bahn = [((2.6, 38.5, -35), 3.4), ((5.6, 42.5, -30.5), 3), ((9.2, 45.8, -28.4), 2.4), ((11.6, 49.6, -29.4), 1.9), ((12.0, 53.4, -32.4), 1.3), ((11.2, 55.6, -35.4), 1)]
-        for (a, d), (b, _) in zip(bahn, bahn[1:]):
-            m.stab('kopf', (s * a[0], a[1], a[2]), (s * b[0], b[1], b[2]), d, d, horn, 'horn', ueber=0.5)
-        # Ohren: schmale Blätter
-        sn = 'l' if s > 0 else 'r'
+    m.stab('kiefer', (0, 28.6, -37), (0, 24.8, -46.5), 4, 2, maul, 'kiefer')
+    for s, sn in ((1, 'l'), (-1, 'r')):
+        m.stab('kiefer', (s * 1.8, 25, -45.5), (s * 2.6, 17.5, -45.2), 1, 1, bartel, 'bartel')
+        b = [((2.8, 38, -35), 3), ((8.0, 44.5, -29), 3), ((11.4, 49.6, -29.4), 2), ((11.4, 55.4, -34), 1)]
+        for (a, d), (e, _) in zip(b, b[1:]):
+            m.stab('kopf', (s * a[0], a[1], a[2]), (s * e[0], e[1], e[2]), d, d, horn, 'horn', ueber=0.5)
         m.bone('ohr_' + sn, (s * 3.8, 36.5, -33), 'kopf')
-        m.stab('ohr_' + sn, (s * 3.6, 36.5, -33), (s * 8.4, 35.2, -28.6), 2.6, 1, haut, 'ohr')
-        m.stab('ohr_' + sn, (s * 8.0, 35.3, -29), (s * 10.6, 33.8, -26.4), 1.4, 1, haut, 'ohr')
-    # Mantel aus Blättern: liegt schräg an, zum Drohen stellt er sich auf
+        m.stab('ohr_' + sn, (s * 4, 36, -33), (s * 10, 34.4, -28), 3, 1, haut, 'ohr')
     for k, (pz, py, w, l) in enumerate(MANTEL):
         for s, sn in ((1, 'l'), (-1, 'r')):
             b = f'blatt{k}_{sn}'
             m.bone(b, (s * 1.8, py, pz), 'koerper', (0, 0, s * RUHE[k]))
             m.box(b, (s * 1.8, py - 1, pz - w / 2), (0, l, w), blatt, rot=(-34, 0, 0), pivot=(s * 1.8, py, pz), name='blatt')
-    # Beine: vorn hoch und kräftig, hinten mit Sprunggelenk
     for name, bx, bz in BEINE:
-        a = 1 if bx > 0 else -1
-        vorn = name[0] == 'v'
-        if vorn:
-            p = [(bx, 27, bz), (bx + a * 0.6, 16.5, bz + 2.6), (bx + a * 0.2, 6, bz + 0.2)]
-        else:
-            p = [(bx, 24, bz), (bx + a * 0.6, 15.5, bz - 3.4), (bx + a * 0.2, 7.5, bz + 3.4)]
-        fuss = (p[2][0], 1.6, bz - (0.6 if vorn else -1.6))
+        v = name[0] == 'v'
+        p = [(bx, 27, bz), (bx, 15.5, bz + 1.5), (bx, 5.5, bz)] if v else [(bx, 25, bz), (bx, 15, bz - 3), (bx, 7, bz + 3)]
         m.bone('bein_' + name, p[0], 'wurzel')
-        # Oberschenkel in zwei Stufen, oben breit und nach unten schlank
-        halb = tuple((q + r) / 2 for q, r in zip(p[0], p[1]))
-        m.stab('bein_' + name, p[0], halb, 5.6, 8.6 if vorn else 9.6, bein, 'bein', kante=0.3)
-        m.stab('bein_' + name, halb, p[1], 4.8, 6 if vorn else 6.4, bein, 'bein', kante=0.3)
+        m.stab('bein_' + name, p[0], p[1], 5, 8, bein, 'schenkel')
         m.bone('knie_' + name, p[1], 'bein_' + name)
-        m.stab('knie_' + name, p[1], p[2], 3.6, 4.2, bein, 'bein', kante=0.28)
+        m.stab('knie_' + name, p[1], p[2], 4, 4, bein, 'bein')
         m.bone('fuss_' + name, p[2], 'knie_' + name)
-        m.stab('fuss_' + name, p[2], fuss, 3.2, 3.4, bein, 'bein')
-        fx, fz = fuss[0], fuss[2]
-        for q in (-1, 1):
-            m.box('fuss_' + name, (fx + q * 1.35 - 1.2, 0, fz - 4.2), (2.4, 2.2, 5), zehe, rot=(0, -q * 9, 0), pivot=(fx, 0, fz), name='zehe')
-        m.box('fuss_' + name, (fx - 1, 0.6, fz + 1), (2, 1.6, 2.4), zehe, name='zehe')
-    # Schwanz: lang, am Ende drei Laternen
-    m.bone('schwanz1', (0, 24, 17), 'koerper')
-    m.schlauch('schwanz1', [(24.0, 16.5, 2.8, 3.0), (22.6, 21, 2.0, 2.2), (20.2, 26, 1.5, 1.6)], schwanzhaut, 'schwanz')
-    m.bone('schwanz2', (0, 20.4, 25.6), 'schwanz1')
-    m.stab('schwanz2', (0, 20.4, 25.4), (0, 16.8, 31), 2, 2, schwanzhaut, 'schwanz')
-    m.stab('schwanz2', (0, 16.8, 31), (0, 15.0, 36), 1.4, 1.4, schwanzhaut, 'schwanz')
+        fz = bz if v else bz + 1.6
+        m.stab('fuss_' + name, p[2], (bx, 1.5, fz), 3.4, 3.4, bein, 'bein')
+        m.box('fuss_' + name, (bx - 2.5, 0, fz - 4), (5, 2, 7), zehe, name='zehe')
+    m.bone('schwanz1', (0, 26, 15), 'koerper')
+    m.stab('schwanz1', (0, 27, 14), (0, 21, 25), 4, 4, schwanzhaut, 'schwanz')
+    m.bone('schwanz2', (0, 21, 25), 'schwanz1')
+    m.stab('schwanz2', (0, 21, 24.6), (0, 15.6, 35), 2, 2, schwanzhaut, 'schwanz')
     m.bone('quaste', (0, 15, 36), 'schwanz2')
-    for (px, py, pz, g) in ((0, 14, 38, 3), (1.6, 12.6, 35.6, 2), (-1.6, 12.2, 36.8, 2)):
-        m.box('quaste', (px - g / 2, py - g / 2, pz - g / 2), (g, g, g), laterne, rot=(20, 30, 10), name='laterne')
-    m.box('quaste', (0, 12.5, 37), (0, 9, 6), blatt, rot=(-100, 0, 0), pivot=(0, 14, 38), name='blatt')
+    m.box('quaste', (-1.5, 12.8, 34.5), (3, 3, 3), laterne, name='laterne')
+    m.box('quaste', (0, 12.5, 37), (0, 9, 7), blatt, rot=(-100, 0, 0), pivot=(0, 14, 38), name='blatt')
     animieren(m)
     m.packen()
     m.malen()
     return m
-
-
-# Ruhelage der Mantelblätter (Neigung nach außen in Grad) und wie weit sie sich zum Drohen aufrichten
-RUHE = [92, 101, 110, 118, 120, 116, 108]
 
 
 def mantel(f):

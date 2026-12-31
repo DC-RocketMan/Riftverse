@@ -7,7 +7,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "riftverse:lumbok_fell",
+          "name": "riftverse:lumbok_haut",
           "functions": [
             {
               "function": "minecraft:set_count",

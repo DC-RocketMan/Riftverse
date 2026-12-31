@@ -712,8 +712,8 @@ def bild_aus(zeilen, farben):
     return t
 
 
-def lumbok_fell():
-    f = {'o': H('#33202a'), 'd': H('#53323f'), 'm': H('#855361'), 'h': H('#a8707a'), 's': H('#d9b894'), 't': H('#48f0d0')}
+def lumbok_haut():
+    f = {'o': H('#23152f'), 'd': H('#3b2752'), 'm': H('#2f7480'), 'h': H('#4a93a0'), 's': H('#c9584f'), 't': H('#58e0cc')}
     return bild_aus(["................", "...oo......oo...", "..ohmo.oo.omho..", "..ommmommommmo..", "..odmmmhhmmmdo..", "...ommdmmdmmo...",
                      "...omtmmmmtmo...", "...ommmddmmmo...", "...omtmmmmtmo...", "...ommdmmdmmo...", "..odmmmmmmmmdo..", "..ommsmmmmsmmo..",
                      "..omsssmmsssmo..", "...oosoosooso...", ".....o..o..o....", "................"], f)
@@ -818,7 +818,7 @@ def alles(wurzel):
     os.makedirs(env, exist_ok=True)
     gasriese().save(os.path.join(env, 'lumora_gasriese.png'))
     speichern(os.path.join(wurzel, 'item'), 'perlenbeere', perlenbeere())
-    speichern(os.path.join(wurzel, 'item'), 'lumbok_fell', lumbok_fell())
+    speichern(os.path.join(wurzel, 'item'), 'lumbok_haut', lumbok_haut())
     speichern(os.path.join(wurzel, 'item'), 'lumbok_fleisch', lumbok_fleisch(False))
     speichern(os.path.join(wurzel, 'item'), 'lumbok_braten', lumbok_fleisch(True))
     return n

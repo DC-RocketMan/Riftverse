@@ -151,7 +151,7 @@ public final class ModLumora {
             () -> new Item(new Item.Properties().food(new FoodProperties.Builder().nutrition(2).saturationModifier(0.3f).build())));
 
     // Tierbeute und Spawn-Eier (Meilenstein 12b)
-    public static final DeferredItem<Item> LUMBOK_FELL = ModItems.ITEMS.register("lumbok_fell", () -> new Item(new Item.Properties()));
+    public static final DeferredItem<Item> LUMBOK_HAUT = ModItems.ITEMS.register("lumbok_haut", () -> new Item(new Item.Properties()));
     public static final DeferredItem<Item> LUMBOK_FLEISCH = ModItems.ITEMS.register("lumbok_fleisch",
             () -> new Item(new Item.Properties().food(new FoodProperties.Builder().nutrition(3).saturationModifier(0.3f).build())));
     public static final DeferredItem<Item> LUMBOK_BRATEN = ModItems.ITEMS.register("lumbok_braten",
