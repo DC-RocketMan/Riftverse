@@ -1,11 +1,11 @@
-# Klippenschwinge und Gleitrochen in freier Wildbahn (Runde 4)
+# Klippenschwinge und Gleitrochen in freier Wildbahn (Runde 5)
 welt lumora
 befehl time set 5000
 befehl weather clear
 befehl gamerule doMobSpawning true
 sicht 60
 kamera 2150 {u:2150,2080,+20} 2080 nach 2160 {u:2150,2080,+30} 2060
-warte 900
+warte 700
 zaehle Lichtung
 tier klippenschwinge 9 1
 warte 40
@@ -18,12 +18,3 @@ tier gleitrochen 11 -4
 warte 40
 tier gleitrochen 11 -4
 sofort v_rochen_1
-kamera 1935 {u:1935,1935,+14} 1935 nach 1945 {u:1935,1935,+6} 1945
-warte 700
-zaehle Sumpf
-tier sumpflauerer 5 2.5
-warte 60
-foto v_lauerer_1
-befehl time set 18000
-warte 120
-foto v_lauerer_2

@@ -84,6 +84,15 @@ public abstract class LumoraFlieger extends LumoraWesen {
         return getY() - yo > 0.035;
     }
 
+    /** Hoch oben ist nicht weit weg: Für Flieger zählt nur der waagerechte Abstand. */
+    @Override
+    public boolean removeWhenFarAway(double distanzQuadrat) {
+        net.minecraft.world.entity.player.Player p = level().getNearestPlayer(this, -1);
+        if (p == null) return true;
+        double dx = p.getX() - getX(), dz = p.getZ() - getZ();
+        return dx * dx + dz * dz > FERN * FERN;
+    }
+
     @Override
     public boolean causeFallDamage(float distance, float multiplier, DamageSource source) {
         return false;

@@ -128,7 +128,7 @@ public final class LumoraBestand {
             case NIEDRIG -> boden + 2 + r.nextInt(3);
             case HOCH -> 115 + r.nextInt(90);
             case BERG -> {
-                // über einem schwebenden Berg: im Umkreis einen suchen
+                // bei einem schwebenden Berg: im Umkreis einen suchen
                 int hoch = -1;
                 for (int i = 0; i < 24 && hoch < 0; i++) {
                     double w = r.nextDouble() * Math.PI * 2, l = r.nextDouble() * WEIT;
@@ -136,7 +136,8 @@ public final class LumoraBestand {
                     if (!level.isPositionEntityTicking(new BlockPos(bx, 64, bz))) continue;
                     int h = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, bx, bz);
                     if (h > 170) {
-                        hoch = h + 10 + r.nextInt(10);
+                        // oben, wenn der Spieler oben ist, sonst unter dem Berg, wo man sie vom Boden aus sieht
+                        hoch = spieler.y > 160 ? h + 10 + r.nextInt(10) : 118 + r.nextInt(22);
                         x = bx;
                         z = bz;
                     }
