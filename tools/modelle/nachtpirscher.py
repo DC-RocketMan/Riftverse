@@ -34,6 +34,13 @@ def schwanz(p, n, i):
 
 
 def kopf(p, n, i):
+    if i['kasten'].name == 'schnauze' and n[2] < -0.5:
+        # von vorne: dunkler Nasenrücken und zwei schräge Nüstern
+        if i['ty'] in (1, 2) and i['tx'] in (1, 4):
+            return TIEF * 0.6, None
+        return ruhig(mix(TIEF, BEERE, i['ty'] / i['h']), p), None
+    if i['kasten'].name == 'schnauze' and n[1] > 0.5:
+        return ruhig(mix(VIOLETT, BEERE, max(0, (-p[2] - 34) / 12)), p), None
     return ruhig(stufen(p[1] + 0.35 * (p[2] + 32), (22, GLUT), (24, BEERE), (26.5, VIOLETT), (29.5, TIEF)), p), None
 
 
@@ -44,7 +51,7 @@ def sichel(p, n, i):
 
 def auge(p, n, i):
     # schräger Schlitz: vorn tief, hinten hoch
-    if abs(n[0]) < 0.5 or i['ty'] == 0 and p[2] < -33:
+    if n[2] > 0.5 or abs(n[1]) > 0.5 or abs(n[0]) > 0.5 and i['ty'] == 0 and p[2] < -33:
         return TIEF, None
     return AUGE, AUGE * 0.7
 
@@ -115,7 +122,7 @@ def bauen():
     m.box('kopf', (-4, 23, -35), (8, 7, 10), kopf, name='kopf')
     m.stab('kopf', (0, 25.6, -34), (0, 23.4, -45), 6, 4.6, kopf, 'schnauze')
     for s in (1, -1):
-        m.box('kopf', (s * 3.75 - 0.5, 25.6, -34.8), (1, 2, 4), auge, rot=(12, 0, 0), name='auge')
+        m.box('kopf', (s * 3.9 - 1, 25.6, -35.6), (2, 2, 4), auge, rot=(12, 0, 0), name='auge')
         m.stab('kopf', (s * 2.8, 29.4, -34), (s * 5.8, 35, -23), 3, 3, sichel, 'sichel')
         m.stab('kopf', (s * 5.8, 35, -23), (s * 4.4, 42, -16), 2, 2, sichel, 'sichel')
         m.box('kopf', (s * 2.9, 17.8, -44.4), (0, 4, 8), zahn, rot=(11, 0, 0), pivot=(0, 22, -40), name='seite')

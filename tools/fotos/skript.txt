@@ -10,60 +10,22 @@ befehl fill 2146 {u:2160,2064} 2048 2178 {u:2160,2064,+12} 2076 minecraft:air
 befehl kill @e[type=!player]
 befehl kill @e[type=item]
 befehl summon riftverse:nachtpirscher 2155 {u:2160,2064} 2061 {NoAI:1b,Rotation:[-35f,0f]}
-befehl summon minecraft:cow 2160 {u:2160,2064} 2062 {NoAI:1b,Rotation:[20f,0f]}
-befehl summon riftverse:sumpflauerer 2165 {u:2160,2064} 2061 {NoAI:1b,Rotation:[30f,0f]}
+befehl summon riftverse:sumpflauerer 2165 {u:2160,2064} 2061 {NoAI:1b,Rotation:[45f,0f]}
 befehl summon riftverse:gleitrochen 2160 {u:2160,2064,+5} 2057 {NoAI:1b,Rotation:[-20f,0f]}
-sicht 60
-kamera 2160 {u:2160,2064,+3} 2072 nach 2160 {u:2160,2064,+2.2} 2060
-foto p_alle
 sicht 50
-kamera 2158.6 {u:2160,2064,+1.8} 2067 nach 2155 {u:2160,2064,+1.2} 2061
+kamera 2159.4 {u:2160,2064,+1.9} 2065.6 nach 2155 {u:2160,2064,+1.2} 2061
 foto p_pirscher
-kamera 2161 {u:2160,2064,+1.8} 2067 nach 2165 {u:2160,2064,+0.9} 2060.6
+kamera 2160 {u:2160,2064,+2.2} 2065.5 nach 2164.6 {u:2160,2064,+0.9} 2061
 foto p_lauerer
+befehl tick rate 4
+anim drohen
+film p_lauerer_droht 12 1
+befehl tick rate 20
 befehl time set 18000
 warte 60
-sicht 60
-kamera 2160 {u:2160,2064,+3} 2072 nach 2160 {u:2160,2064,+2.2} 2060
-foto p_alle_nacht
-befehl kill @e[type=!player]
-befehl kill @e[type=item]
-befehl summon minecraft:husk 2167 {u:2160,2064} 2062 {NoAI:1b,PersistenceRequired:1b,Rotation:[90f,0f],Health:20f}
-befehl summon riftverse:nachtpirscher 2157.5 {u:2160,2064} 2062 {Rotation:[-90f,0f]}
-sicht 55
-kamera 2162 {u:2160,2064,+2.4} 2071 nach 2162 {u:2160,2064,+1.2} 2062
-warte 30
+kamera 2159.4 {u:2160,2064,+1.9} 2065.6 nach 2155 {u:2160,2064,+1.2} 2061
+foto p_pirscher_nacht
 befehl tick rate 4
-befehl damage @e[type=riftverse:nachtpirscher,limit=1] 1 minecraft:mob_attack by @e[type=minecraft:husk,limit=1]
-film q_pirscher 34 2
+anim fauchen
+film p_pirscher_faucht 14 1
 befehl tick rate 20
-befehl time set 5000
-befehl kill @e[type=!player]
-befehl kill @e[type=item]
-befehl summon minecraft:husk 2166.5 {u:2160,2064} 2062 {NoAI:1b,PersistenceRequired:1b,Rotation:[90f,0f],Health:20f}
-befehl summon riftverse:sumpflauerer 2160 {u:2160,2064} 2062 {Rotation:[-90f,0f]}
-warte 30
-befehl tick rate 4
-befehl damage @e[type=riftverse:sumpflauerer,limit=1] 1 minecraft:mob_attack by @e[type=minecraft:husk,limit=1]
-film q_lauerer 16 2
-befehl tick rate 20
-# in freier Wildbahn
-befehl kill @e[type=!player]
-befehl gamerule doMobSpawning true
-kamera 2150 {u:2150,2080,+20} 2080 nach 2160 {u:2150,2080,+30} 2060
-warte 700
-tier gleitrochen 13 -5
-warte 40
-tier gleitrochen 12 -5
-sofort r_rochen_1
-warte 60
-tier gleitrochen 12 4
-warte 20
-tier gleitrochen 11 4
-sofort r_rochen_2
-kamera 1935 {u:1935,1935,+14} 1935 nach 1945 {u:1935,1935,+6} 1945
-warte 900
-zaehle Sumpf
-tier sumpflauerer 6 2.5
-warte 60
-foto r_lauerer
