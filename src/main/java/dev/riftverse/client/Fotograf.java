@@ -1,0 +1,224 @@
+package dev.riftverse.client;
+
+import dev.riftverse.Riftverse;
+import dev.riftverse.universe.UniverseType;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Screenshot;
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.server.IntegratedServer;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.LevelSettings;
+import net.minecraft.world.level.WorldDataConfiguration;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.WorldOptions;
+import net.minecraft.world.level.levelgen.presets.WorldPresets;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import software.bernie.geckolib.animatable.GeoEntity;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayDeque;
+import java.util.Deque;
+import java.util.Locale;
+import java.util.concurrent.CompletableFuture;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * Fotostudio (Meilenstein 12b, M12b-02): Mit {@code -Driftverse.fotos=<skript>} legt das Spiel selbst eine Welt an,
+ * arbeitet das Skript ab, speichert Bildschirmfotos und beendet sich. So sieht man Tiere und Welten im echten Spiel, auch
+ * auf einem GitHub-Rechner ohne Bildschirm. Die Schritte beschreibt {@code tools/fotos/README.md}. Ohne die Eigenschaft tut
+ * die Klasse nichts.
+ */
+@EventBusSubscriber(modid = Riftverse.MODID, value = Dist.CLIENT)
+public final class Fotograf {
+    private static final String SKRIPT = System.getProperty("riftverse.fotos");
+    private static final Pattern BODEN = Pattern.compile("\\{b:(-?\\d+),(-?\\d+)(?:,([+-]?\\d+(?:\\.\\d+)?))?}");
+    /** So lange (Ticks) wartet ein Foto höchstens darauf, dass die Umgebung fertig gezeichnet ist. */
+    private static final int GEDULD = 1200;
+    /** Notbremse: Danach beendet sich das Spiel in jedem Fall. */
+    private static final long HOECHSTDAUER_MS = 20 * 60_000L;
+
+    private static final Deque<String> schritte = new ArrayDeque<>();
+    private static long beginn;
+    private static boolean gestartet, fertig;
+    private static int warten, gewartet, ruhig;
+    private static UniverseType welt = null;
+    private static CompletableFuture<Void> server;
+
+    private Fotograf() {
+    }
+
+    @SubscribeEvent
+    public static void tick(ClientTickEvent.Post event) {
+        if (SKRIPT == null || fertig) return;
+        Minecraft mc = Minecraft.getInstance();
+        if (beginn == 0) beginn = System.currentTimeMillis();
+        if (System.currentTimeMillis() - beginn > HOECHSTDAUER_MS) {
+            ende(mc, "Höchstdauer erreicht, " + schritte.size() + " Schritte offen");
+            return;
+        }
+        try {
+            if (!gestartet) {
+                if (mc.getOverlay() == null && mc.screen instanceof TitleScreen) weltAnlegen(mc);
+                return;
+            }
+            if (mc.level == null || mc.player == null || mc.getSingleplayerServer() == null) return;
+            mc.options.hideGui = true;
+            if (mc.screen != null) mc.setScreen(null);
+            if (server != null) {
+                if (!server.isDone()) return;
+                server.join();
+                server = null;
+            }
+            if (warten > 0) {
+                warten--;
+                return;
+            }
+            if (schritte.isEmpty()) {
+                ende(mc, "alle Schritte erledigt");
+                return;
+            }
+            if (schritt(mc, schritte.peek())) schritte.poll();
+        } catch (Throwable e) {
+            Riftverse.LOGGER.error("RIFTVERSE-FOTOS: Fehler bei „{}“", schritte.peek(), e);
+            schritte.poll();
+            server = null;
+        }
+    }
+
+    private static void weltAnlegen(Minecraft mc) throws Exception {
+        gestartet = true;
+        for (String z : Files.readAllLines(Path.of(SKRIPT))) {
+            String s = z.strip();
+            if (!s.isEmpty() && !s.startsWith("#")) schritte.add(s);
+        }
+        Riftverse.LOGGER.info("RIFTVERSE-FOTOS: {} Schritte, Grafik {}", schritte.size(), com.mojang.blaze3d.platform.GlUtil.getRenderer());
+        GameRules regeln = new GameRules();
+        regeln.getRule(GameRules.RULE_DOMOBSPAWNING).set(false, null);
+        regeln.getRule(GameRules.RULE_DAYLIGHT).set(false, null);
+        regeln.getRule(GameRules.RULE_WEATHER_CYCLE).set(false, null);
+        regeln.getRule(GameRules.RULE_SENDCOMMANDFEEDBACK).set(false, null);
+        LevelSettings einstellungen = new LevelSettings("Fotostudio", GameType.SPECTATOR, false, Difficulty.NORMAL, true, regeln,
+                WorldDataConfiguration.DEFAULT);
+        mc.createWorldOpenFlows().createFreshLevel("fotostudio", einstellungen, new WorldOptions(1L, false, false),
+                r -> r.registryOrThrow(Registries.WORLD_PRESET).getHolderOrThrow(WorldPresets.FLAT).value().createWorldDimensions(), mc.screen);
+    }
+
+    /** Führt einen Schritt aus; false heißt: im nächsten Tick noch einmal. */
+    private static boolean schritt(Minecraft mc, String zeile) {
+        String[] t = zeile.split("\\s+", 2);
+        String rest = t.length > 1 ? t[1] : "";
+        IntegratedServer srv = mc.getSingleplayerServer();
+        switch (t[0].toLowerCase(Locale.ROOT)) {
+            case "welt" -> {
+                for (UniverseType u : UniverseType.values()) if (u.id().equals(rest)) welt = u;
+                warten = 5;
+            }
+            case "befehl" -> auf(srv, () -> {
+                ServerLevel l = level(srv);
+                srv.getCommands().performPrefixedCommand(srv.createCommandSourceStack().withLevel(l).withPosition(spieler(srv).position())
+                        .withEntity(spieler(srv)), einsetzen(l, rest));
+            });
+            case "kamera" -> {
+                auf(srv, () -> {
+                    ServerLevel l = level(srv);
+                    String[] z = einsetzen(l, rest).replace("nach", " ").strip().split("\\s+");
+                    double[] d = new double[6];
+                    for (int i = 0; i < 6; i++) d[i] = Double.parseDouble(z[i]);
+                    ServerPlayer p = spieler(srv);
+                    double auge = p.getEyeHeight();
+                    Vec3 v = new Vec3(d[3] - d[0], d[4] - d[1], d[5] - d[2]);
+                    float yaw = (float) Math.toDegrees(Math.atan2(-v.x, v.z));
+                    float pitch = (float) -Math.toDegrees(Math.atan2(v.y, Math.hypot(v.x, v.z)));
+                    p.setGameMode(GameType.SPECTATOR);
+                    p.teleportTo(l, d[0], d[1] - auge, d[2], yaw, pitch);
+                });
+                warten = 10;
+            }
+            case "sicht" -> mc.options.fov().set(Integer.parseInt(rest.strip()));
+            case "warte" -> warten = Integer.parseInt(rest.strip());
+            case "anim" -> auf(srv, () -> {
+                for (Entity e : level(srv).getAllEntities()) if (e instanceof GeoEntity g) g.triggerAnim("aktion", rest.strip());
+            });
+            case "foto" -> {
+                if (!gezeichnet(mc)) return false;
+                bild(mc, rest.strip());
+                warten = 2;
+            }
+            case "serie" -> {
+                if (!gezeichnet(mc)) return false;
+                String[] z = rest.strip().split("\\s+");
+                int n = Integer.parseInt(z[1]), abstand = Integer.parseInt(z[2]);
+                schritte.poll();
+                for (int i = n; i >= 1; i--) {
+                    schritte.addFirst("warte " + abstand);
+                    schritte.addFirst("sofort " + z[0] + "_" + i);
+                }
+                schritte.addFirst("warte 0");   // wird vom Aufrufer entfernt
+            }
+            case "sofort" -> bild(mc, rest.strip());
+            default -> Riftverse.LOGGER.error("RIFTVERSE-FOTOS: unbekannter Schritt „{}“", zeile);
+        }
+        return true;
+    }
+
+    /** Ist die Umgebung seit einigen Ticks vollständig geladen und gezeichnet? */
+    private static boolean gezeichnet(Minecraft mc) {
+        gewartet++;
+        ruhig = mc.levelRenderer.hasRenderedAllSections() && mc.level.getChunkSource().getLoadedChunksCount() > 60 ? ruhig + 1 : 0;
+        if (ruhig < 25 && gewartet < GEDULD) return false;
+        if (gewartet >= GEDULD) Riftverse.LOGGER.warn("RIFTVERSE-FOTOS: Umgebung nicht rechtzeitig fertig");
+        gewartet = 0;
+        ruhig = 0;
+        return true;
+    }
+
+    private static void bild(Minecraft mc, String name) {
+        Screenshot.grab(mc.gameDirectory, name + ".png", mc.getMainRenderTarget(), c -> {
+        });
+        Riftverse.LOGGER.info("RIFTVERSE-FOTOS: Bild {} ({} s)", name, (System.currentTimeMillis() - beginn) / 1000);
+    }
+
+    private static void auf(IntegratedServer srv, Runnable r) {
+        server = srv.submit(r);
+    }
+
+    private static ServerPlayer spieler(IntegratedServer srv) {
+        return srv.getPlayerList().getPlayers().getFirst();
+    }
+
+    private static ServerLevel level(IntegratedServer srv) {
+        ServerLevel l = welt == null ? null : srv.getLevel(welt.dimension());
+        return l == null ? srv.overworld() : l;
+    }
+
+    private static String einsetzen(ServerLevel l, String s) {
+        Matcher m = BODEN.matcher(s);
+        StringBuilder sb = new StringBuilder();
+        while (m.find()) {
+            int x = Integer.parseInt(m.group(1)), z = Integer.parseInt(m.group(2));
+            l.getChunk(x >> 4, z >> 4);
+            double y = l.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+            if (m.group(3) != null) y += Double.parseDouble(m.group(3));
+            m.appendReplacement(sb, String.format(Locale.ROOT, "%.2f", y));
+        }
+        return m.appendTail(sb).toString();
+    }
+
+    private static void ende(Minecraft mc, String grund) {
+        fertig = true;
+        Riftverse.LOGGER.info("RIFTVERSE-FOTOS: ENDE ({})", grund);
+        mc.stop();
+    }
+}

@@ -36,6 +36,13 @@ neoForge {
             programArgument '--nogui'
             systemProperty 'riftverse.rauchtest', 'true'
         }
+        // Fotostudio: startet ein echtes Spiel, arbeitet tools/fotos/skript.txt ab und legt Bilder in run/fotos/screenshots
+        fotos {
+            client()
+            gameDirectory = file('run/fotos')
+            systemProperty 'riftverse.fotos', file('tools/fotos/skript.txt').absolutePath
+            programArguments.addAll '--width', '1280', '--height', '720', '--username', 'Fotograf'
+        }
         configureEach {
             systemProperty 'forge.logging.markers', 'REGISTRIES'
             logLevel = org.slf4j.event.Level.INFO
@@ -64,6 +71,12 @@ repositories {
         url = 'https://maven.terraformersmc.com/releases/'
         content { includeGroup 'dev.emi' }
     }
+    // GeckoLib (Tiermodelle)
+    maven {
+        name = 'GeckoLib'
+        url = 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/'
+        content { includeGroupByRegex 'software\\.bernie.*' }
+    }
     // Jade
     maven {
         name = 'Modrinth'
@@ -87,6 +100,15 @@ dependencies {
         version {
             strictly "[${guideme_version},21.2)"
             prefer guideme_version
+        }
+    }
+
+    // GeckoLib für die Tiere von Lumora (Meilenstein 12b): ebenfalls in die Riftverse-Jar gepackt
+    implementation "software.bernie.geckolib:geckolib-neoforge-${minecraft_version}:${geckolib_version}"
+    jarJar("software.bernie.geckolib:geckolib-neoforge-${minecraft_version}") {
+        version {
+            strictly "[${geckolib_version},5.0)"
+            prefer geckolib_version
         }
     }
 }

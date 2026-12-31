@@ -1,0 +1,11 @@
+# Probelauf: Lumora bei Tag und Nacht, mit Gasriese
+welt lumora
+befehl time set 5000
+befehl weather clear
+kamera 1988 136.6 2128 nach 2188 260 1923
+foto probe_ankunft_tag
+kamera 1988 136.6 2128 nach 2150 293 2320
+foto probe_gasriese_tag
+befehl time set 18000
+warte 40
+foto probe_gasriese_nacht

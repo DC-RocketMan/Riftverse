@@ -1,0 +1,56 @@
+name: Fotos
+
+# Macht echte Bilder aus dem Spiel (tools/fotos/README.md). Läuft nur, wenn sich das Fotoskript ändert, oder von Hand.
+on:
+  push:
+    paths:
+      - 'tools/fotos/skript.txt'
+  workflow_dispatch:
+
+concurrency:
+  group: fotos-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  fotos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: JDK 21
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Gradle einrichten
+        uses: gradle/actions/setup-gradle@v5
+
+      - name: Bildschirm und Software-Grafik
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q xvfb libgl1-mesa-dri libglx-mesa0 libegl1 libopenal1 mesa-utils
+
+      - name: Spiel starten und fotografieren
+        run: |
+          mkdir -p run/fotos
+          cp tools/fotos/options.txt run/fotos/options.txt
+          chmod +x ./gradlew
+          export LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe
+          timeout 2100 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runFotos --no-daemon 2>&1 | tee fotos.log || true
+          grep "RIFTVERSE-FOTOS" fotos.log || true
+          ls -la run/fotos/screenshots
+          grep -q "RIFTVERSE-FOTOS: ENDE (alle" fotos.log
+
+      - name: Bilder hochladen
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: fotos
+          path: |
+            run/fotos/screenshots
+            fotos.log
+            run/fotos/crash-reports
+          if-no-files-found: ignore
