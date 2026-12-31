@@ -48,7 +48,11 @@ public record Einzigartig(UniverseType type, UniverseType vorlage, UniverseProfi
             // Meilenstein 12: Ankunft auf dem Aussichtsfelsen über dem Kronenwald (M12-07)
             UniverseType.LUMORA, new Einzigartig(UniverseType.LUMORA, UniverseType.LUMORA,
                     UniverseProfile.Terrain.LUMORA, 0, "Lumora",
-                    dev.riftverse.universe.lumora.LumoraGelaende.ANKUNFT_DX, dev.riftverse.universe.lumora.LumoraGelaende.ANKUNFT_DZ));
+                    dev.riftverse.universe.lumora.LumoraGelaende.ANKUNFT_DX, dev.riftverse.universe.lumora.LumoraGelaende.ANKUNFT_DZ),
+            // Meilenstein 13: Ankunft auf dem Ausleger des großen Baggers über der Großen Grube (M13-06)
+            UniverseType.VERLASSENE_MINEN, new Einzigartig(UniverseType.VERLASSENE_MINEN, UniverseType.VERLASSENE_MINEN,
+                    UniverseProfile.Terrain.MINEN, 0, "Verlassene Minen",
+                    dev.riftverse.universe.minen.MinenGelaende.ANKUNFT_DX, dev.riftverse.universe.minen.MinenGelaende.ANKUNFT_DZ));
 
     @Nullable
     public static Einzigartig of(UniverseType type) {

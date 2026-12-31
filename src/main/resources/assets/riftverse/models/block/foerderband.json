@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "up": "riftverse:block/foerderband_top",
+    "down": "riftverse:block/stahlblech",
+    "particle": "riftverse:block/foerderband_side",
+    "north": "riftverse:block/foerderband_side",
+    "south": "riftverse:block/foerderband_side",
+    "east": "riftverse:block/foerderband_side",
+    "west": "riftverse:block/foerderband_side"
+  }
+}

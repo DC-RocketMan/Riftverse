@@ -1,0 +1,26 @@
+{
+  "type": "riftverse:erzmuehle",
+  "ingredients": [
+    {
+      "ingredient": {
+        "item": "riftverse:tiefenerz"
+      }
+    }
+  ],
+  "result": {
+    "id": "riftverse:eisen_staub"
+  },
+  "time": 150,
+  "byproducts": [
+    {
+      "result": {
+        "id": "riftverse:kupfer_staub"
+      }
+    },
+    {
+      "result": {
+        "id": "riftverse:zinn_staub"
+      }
+    }
+  ]
+}

@@ -1,5 +1,8 @@
 {
   "values": [
-    "riftverse:violette_dachziegel_treppe"
+    "riftverse:violette_dachziegel_treppe",
+    "riftverse:rostblech_treppe",
+    "riftverse:maschinenblech_treppe",
+    "riftverse:stahlblech_treppe"
   ]
 }

@@ -1,0 +1,71 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "t": "riftverse:block/gitterrost",
+    "r": "riftverse:block/stahlblech",
+    "particle": "riftverse:block/stahlblech"
+  },
+  "render_type": "minecraft:cutout",
+  "elements": [
+    {
+      "from": [
+        0,
+        14,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "up": {
+          "texture": "#t"
+        },
+        "down": {
+          "texture": "#t"
+        },
+        "north": {
+          "texture": "#r",
+          "uv": [
+            0,
+            6,
+            16,
+            8
+          ],
+          "cullface": "north"
+        },
+        "south": {
+          "texture": "#r",
+          "uv": [
+            0,
+            6,
+            16,
+            8
+          ],
+          "cullface": "south"
+        },
+        "east": {
+          "texture": "#r",
+          "uv": [
+            0,
+            6,
+            16,
+            8
+          ],
+          "cullface": "east"
+        },
+        "west": {
+          "texture": "#r",
+          "uv": [
+            0,
+            6,
+            16,
+            8
+          ],
+          "cullface": "west"
+        }
+      }
+    }
+  ]
+}

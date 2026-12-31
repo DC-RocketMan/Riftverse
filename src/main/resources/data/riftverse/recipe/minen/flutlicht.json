@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BGB",
+    "GLG",
+    "BGB"
+  ],
+  "key": {
+    "B": {
+      "item": "riftverse:stahlblech"
+    },
+    "G": {
+      "item": "minecraft:glass"
+    },
+    "L": {
+      "item": "riftverse:grubenlampe"
+    }
+  },
+  "result": {
+    "id": "riftverse:flutlicht"
+  }
+}

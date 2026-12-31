@@ -50,7 +50,7 @@ final class Material {
                 + "mushroom_stem cbc4b9 red_mushroom_block c62e2c brown_mushroom_block 957051 warped_wart_block 16827f cave_vines 5f7a2c cave_vines_plant 5f7a2c glow_lichen 7fa08e hanging_roots a1735c mangrove_roots 4a3a28 pointed_dripstone 856b5c "
                 + "magenta_stained_glass b44fd8 pink_stained_glass f08cb2 purple_stained_glass 7f3fb4 light_blue_stained_glass 6aa0dc white_stained_glass f4f4f4 green_stained_glass 667f33 tinted_glass 2c2632 prismarine 63a395 "
                 + "oak_log 6d5532 oak_leaves 4a7d2a birch_leaves 6a9a42 azalea_leaves 5a7d2e vine 4a6c20 end_rod e6dcd2 spruce_log 3b2814 spruce_leaves 3d5c3d dark_oak_log 3c2c18 "
-                + "white_terracotta d2b2a1 orange_terracotta a25426 magenta_terracotta 96586d light_blue_terracotta 716d8a yellow_terracotta ba8523 lime_terracotta 687635 "
+                + "granite 95674f brick_wall 976253 black_concrete_ 08090e coal_block 101010 gray_wool 3f4448 gray_carpet 3f4448 gray_stained_glass 4c4c4c gray_stained_glass_pane 4c4c4c glass_pane c0d8e0 orange_stained_glass d87f33 spruce_planks 72542f spruce_slab 72542f spruce_stairs 72542f spruce_fence 72542f spruce_trapdoor 5f4526 spruce_pressure_plate 72542f stripped_spruce_log 745930 dark_oak_fence 422b14 dark_oak_stairs 422b14 deepslate_tiles 36363a deepslate_tile_stairs 36363a cobbled_deepslate_wall 4d4d52 chain 3a3f4d rail 7a6a50 lever 6a5a40 candle e0d0a0 cauldron 4a4a4a flower_pot 7c4535 bell e0b040 cobweb e8e8e8 iron_bars 888888 lightning_rod b0704a white_terracotta d2b2a1 orange_terracotta a25426 magenta_terracotta 96586d light_blue_terracotta 716d8a yellow_terracotta ba8523 lime_terracotta 687635 "
                 + "white_candle e8eeee orange_candle f07818 magenta_candle c040b0 light_blue_candle 40a8e0 yellow_candle f8c830 lime_candle 78c828 "
                 + "pink_bed ef8dac purple_bed 7b2aad light_blue_bed 3ab0da lime_bed 70b919 yellow_bed f8c628 magenta_carpet bf45b4 pink_carpet ef8dac");
         for (String s : ("shroomlight 15 sea_lantern 15 lava 15 lantern 15 campfire 15 crying_obsidian 10 amethyst_cluster 5 enchanting_table 7 brewing_stand 1 "
@@ -69,7 +69,7 @@ final class Material {
                 + "riftverse:teppichflechte 7 riftverse:funkenorchidee 9 riftverse:wuergranke 4 riftverse:spiegelseerose 8 riftverse:schleiertang 8 "
                 + "riftverse:lumenholz_ader 11 riftverse:lumenlaub 2 riftverse:schirmlaub_unterseite 8 riftverse:wurzelholz_ader 9 riftverse:traenenlaub 3 "
                 + "riftverse:palmholz 5 riftverse:hoehenbirke_holz 5 riftverse:farnwedel 2 riftverse:schirmling_hut 3 riftverse:schirmling_lamellen 11 "
-                + "riftverse:sporenturm_kappe 9 riftverse:fallwasser 2").split(" (?=[a-z])")) {
+                + "riftverse:sporenturm_kappe 9 riftverse:fallwasser 2 riftverse:grubenlampe 15 riftverse:flutlicht 15 riftverse:warnleuchte 9").split(" (?=[a-z])")) {
             String[] t = s.split(" ");
             LICHT.put(t[0], Integer.parseInt(t[1]));
         }
@@ -87,6 +87,7 @@ final class Material {
         String n = s.getBlock().name;
         name = n;
         licht = LICHT.getOrDefault(n, 0);
+        if (n.matches("riftverse:(grubenlampe|flutlicht|warnleuchte)") && !Vorschau.opt.containsKey("strom")) licht = 0;
         leuchtet = licht >= 7;
         if (n.equals("air") || n.equals("riftverse:gischt") || n.equals("riftverse:gluehwuermchen")) { art = Art.LUFT; return; }
         if (n.startsWith("riftverse:")) mod(lumora(n.substring(10), s), nacht);
@@ -105,7 +106,9 @@ final class Material {
     }
 
     private void mod(String n, boolean nacht) {
-        String t = n.replaceAll("_(treppe|stufe)$", "");
+        String t = n.replaceAll("_(treppe|stufe)$", "").replaceAll("^(flutlicht|brecher|dienstplan|zettel|warnplakat|schaufelrad|bunkertuer|grubengenerator)$", "@$1");
+        if (t.startsWith("@")) t = Map.of("@flutlicht", "flutlicht_front", "@brecher", "brecher_front", "@dienstplan", "aushang_0", "@zettel", "aushang_1",
+                "@warnplakat", "aushang_2", "@schaufelrad", "stahlblech", "@bunkertuer", "bunkertuer_oben", "@grubengenerator", "grubengenerator_front_0").get(t);
         int[] an = nacht ? lade(t + "_an") : null;
         seite = an != null ? an : lade(t);
         if (seite == null) seite = lade(t + "_still");
@@ -197,6 +200,25 @@ final class Material {
                 default -> k(.93, 0, 0, 1, 1, 1);
             };
         }
+        else if (n.equals("chain")) {
+            Object a = s.wert("axis");
+            kisten = a == Direction.Axis.X ? k(0, .4, .4, 1, .6, .6) : a == Direction.Axis.Z ? k(.4, .4, 0, .6, .6, 1) : k(.4, 0, .4, .6, 1, .6);
+        }
+        else if (n.equals("riftverse:gitterrost")) kisten = k(0, .85, 0, 1, 1, 1);
+        else if (n.equals("riftverse:rostgitter") || n.endsWith("glass_pane") || n.equals("iron_bars")) kisten = k(.4, 0, .4, .6, 1, .6);
+        else if (n.equals("riftverse:grubengleis") || n.equals("rail")) kisten = k(0, 0, 0, 1, .08, 1);
+        else if (n.equals("riftverse:grubenlampe") || n.equals("riftverse:warnleuchte")) kisten = k(.25, .25, .25, .75, .75, .75);
+        else if (n.matches("riftverse:(kratzspuren|stempeluhr|dienstplan|zettel|warnplakat)")) {
+            Direction f = s.wert("facing") instanceof Direction d ? d : Direction.UP;
+            kisten = switch (f) {
+                case SOUTH -> k(0, 0, 0, 1, 1, .07);
+                case NORTH -> k(0, 0, .93, 1, 1, 1);
+                case EAST -> k(0, 0, 0, .07, 1, 1);
+                default -> k(.93, 0, 0, 1, 1, 1);
+            };
+        }
+        else if (n.equals("lightning_rod") || n.equals("candle") || n.equals("lever") || n.equals("flower_pot")) kisten = k(.4, 0, .4, .6, .8, .6);
+        else if (n.equals("spruce_trapdoor")) kisten = k(0, 0, .8, 1, 1, 1);
         else if (n.endsWith("_carpet") || n.equals("lily_pad") || n.equals("pink_petals") || n.endsWith("pressure_plate")) kisten = k(0, 0, 0, 1, .07, 1);
         else if (n.equals("snow")) kisten = k(0, 0, 0, 1, .125, 1);
         else if (n.endsWith("_wall")) kisten = k(.25, 0, .25, .75, 1, .75);

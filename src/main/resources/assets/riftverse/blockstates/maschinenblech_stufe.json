@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "riftverse:block/maschinenblech_stufe"
+    },
+    "type=top": {
+      "model": "riftverse:block/maschinenblech_stufe_top"
+    },
+    "type=double": {
+      "model": "riftverse:block/maschinenblech"
+    }
+  }
+}

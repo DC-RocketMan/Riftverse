@@ -569,10 +569,23 @@ public class ProcessingBlockEntity extends RiftEnergyBlockEntity
         tag.putInt("Krise", krise);
     }
 
+    /**
+     * Gespeicherte Maschinen mit weniger Ausgängen als heute (die Erzmühle hat seit Meilenstein 13 drei statt einem): Der
+     * Akku-Platz ist immer der letzte und zieht mit um.
+     */
+    private static CompoundTag umbauen(CompoundTag inv, int plaetze) {
+        int alt = inv.getInt("Size");
+        if (alt <= 0 || alt >= plaetze) return inv;
+        net.minecraft.nbt.ListTag l = inv.getList("Items", net.minecraft.nbt.Tag.TAG_COMPOUND);
+        for (int i = 0; i < l.size(); i++) if (l.getCompound(i).getInt("Slot") == alt - 1) l.getCompound(i).putInt("Slot", plaetze - 1);
+        inv.putInt("Size", plaetze);
+        return inv;
+    }
+
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
-        items.deserializeNBT(registries, tag.getCompound("Inventory"));
+        items.deserializeNBT(registries, umbauen(tag.getCompound("Inventory").copy(), items.getSlots()));
         progress = tag.getInt("Progress");
         mode = tag.getInt("Mode");
         chips.clear();

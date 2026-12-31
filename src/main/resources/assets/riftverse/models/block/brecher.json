@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "up": "riftverse:block/brecher_top",
+    "down": "riftverse:block/stahlblech",
+    "particle": "riftverse:block/brecher_side",
+    "north": "riftverse:block/brecher_front",
+    "south": "riftverse:block/brecher_side",
+    "east": "riftverse:block/brecher_side",
+    "west": "riftverse:block/brecher_side"
+  }
+}

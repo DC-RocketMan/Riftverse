@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BBB"
+  ],
+  "key": {
+    "B": {
+      "item": "riftverse:rostblech"
+    }
+  },
+  "result": {
+    "id": "riftverse:rostblech_stufe",
+    "count": 6
+  }
+}

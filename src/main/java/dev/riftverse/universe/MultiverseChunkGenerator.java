@@ -195,6 +195,7 @@ public class MultiverseChunkGenerator extends ChunkGenerator {
             case MAGISCHES_DORF -> dev.riftverse.dorf.DorfBau.gestalten(chunk, p, tops, pos);
             case TEST_DICHTE -> decorateDichteTest(chunk, p, tops, pos);
             case LUMORA -> dev.riftverse.universe.lumora.LumoraBau.gestalten(chunk, p, tops, pos);
+            case VERLASSENE_MINEN -> dev.riftverse.universe.minen.MinenBau.gestalten(chunk, p, tops, pos);
             case GEZUECHTET, TEST_EINZIGARTIG -> { }
         }
     }
@@ -712,6 +713,7 @@ public class MultiverseChunkGenerator extends ChunkGenerator {
         if (Multiverse.inBorder(cp.getMiddleBlockX(), cp.getMiddleBlockZ())) return;
         UniverseProfile p = profileAt(cp.getMinBlockX(), cp.getMinBlockZ());
         if (p.look == UniverseType.MAGISCHES_DORF) dev.riftverse.dorf.DorfBau.beleben(level, p);
+        if (p.look == UniverseType.VERLASSENE_MINEN) dev.riftverse.universe.minen.MinenBau.beleben(level, p);
     }
 
     @Override

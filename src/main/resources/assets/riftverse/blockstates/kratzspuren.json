@@ -1,0 +1,25 @@
+{
+  "variants": {
+    "facing=south": {
+      "model": "riftverse:block/kratzspuren"
+    },
+    "facing=west": {
+      "model": "riftverse:block/kratzspuren",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "riftverse:block/kratzspuren",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "riftverse:block/kratzspuren",
+      "y": 270
+    },
+    "facing=up": {
+      "model": "riftverse:block/kratzspuren"
+    },
+    "facing=down": {
+      "model": "riftverse:block/kratzspuren"
+    }
+  }
+}

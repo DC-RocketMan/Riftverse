@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/iron_bars_post_ends",
+  "textures": {
+    "bars": "riftverse:block/rostgitter",
+    "edge": "riftverse:block/rostgitter",
+    "particle": "riftverse:block/rostgitter"
+  },
+  "render_type": "minecraft:cutout_mipped"
+}

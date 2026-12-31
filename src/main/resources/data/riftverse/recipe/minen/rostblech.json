@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "riftverse:stahlblech"
+    },
+    {
+      "item": "riftverse:stahlblech"
+    },
+    {
+      "item": "riftverse:stahlblech"
+    },
+    {
+      "item": "riftverse:stahlblech"
+    },
+    {
+      "item": "minecraft:orange_dye"
+    }
+  ],
+  "result": {
+    "id": "riftverse:rostblech",
+    "count": 4
+  }
+}

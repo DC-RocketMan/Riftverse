@@ -53,7 +53,9 @@ public final class UniverseProfile {
         // Meilenstein 11 der neuen Universen: Testgelände mit 3D-Dichte (schwebende Berge, Bögen, Überhänge)
         DICHTETEST("Dichte-Testgelände"),
         // Meilenstein 12
-        LUMORA("Schwebende Lichtberge");
+        LUMORA("Schwebende Lichtberge"),
+        // Meilenstein 13
+        MINEN("Tagebaugruben");
         public final String label;
         Terrain(String label) { this.label = label; }
     }
@@ -123,7 +125,10 @@ public final class UniverseProfile {
                     new Palette("Prüfgestein", Blocks.WHITE_CONCRETE, Blocks.WHITE_TERRACOTTA, Blocks.STONE, Blocks.SAND))),
             // Lumora: die Böden kommen aus den Regionen (LumoraGelaende), die Palette liefert Gestein und Seegrund
             Map.entry(UniverseType.LUMORA, List.of(
-                    new Palette("Lichtwald", Blocks.GRASS_BLOCK, Blocks.DIRT, Blocks.STONE, Blocks.CLAY))));
+                    new Palette("Lichtwald", Blocks.GRASS_BLOCK, Blocks.DIRT, Blocks.STONE, Blocks.CLAY))),
+            // Verlassene Minen: Böden und Gesteinsschichten kommen aus MinenGelaende
+            Map.entry(UniverseType.VERLASSENE_MINEN, List.of(
+                    new Palette("Rostland", Blocks.COARSE_DIRT, Blocks.PACKED_MUD, Blocks.STONE, Blocks.GRAVEL))));
 
     // ------------------------------------------------------------------ Cache
 
@@ -229,6 +234,7 @@ public final class UniverseProfile {
             case MAGISCHES_DORF -> Terrain.DORFLAND;
             case TEST_DICHTE -> Terrain.DICHTETEST;
             case LUMORA -> Terrain.LUMORA;
+            case VERLASSENE_MINEN -> Terrain.MINEN;
         };
         this.terrain = einzigartig != null ? einzigartig.terrain() : gewuerfelt;
         List<Palette> palettes = PALETTES.get(look);
@@ -245,7 +251,7 @@ public final class UniverseProfile {
             case SPIEGEL -> 0.004f + r.nextFloat() * 0.008f;
             case LEERE, GEZUECHTET, TEST_EINZIGARTIG -> 0.3f + r.nextFloat() * 0.15f;   // Anteil der Raster-Felder mit einem Kern
             case MAGISCHES_DORF -> 0.012f;   // Funkelbäume
-            case TEST_DICHTE, LUMORA -> 0f;
+            case TEST_DICHTE, LUMORA, VERLASSENE_MINEN -> 0f;
         };
         float plantAlt = switch (look) {
             case SCHROTT -> 0.01f + r.nextFloat() * 0.03f;
@@ -258,6 +264,7 @@ public final class UniverseProfile {
             case SPIEGEL -> 0.06f + r.nextFloat() * 0.12f;
             case LEERE, GEZUECHTET, TEST_EINZIGARTIG -> 0f;
             case MAGISCHES_DORF -> 0.42f;   // kunterbunt: fast überall Blumen
+            case VERLASSENE_MINEN -> 0f;    // die Minen gestalten sich selbst (MinenBau)
             case TEST_DICHTE -> 0.05f;      // Kerzen in den Regionsfarben
             case LUMORA -> 0.5f;            // Lumora pflanzt selbst (LumoraBau), das ist nur der Grundwert
         };
@@ -282,11 +289,13 @@ public final class UniverseProfile {
         boolean hoehlenWurf = r.nextFloat() < 0.75f;
         this.caves = genom != null ? genom.w(Merkmal.HOEHLEN) > 0.01 && look != UniverseType.LEERE
                 : look == UniverseType.LUMORA
-                || hoehlenWurf && look != UniverseType.LEERE && look != UniverseType.MAGISCHES_DORF && look != UniverseType.TEST_DICHTE;
+                || hoehlenWurf && look != UniverseType.LEERE && look != UniverseType.MAGISCHES_DORF && look != UniverseType.TEST_DICHTE
+                && look != UniverseType.VERLASSENE_MINEN;   // die Minen haben ihre eigenen Stollen und den Schlund
         this.hoehlen = genom != null ? genom.w(Merkmal.HOEHLEN) : 0.35;
 
         // Schwebeinseln haben keine Seen: unter ihnen ist nur das Nichts
-        boolean dry = palette.surface() == Blocks.RED_SAND || look == UniverseType.NIEDRIGGRAVITATION || look == UniverseType.LEERE;
+        // Verlassene Minen: das Wasser liegt in jeder Grube anders hoch, MinenBau füllt es ein
+        boolean dry = look == UniverseType.VERLASSENE_MINEN || palette.surface() == Blocks.RED_SAND || look == UniverseType.NIEDRIGGRAVITATION || look == UniverseType.LEERE;
         int fluidAlt = dry ? Integer.MIN_VALUE : terrain == Terrain.DORFLAND ? dev.riftverse.dorf.DorfPlan.WASSER
                 : terrain == Terrain.DICHTETEST ? 58
                 : terrain == Terrain.LUMORA ? dev.riftverse.universe.lumora.LumoraGelaende.WASSER
@@ -329,6 +338,12 @@ public final class UniverseProfile {
             int mx = Multiverse.cellCenter(id.cellX()), mz = Multiverse.cellCenter(id.cellZ());
             this.regionen = new Regionskarte(0x4C554D52454749L, 420, 6, 45, 0.3).anker(mx + dev.riftverse.universe.lumora.LumoraGelaende.ANKUNFT_DX, mz + dev.riftverse.universe.lumora.LumoraGelaende.ANKUNFT_DZ);
             this.gelaende = new dev.riftverse.universe.lumora.LumoraGelaende(id.cellX(), id.cellZ(), regionen);
+            this.fluidLevel = fluidAlt;
+        } else if (terrain == Terrain.MINEN) {
+            // Meilenstein 13: feste Karte; vier Gegenden, der Grubenrand (Art 0) in der Mitte
+            this.regionen = new Regionskarte(0x4D494E52454749L, 520, dev.riftverse.universe.minen.MinenGelaende.Region.KARTE, 40, 0.35)
+                    .anker(Multiverse.cellCenter(id.cellX()), Multiverse.cellCenter(id.cellZ()));
+            this.gelaende = new dev.riftverse.universe.minen.MinenGelaende(id.cellX(), id.cellZ(), regionen);
             this.fluidLevel = fluidAlt;
         } else if (terrain == Terrain.DICHTETEST) {
             this.regionen = new Regionskarte(seed ^ 0x5245474B41525445L, 256, TestGelaende.ARTEN, 16);
@@ -698,6 +713,10 @@ public final class UniverseProfile {
         // T3: Gravitit tief und dicht in der Hochgravitationswelt, Spiegelkristall in der Spiegelwelt
         if (type == UniverseType.HOCHGRAVITATION && roll < 160 && y < 40) return ModBlocks.GRAVITIT_ORE.get().defaultBlockState();
         if (type == UniverseType.SPIEGEL && roll < 150) return ModBlocks.SPIEGELKRISTALL.get().defaultBlockState();
+        // Verlassene Minen: Tiefenerz, oben selten, im Schlund überall (M13-28)
+        if (type == UniverseType.VERLASSENE_MINEN && roll < (y > 40 ? 40 : y > dev.riftverse.universe.minen.MinenGelaende.SCHLUND_Y ? 130 : 520)) {
+            return dev.riftverse.registry.ModMinen.TIEFENERZ.get().defaultBlockState();
+        }
         if (roll < 300) return (deep ? Blocks.DEEPSLATE_COAL_ORE : Blocks.COAL_ORE).defaultBlockState();
         if (roll < 470) return (deep ? Blocks.DEEPSLATE_IRON_ORE : Blocks.IRON_ORE).defaultBlockState();
         if (roll < 590) return (deep ? Blocks.DEEPSLATE_COPPER_ORE : Blocks.COPPER_ORE).defaultBlockState();

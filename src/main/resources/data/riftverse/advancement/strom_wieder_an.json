@@ -1,0 +1,23 @@
+{
+  "parent": "riftverse:etwas_zieht_dich",
+  "display": {
+    "icon": {
+      "id": "riftverse:grubenlampe"
+    },
+    "title": {
+      "translate": "advancements.riftverse.strom_wieder_an.title"
+    },
+    "description": {
+      "translate": "advancements.riftverse.strom_wieder_an.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "strom": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

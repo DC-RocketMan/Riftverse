@@ -112,6 +112,12 @@ public final class ModEntities {
                     dev.riftverse.lumora.tier.Glimmhuepfer::new, MobCategory.CREATURE).sized(0.5f, 0.65f).eyeHeight(0.5f)
                     .clientTrackingRange(8).build("glimmhuepfer"));
 
+    // --- Neue Universen, Meilenstein 13: Verlassene Minen ---
+    public static final DeferredHolder<EntityType<?>, EntityType<dev.riftverse.minen.Foerderkorb>> FOERDERKORB =
+            ENTITIES.register("foerderkorb", () -> EntityType.Builder.<dev.riftverse.minen.Foerderkorb>of(
+                    dev.riftverse.minen.Foerderkorb::new, MobCategory.MISC).sized(2.8f, 3.2f).fireImmune()
+                    .clientTrackingRange(12).updateInterval(1).build("foerderkorb"));
+
     public static void registerAttributes(EntityAttributeCreationEvent event) {
         event.put(LUMBOK.get(), dev.riftverse.lumora.tier.Lumbok.createAttributes().build());
         event.put(GLEITROCHEN.get(), dev.riftverse.lumora.tier.Gleitrochen.createAttributes().build());

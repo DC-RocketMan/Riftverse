@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "riftverse:block/stahlblech",
+    "side": "riftverse:block/grubengenerator_side",
+    "front": "riftverse:block/grubengenerator_front_1"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/rail_flat",
+  "textures": {
+    "rail": "riftverse:block/grubengleis_an"
+  },
+  "render_type": "minecraft:cutout"
+}

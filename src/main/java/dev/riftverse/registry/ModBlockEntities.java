@@ -217,4 +217,9 @@ public final class ModBlockEntities {
     }
 
     private ModBlockEntities() {}
+
+    /** Schaufelrad am großen Bagger der Verlassenen Minen (Meilenstein 13a). */
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<dev.riftverse.minen.Schaufelrad.Nabe>> SCHAUFELRAD =
+            BLOCK_ENTITIES.register("schaufelrad", () -> BlockEntityType.Builder.of(dev.riftverse.minen.Schaufelrad.Nabe::new,
+                    ModMinen.SCHAUFELRAD.get()).build(null));
 }

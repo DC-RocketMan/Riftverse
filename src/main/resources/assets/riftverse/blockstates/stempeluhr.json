@@ -1,0 +1,25 @@
+{
+  "variants": {
+    "facing=south": {
+      "model": "riftverse:block/stempeluhr"
+    },
+    "facing=west": {
+      "model": "riftverse:block/stempeluhr",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "riftverse:block/stempeluhr",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "riftverse:block/stempeluhr",
+      "y": 270
+    },
+    "facing=up": {
+      "model": "riftverse:block/stempeluhr"
+    },
+    "facing=down": {
+      "model": "riftverse:block/stempeluhr"
+    }
+  }
+}

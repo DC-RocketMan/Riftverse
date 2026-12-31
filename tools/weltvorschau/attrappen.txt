@@ -437,3 +437,9 @@ public class Gleeb { public void moveTo(double x, double y, double z, float a, f
 //// dev/riftverse/registry/ModEntities.java
 package dev.riftverse.registry;
 public class ModEntities { public static class Typ { public dev.riftverse.dorf.Gleeb create(Object l) { return null; } public Typ get() { return this; } } public static final Typ GLEEB = new Typ(); }
+//// dev/riftverse/minen/MinenNotizen.java
+package dev.riftverse.minen;
+public class MinenNotizen { public static void einrichten(net.minecraft.world.level.block.entity.BlockEntity b, long h) {} }
+//// dev/riftverse/minen/MinenLeben.java
+package dev.riftverse.minen;
+public class MinenLeben { public static void beleben(net.minecraft.server.level.WorldGenRegion r, dev.riftverse.universe.minen.MinenGelaende g) {} }

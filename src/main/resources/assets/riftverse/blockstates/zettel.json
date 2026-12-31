@@ -1,0 +1,25 @@
+{
+  "variants": {
+    "facing=south": {
+      "model": "riftverse:block/zettel"
+    },
+    "facing=west": {
+      "model": "riftverse:block/zettel",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "riftverse:block/zettel",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "riftverse:block/zettel",
+      "y": 270
+    },
+    "facing=up": {
+      "model": "riftverse:block/zettel"
+    },
+    "facing=down": {
+      "model": "riftverse:block/zettel"
+    }
+  }
+}

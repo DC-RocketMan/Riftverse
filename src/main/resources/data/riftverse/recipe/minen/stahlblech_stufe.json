@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BBB"
+  ],
+  "key": {
+    "B": {
+      "item": "riftverse:stahlblech"
+    }
+  },
+  "result": {
+    "id": "riftverse:stahlblech_stufe",
+    "count": 6
+  }
+}

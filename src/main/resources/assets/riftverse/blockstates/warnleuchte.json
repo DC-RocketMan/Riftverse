@@ -1,0 +1,56 @@
+{
+  "variants": {
+    "an=false,facing=up": {
+      "model": "riftverse:block/warnleuchte"
+    },
+    "an=false,facing=down": {
+      "model": "riftverse:block/warnleuchte",
+      "x": 180
+    },
+    "an=false,facing=north": {
+      "model": "riftverse:block/warnleuchte",
+      "x": 90
+    },
+    "an=false,facing=east": {
+      "model": "riftverse:block/warnleuchte",
+      "x": 90,
+      "y": 90
+    },
+    "an=false,facing=south": {
+      "model": "riftverse:block/warnleuchte",
+      "x": 90,
+      "y": 180
+    },
+    "an=false,facing=west": {
+      "model": "riftverse:block/warnleuchte",
+      "x": 90,
+      "y": 270
+    },
+    "an=true,facing=up": {
+      "model": "riftverse:block/warnleuchte_an"
+    },
+    "an=true,facing=down": {
+      "model": "riftverse:block/warnleuchte_an",
+      "x": 180
+    },
+    "an=true,facing=north": {
+      "model": "riftverse:block/warnleuchte_an",
+      "x": 90
+    },
+    "an=true,facing=east": {
+      "model": "riftverse:block/warnleuchte_an",
+      "x": 90,
+      "y": 90
+    },
+    "an=true,facing=south": {
+      "model": "riftverse:block/warnleuchte_an",
+      "x": 90,
+      "y": 180
+    },
+    "an=true,facing=west": {
+      "model": "riftverse:block/warnleuchte_an",
+      "x": 90,
+      "y": 270
+    }
+  }
+}

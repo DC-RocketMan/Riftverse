@@ -1,0 +1,25 @@
+{
+  "variants": {
+    "facing=south": {
+      "model": "riftverse:block/dienstplan"
+    },
+    "facing=west": {
+      "model": "riftverse:block/dienstplan",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "riftverse:block/dienstplan",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "riftverse:block/dienstplan",
+      "y": 270
+    },
+    "facing=up": {
+      "model": "riftverse:block/dienstplan"
+    },
+    "facing=down": {
+      "model": "riftverse:block/dienstplan"
+    }
+  }
+}

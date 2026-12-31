@@ -26,6 +26,7 @@ def quellen():
     out = [d / (e + ".java") for e in ECHT]
     out += [f for f in sorted((d / "universe/dichte").glob("*.java")) if f.stem not in NICHT]
     out += sorted((d / "universe/lumora").glob("*.java"))
+    out += sorted((d / "universe/minen").glob("*.java"))
     return [f for f in out if f.exists()]
 
 
@@ -86,7 +87,7 @@ def bauen():
         w = sorted(set(re.findall(rf"\b{e}\.([A-Z_]+)\b", code)))
         schreibe(src, f"net/minecraft/world/level/block/state/properties/{e}.java",
                  f"package net.minecraft.world.level.block.state.properties;\npublic enum {e} {{ {', '.join(w)} }}\n")
-    for k in ("ModBlocks", "ModDorf", "ModLumora"):
+    for k in ("ModBlocks", "ModDorf", "ModLumora", "ModMinen"):
         if (JAVA / f"dev/riftverse/registry/{k}.java").exists():
             schreibe(src, f"dev/riftverse/registry/{k}.java", registry(None, k, code))
     dateien = [str(f) for f in list(src.rglob("*.java")) + echt + sorted(HIER.glob("*.java"))]
