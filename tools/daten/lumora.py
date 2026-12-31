@@ -56,7 +56,9 @@ def welt():
             'spawn_costs': {}, 'carvers': {'air': [], 'liquid': []}, 'features': []})
     write(os.path.join(DATA, NS, 'dimension_type', DIM + '.json'), {
         'ultrawarm': False, 'natural': True, 'piglin_safe': False, 'respawn_anchor_works': False, 'bed_works': True,
-        'has_raids': False, 'has_skylight': True, 'has_ceiling': False, 'coordinate_scale': 1.0, 'ambient_light': 0.0,
+        'has_raids': False, 'has_skylight': True, 'has_ceiling': False, 'coordinate_scale': 1.0,
+        # Unter den großen Bergen kommt kein Himmelslicht an; ohne Grundlicht wäre es dort am Tag stockdunkel
+        'ambient_light': 0.12,
         'logical_height': 640, 'effects': rl(DIM), 'infiniburn': '#minecraft:infiniburn_overworld',
         'min_y': -64, 'height': 640, 'monster_spawn_light_level': 0, 'monster_spawn_block_light_limit': 0})
     write(os.path.join(DATA, NS, 'dimension', DIM + '.json'), {

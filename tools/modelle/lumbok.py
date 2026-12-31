@@ -3,7 +3,7 @@ import math
 
 from geo import Modell, korn, mix, rausch, rgb, welle, x, y, z
 
-FELL_D, FELL, FELL_H = rgb('#53323f'), rgb('#855361'), rgb('#a8707a')
+FELL_D, FELL, FELL_H = rgb('#3f2636'), rgb('#7a4757'), rgb('#a56a72')
 BAUCH, SAND = rgb('#d9b894'), rgb('#c0906f')
 MOOS_D, MOOS, MOOS_H = rgb('#1f5236'), rgb('#2f7a48'), rgb('#58a860')
 HORN_D, HORN, HORN_H = rgb('#8d8068'), rgb('#c9bb98'), rgb('#efe6cc')
@@ -13,13 +13,13 @@ TUERKIS, GOLD, SCHWARZ = rgb('#48f0d0'), rgb('#ffc24a'), rgb('#1c1218')
 def fell(p, n, i):
     """Fell: oben dunkel, unten sandfarben, mit senkrechten Strähnen und einer Reihe leuchtender Tupfen an der Flanke."""
     h = (p[1] - 9) / 17
-    c = mix(BAUCH, FELL, (h - 0.02) * 3.2)
+    c = mix(BAUCH, FELL, (h - 0.06 - 0.05 * math.sin(p[2] * 0.9)) * 5.0)
     c = mix(c, FELL_D, (h - 0.62) * 1.7)
     st = rausch((p[0] * 2.2, p[1] * 0.45, p[2] * 2.2), 2.0, 3)
     c = c * (0.86 + 0.26 * st) * (0.95 + 0.1 * korn(p, 5))
     # Tigerstreifen, die vom Rücken herunterlaufen
-    if 0.25 < h and math.sin(p[2] * 0.95 + 1.6 * math.sin(p[1] * 0.35)) > 0.72 and rausch(p, 5, 11) > 0.3:
-        c = mix(c, FELL_D, 0.55)
+    if 0.25 < h and math.sin(p[2] * 0.95 + 1.6 * math.sin(p[1] * 0.35)) > 0.66 and rausch(p, 5, 11) > 0.28:
+        c = mix(c, FELL_D, 0.72)
     # Licht auf den schrägen Kanten
     if n[1] > 0.5:
         c = c * 1.08
@@ -72,7 +72,13 @@ def horn(p, n, i):
 
 
 def hornspitze(p, n, i):
-    return mix(HORN_H, TUERKIS, 0.55), TUERKIS * 0.75
+    t = (-p[2] - 30) / 8   # nach vorn immer heller
+    return mix(HORN_H, TUERKIS, 0.15 + 0.6 * t), TUERKIS * max(0.0, min(0.9, 0.1 + t))
+
+
+def kiefer(p, n, i):
+    c = mix(BAUCH, rgb('#b58a78'), 0.35 + 0.3 * rausch(p, 3, 8))
+    return c * (0.85 if n[1] < 0 else 0.97) * (0.95 + 0.1 * korn(p, 2)), None
 
 
 def gesicht(p, n, i):
@@ -218,14 +224,16 @@ def bauen():
     # Barteln am Maul
     m.paar('kopf', (5.6, 7, -37), (0, 5, 3), bartel)
     m.bone('kiefer', (0, 11.5, -25), 'kopf')
-    m.box('kiefer', (-4.5, 9.2, -37), (9, 2, 12), schnauze, name='kiefer')
+    m.box('kiefer', (-4.5, 9.6, -36.5), (9, 2, 6), kiefer, name='kiefer')
+    m.box('kiefer', (-3.5, 10, -30.5), (7, 2, 6), kiefer, name='kiefer')
     # Hörner: breit nach außen, dann nach vorn und oben
     for s, sn in ((1, 'l'), (-1, 'r')):
         def q(vx, w):
             return vx if s > 0 else -vx - w
         m.box('kopf', (q(3.5, 6), 19, -27), (6, 4, 4), horn, rot=(0, 0, s * 18), pivot=(s * 3.5, 21, -25), name='horn')
         m.box('kopf', (q(8.6, 3), 20.4, -31), (3, 3, 7), horn, rot=(-18, s * 14, 0), pivot=(s * 10, 22, -26), name='horn')
-        m.box('kopf', (q(9.6, 2), 23, -36), (2, 2, 6), hornspitze, rot=(-38, s * 6, 0), pivot=(s * 10.6, 23.5, -31), name='spitze')
+        m.box('kopf', (q(9.6, 2), 23, -34), (2, 2, 4), hornspitze, rot=(-36, s * 6, 0), pivot=(s * 10.6, 23.5, -31), name='spitze')
+        m.box('kopf', (q(10.1, 1), 23.5, -38), (1, 1, 4), hornspitze, rot=(-46, s * 2, 0), pivot=(s * 10.6, 23.2, -31.5), name='spitze')
         m.bone('ohr_' + sn, (s * 4.8, 16.5, -22.8), 'kopf', (0, s * -24, s * -26))
         m.box('ohr_' + sn, (q(4.8, 5), 16, -24.8), (5, 1, 4), ohr, name='ohr')
         m.box('ohr_' + sn, (q(9.8, 4), 16, -24.3), (4, 1, 3), ohr, name='ohr')
@@ -233,7 +241,8 @@ def bauen():
     for name, bx, bz in BEINE:
         a = 1 if bx > 0 else -1
         m.bone('bein_' + name, (bx, 14, bz), 'wurzel')
-        m.box('bein_' + name, (bx - 3 + a * 0.4, 9, bz - 3.5), (6, 8, 7), bein, name='keule')
+        m.box('bein_' + name, (bx - 3 + a * 0.4, 9, bz - 3.5), (6, 6, 7), bein, name='keule')
+        m.box('bein_' + name, (bx - 2.6 + a * 0.4, 15, bz - 2.5), (5, 2, 5), bein, name='keule')
         m.box('bein_' + name, (bx - 2.5, 5.5, bz - 2.5), (5, 4, 5), bein)
         m.bone('fuss_' + name, (bx, 6.5, bz), 'bein_' + name)
         m.box('fuss_' + name, (bx - 2, 2, bz - 2), (4, 5, 4), bein)
@@ -267,7 +276,7 @@ def animieren(m):
     ruhe = {'koerper': {'gr': lambda t: (1 + 0.012 * math.sin(t * math.tau * 2), 1 + 0.016 * math.sin(t * math.tau * 2), 1)},
             'garten': {'rot': z(welle(0.8, 0.1))},
             'hals': {'rot': x(welle(2.2, 0.2))},
-            'kiefer': {'rot': x(lambda t: 2.5 + 2.5 * math.sin(t * math.tau * 3))},
+            'kiefer': {'rot': x(lambda t: 1.6 + 1.6 * math.sin(t * math.tau * 3))},
             'ohr_l': {'rot': z(lambda t: 6 * math.sin(t * math.tau) + (16 * math.sin((t - 0.6) / 0.12 * math.pi) if 0.6 < t < 0.72 else 0))},
             'ohr_r': {'rot': z(lambda t: -6 * math.sin(t * math.tau) - (16 * math.sin((t - 0.3) / 0.12 * math.pi) if 0.3 < t < 0.42 else 0))},
             'schwanz1': {'rot': y(welle(9))}, 'schwanz2': {'rot': y(welle(14, -0.15))}, 'quaste': {'rot': y(welle(16, -0.3))}}

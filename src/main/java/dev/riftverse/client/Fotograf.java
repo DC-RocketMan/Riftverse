@@ -6,6 +6,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.server.IntegratedServer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -43,7 +45,7 @@ import java.util.regex.Pattern;
 @EventBusSubscriber(modid = Riftverse.MODID, value = Dist.CLIENT)
 public final class Fotograf {
     private static final String SKRIPT = System.getProperty("riftverse.fotos");
-    private static final Pattern BODEN = Pattern.compile("\\{b:(-?\\d+),(-?\\d+)(?:,([+-]?\\d+(?:\\.\\d+)?))?}");
+    private static final Pattern BODEN = Pattern.compile("\\{([bu]):(-?\\d+),(-?\\d+)(?:,([+-]?\\d+(?:\\.\\d+)?))?}");
     /** So lange (Ticks) wartet ein Foto höchstens darauf, dass die Umgebung fertig gezeichnet ist. */
     private static final int GEDULD = 1200;
     /** Notbremse: Danach beendet sich das Spiel in jedem Fall. */
@@ -137,11 +139,14 @@ public final class Fotograf {
                     double[] d = new double[6];
                     for (int i = 0; i < 6; i++) d[i] = Double.parseDouble(z[i]);
                     ServerPlayer p = spieler(srv);
-                    double auge = p.getEyeHeight();
+                    double auge = 1.62;
                     Vec3 v = new Vec3(d[3] - d[0], d[4] - d[1], d[5] - d[2]);
                     float yaw = (float) Math.toDegrees(Math.atan2(-v.x, v.z));
                     float pitch = (float) -Math.toDegrees(Math.atan2(v.y, Math.hypot(v.x, v.z)));
-                    p.setGameMode(GameType.SPECTATOR);
+                    p.setGameMode(GameType.CREATIVE);
+                    p.getAbilities().flying = true;
+                    p.onUpdateAbilities();
+                    p.setInvisible(true);
                     p.teleportTo(l, d[0], d[1] - auge, d[2], yaw, pitch);
                 });
                 warten = 10;
@@ -207,10 +212,16 @@ public final class Fotograf {
         Matcher m = BODEN.matcher(s);
         StringBuilder sb = new StringBuilder();
         while (m.find()) {
-            int x = Integer.parseInt(m.group(1)), z = Integer.parseInt(m.group(2));
+            int x = Integer.parseInt(m.group(2)), z = Integer.parseInt(m.group(3));
             l.getChunk(x >> 4, z >> 4);
             double y = l.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
-            if (m.group(3) != null) y += Double.parseDouble(m.group(3));
+            if (m.group(1).equals("u")) {
+                // Boden unter schwebenden Bergen: von Y 150 abwärts der erste feste Block
+                BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos(x, 150, z);
+                while (p.getY() > l.getMinBuildHeight() && !l.getBlockState(p).isFaceSturdy(l, p, Direction.UP)) p.move(0, -1, 0);
+                y = p.getY() + 1;
+            }
+            if (m.group(4) != null) y += Double.parseDouble(m.group(4));
             m.appendReplacement(sb, String.format(Locale.ROOT, "%.2f", y));
         }
         return m.appendTail(sb).toString();

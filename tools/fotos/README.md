@@ -19,3 +19,4 @@ Eine Zeile ist ein Schritt, `#` leitet einen Kommentar ein:
 | `serie <name> <anzahl> <ticks>` | mehrere Bilder im Abstand von so vielen Ticks |
 
 `{b:x,z}` wird durch die Höhe des obersten Bodenblocks plus eins ersetzt, `{b:x,z,+3}` durch drei Blöcke darüber.
+`{u:x,z}` macht dasselbe für den Boden unter schwebenden Bergen.

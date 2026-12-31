@@ -167,6 +167,7 @@ public final class RauchTest {
         RauchTestM11b.aufbauen(server);
         RauchTestM11c.aufbauen(server);
         RauchTestM12a.aufbauen(server);
+        RauchTestM12b.aufbauen(server, level, base.south(420));
         ticks = 0;
     }
 
@@ -369,6 +370,8 @@ public final class RauchTest {
         if (ticks < 0) return;
         // Frisch erzwungene Chunks laden ihre Entities erst nach ein paar Ticks: Tests mit Mobs laufen in der Mitte
         if (++ticks == ZWISCHEN_TICK) RauchTestM6.zwischen(event.getServer(), event.getServer().overworld());
+        if (ticks == ZWISCHEN_TICK) RauchTestM12b.schlagen(event.getServer().overworld());
+        if (ticks == ZWISCHEN_TICK + 15) RauchTestM12b.herdePruefen();
         if (ticks == MESS_TICK) RauchTestM11.messenStarten(event.getServer());
         if (ticks == MESS_TICK) RauchTestM11b.messenStarten(event.getServer());
         if (ticks < RUN_TICKS) return;
@@ -395,6 +398,7 @@ public final class RauchTest {
         RauchTestM7.ergebnis(server, level);
         RauchTestM8.ergebnis(server, level);
         RauchTestEinzigartig.ergebnis(server, level);
+        RauchTestM12b.ergebnis();
         // Die übrigen Prüfungen hängen an ihrer Tickzahl und sind jetzt fertig; nur auf die Messungen wird gewartet
         wartet = true;
         wartetSeit = System.nanoTime();
