@@ -33,6 +33,22 @@ public final class LumoraVerhalten {
     private LumoraVerhalten() {
     }
 
+    /**
+     * Wie sehr es Nacht ist: 0 am Tag, 1 in der Nacht, dazwischen weich. Rechnet mit der Uhrzeit der Welt, weil
+     * {@code Level.isNight()} und {@code getSkyDarken()} beim Spieler (Client) nicht mitlaufen.
+     */
+    public static float nachtStaerke(Level level) {
+        long t = Math.floorMod(level.getDayTime(), 24000L);
+        if (t < 12000 || t >= 23800) return 0;
+        if (t < 13500) return (t - 12000) / 1500f;
+        return t > 22800 ? (23800 - t) / 1000f : 1;
+    }
+
+    /** Ist es Nacht? Gilt auf Server und Client. */
+    public static boolean istNacht(Level level) {
+        return nachtStaerke(level) > 0.5f;
+    }
+
     public static Vector3f farbe(int rgb) {
         return new Vector3f(((rgb >> 16) & 0xFF) / 255f, ((rgb >> 8) & 0xFF) / 255f, (rgb & 0xFF) / 255f);
     }

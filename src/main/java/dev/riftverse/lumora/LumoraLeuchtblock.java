@@ -38,7 +38,7 @@ public class LumoraLeuchtblock extends Block {
 
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource r) {
-        boolean nacht = level.getSkyDarken() > 4;
+        boolean nacht = LumoraVerhalten.istNacht(level);
         if (sporen && nacht && r.nextInt(2) == 0) {
             for (int i = 0; i < 3; i++) {
                 level.addParticle(new DustParticleOptions(LumoraVerhalten.farbe(farbe), 1.5f), pos.getX() + r.nextDouble(),

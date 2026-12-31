@@ -1,0 +1,77 @@
+name: Fotos
+
+# Macht echte Bilder aus dem Spiel (tools/fotos/README.md). Läuft nur, wenn sich das Fotoskript ändert, oder von Hand.
+on:
+  push:
+    paths:
+      - 'tools/fotos/skript.txt'
+  workflow_dispatch:
+
+permissions:
+  contents: write   # nur für den Bilder-Zweig „fotos“
+
+concurrency:
+  group: fotos-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  fotos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: JDK 21
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Gradle einrichten
+        uses: gradle/actions/setup-gradle@v5
+
+      - name: Bildschirm und Software-Grafik
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q xvfb libgl1-mesa-dri libglx-mesa0 libegl1 libopenal1 mesa-utils
+
+      - name: Spiel starten und fotografieren
+        run: |
+          mkdir -p run/fotos
+          cp tools/fotos/options.txt run/fotos/options.txt
+          chmod +x ./gradlew
+          export LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe
+          timeout 2100 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runFotos --no-daemon 2>&1 | tee fotos.log || true
+          grep "RIFTVERSE-FOTOS" fotos.log || true
+          ls -la run/fotos/screenshots || echo "keine Bilder in diesem Lauf"
+          grep -q "RIFTVERSE-FOTOS: ENDE (alle" fotos.log
+
+      - name: Bilder hochladen
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: fotos
+          path: |
+            run/fotos/screenshots
+            fotos.log
+            run/fotos/crash-reports
+          if-no-files-found: ignore
+
+      # Zweig „fotos“: ein einziger Commit mit den neuesten Bildern, ohne Verbindung zum Code. So bleibt das Repo klein.
+      - name: Bilder in den Zweig fotos legen
+        if: always()
+        run: |
+          rm -rf /tmp/bilder && mkdir -p /tmp/bilder && cd /tmp/bilder
+          cp "$GITHUB_WORKSPACE"/run/fotos/screenshots/*.png . 2>/dev/null || true
+          grep -aE "RIFTVERSE-FOTOS|ERROR\]|Exception|error:|Caused by|at dev\.riftverse" "$GITHUB_WORKSPACE/fotos.log" > fotos.log || true
+          echo "$GITHUB_SHA" > commit.txt
+          git init -q -b fotos
+          git add -A
+          git -c user.name="David Chapman" -c user.email="davidcchapman03@gmail.com" commit -qm "Bilder aus dem Fotostudio"
+          # Zwei Läufe können gleichzeitig fertig werden: dann kurz warten und noch einmal
+          for versuch in 1 2 3 4 5; do
+            git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" fotos && exit 0
+            sleep $((versuch * 4))
+          done
+          exit 1

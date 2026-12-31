@@ -77,7 +77,50 @@ public final class ModEntities {
                     dev.riftverse.dorf.Irrlicht::new, MobCategory.MISC).sized(0.4f, 0.4f).noSave().fireImmune()
                     .clientTrackingRange(8).updateInterval(2).build("irrlicht"));
 
+    // --- Neue Universen, Meilenstein 12b: Tiere von Lumora ---
+    public static final DeferredHolder<EntityType<?>, EntityType<dev.riftverse.lumora.tier.Lumbok>> LUMBOK =
+            ENTITIES.register("lumbok", () -> EntityType.Builder.<dev.riftverse.lumora.tier.Lumbok>of(
+                    dev.riftverse.lumora.tier.Lumbok::new, MobCategory.CREATURE).sized(1.8f, 2.3f).eyeHeight(2.0f)
+                    .clientTrackingRange(10).build("lumbok"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<dev.riftverse.lumora.tier.Gleitrochen>> GLEITROCHEN =
+            ENTITIES.register("gleitrochen", () -> EntityType.Builder.<dev.riftverse.lumora.tier.Gleitrochen>of(
+                    dev.riftverse.lumora.tier.Gleitrochen::new, MobCategory.CREATURE).sized(2.4f, 0.7f).eyeHeight(0.4f)
+                    .clientTrackingRange(12).build("gleitrochen"));
+    public static final DeferredHolder<EntityType<?>, EntityType<dev.riftverse.lumora.tier.Nachtpirscher>> NACHTPIRSCHER =
+            ENTITIES.register("nachtpirscher", () -> EntityType.Builder.<dev.riftverse.lumora.tier.Nachtpirscher>of(
+                    dev.riftverse.lumora.tier.Nachtpirscher::new, MobCategory.CREATURE).sized(1.5f, 1.9f).eyeHeight(1.65f)
+                    .clientTrackingRange(10).build("nachtpirscher"));
+    public static final DeferredHolder<EntityType<?>, EntityType<dev.riftverse.lumora.tier.Schleierqualle>> SCHLEIERQUALLE =
+            ENTITIES.register("schleierqualle", () -> EntityType.Builder.<dev.riftverse.lumora.tier.Schleierqualle>of(
+                    dev.riftverse.lumora.tier.Schleierqualle::new, MobCategory.CREATURE).sized(0.95f, 1.6f).eyeHeight(1.1f)
+                    .clientTrackingRange(10).build("schleierqualle"));
+    public static final DeferredHolder<EntityType<?>, EntityType<dev.riftverse.lumora.tier.Sumpflauerer>> SUMPFLAUERER =
+            ENTITIES.register("sumpflauerer", () -> EntityType.Builder.<dev.riftverse.lumora.tier.Sumpflauerer>of(
+                    dev.riftverse.lumora.tier.Sumpflauerer::new, MobCategory.CREATURE).sized(1.8f, 1.5f).eyeHeight(1.2f)
+                    .clientTrackingRange(10).build("sumpflauerer"));
+    public static final DeferredHolder<EntityType<?>, EntityType<dev.riftverse.lumora.tier.Klippenschwinge>> KLIPPENSCHWINGE =
+            ENTITIES.register("klippenschwinge", () -> EntityType.Builder.<dev.riftverse.lumora.tier.Klippenschwinge>of(
+                    dev.riftverse.lumora.tier.Klippenschwinge::new, MobCategory.CREATURE).sized(1.5f, 0.95f).eyeHeight(0.7f)
+                    .clientTrackingRange(12).build("klippenschwinge"));
+    public static final DeferredHolder<EntityType<?>, EntityType<dev.riftverse.lumora.tier.Stachelroller>> STACHELROLLER =
+            ENTITIES.register("stachelroller", () -> EntityType.Builder.<dev.riftverse.lumora.tier.Stachelroller>of(
+                    dev.riftverse.lumora.tier.Stachelroller::new, MobCategory.CREATURE).sized(0.85f, 0.8f).eyeHeight(0.5f)
+                    .clientTrackingRange(8).build("stachelroller"));
+    public static final DeferredHolder<EntityType<?>, EntityType<dev.riftverse.lumora.tier.Glimmhuepfer>> GLIMMHUEPFER =
+            ENTITIES.register("glimmhuepfer", () -> EntityType.Builder.<dev.riftverse.lumora.tier.Glimmhuepfer>of(
+                    dev.riftverse.lumora.tier.Glimmhuepfer::new, MobCategory.CREATURE).sized(0.5f, 0.65f).eyeHeight(0.5f)
+                    .clientTrackingRange(8).build("glimmhuepfer"));
+
     public static void registerAttributes(EntityAttributeCreationEvent event) {
+        event.put(LUMBOK.get(), dev.riftverse.lumora.tier.Lumbok.createAttributes().build());
+        event.put(GLEITROCHEN.get(), dev.riftverse.lumora.tier.Gleitrochen.createAttributes().build());
+        event.put(NACHTPIRSCHER.get(), dev.riftverse.lumora.tier.Nachtpirscher.createAttributes().build());
+        event.put(SCHLEIERQUALLE.get(), dev.riftverse.lumora.tier.Schleierqualle.createAttributes().build());
+        event.put(SUMPFLAUERER.get(), dev.riftverse.lumora.tier.Sumpflauerer.createAttributes().build());
+        event.put(KLIPPENSCHWINGE.get(), dev.riftverse.lumora.tier.Klippenschwinge.createAttributes().build());
+        event.put(STACHELROLLER.get(), dev.riftverse.lumora.tier.Stachelroller.createAttributes().build());
+        event.put(GLIMMHUEPFER.get(), dev.riftverse.lumora.tier.Glimmhuepfer.createAttributes().build());
         event.put(GLEEB.get(), dev.riftverse.dorf.Gleeb.createAttributes().build());
         event.put(GLIMMHASE.get(), dev.riftverse.dorf.Glimmhase.createAttributes().build());
         event.put(PUSTELING.get(), dev.riftverse.dorf.Pusteling.createAttributes().build());
@@ -89,6 +132,9 @@ public final class ModEntities {
     }
 
     public static void registerSpawnPlacements(RegisterSpawnPlacementsEvent event) {
+        event.register(LUMBOK.get(), net.minecraft.world.entity.SpawnPlacementTypes.ON_GROUND,
+                net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                dev.riftverse.lumora.tier.LumoraSpawn::boden, RegisterSpawnPlacementsEvent.Operation.REPLACE);
         event.register(SCHROTT_GOLEM.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 SchrottGolem::checkSpawnRules, RegisterSpawnPlacementsEvent.Operation.REPLACE);
         event.register(GLIMMHASE.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,

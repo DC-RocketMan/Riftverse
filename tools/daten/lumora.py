@@ -43,13 +43,16 @@ def welt():
                         'particle': {'options': {'type': teil}, 'probability': wk},
                         'music': {'sound': 'minecraft:music.overworld.jungle', 'min_delay': 12000, 'max_delay': 24000,
                                   'replace_current_music': False}},
-            # Keine Minecraft-Monster (M12-10); die Lumora-Kreaturen kommen in Meilenstein 12b
+            # Keine Minecraft-Monster (M12-10). Die Lumora-Tiere setzt LumoraBestand.java: Sie leben unter den Bergen, im Wasser
+            # und in der Luft, das trifft Minecraft mit seinen Listen nicht.
             'spawners': {'monster': [], 'creature': [], 'ambient': [], 'axolotls': [], 'underground_water_creature': [],
                          'water_creature': [], 'water_ambient': [spawn('minecraft:tropical_fish', 10, 3, 6)], 'misc': []},
             'spawn_costs': {}, 'carvers': {'air': [], 'liquid': []}, 'features': []})
     write(os.path.join(DATA, NS, 'dimension_type', DIM + '.json'), {
         'ultrawarm': False, 'natural': True, 'piglin_safe': False, 'respawn_anchor_works': False, 'bed_works': True,
-        'has_raids': False, 'has_skylight': True, 'has_ceiling': False, 'coordinate_scale': 1.0, 'ambient_light': 0.0,
+        'has_raids': False, 'has_skylight': True, 'has_ceiling': False, 'coordinate_scale': 1.0,
+        # Unter den großen Bergen kommt kein Himmelslicht an; ohne Grundlicht wäre es dort am Tag stockdunkel
+        'ambient_light': 0.12,
         'logical_height': 640, 'effects': rl(DIM), 'infiniburn': '#minecraft:infiniburn_overworld',
         'min_y': -64, 'height': 640, 'monster_spawn_light_level': 0, 'monster_spawn_block_light_limit': 0})
     write(os.path.join(DATA, NS, 'dimension', DIM + '.json'), {
@@ -241,7 +244,64 @@ def loot():
             'random_sequence': f'{NS}:blocks/{n}'})
 
 
+    # Tiere (Meilenstein 12b)
+    tierbeute('lumbok', [('lumbok_haut', 1, 3), ('lumbok_fleisch', 2, 4)])
+    tierbeute('gleitrochen', [('minecraft:phantom_membrane', 0, 2)])
+    tierbeute('nachtpirscher', [('leuchtklaue', 1, 2)])
+    tierbeute('schleierqualle', [('minecraft:slime_ball', 0, 2)])
+    tierbeute('sumpflauerer', [('minecraft:glow_ink_sac', 1, 3), ('minecraft:leather', 0, 2)])
+    tierbeute('klippenschwinge', [('minecraft:feather', 2, 5)])
+    tierbeute('stachelroller', [('leuchtstachel', 2, 5)])
+    tierbeute('glimmhuepfer', [('minecraft:glowstone_dust', 0, 1)])
+
+
+def tierbeute(tier, dinge):
+    """Beute eines Tiers; Plünderung erhöht die Menge. Brennt das Tier, ist das Fleisch gebraten."""
+    pools = []
+    for ding, lo, hi in dinge:
+        f = [{'function': 'minecraft:set_count', 'count': {'type': 'minecraft:uniform', 'min': lo, 'max': hi}},
+             {'function': 'minecraft:enchanted_count_increase', 'enchantment': 'minecraft:looting',
+              'count': {'type': 'minecraft:uniform', 'min': 0, 'max': 1}}]
+        if ding.endswith('_fleisch'):
+            f.insert(1, {'function': 'minecraft:furnace_smelt', 'conditions': [{
+                'condition': 'minecraft:entity_properties', 'entity': 'this', 'predicate': {'flags': {'is_on_fire': True}}}]})
+        pools.append({'rolls': 1, 'bonus_rolls': 0, 'entries': [{'type': 'minecraft:item', 'name': ding if ':' in ding else rl(ding), 'functions': f}]})
+    write(os.path.join(DATA, NS, 'loot_table', 'entities', tier + '.json'), {
+        'type': 'minecraft:entity', 'pools': pools, 'random_sequence': f'{NS}:entities/{tier}'})
+
+
+def rezepte():
+    for art, zeit in (('smelting', 200), ('smoking', 100), ('campfire_cooking', 600)):
+        write(os.path.join(DATA, NS, 'recipe', 'lumora', f'lumbok_braten_{art}.json'), {
+            'type': 'minecraft:' + art, 'category': 'food', 'cookingtime': zeit, 'experience': 0.35,
+            'ingredient': {'item': rl('lumbok_fleisch')}, 'result': {'id': rl('lumbok_braten')}})
+
+
+TIER_ITEMS = {'lumbok_haut': ('Lumbok-Haut', 'Lumbok Hide'), 'lumbok_fleisch': ('Rohes Lumbok-Fleisch', 'Raw Lumbok'),
+              'lumbok_braten': ('Lumbok-Braten', 'Cooked Lumbok'), 'leuchtklaue': ('Leuchtklaue', 'Glow Claw'),
+              'leuchtstachel': ('Leuchtstachel', 'Glow Quill')}
+TIER_NAMEN = {'lumbok': ('Lumbok', 'Lumbok'), 'gleitrochen': ('Gleitrochen', 'Glider Ray'), 'nachtpirscher': ('Nachtpirscher', 'Night Stalker'),
+              'schleierqualle': ('Schleierqualle', 'Veil Jelly'), 'sumpflauerer': ('Sumpflauerer', 'Marsh Lurker'),
+              'klippenschwinge': ('Klippenschwinge', 'Cliffwing'), 'stachelroller': ('Stachelroller', 'Quill Roller'),
+              'glimmhuepfer': ('Glimmhüpfer', 'Glimmer Hopper')}
+# Was den Nachtpirscher vertreibt (Block und Item)
+LICHT = ['minecraft:' + n for n in ('torch', 'lantern', 'soul_torch', 'soul_lantern', 'campfire', 'soul_campfire', 'glowstone', 'sea_lantern',
+                                    'jack_o_lantern', 'end_rod', 'shroomlight', 'redstone_lamp')]
+
+
+def tier_modelle():
+    for n in TIER_ITEMS:
+        write(os.path.join(ASSETS, 'models', 'item', n + '.json'), {
+            'parent': 'minecraft:item/generated', 'textures': {'layer0': f'{NS}:item/{n}'}})
+    for n in TIER_NAMEN:
+        write(os.path.join(ASSETS, 'models', 'item', n + '_spawn_egg.json'), {'parent': 'minecraft:item/template_spawn_egg'})
+
+
 def tags():
+    tag('entity_type', 'minecraft:can_breathe_under_water', ['sumpflauerer'])
+    tag('item', 'riftverse:vertreibt_nachtpirscher', LICHT)
+    tag('block', 'riftverse:vertreibt_nachtpirscher', LICHT + ['minecraft:wall_torch', 'minecraft:soul_wall_torch', 'minecraft:fire', 'minecraft:lava'])
+    tag('item', 'minecraft:meat', ['lumbok_fleisch', 'lumbok_braten'])
     tag('block', 'minecraft:climbable', ['lichtliane', 'lichtliane_spitze', 'fallwasser', 'riesenfarn_stamm'])
     tag('block', 'minecraft:leaves', LAUB)
     tag('item', 'minecraft:leaves', LAUB)
@@ -289,7 +349,9 @@ NAMEN = {
 
 def bloecke():
     modelle()
+    tier_modelle()
     loot()
+    rezepte()
     tags()
 
 
@@ -325,6 +387,12 @@ def texte():
             data[f'biome.{NS}.{name}'] = v[i]
         for name, (de, en) in NAMEN.items():
             data[f'block.{NS}.{name}'] = de if code == 'de_de' else en
+        i2 = 0 if code == 'de_de' else 1
+        for name, v in TIER_ITEMS.items():
+            data[f'item.{NS}.{name}'] = v[i2]
+        for name, v in TIER_NAMEN.items():
+            data[f'entity.{NS}.{name}'] = v[i2]
+            data[f'item.{NS}.{name}_spawn_egg'] = v[i2] + ('-Spawn-Ei' if i2 == 0 else ' Spawn Egg')
         data[f'item.{NS}.perlenbeere'] = 'Perlenbeere' if code == 'de_de' else 'Pearlberry'
 
         write(p, data)

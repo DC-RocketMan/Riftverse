@@ -38,6 +38,14 @@ config="riftverse.mixins.json"
     ordering="NONE"
     side="BOTH"
 
+# Tiermodelle und Animationen; GeckoLib steckt in der Riftverse-Jar
+[[dependencies.riftverse]]
+    modId="geckolib"
+    type="required"
+    versionRange="[4.9.2,5.0)"
+    ordering="NONE"
+    side="BOTH"
+
 # Optionale Integrationen: Rezeptanzeigen und Blockinfos
 [[dependencies.riftverse]]
     modId="jei"

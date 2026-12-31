@@ -1,0 +1,31 @@
+# Gleitrochen, Nachtpirscher und Sumpflauerer neu
+welt lumora
+befehl time set 5000
+befehl weather clear
+befehl gamerule doMobSpawning false
+kamera 2150 {u:2156,2064,+3} 2075 nach 2164 {u:2160,2060,+1} 2060
+warte 60
+befehl fill 2146 {u:2160,2064,-1} 2048 2178 {u:2160,2064,-1} 2076 minecraft:grass_block
+befehl fill 2146 {u:2160,2064} 2048 2178 {u:2160,2064,+12} 2076 minecraft:air
+befehl kill @e[type=!player]
+befehl kill @e[type=item]
+befehl summon riftverse:nachtpirscher 2155 {u:2160,2064} 2061 {NoAI:1b,Rotation:[-35f,0f]}
+befehl summon riftverse:sumpflauerer 2165 {u:2160,2064} 2061 {NoAI:1b,Rotation:[45f,0f]}
+befehl summon riftverse:gleitrochen 2160 {u:2160,2064,+5} 2057 {NoAI:1b,Rotation:[-20f,0f]}
+sicht 50
+kamera 2159.4 {u:2160,2064,+1.9} 2065.6 nach 2155 {u:2160,2064,+1.2} 2061
+foto p_pirscher
+kamera 2160 {u:2160,2064,+2.2} 2065.5 nach 2164.6 {u:2160,2064,+0.9} 2061
+foto p_lauerer
+befehl tick rate 4
+anim drohen
+film p_lauerer_droht 12 1
+befehl tick rate 20
+befehl time set 18000
+warte 60
+kamera 2159.4 {u:2160,2064,+1.9} 2065.6 nach 2155 {u:2160,2064,+1.2} 2061
+foto p_pirscher_nacht
+befehl tick rate 4
+anim fauchen
+film p_pirscher_faucht 14 1
+befehl tick rate 20
