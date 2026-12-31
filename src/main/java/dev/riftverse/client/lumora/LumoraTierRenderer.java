@@ -39,6 +39,11 @@ public class LumoraTierRenderer<T extends LivingEntity & GeoEntity> extends GeoE
         if (!nochmal && tier.isBaby()) pose.scale(kindGroesse, kindGroesse, kindGroesse);
     }
 
+    @Override
+    protected float getShadowRadius(T tier) {
+        return super.getShadowRadius(tier) * (tier.isBaby() ? kindGroesse : 1f);
+    }
+
     private static final class Leuchten<T extends LivingEntity & GeoEntity> extends GeoRenderLayer<T> {
         private final RenderType typ;
 
