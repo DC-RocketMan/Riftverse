@@ -52,6 +52,11 @@ public final class ModDataComponents {
             () -> DataComponentType.<java.util.List<String>>builder().persistent(Codec.STRING.listOf())
                     .networkSynchronized(ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list())).build());
 
+    /** Gefundene Pflanzen in einem Herbarium (Meilenstein 12b). */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<java.util.List<String>>> HERBARIUM = COMPONENTS.register("herbarium",
+            () -> DataComponentType.<java.util.List<String>>builder().persistent(Codec.STRING.listOf())
+                    .networkSynchronized(ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list())).build());
+
     /** Schaltzustand eines Rüstungsteils (Tarn-Detektor an, Gravitationsregler-Stufe, Schrumpfen …). */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> ZUSTAND = COMPONENTS.register("zustand",
             () -> DataComponentType.<Integer>builder().persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT).build());

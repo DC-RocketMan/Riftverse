@@ -28,6 +28,21 @@ jeden Spieler höchstens 25 Tiere, jede Art mit eigener Obergrenze. Der eigene R
 die Tiere auf drei Ebenen leben (unter den Bergen, im Wasser, in der Luft). Wer weit weg ist, verschwindet; gefütterte
 Lumboks und ihre Kälber bleiben.
 
+**Teil 2: Lumenharz, Herbarium und Sporennächte**
+
+| Teil | Neu |
+|---|---|
+| **Lumenharz** | Rechtsklick mit einer Axt auf eine Harzader im Lumenholz gibt 1–3 Harz. Die Ader wird dunkel und füllt sich in etwa 20 Minuten wieder, der Baum bleibt stehen |
+| **Gegenstände** (Work in Progress) | Lumenlinse (zweites Rezept für die Nachtsicht-Linse), Lumenlampe in Türkis, Violett und Magenta, Lumenfackel (hält Nachtpirscher 12 Blöcke fern, normale Fackeln 7) |
+| **Aus Tierbeute** | Lumbok-Haut → Leder oder Leuchtteppich, Leuchtklauen → Klauendolch (nachts 4 Schaden mehr), Leuchtstacheln → Spektralpfeile |
+| **Herbarium** | Buch mit 36 Feldern und Fundorten; Pflanze anklicken trägt sie ein. Wer alle findet, bekommt eine goldene Lumenlampe. Die Sammlung steckt im Buch |
+| **Sporennacht** | aus je sechs Nächten eine: leuchtende Sporen in der Luft, sprühende Pflanzen, violetter Horizont, doppelt so viele Nachtpirscher |
+| **Ausgebessert** | Äste, Wedel und Kronenränder hängen jetzt zusammen (in drei Testgebieten von 3718 auf 98 lose Teile), Seufzerblüten überall in den Farnschluchten, der Fächerfarn ist wieder zwei Blöcke hoch (die obere Hälfte war unsichtbar) |
+
+Bäume und Seufzerblüten ändern sich nur in **neu erzeugten** Chunks. Technik: `lumora/Harzader`, `lumora/ding/`
+(Gegenstände, Herbarium), `client/lumora/HerbariumScreen`, `LumoraVerhalten.sporennacht` (rechnet mit der Tageszahl, damit
+Server und Spieler dasselbe wissen).
+
 Technik: **GeckoLib 4.9.2** steckt als Jar-in-Jar im Mod; bringt ein Pack eine neuere 4er-Fassung mit, gilt diese. Modelle,
 Animationen und Texturen erzeugen die Skripte in `tools/modelle/` (`geo.py` ist das Werkzeug mit eigener Vorschau,
 `stil.py` die Farben); die `geo.json` lassen sich in Blockbench öffnen. Verhalten in `lumora/tier/`, Zeichnen in
@@ -47,7 +62,8 @@ Biome, Obergrenze, Ruhe an der Ankunft und das Verhalten jedes Tiers gegen einen
 | M12b-13 | Angriffe kündigen sich an, Ruhe um die Ankunft | ja, manche Tiere dürfen sehr gefährlich sein und mehr Schaden machen |
 | M12b-14 | höchstens etwa 25 Tiere je Spieler | ja |
 | M12b-15 | angepasste Minecraft-Geräusche | ja |
-| M12b-16 bis 22 | Lumenharz, Gegenstände, Herbarium, Sporennächte, Ausbessern | alle ja (Teil 2); aus dem Fell wurde Haut, also Leder und Leuchtteppiche statt Wolle |
+| M12b-16 bis 22 | Lumenharz, Gegenstände, Herbarium, Sporennächte, Ausbessern | alle ja (Teil 2) |
+| M12b-18 | Fell → Wolle und Teppiche | geändert: Der Lumbok hat glatte Haut, sie gibt Leder und Leuchtteppiche. Die Leuchtpfeile sind Minecrafts Spektralpfeile |
 
 ## Meilenstein 12a – Lumora, die Welt
 

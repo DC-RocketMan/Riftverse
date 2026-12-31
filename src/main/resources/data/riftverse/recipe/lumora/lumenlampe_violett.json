@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " G ",
+    "GHG",
+    " F "
+  ],
+  "key": {
+    "G": {
+      "item": "minecraft:glass"
+    },
+    "H": {
+      "item": "riftverse:lumenharz"
+    },
+    "F": {
+      "item": "minecraft:purple_dye"
+    }
+  },
+  "result": {
+    "id": "riftverse:lumenlampe_violett",
+    "count": 2
+  }
+}

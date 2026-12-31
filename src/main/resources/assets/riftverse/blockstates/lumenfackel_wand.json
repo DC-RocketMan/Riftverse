@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "riftverse:block/lumenfackel_wand"
+    },
+    "facing=south": {
+      "model": "riftverse:block/lumenfackel_wand",
+      "y": 90
+    },
+    "facing=west": {
+      "model": "riftverse:block/lumenfackel_wand",
+      "y": 180
+    },
+    "facing=north": {
+      "model": "riftverse:block/lumenfackel_wand",
+      "y": 270
+    }
+  }
+}

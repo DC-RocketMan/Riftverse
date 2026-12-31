@@ -253,11 +253,20 @@ def faecherfarn(an, eingerollt=False):
     rand = rgb(0x40FFF0)
     for i, w in enumerate((60, 80, 100, 120, 45, 135)):
         x0 = 8 + rng.randint(-1, 1)
-        l = 22 if not eingerollt else 9
+        l = 31 if not eingerollt else 9
+        fx, fy = x0, 31.0
         for s in range(l):
-            ww = math.radians(w - (s * 2 if w < 90 else -s * 2))
-            x = x0 + math.cos(ww) * s * 0.55
-            y = 31 - math.sin(ww) * s * 1.05
+            if eingerollt:
+                ww = math.radians(w - (s * 2 if w < 90 else -s * 2))
+                x = x0 + math.cos(ww) * s * 0.55
+                y = 31 - math.sin(ww) * s * 1.05
+            else:
+                # steigt erst steil auf und neigt sich dann nach außen: zwei Blöcke hoch
+                steil = 90 + (w - 90) * 0.45
+                ww = math.radians(steil + (-1 if w < 90 else 1) * s * s * 0.075)
+                fx += math.cos(ww) * 0.75
+                fy -= math.sin(ww) * 0.98
+                x, y = fx, max(0, fy)
             ziel = unten if y >= 16 else oben
             yy = round(y) - (16 if y >= 16 else 0)
             setz(ziel, round(x), yy, BL[1])
@@ -740,6 +749,78 @@ def leuchtstachel():
                      "......ohmo......", ".....ohmo.......", "....ohmo........", "...ohmo.........", "..omho..........", "..omo...........", "...o............", "................"], f)
 
 
+# ============================================================================== Lumenharz (Meilenstein 12b, Teil 2)
+
+def lumenharz():
+    f = {'o': H('#0e4a4a'), 'd': H('#1f8a86'), 'm': H('#38d0c4'), 'h': H('#8affee'), 'w': H('#ffffff')}
+    return bild_aus(["................", "................", ".......oo.......", "......ohdo......", "......omdo......", ".....ohmmdo.....", "....ohwmmmdo....", "....ohmmmmdo....",
+                     "...ohwmmmmmdo...", "...ohmmmmmmdo...", "...ommmmmmmdo...", "...odmmmmmddo...", "....oddmmddo....", ".....oooooo.....", "................", "................"], f)
+
+
+def lumenlinse():
+    f = {'o': H('#6a5a2a'), 'g': H('#d8b048'), 'k': H('#fff0b0'), 'd': H('#1f8a86'), 'm': H('#50e0d4'), 'h': H('#b0fff4'), 'w': H('#ffffff')}
+    return bild_aus(["................", ".....oggggo.....", "...oggkkkkggo...", "..oggddmmddggo..", "..ggdmmmmmmdgg..", ".ogdmhhmmmmmdgo.", ".gkdmhwhmmmmdkg.", ".gkmmhhmmmmmmkg.",
+                     ".gkmmmmmmmhmmkg.", ".gkdmmmmmhhmdkg.", ".ogdmmmmhhmmdgo.", "..ggdmmmmmmdgg..", "..oggddmmddggo..", "...oggkkkkggo...", ".....oggggo.....", "................"], f)
+
+
+def klauendolch():
+    f = {'o': H('#1c1436'), 'd': H('#8a3090'), 'm': H('#e050c0'), 'h': H('#ffa0e8'), 'w': H('#fff0fa'), 't': H('#40e0d0'), 's': H('#6a4a2a'), 'b': H('#9a7a4a')}
+    return bild_aus(["............oo..", "..........oohmo.", ".........ohwmo..", "........ohwmmo..", ".......ohwmmo...", "......ohwmmo....", ".....ohhmmdo....", "...oohmmmdo.....",
+                     "...otommdo......", "..ottoddo.......", "...otoo.o.......", "...sbooto.......", "..sbso.oo.......", ".sbso...........", ".oso............", "..o............."], f)
+
+
+def herbarium():
+    f = {'o': H('#150c20'), 'l': H('#3b2752'), 'h': H('#5a4078'), 'p': H('#f1e6cc'), 'q': H('#c8b48a'), 'g': H('#d8b048'), 't': H('#40e0c8'), 'b': H('#2f9a78')}
+    return bild_aus(["................", "..oooooooooo....", ".ohhhhhhhhhlo...", ".ohllllllllloq..", ".ohllltltlllopo.", ".ohlltttttllopo.", ".ohllltgtlllopo.", ".ohlltttttllopo.",
+                     ".ohllltbtlllopo.", ".ohllllblbllopo.", ".ohlllbbbllllpo.", ".ohllllblllllpo.", ".ohlllllllllopo.", ".oqqqqqqqqqqqpo.", "..oooooooooooo..", "................"], f)
+
+
+def lumenlampe(farbe, hell, rahmen):
+    """Glaskern in einem Rahmen aus Harz und Wurzeln, mit einem Blattmuster."""
+    t = Tex(fill=farbe)
+    for y in range(16):
+        for x in range(16):
+            d = math.hypot(x - 7.5, y - 7.5)
+            c = mix(hell, farbe, min(1, d / 9))
+            # vier Blätter um die Mitte
+            if abs(abs(x - 7.5) - abs(y - 7.5)) < 0.8 and 1.5 < d < 7:
+                c = mix(c, H('#ffffff'), 0.55)
+            t.p(x, y, c)
+    for i in range(16):
+        for k in (0, 15):
+            t.p(i, k, rahmen); t.p(k, i, rahmen)
+    for i in range(1, 15):
+        c = mix(rahmen, H('#ffffff'), 0.22)
+        t.p(i, 1, c); t.p(1, i, c)
+        t.p(i, 14, dunkel(rahmen, 0.25)); t.p(14, i, dunkel(rahmen, 0.25))
+    for x, y in ((2, 2), (13, 2), (2, 13), (13, 13)):
+        t.p(x, y, rahmen)
+    return t
+
+
+def lumenfackel():
+    t = Tex()
+    for y in range(8, 16):
+        t.p(7, y, H('#5a7a70') if y % 3 else H('#3a5450')); t.p(8, y, H('#3a5450'))
+    for y in (6, 7):
+        t.p(7, y, H('#c8fff4')); t.p(8, y, H('#50e8dc'))
+    return t
+
+
+def leuchtteppich():
+    t = Tex(fill=H('#2f7480'))
+    for y in range(16):
+        for x in range(16):
+            v = ((x * 7 + y * 13) % 5) / 5
+            t.p(x, y, mix(H('#2f7480'), H('#28606c'), v))
+            r = math.hypot((x % 8) - 3.5, (y % 8) - 3.5)
+            if abs(r - 2.7) < 0.55:
+                t.p(x, y, H('#7ae8d8'))
+            elif x % 8 == 7 and y % 4 < 2 or y % 8 == 7 and x % 4 < 2:
+                t.p(x, y, H('#3b2752'))
+    return t
+
+
 # ============================================================================== Ausgabe
 
 EINFACH = {'glockenbusch': glockenbusch, 'dornenlicht': dornenlicht, 'federbusch': federbusch, 'sternenklee': sternenklee,
@@ -818,6 +899,12 @@ def alles(wurzel):
             'hoehenbirke_laub': (H('#7ab0a0'), H('#d8f0e8'))}
     for name, (grund, akzent) in LAUB.items():
         speichern(blk, name, laub(name, grund, akzent)); n += 1
+    speichern(blk, 'lumenholz_ader_leer', rinde('lumenholz_ader', H('#3a5450'), 4, H('#1c3634'), None))
+    for name, farbe, hell in (('tuerkis', '#30c0b8', '#c0fff6'), ('violett', '#8050d8', '#e0c8ff'), ('magenta', '#d840b0', '#ffc8f0'), ('gold', '#e0a020', '#fff4c0')):
+        speichern(blk, 'lumenlampe_' + name, lumenlampe(H(farbe), H(hell), H('#6a5020') if name == 'gold' else H('#2a3a44')))
+    speichern(blk, 'lumenfackel', lumenfackel()); speichern(blk, 'leuchtteppich', leuchtteppich())
+    for name, z in (('lumenharz', lumenharz), ('lumenlinse', lumenlinse), ('klauendolch', klauendolch), ('herbarium', herbarium)):
+        speichern(os.path.join(wurzel, 'item'), name, z())
     speichern(blk, 'palmwedel', palmwedel()); speichern(blk, 'farnwedel', farnwedel())
     speichern(blk, 'schirmling_hut', pilzhut(H('#7a3a9a'), H('#e8c8f8')))
     speichern(blk, 'schirmling_lamellen', lamellen())

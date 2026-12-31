@@ -8,7 +8,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(__file__))
-from generate import ASSETS, DATA, NS, write, rl, spawn, mood, tex, block_model, blockstate, variant, loot_self, tag, item_from_block  # noqa: E402
+from generate import ASSETS, DATA, NS, write, rl, spawn, mood, tex, block_model, blockstate, variant, loot_self, tag, item_from_block, item_generated, shaped_vanilla, shapeless_vanilla  # noqa: E402
 
 DIM = 'lumora'
 
@@ -193,6 +193,12 @@ def modelle():
         block_model(n + '_horizontal', 'minecraft:block/cube_column_horizontal', {'end': tex(n + '_top'), 'side': tex(n)})
         blockstate(n, {'axis=y': variant(n), 'axis=z': variant(n + '_horizontal', x=90), 'axis=x': variant(n + '_horizontal', x=90, y=90)})
         item_from_block(n)
+    # Harzader: angezapft ist sie dunkel (M12b-16)
+    block_model('lumenholz_ader_leer', 'minecraft:block/cube_column', {'end': tex('lumenholz_ader_top'), 'side': tex('lumenholz_ader_leer')})
+    block_model('lumenholz_ader_leer_horizontal', 'minecraft:block/cube_column_horizontal', {'end': tex('lumenholz_ader_top'), 'side': tex('lumenholz_ader_leer')})
+    blockstate('lumenholz_ader', {f'axis={a},voll={v}': variant('lumenholz_ader' + ('' if v == 'true' else '_leer') + ('' if a == 'y' else '_horizontal'),
+                                                                x=0 if a == 'y' else 90, y=90 if a == 'x' else 0) for a in 'xyz' for v in BF})
+    lumenharz_modelle()
     for n in LAUB:
         block_model(n, 'minecraft:block/leaves', {'all': tex(n)}, render_type='minecraft:cutout_mipped')
         blockstate(n, {'': variant(n)})
@@ -244,6 +250,8 @@ def loot():
             'random_sequence': f'{NS}:blocks/{n}'})
 
 
+    for n in ['lumenlampe_' + f for f in LAMPEN] + ['lumenfackel', 'leuchtteppich']:
+        loot_self(n)
     # Tiere (Meilenstein 12b)
     tierbeute('lumbok', [('lumbok_haut', 1, 3), ('lumbok_fleisch', 2, 4)])
     tierbeute('gleitrochen', [('minecraft:phantom_membrane', 0, 2)])
@@ -271,6 +279,7 @@ def tierbeute(tier, dinge):
 
 
 def rezepte():
+    lumenharz_rezepte()
     for art, zeit in (('smelting', 200), ('smoking', 100), ('campfire_cooking', 600)):
         write(os.path.join(DATA, NS, 'recipe', 'lumora', f'lumbok_braten_{art}.json'), {
             'type': 'minecraft:' + art, 'category': 'food', 'cookingtime': zeit, 'experience': 0.35,
@@ -289,6 +298,98 @@ LICHT = ['minecraft:' + n for n in ('torch', 'lantern', 'soul_torch', 'soul_lant
                                     'jack_o_lantern', 'end_rod', 'shroomlight', 'redstone_lamp')]
 
 
+# ------------------------------------------------------------------ Lumenharz und was man daraus baut (M12b-16 bis 19)
+LAMPEN = ['tuerkis', 'violett', 'magenta', 'gold']
+DINGE = {'lumenharz': ('Lumenharz', 'Lumen Resin'), 'lumenlinse': ('Lumenlinse', 'Lumen Lens'), 'klauendolch': ('Klauendolch', 'Claw Dagger'),
+         'herbarium': ('Herbarium', 'Herbarium')}
+DING_BLOECKE = {'lumenlampe_tuerkis': ('Türkise Lumenlampe', 'Turquoise Lumen Lamp'), 'lumenlampe_violett': ('Violette Lumenlampe', 'Violet Lumen Lamp'),
+                'lumenlampe_magenta': ('Magenta Lumenlampe', 'Magenta Lumen Lamp'), 'lumenlampe_gold': ('Goldene Lumenlampe', 'Golden Lumen Lamp'),
+                'lumenfackel': ('Lumenfackel', 'Lumen Torch'), 'lumenfackel_wand': ('Lumenfackel', 'Lumen Torch'),
+                'leuchtteppich': ('Leuchtteppich', 'Glow Carpet')}
+
+
+def lumenharz_modelle():
+    for n in ('lumenharz', 'lumenlinse', 'herbarium'):
+        item_generated(n)
+    item_generated('klauendolch', handheld=True)
+    for f in LAMPEN:
+        n = 'lumenlampe_' + f
+        block_model(n, 'minecraft:block/cube_all', {'all': tex(n)})
+        blockstate(n, {'': variant(n)})
+        item_from_block(n)
+    block_model('lumenfackel', 'minecraft:block/template_torch', {'torch': tex('lumenfackel')}, render_type='minecraft:cutout')
+    block_model('lumenfackel_wand', 'minecraft:block/template_torch_wall', {'torch': tex('lumenfackel')}, render_type='minecraft:cutout')
+    blockstate('lumenfackel', {'': variant('lumenfackel')})
+    blockstate('lumenfackel_wand', {f'facing={d}': variant('lumenfackel_wand', y=y) for d, y in (('east', 0), ('south', 90), ('west', 180), ('north', 270))})
+    write(os.path.join(ASSETS, 'models', 'item', 'lumenfackel.json'), {'parent': 'minecraft:item/generated', 'textures': {'layer0': tex('lumenfackel')}})
+    block_model('leuchtteppich', 'minecraft:block/carpet', {'wool': tex('leuchtteppich')})
+    blockstate('leuchtteppich', {'': variant('leuchtteppich')})
+    item_from_block('leuchtteppich')
+
+
+def lumenharz_rezepte():
+    shapeless_vanilla('lumora/lumenlinse', ['lumenharz', 'lumenharz', 'minecraft:glass'], 'lumenlinse')
+    for f, farbe in (('tuerkis', 'cyan'), ('violett', 'purple'), ('magenta', 'magenta')):
+        shaped_vanilla('lumora/lumenlampe_' + f, [' G ', 'GHG', ' F '], {'G': 'minecraft:glass', 'H': 'lumenharz', 'F': f'minecraft:{farbe}_dye'}, 'lumenlampe_' + f, 2)
+    shaped_vanilla('lumora/lumenfackel', ['H', 'S'], {'H': 'lumenharz', 'S': 'minecraft:stick'}, 'lumenfackel', 4)
+    shapeless_vanilla('lumora/leder_aus_lumbok_haut', ['lumbok_haut'], 'minecraft:leather')
+    shapeless_vanilla('lumora/leuchtteppich', ['lumbok_haut', 'lumbok_haut', 'lumenharz'], 'leuchtteppich', 3)
+    shaped_vanilla('lumora/klauendolch', ['K ', 'KH', 'S '], {'K': 'leuchtklaue', 'H': 'lumenharz', 'S': 'minecraft:stick'}, 'klauendolch')
+    shaped_vanilla('lumora/spektralpfeil_aus_leuchtstachel', ['L', 'S', 'F'], {'L': 'leuchtstachel', 'S': 'minecraft:stick', 'F': 'minecraft:feather'},
+                   'minecraft:spectral_arrow', 4)
+    shapeless_vanilla('lumora/herbarium', ['minecraft:book', 'lumenharz'], 'herbarium')
+    # zweites Rezept für die Nachtsicht-Linse: Lumenlinse statt stabilisierter Linse
+    write(os.path.join(DATA, NS, 'recipe', 'praezisions_montierer', 'modul_nachtsicht_linse_lumen.json'), {
+        'type': rl('praezisions_montierer'), 'ingredients': [
+            {'ingredient': {'item': rl('lumenlinse')}}, {'ingredient': {'item': rl('fluxstaub')}, 'count': 2},
+            {'ingredient': {'item': 'minecraft:glowstone_dust'}, 'count': 4}, {'ingredient': {'item': rl('graphitplatte')}}],
+        'result': {'id': rl('modul_nachtsicht_linse')}, 'time': 300})
+
+
+# Herbarium: Name (nur wo es keinen Blocknamen gibt) und Fundort
+FUNDORT = {
+    'lumenbaum': ('Lumenbaum', 'Lumen Tree', 'Kronenwald, Farnschluchten', 'Crown Forest, Fern Gorges'),
+    'schirmriese': ('Schirmriese', 'Umbrella Giant', 'Kronenwald, Blütenlichtungen', 'Crown Forest, Blossom Clearings'),
+    'wurzelturm': ('Wurzelturm', 'Root Tower', 'Wurzelkathedrale', 'Root Cathedral'),
+    'traenenweide': ('Tränenweide', 'Teardrop Willow', 'Leuchtsumpf', 'Glow Marsh'),
+    'spiralpalme': ('Spiralpalme', 'Spiral Palm', 'Gischtgärten, Blütenlichtungen', 'Spray Gardens, Blossom Clearings'),
+    'hoehenbirke': ('Höhenbirke', 'Summit Birch', 'oben auf den schwebenden Bergen', 'on top of the floating mountains'),
+    'riesenfarn': ('Riesenfarn', 'Tree Fern', 'Farnschluchten', 'Fern Gorges'),
+    'riesenschirmling': ('Riesenschirmling', 'Giant Parasol', 'Sporental', 'Spore Valley'),
+    'sporenturm': ('Sporenturm', 'Spore Tower', 'Sporental', 'Spore Valley'),
+    'glockenbusch': (None, None, 'überall', 'everywhere'), 'dornenlicht': (None, None, 'Wurzelkathedrale', 'Root Cathedral'),
+    'federbusch': (None, None, 'Sporental', 'Spore Valley'), 'sternenklee': (None, None, 'überall', 'everywhere'),
+    'kugelpilz': (None, None, 'überall, viele im Sporental', 'everywhere, many in the Spore Valley'),
+    'wirbelbluete': (None, None, 'Blütenlichtungen', 'Blossom Clearings'), 'kristallrose': (None, None, 'oben auf den schwebenden Bergen', 'on top of the floating mountains'),
+    'tauglocke': (None, None, 'Farnschluchten, Gischtgärten', 'Fern Gorges, Spray Gardens'), 'schwebsamen': (None, None, 'Blütenlichtungen', 'Blossom Clearings'),
+    'fangkelch': (None, None, 'Leuchtsumpf', 'Glow Marsh'), 'faecherfarn': (None, None, 'Farnschluchten, Kronenwald', 'Fern Gorges, Crown Forest'),
+    'laternengras': (None, None, 'überall', 'everywhere'), 'leuchtschilf': (None, None, 'an Ufern', 'on shores'),
+    'atemblatt': (None, None, 'Wurzelkathedrale, Kronenwald', 'Root Cathedral, Crown Forest'), 'sonnenkelch': (None, None, 'Blütenlichtungen', 'Blossom Clearings'),
+    'mondlilie': (None, None, 'Blütenlichtungen', 'Blossom Clearings'), 'seufzerbluete': (None, None, 'unter Überhängen und Farnwedeln der Farnschluchten', 'under overhangs and fronds in the Fern Gorges'),
+    'luftknolle': (None, None, 'unter den schwebenden Bergen', 'beneath the floating mountains'), 'perlenranke': (None, None, 'an Lumenbäumen', 'on lumen trees'),
+    'traenenranke': (None, None, 'an Tränenweiden im Leuchtsumpf', 'on teardrop willows in the Glow Marsh'), 'lichtliane': (None, None, 'an Lumenbäumen und unter den Bergen', 'on lumen trees and beneath the mountains'),
+    'pulsmoos': (None, None, 'überall', 'everywhere'), 'teppichflechte': (None, None, 'auf Steinen', 'on stones'),
+    'funkenorchidee': (None, None, 'an Baumstämmen', 'on tree trunks'), 'wuergranke': (None, None, 'an Wurzeltürmen', 'on root towers'),
+    'spiegelseerose': (None, None, 'auf stillem Wasser im Leuchtsumpf', 'on still water in the Glow Marsh'), 'schleiertang': (None, None, 'unter Wasser im Leuchtsumpf', 'under water in the Glow Marsh'),
+}
+DING_TEXTE = {
+    'tooltip.riftverse.wip': ('Work in Progress: Werte und Aussehen können sich noch ändern', 'Work in progress: stats and looks may still change'),
+    'item.riftverse.lumenharz.info': ('Mit der Axt aus Harzadern gezapft', 'Tapped from resin veins with an axe'),
+    'item.riftverse.lumenlinse.info': ('Bündelt Licht. Ersetzt die stabilisierte Linse in der Nachtsicht-Linse', 'Focuses light. Replaces the stabilized lens in the night vision lens'),
+    'block.riftverse.lumenlampe_tuerkis.info': ('Leuchtet ohne Strom', 'Glows without power'),
+    'block.riftverse.lumenlampe_violett.info': ('Leuchtet ohne Strom', 'Glows without power'),
+    'block.riftverse.lumenlampe_magenta.info': ('Leuchtet ohne Strom', 'Glows without power'),
+    'block.riftverse.lumenlampe_gold.info': ('Belohnung für ein volles Herbarium', 'Reward for a complete herbarium'),
+    'block.riftverse.lumenfackel.info': ('Hält Nachtpirscher 12 Blöcke weit fern', 'Keeps night stalkers 12 blocks away'),
+    'item.riftverse.klauendolch.info': ('Nachts %s Schaden mehr', '%s more damage at night'),
+    'item.riftverse.herbarium.info': ('Klicke Lumora-Pflanzen damit an. In die Luft geklickt, öffnet es sich', 'Click Lumora plants with it. Click the air to open it'),
+    'herbarium.riftverse.stand': ('%s von %s', '%s of %s'), 'herbarium.riftverse.neu': ('Neu im Herbarium: %s (%s von %s)', 'New in the herbarium: %s (%s of %s)'),
+    'herbarium.riftverse.schon': ('%s hast du schon', 'You already have %s'), 'herbarium.riftverse.unbekannt': ('Noch nicht gefunden', 'Not found yet'),
+    'herbarium.riftverse.fertig': ('Dein Herbarium ist voll! Eine goldene Lumenlampe liegt in deinem Inventar.', 'Your herbarium is complete! A golden lumen lamp is in your inventory.'),
+    'meldung.riftverse.sporennacht': ('Die Sporen steigen auf. Heute Nacht leuchtet der ganze Wald, und mehr Augen als sonst.', 'The spores are rising. Tonight the whole forest glows, and more eyes than usual.'),
+}
+
+
 def tier_modelle():
     for n in TIER_ITEMS:
         write(os.path.join(ASSETS, 'models', 'item', n + '.json'), {
@@ -299,8 +400,11 @@ def tier_modelle():
 
 def tags():
     tag('entity_type', 'minecraft:can_breathe_under_water', ['sumpflauerer'])
-    tag('item', 'riftverse:vertreibt_nachtpirscher', LICHT)
-    tag('block', 'riftverse:vertreibt_nachtpirscher', LICHT + ['minecraft:wall_torch', 'minecraft:soul_wall_torch', 'minecraft:fire', 'minecraft:lava'])
+    tag('item', 'riftverse:vertreibt_nachtpirscher', LICHT + ['lumenfackel'] + ['lumenlampe_' + f for f in LAMPEN])
+    tag('item', 'minecraft:swords', ['klauendolch'])
+    tag('block', 'minecraft:wool_carpets', ['leuchtteppich'])
+    tag('item', 'minecraft:wool_carpets', ['leuchtteppich'])
+    tag('block', 'riftverse:vertreibt_nachtpirscher', LICHT + ['lumenlampe_' + f for f in LAMPEN] + ['minecraft:wall_torch', 'minecraft:soul_wall_torch', 'minecraft:fire', 'minecraft:lava'])
     tag('item', 'minecraft:meat', ['lumbok_fleisch', 'lumbok_braten'])
     tag('block', 'minecraft:climbable', ['lichtliane', 'lichtliane_spitze', 'fallwasser', 'riesenfarn_stamm'])
     tag('block', 'minecraft:leaves', LAUB)
@@ -390,6 +494,15 @@ def texte():
         i2 = 0 if code == 'de_de' else 1
         for name, v in TIER_ITEMS.items():
             data[f'item.{NS}.{name}'] = v[i2]
+        for name, v in DINGE.items():
+            data[f'item.{NS}.{name}'] = v[i2]
+        for name, v in DING_BLOECKE.items():
+            data[f'block.{NS}.{name}'] = v[i2]
+        for key, v in DING_TEXTE.items():
+            data[key] = v[i2]
+        for name, v in FUNDORT.items():
+            data[f'herbarium.{NS}.{name}'] = v[i2] or NAMEN[name][i2]
+            data[f'herbarium.{NS}.{name}.ort'] = v[2 + i2]
         for name, v in TIER_NAMEN.items():
             data[f'entity.{NS}.{name}'] = v[i2]
             data[f'item.{NS}.{name}_spawn_egg'] = v[i2] + ('-Spawn-Ei' if i2 == 0 else ' Spawn Egg')

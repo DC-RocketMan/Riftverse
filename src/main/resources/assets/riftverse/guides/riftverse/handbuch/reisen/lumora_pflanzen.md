@@ -62,7 +62,8 @@ sie** in Türkis, Violett, Magenta und Gold. Läufst du hindurch, **strahlen sie
 [Leuchtpflanzen](leuchtpflanzen.md) aus Bridge's Inn.
 
 Überall wachsen Laternengras, Pulsmoos, Sternenklee, Glockenbüsche, Perlenranken und Kugelpilze. Jede Region hat
-dazu ihre eigenen Leitpflanzen, und Pflanzen wachsen in Gruppen.
+dazu ihre eigenen Leitpflanzen, und Pflanzen wachsen in Gruppen. Sammeln kannst du sie im
+[Herbarium](lumenharz.md).
 
 ## Am Boden
 
@@ -132,7 +133,7 @@ dazu ihre eigenen Leitpflanzen, und Pflanzen wachsen in Gruppen.
 
 | Pflanze | Was sie kann |
 |---|---|
-| Seufzerblüte | seufzt leise, wenn du vorbeigehst |
+| Seufzerblüte | hängt unter Überhängen und Farnwedeln der Farnschluchten, seufzt leise, wenn du vorbeigehst |
 | Luftknolle | hängt unter den Bergen und tropft |
 | Perlenranke | trägt Perlenbeeren zum Pflücken |
 | Tränenranke | hängt von den Tränenweiden, Lichttropfen fallen von den Spitzen |

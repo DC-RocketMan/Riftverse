@@ -1,6 +1,7 @@
 package dev.riftverse.lumora.tier;
 
 import dev.riftverse.Riftverse;
+import dev.riftverse.registry.ModLumora;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
@@ -24,6 +25,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.animation.AnimatableManager;
@@ -39,7 +41,7 @@ public class Nachtpirscher extends LumoraWesen {
     /** Blöcke und Items, deren Licht den Nachtpirscher vertreibt: Fackeln, Laternen, Lagerfeuer und so weiter. */
     public static final TagKey<Block> LICHTBLOECKE = TagKey.create(Registries.BLOCK, Riftverse.id("vertreibt_nachtpirscher"));
     public static final TagKey<Item> LICHTITEMS = TagKey.create(Registries.ITEM, Riftverse.id("vertreibt_nachtpirscher"));
-    private static final int LICHT_RADIUS = 7, TREFFER_BIS_FLUCHT = 3;
+    private static final int LICHT_RADIUS = 7, LUMEN_RADIUS = 12, TREFFER_BIS_FLUCHT = 3;
 
     private int treffer, jagdPause;
     private float glanz = 1, glanzAlt = 1;
@@ -84,7 +86,12 @@ public class Nachtpirscher extends LumoraWesen {
     }
 
     public static boolean lichtBei(Level level, BlockPos p) {
-        return BlockPos.findClosestMatch(p, LICHT_RADIUS, 4, q -> level.getBlockState(q).is(LICHTBLOECKE)).isPresent();
+        // Lumenfackeln wirken weiter als alles andere (M12b-17)
+        return BlockPos.findClosestMatch(p, LUMEN_RADIUS, 5, q -> {
+            BlockState s = level.getBlockState(q);
+            return s.is(ModLumora.LUMENFACKEL.get()) || s.is(ModLumora.LUMENFACKEL_WAND.get())
+                    || s.is(LICHTBLOECKE) && q.distManhattan(p) <= LICHT_RADIUS + 3 && q.closerThan(p, LICHT_RADIUS + 0.5);
+        }).isPresent();
     }
 
     private boolean beute(@Nullable LivingEntity z) {
@@ -328,7 +335,7 @@ public class Nachtpirscher extends LumoraWesen {
     }
 
     @Override
-    protected void playStepSound(BlockPos pos, net.minecraft.world.level.block.state.BlockState state) {
+    protected void playStepSound(BlockPos pos, BlockState state) {
         if (zustand() != SCHLEICHT) super.playStepSound(pos, state);   // beim Anschleichen hört man nichts
     }
 

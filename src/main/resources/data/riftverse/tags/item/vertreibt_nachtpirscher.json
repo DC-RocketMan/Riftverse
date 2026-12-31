@@ -11,6 +11,11 @@
     "minecraft:jack_o_lantern",
     "minecraft:end_rod",
     "minecraft:shroomlight",
-    "minecraft:redstone_lamp"
+    "minecraft:redstone_lamp",
+    "riftverse:lumenfackel",
+    "riftverse:lumenlampe_tuerkis",
+    "riftverse:lumenlampe_violett",
+    "riftverse:lumenlampe_magenta",
+    "riftverse:lumenlampe_gold"
   ]
 }

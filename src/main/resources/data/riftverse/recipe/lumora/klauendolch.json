@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "K ",
+    "KH",
+    "S "
+  ],
+  "key": {
+    "K": {
+      "item": "riftverse:leuchtklaue"
+    },
+    "H": {
+      "item": "riftverse:lumenharz"
+    },
+    "S": {
+      "item": "minecraft:stick"
+    }
+  },
+  "result": {
+    "id": "riftverse:klauendolch"
+  }
+}

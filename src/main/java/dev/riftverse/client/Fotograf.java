@@ -58,6 +58,8 @@ public final class Fotograf {
     private static UniverseType welt = null;
     private static CompletableFuture<Void> server;
 
+    private static int schirmZeit;
+
     private Fotograf() {
     }
 
@@ -77,7 +79,7 @@ public final class Fotograf {
             }
             if (mc.level == null || mc.player == null || mc.getSingleplayerServer() == null) return;
             mc.options.hideGui = true;
-            if (mc.screen != null) mc.setScreen(null);
+            if (mc.screen != null && !(schritte.peek() != null && schritte.peek().startsWith("herbarium"))) mc.setScreen(null);
             if (server != null) {
                 if (!server.isDone()) return;
                 server.join();
@@ -186,6 +188,23 @@ public final class Fotograf {
                             (float) -Math.toDegrees(Math.atan2(v.y, Math.hypot(v.x, v.z))));
                 });
                 warten = 3;
+            }
+            case "herbarium" -> {
+                // herbarium <name> <anzahl>: aufgeschlagenes Buch mit so vielen Einträgen fotografieren
+                String[] z = rest.strip().split("\\s+");
+                if (mc.screen == null) {
+                    net.minecraft.world.item.ItemStack buch = new net.minecraft.world.item.ItemStack(dev.riftverse.registry.ModLumora.HERBARIUM.get());
+                    var alle = dev.riftverse.lumora.ding.Herbarium.eintraege();
+                    for (int i = 0; i < Integer.parseInt(z[1]); i++) {
+                        dev.riftverse.lumora.ding.Herbarium.eintragen(buch, alle.get((i * 7) % alle.size()).bild().get().defaultBlockState());
+                    }
+                    dev.riftverse.client.lumora.HerbariumScreen.oeffnen(buch);
+                    schirmZeit = 0;
+                }
+                if (++schirmZeit < 6) return false;
+                bild(mc, z[0]);
+                schirmZeit = 0;
+                mc.setScreen(null);
             }
             case "zaehle" -> auf(srv, () -> {
                 java.util.Map<String, Integer> n = new java.util.TreeMap<>();

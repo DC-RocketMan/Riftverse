@@ -15,6 +15,10 @@
     "minecraft:wall_torch",
     "minecraft:soul_wall_torch",
     "minecraft:fire",
-    "minecraft:lava"
+    "minecraft:lava",
+    "riftverse:lumenlampe_tuerkis",
+    "riftverse:lumenlampe_violett",
+    "riftverse:lumenlampe_magenta",
+    "riftverse:lumenlampe_gold"
   ]
 }

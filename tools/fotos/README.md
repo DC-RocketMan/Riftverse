@@ -13,6 +13,7 @@ Eine Zeile ist ein Schritt, `#` leitet einen Kommentar ein:
 | `befehl <…>` | ein Minecraft-Befehl ohne `/`, läuft in der aktuellen Dimension |
 | `kamera x y z nach x y z` | Kamera aufstellen und auf den zweiten Punkt richten |
 | `tier <typ> <abstand> <höhe>` | Kamera schräg vor das nächste Tier dieser Art, mit freier Sicht |
+| `herbarium <name> <anzahl>` | Bild vom aufgeschlagenen Herbarium mit so vielen Einträgen |
 | `zaehle <text>` | schreibt die Zahl der GeckoLib-Tiere je Art ins Log |
 | `sicht <grad>` | Bildwinkel (Standard 70) |
 | `anim <name>` | alle GeckoLib-Tiere spielen diese Animation |

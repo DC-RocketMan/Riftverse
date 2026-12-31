@@ -12,15 +12,22 @@ import dev.riftverse.lumora.LumoraPflanze;
 import dev.riftverse.lumora.LumoraSeerose;
 import dev.riftverse.lumora.LumoraTang;
 import dev.riftverse.lumora.LumoraTeppich;
+import dev.riftverse.lumora.ding.Herbarium;
+import dev.riftverse.lumora.ding.Klauendolch;
+import dev.riftverse.lumora.ding.Wip;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.DoubleHighBlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.PlaceOnWaterBlockItem;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.CarpetBlock;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.TorchBlock;
+import net.minecraft.world.level.block.WallTorchBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
@@ -98,8 +105,10 @@ public final class ModLumora {
     // ------------------------------------------------------------------ Bäume (P01 bis P06, P08)
 
     public static final DeferredBlock<RotatedPillarBlock> LUMENHOLZ = holz("lumenholz", MapColor.COLOR_CYAN, 0);
-    /** Harzader im Lumenbaum: leuchtet türkis; in Meilenstein 12b liefert sie Lumenharz. */
-    public static final DeferredBlock<RotatedPillarBlock> LUMENHOLZ_ADER = holz("lumenholz_ader", MapColor.DIAMOND, 11);
+    /** Harzader im Lumenbaum: leuchtet türkis und gibt Lumenharz, wenn man sie mit einer Axt anzapft (M12b-16). */
+    public static final DeferredBlock<dev.riftverse.lumora.Harzader> LUMENHOLZ_ADER = baustein("lumenholz_ader",
+            () -> new dev.riftverse.lumora.Harzader(BlockBehaviour.Properties.of().mapColor(MapColor.DIAMOND).strength(2.0f).sound(SoundType.WOOD)
+                    .ignitedByLava().randomTicks().lightLevel(s -> s.getValue(dev.riftverse.lumora.Harzader.VOLL) ? 11 : 0)));
     public static final DeferredBlock<LeavesBlock> LUMENLAUB = laub("lumenlaub", MapColor.COLOR_GREEN, 2);
     public static final DeferredBlock<RotatedPillarBlock> SCHIRMHOLZ = holz("schirmholz", MapColor.TERRACOTTA_BROWN, 0);
     public static final DeferredBlock<LeavesBlock> SCHIRMLAUB = laub("schirmlaub", MapColor.COLOR_GREEN, 0);
@@ -158,7 +167,7 @@ public final class ModLumora {
             () -> new Item(new Item.Properties().food(new FoodProperties.Builder().nutrition(9).saturationModifier(0.8f).build())));
     public static final DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> LUMBOK_SPAWN_EGG = ModItems.ITEMS.register(
             "lumbok_spawn_egg", () -> new net.neoforged.neoforge.common.DeferredSpawnEggItem(ModEntities.LUMBOK, 0x3B2752, 0x38F0D8, new Item.Properties()));
-    /** Kralle des Nachtpirschers; daraus wird in Teil 2 ein Dolch. */
+    /** Kralle des Nachtpirschers; daraus wird ein {@link #KLAUENDOLCH}. */
     public static final DeferredItem<Item> LEUCHTKLAUE = ModItems.ITEMS.register("leuchtklaue", () -> new Item(new Item.Properties()));
     /** Stachel des Stachelrollers; er wirft auch von selbst ab und zu einen ab. */
     public static final DeferredItem<Item> STACHEL = ModItems.ITEMS.register("leuchtstachel", () -> new Item(new Item.Properties()));
@@ -169,6 +178,32 @@ public final class ModLumora {
     public static final DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> KLIPPENSCHWINGE_SPAWN_EGG = ei("klippenschwinge", ModEntities.KLIPPENSCHWINGE, 0x2C3A4E, 0xF0803A);
     public static final DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> STACHELROLLER_SPAWN_EGG = ei("stachelroller", ModEntities.STACHELROLLER, 0x3F8A5A, 0x38F0D8);
     public static final DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> GLIMMHUEPFER_SPAWN_EGG = ei("glimmhuepfer", ModEntities.GLIMMHUEPFER, 0x9AC84A, 0xFFC24A);
+
+    // ------------------------------------------------------------------ Lumenharz und was man daraus baut (M12b-16 bis 19)
+
+    public static final DeferredItem<Item> LUMENHARZ = ModItems.ITEMS.register("lumenharz", () -> new Wip.Ding(new Item.Properties()));
+    public static final DeferredItem<Item> LUMENLINSE = ModItems.ITEMS.register("lumenlinse", () -> new Wip.Ding(new Item.Properties()));
+    public static final DeferredBlock<Block> LUMENLAMPE_TUERKIS = lampe("tuerkis", MapColor.COLOR_CYAN);
+    public static final DeferredBlock<Block> LUMENLAMPE_VIOLETT = lampe("violett", MapColor.COLOR_PURPLE);
+    public static final DeferredBlock<Block> LUMENLAMPE_MAGENTA = lampe("magenta", MapColor.COLOR_MAGENTA);
+    /** Belohnung für ein volles Herbarium, nicht herstellbar. */
+    public static final DeferredBlock<Block> LUMENLAMPE_GOLD = lampe("gold", MapColor.GOLD);
+    /** Hält Nachtpirscher 12 Blöcke weit fern, normale Fackeln nur 7. */
+    public static final DeferredBlock<TorchBlock> LUMENFACKEL = ModBlocks.BLOCKS.register("lumenfackel",
+            () -> new TorchBlock(ParticleTypes.GLOW, BlockBehaviour.Properties.of().noCollission().instabreak().lightLevel(s -> 15)
+                    .sound(SoundType.WOOD).pushReaction(PushReaction.DESTROY)));
+    public static final DeferredBlock<WallTorchBlock> LUMENFACKEL_WAND = ModBlocks.BLOCKS.register("lumenfackel_wand",
+            () -> new WallTorchBlock(ParticleTypes.GLOW, BlockBehaviour.Properties.of().noCollission().instabreak().lightLevel(s -> 15)
+                    .sound(SoundType.WOOD).pushReaction(PushReaction.DESTROY).lootFrom(LUMENFACKEL)));
+    public static final DeferredItem<Item> LUMENFACKEL_ITEM = ModItems.ITEMS.register("lumenfackel",
+            () -> new Wip.Fackel(LUMENFACKEL.get(), LUMENFACKEL_WAND.get(), new Item.Properties()));
+    /** Teppich aus Lumbok-Haut, die Linien leuchten schwach. */
+    public static final DeferredBlock<CarpetBlock> LEUCHTTEPPICH = baustein("leuchtteppich",
+            () -> new CarpetBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_CYAN).strength(0.1f).sound(SoundType.WOOL)
+                    .lightLevel(s -> 6).ignitedByLava()));
+    public static final DeferredItem<Item> KLAUENDOLCH = ModItems.ITEMS.register("klauendolch", () -> new Klauendolch(new Item.Properties()));
+    public static final DeferredItem<Item> HERBARIUM = ModItems.ITEMS.register("herbarium",
+            () -> new Herbarium(new Item.Properties().stacksTo(1).rarity(net.minecraft.world.item.Rarity.UNCOMMON)));
 
     private ModLumora() {
     }
@@ -240,6 +275,14 @@ public final class ModLumora {
         DeferredBlock<LumoraAufsitzer> b = ModBlocks.BLOCKS.register(name, s);
         PFLANZEN.put(name, b);
         ModItems.ITEMS.register(name, () -> new BlockItem(b.get(), new Item.Properties()));
+        return b;
+    }
+
+    private static DeferredBlock<Block> lampe(String farbe, MapColor karte) {
+        String name = "lumenlampe_" + farbe;
+        DeferredBlock<Block> b = ModBlocks.BLOCKS.register(name, () -> new Block(BlockBehaviour.Properties.of().mapColor(karte).strength(0.5f)
+                .sound(SoundType.GLASS).lightLevel(s -> 15).isValidSpawn((s, l, p, t) -> false)));
+        ModItems.ITEMS.register(name, () -> new Wip.BlockDing(b.get(), new Item.Properties()));
         return b;
     }
 

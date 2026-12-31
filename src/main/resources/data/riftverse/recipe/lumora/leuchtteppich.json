@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "riftverse:lumbok_haut"
+    },
+    {
+      "item": "riftverse:lumbok_haut"
+    },
+    {
+      "item": "riftverse:lumenharz"
+    }
+  ],
+  "result": {
+    "id": "riftverse:leuchtteppich",
+    "count": 3
+  }
+}

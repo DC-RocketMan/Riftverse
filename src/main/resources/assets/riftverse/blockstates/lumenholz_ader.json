@@ -1,16 +1,28 @@
 {
   "variants": {
-    "axis=y": {
-      "model": "riftverse:block/lumenholz_ader"
+    "axis=x,voll=false": {
+      "model": "riftverse:block/lumenholz_ader_leer_horizontal",
+      "x": 90,
+      "y": 90
     },
-    "axis=z": {
-      "model": "riftverse:block/lumenholz_ader_horizontal",
-      "x": 90
-    },
-    "axis=x": {
+    "axis=x,voll=true": {
       "model": "riftverse:block/lumenholz_ader_horizontal",
       "x": 90,
       "y": 90
+    },
+    "axis=y,voll=false": {
+      "model": "riftverse:block/lumenholz_ader_leer"
+    },
+    "axis=y,voll=true": {
+      "model": "riftverse:block/lumenholz_ader"
+    },
+    "axis=z,voll=false": {
+      "model": "riftverse:block/lumenholz_ader_leer_horizontal",
+      "x": 90
+    },
+    "axis=z,voll=true": {
+      "model": "riftverse:block/lumenholz_ader_horizontal",
+      "x": 90
     }
   }
 }

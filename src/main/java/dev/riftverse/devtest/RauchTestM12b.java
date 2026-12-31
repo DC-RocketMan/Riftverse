@@ -3,6 +3,9 @@ package dev.riftverse.devtest;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import dev.riftverse.Riftverse;
+import dev.riftverse.lumora.Harzader;
+import dev.riftverse.lumora.LumoraVerhalten;
+import dev.riftverse.lumora.ding.Herbarium;
 import dev.riftverse.lumora.tier.Gleitrochen;
 import dev.riftverse.lumora.tier.Klippenschwinge;
 import dev.riftverse.lumora.tier.Lumbok;
@@ -17,6 +20,7 @@ import dev.riftverse.registry.ModEntities;
 import dev.riftverse.registry.ModLumora;
 import dev.riftverse.universe.UniverseType;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
@@ -75,6 +79,7 @@ final class RauchTestM12b {
         for (int cx = -3; cx <= 3; cx++) for (int cz = -3; cz <= 3; cz++) lumora.setChunkForced((ank.getX() >> 4) + cx, (ank.getZ() >> 4) + cz, true);
         check(LumoraWesen.beiAnkunft(lumora, ank.getCenter()) && !LumoraWesen.beiAnkunft(lumora, ank.getCenter().add(60, 0, 0)), "12b: an der Ankunft jagt nichts");
         gehegeBauen(level, base.south(40));
+        lumenharz(server, level, base.south(60));
 
         // Gehege: 22 × 22 mit Glaswand
         for (int cx = base.getX() >> 4; cx <= (base.getX() + 22) >> 4; cx++) {
@@ -111,6 +116,56 @@ final class RauchTestM12b {
 
     static boolean fertig() {
         return phase == 3 && versuchPhase == 2;
+    }
+
+    // ------------------------------------------------------------------ Teil 2: Lumenharz, Herbarium, Sporennächte
+
+    private static void lumenharz(MinecraftServer server, ServerLevel level, BlockPos p) {
+        // Harzader zapfen und nachwachsen lassen
+        level.setBlock(p, ModLumora.LUMENHOLZ_ADER.get().defaultBlockState(), Block.UPDATE_ALL);
+        check(level.getBlockState(p).getValue(Harzader.VOLL) && level.getBlockState(p).getLightEmission(level, p) == 11, "12b: eine frische Harzader ist voll und leuchtet");
+        Harzader.zapfen(level.getBlockState(p), level, p, Direction.UP);
+        check(!level.getBlockState(p).getValue(Harzader.VOLL) && level.getBlockState(p).getLightEmission(level, p) == 0, "12b: angezapft wird die Ader dunkel");
+        int ticks = 0;
+        while (!level.getBlockState(p).getValue(Harzader.VOLL) && ticks < 5000) {
+            level.getBlockState(p).randomTick(level, p, level.random);
+            ticks++;
+        }
+        check(ticks < 5000, "12b: die Harzader wächst nach (nach " + ticks + " Zufallsticks)");
+
+        // Herbarium: 36 Einträge, jede Pflanze zählt einmal, die Lampe gibt es genau einmal
+        ItemStack buch = new ItemStack(ModLumora.HERBARIUM.get());
+        check(Herbarium.eintraege().size() == 36, "12b: das Herbarium hat 36 Pflanzen (" + Herbarium.eintraege().size() + ")");
+        check(Herbarium.eintragen(buch, Blocks.OAK_LOG.defaultBlockState()) == null, "12b: fremde Pflanzen kommen nicht ins Herbarium");
+        for (Herbarium.Eintrag e : Herbarium.eintraege()) Herbarium.eintragen(buch, e.bild().get().defaultBlockState());
+        check(Herbarium.anzahl(buch) == 36 && Herbarium.eintragen(buch, ModLumora.LUMENHOLZ.get().defaultBlockState()) == null, "12b: alle 36 lassen sich eintragen, doppelte nicht");
+        check(Herbarium.belohnen(buch) && !Herbarium.belohnen(buch), "12b: das volle Herbarium gibt genau eine goldene Lampe");
+
+        // Rezepte
+        StringBuilder fehlt = new StringBuilder();
+        for (String r : new String[]{"lumora/lumenlinse", "lumora/lumenlampe_tuerkis", "lumora/lumenlampe_violett", "lumora/lumenlampe_magenta", "lumora/lumenfackel",
+                "lumora/leder_aus_lumbok_haut", "lumora/leuchtteppich", "lumora/klauendolch", "lumora/spektralpfeil_aus_leuchtstachel", "lumora/herbarium",
+                "praezisions_montierer/modul_nachtsicht_linse_lumen"}) {
+            if (server.getRecipeManager().byKey(ResourceLocation.fromNamespaceAndPath("riftverse", r)).isEmpty()) fehlt.append(' ').append(r);
+        }
+        check(fehlt.isEmpty(), "12b: alle Rezepte aus Teil 2 sind da" + fehlt);
+
+        // Licht gegen den Nachtpirscher: eine Fackel wirkt 7, eine Lumenfackel 12 Blöcke weit
+        BlockPos q = p.offset(0, 0, 30);
+        level.setBlock(q.below(), Blocks.STONE.defaultBlockState(), Block.UPDATE_ALL);
+        level.setBlock(q, Blocks.TORCH.defaultBlockState(), Block.UPDATE_ALL);
+        boolean nah = Nachtpirscher.lichtBei(level, q.east(6)), fern = Nachtpirscher.lichtBei(level, q.east(11));
+        level.setBlock(q, ModLumora.LUMENFACKEL.get().defaultBlockState(), Block.UPDATE_ALL);
+        check(nah && !fern && Nachtpirscher.lichtBei(level, q.east(11)) && !Nachtpirscher.lichtBei(level, q.east(14)), "12b: Fackeln wirken 7, Lumenfackeln 12 Blöcke weit");
+
+        // Sporennächte: aus je sechs Tagen genau einer
+        boolean genau = true;
+        for (long b = 0; b < 50; b++) {
+            int n = 0;
+            for (long t = 0; t < 6; t++) if (LumoraVerhalten.sporentag(b * 6 + t)) n++;
+            genau &= n == 1;
+        }
+        check(genau, "12b: aus je sechs Nächten ist eine Sporennacht");
     }
 
     private static ResourceKey<Biome> biom(String name) {
