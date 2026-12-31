@@ -1,4 +1,4 @@
-# Verlassene Minen (13b), Runde 1: Gräber, Klopfer, Rostkäfer, Lampenmotten im Spiel
+# Verlassene Minen (13b), Runde 1b: Gräber, Klopfer, Rostkäfer, Lampenmotten im Spiel
 welt verlassene_minen
 befehl time set 5000
 befehl weather clear

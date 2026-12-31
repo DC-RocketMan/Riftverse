@@ -100,7 +100,7 @@ public class Rostkaefer extends LumoraWesen {
 
         @Override
         public boolean canUse() {
-            if (getTarget() != null || tickCount % 10 != 0) return false;
+            if (getTarget() != null || random.nextInt(6) != 0) return false;
             ding = level().getEntitiesOfClass(ItemEntity.class, getBoundingBox().inflate(9, 3, 9), e -> e.isAlive() && e.getItem().is(FUTTER))
                     .stream().min(java.util.Comparator.comparingDouble(Rostkaefer.this::distanceToSqr)).orElse(null);
             return ding != null;

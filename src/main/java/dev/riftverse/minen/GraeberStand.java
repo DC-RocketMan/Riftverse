@@ -24,7 +24,8 @@ public final class GraeberStand extends SavedData {
     private static final String NAME = "riftverse_graeber";
 
     private float leben = LEBEN;
-    private long totSeit = -1;
+    private boolean tot;
+    private long totSeit;
     private int siege;
     /** Wer beim letzten Sieg dabei war. */
     private final Set<UUID> feinde = new HashSet<>();
@@ -32,6 +33,7 @@ public final class GraeberStand extends SavedData {
     private static GraeberStand laden(CompoundTag tag, HolderLookup.Provider reg) {
         GraeberStand s = new GraeberStand();
         s.leben = tag.getFloat("Leben");
+        s.tot = tag.getBoolean("Tot");
         s.totSeit = tag.getLong("TotSeit");
         s.siege = tag.getInt("Siege");
         for (Tag t : tag.getList("Feinde", Tag.TAG_INT_ARRAY)) s.feinde.add(NbtUtils.loadUUID(t));
@@ -41,6 +43,7 @@ public final class GraeberStand extends SavedData {
     @Override
     public CompoundTag save(CompoundTag tag, HolderLookup.Provider reg) {
         tag.putFloat("Leben", leben);
+        tag.putBoolean("Tot", tot);
         tag.putLong("TotSeit", totSeit);
         tag.putInt("Siege", siege);
         ListTag l = new ListTag();
@@ -54,7 +57,7 @@ public final class GraeberStand extends SavedData {
     }
 
     public boolean lebt() {
-        return totSeit < 0;
+        return !tot;
     }
 
     public float leben() {
@@ -87,6 +90,7 @@ public final class GraeberStand extends SavedData {
     }
 
     public void besiegt(long jetzt, Collection<UUID> wer) {
+        tot = true;
         totSeit = jetzt;
         siege++;
         feinde.clear();
@@ -95,7 +99,7 @@ public final class GraeberStand extends SavedData {
     }
 
     public void nachfolger() {
-        totSeit = -1;
+        tot = false;
         leben = LEBEN;
         setDirty();
     }
