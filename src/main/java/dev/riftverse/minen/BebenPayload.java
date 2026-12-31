@@ -14,7 +14,7 @@ public record BebenPayload(float staerke, int dauer) implements CustomPacketPayl
             ByteBufCodecs.FLOAT, BebenPayload::staerke, ByteBufCodecs.VAR_INT, BebenPayload::dauer, BebenPayload::new);
 
     /** Laufendes Beben auf dem Client: Stärke, Restdauer, Gesamtdauer. */
-    private static float staerke;
+    private static float jetzig;
     private static int rest, gesamt = 1;
 
     @Override
@@ -25,7 +25,7 @@ public record BebenPayload(float staerke, int dauer) implements CustomPacketPayl
     public static void register(RegisterPayloadHandlersEvent event) {
         event.registrar("1").playToClient(TYPE, STREAM_CODEC, (p, c) -> c.enqueueWork(() -> {
             if (p.staerke >= jetzt(0)) {
-                staerke = p.staerke;
+                jetzig = p.staerke;
                 rest = gesamt = Math.max(1, p.dauer);
             }
         }));
@@ -37,6 +37,6 @@ public record BebenPayload(float staerke, int dauer) implements CustomPacketPayl
 
     /** Stärke in diesem Bild, klingt zum Ende hin aus. */
     public static float jetzt(float partial) {
-        return rest <= 0 ? 0 : staerke * Math.min(1, (rest - partial) / gesamt * 1.6f);
+        return rest <= 0 ? 0 : jetzig * Math.min(1, (rest - partial) / gesamt * 1.6f);
     }
 }
