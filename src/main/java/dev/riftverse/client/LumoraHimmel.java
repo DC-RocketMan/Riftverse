@@ -113,11 +113,15 @@ public final class LumoraHimmel {
         RandomSource r = level.random;
         int[] farben = {0xFF6AE0, 0xB080FF, 0x50F0E0, 0xFF9AD8};
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
-        for (int i = 0; i < 14; i++) {
-            double x = p.getX() + (r.nextDouble() - 0.5) * 44, y = p.getY() - 4 + r.nextDouble() * 18, z = p.getZ() + (r.nextDouble() - 0.5) * 44;
+        for (int i = 0; i < 7; i++) {
+            double x = p.getX() + (r.nextDouble() - 0.5) * 48, y = p.getY() - 4 + r.nextDouble() * 16, z = p.getZ() + (r.nextDouble() - 0.5) * 48;
             if (!level.getBlockState(pos.set(x, y, z)).isAir()) continue;
-            level.addParticle(new DustParticleOptions(LumoraVerhalten.farbe(farben[r.nextInt(farben.length)]), 0.7f + r.nextFloat() * 0.6f), x, y, z,
-                    (r.nextDouble() - 0.5) * 0.03, 0.05, (r.nextDouble() - 0.5) * 0.03);
+            // END_ROD leuchtet unabhängig vom Licht (Staub wäre nachts dunkel), die Farbe kommt danach
+            net.minecraft.client.particle.Particle q = mc.particleEngine.createParticle(net.minecraft.core.particles.ParticleTypes.END_ROD, x, y, z,
+                    (r.nextDouble() - 0.5) * 0.03, 0.03 + r.nextDouble() * 0.03, (r.nextDouble() - 0.5) * 0.03);
+            if (q == null) continue;
+            int f = farben[r.nextInt(farben.length)];
+            q.setColor((f >> 16 & 255) / 255f, (f >> 8 & 255) / 255f, (f & 255) / 255f);
         }
     }
 

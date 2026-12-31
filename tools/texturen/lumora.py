@@ -253,11 +253,20 @@ def faecherfarn(an, eingerollt=False):
     rand = rgb(0x40FFF0)
     for i, w in enumerate((60, 80, 100, 120, 45, 135)):
         x0 = 8 + rng.randint(-1, 1)
-        l = 22 if not eingerollt else 9
+        l = 31 if not eingerollt else 9
+        fx, fy = x0, 31.0
         for s in range(l):
-            ww = math.radians(w - (s * 2 if w < 90 else -s * 2))
-            x = x0 + math.cos(ww) * s * 0.55
-            y = 31 - math.sin(ww) * s * 1.05
+            if eingerollt:
+                ww = math.radians(w - (s * 2 if w < 90 else -s * 2))
+                x = x0 + math.cos(ww) * s * 0.55
+                y = 31 - math.sin(ww) * s * 1.05
+            else:
+                # steigt erst steil auf und neigt sich dann nach außen: zwei Blöcke hoch
+                steil = 90 + (w - 90) * 0.45
+                ww = math.radians(steil + (-1 if w < 90 else 1) * s * s * 0.075)
+                fx += math.cos(ww) * 0.75
+                fy -= math.sin(ww) * 0.98
+                x, y = fx, max(0, fy)
             ziel = unten if y >= 16 else oben
             yy = round(y) - (16 if y >= 16 else 0)
             setz(ziel, round(x), yy, BL[1])
