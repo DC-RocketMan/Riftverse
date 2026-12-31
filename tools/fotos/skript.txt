@@ -1,12 +1,57 @@
-# Probelauf: Lumora bei Tag und Nacht, mit Gasriese
+# Lumbok, Runde 1 im Spiel: Studio auf einer geräumten Blütenlichtung
 welt lumora
 befehl time set 5000
 befehl weather clear
-kamera 1988 136.6 2128 nach 2188 260 1923
-foto probe_ankunft_tag
-kamera 1988 136.6 2128 nach 2150 293 2320
-foto probe_gasriese_tag
-befehl time set 18000
+kamera 2200 {b:2200,2043,+3} 2052 nach 2200 {b:2200,2043,+1} 2043
 warte 40
-foto probe_gasriese_nacht
-# 2
+befehl fill 2184 {b:2200,2043,-1} 2030 2216 {b:2200,2043,-1} 2056 minecraft:grass_block
+befehl fill 2184 {b:2200,2043} 2030 2216 {b:2200,2043,+12} 2056 minecraft:air
+befehl kill @e[type=!player]
+befehl summon riftverse:lumbok 2200.5 {b:2200,2043} 2043.5 {NoAI:1b,Rotation:[0f,0f]}
+warte 20
+sicht 45
+kamera 2203.6 {b:2200,2043,+2.4} 2048 nach 2200.5 {b:2200,2043,+1.1} 2043.8
+foto a_schraeg
+kamera 2205.8 {b:2200,2043,+1.5} 2043.8 nach 2200.5 {b:2200,2043,+1.1} 2043.8
+foto b_seite
+kamera 2200.5 {b:2200,2043,+1.4} 2049.4 nach 2200.5 {b:2200,2043,+1.1} 2043.8
+foto c_vorne
+kamera 2197.4 {b:2200,2043,+4.4} 2039.6 nach 2200.5 {b:2200,2043,+1.1} 2043.8
+foto d_hinten
+kamera 2205.8 {b:2200,2043,+1.5} 2044.6 nach 2200.5 {b:2200,2043,+1.1} 2044
+anim gehen
+warte 10
+serie e_gehen 3 6
+anim fressen
+warte 22
+sofort f_fressen
+warte 45
+anim drohen
+warte 12
+sofort g_drohen
+befehl time set 18000
+warte 30
+anim stehen
+kamera 2203.6 {b:2200,2043,+2.4} 2048 nach 2200.5 {b:2200,2043,+1.1} 2043.8
+foto h_nacht
+# Herde auf der Wiese, wie man sie im Spiel trifft
+befehl time set 3000
+sicht 70
+kamera 2150 {b:2160,2060,+3} 2075 nach 2164 {b:2160,2060,+1} 2060
+warte 40
+befehl summon riftverse:lumbok 2160 {b:2160,2060} 2060
+befehl summon riftverse:lumbok 2164 {b:2164,2063} 2063
+befehl summon riftverse:lumbok 2158 {b:2158,2056} 2056
+befehl summon riftverse:lumbok 2166 {b:2166,2057} 2057
+befehl summon riftverse:lumbok 2162 {b:2162,2066} 2066 {Age:-24000}
+warte 100
+foto i_herde
+befehl time set 18000
+befehl gamerule randomTickSpeed 600
+warte 200
+foto j_herde_nacht
+# Gasriese und Riesenberg von der Ankunft aus
+befehl gamerule randomTickSpeed 3
+befehl time set 5000
+kamera 1988 {b:1988,2128,+1.6} 2128 nach 2160 {b:1988,2128,+90} 2060
+foto k_ankunft

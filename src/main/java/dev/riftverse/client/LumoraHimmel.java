@@ -38,7 +38,7 @@ import org.joml.Matrix4f;
 public final class LumoraHimmel {
     private static final ResourceLocation GASRIESE = Riftverse.id("textures/environment/lumora_gasriese.png");
     /** Lage am Himmel: Richtung (Grad, von Norden im Uhrzeigersinn) und Höhe über dem Horizont. */
-    private static final float RICHTUNG = 140, HOEHE = 32, GROESSE = 46;
+    private static final float RICHTUNG = 105, HOEHE = 34, GROESSE = 46;
 
     private LumoraHimmel() {
     }
@@ -61,7 +61,7 @@ public final class LumoraHimmel {
 
         PoseStack ps = new PoseStack();
         ps.mulPose(event.getModelViewMatrix());
-        ps.mulPose(Axis.YP.rotationDegrees(-RICHTUNG));
+        ps.mulPose(Axis.YP.rotationDegrees(180 - RICHTUNG));
         ps.mulPose(Axis.XP.rotationDegrees(90 - HOEHE));
         Matrix4f m = ps.last().pose();
 

@@ -30,7 +30,14 @@
   },
   "spawners": {
     "monster": [],
-    "creature": [],
+    "creature": [
+      {
+        "type": "riftverse:lumbok",
+        "weight": 6,
+        "minCount": 3,
+        "maxCount": 5
+      }
+    ],
     "ambient": [],
     "axolotls": [],
     "underground_water_creature": [],

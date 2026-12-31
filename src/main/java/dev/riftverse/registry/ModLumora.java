@@ -150,6 +150,15 @@ public final class ModLumora {
     public static final DeferredItem<Item> PERLENBEERE = ModItems.ITEMS.register("perlenbeere",
             () -> new Item(new Item.Properties().food(new FoodProperties.Builder().nutrition(2).saturationModifier(0.3f).build())));
 
+    // Tierbeute und Spawn-Eier (Meilenstein 12b)
+    public static final DeferredItem<Item> LUMBOK_FELL = ModItems.ITEMS.register("lumbok_fell", () -> new Item(new Item.Properties()));
+    public static final DeferredItem<Item> LUMBOK_FLEISCH = ModItems.ITEMS.register("lumbok_fleisch",
+            () -> new Item(new Item.Properties().food(new FoodProperties.Builder().nutrition(3).saturationModifier(0.3f).build())));
+    public static final DeferredItem<Item> LUMBOK_BRATEN = ModItems.ITEMS.register("lumbok_braten",
+            () -> new Item(new Item.Properties().food(new FoodProperties.Builder().nutrition(9).saturationModifier(0.8f).build())));
+    public static final DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> LUMBOK_SPAWN_EGG = ModItems.ITEMS.register(
+            "lumbok_spawn_egg", () -> new net.neoforged.neoforge.common.DeferredSpawnEggItem(ModEntities.LUMBOK, 0x855361, 0x48F0D0, new Item.Properties()));
+
     private ModLumora() {
     }
 

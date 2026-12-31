@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:smelting",
+  "category": "food",
+  "cookingtime": 200,
+  "experience": 0.35,
+  "ingredient": {
+    "item": "riftverse:lumbok_fleisch"
+  },
+  "result": {
+    "id": "riftverse:lumbok_braten"
+  }
+}

@@ -1045,5 +1045,10 @@
   "block.riftverse.fallwasser": "Falling Water",
   "block.riftverse.gischt": "Spray",
   "item.riftverse.perlenbeere": "Pearlberry",
-  "block.riftverse.gluehwuermchen": "Firefly Swarm"
+  "block.riftverse.gluehwuermchen": "Firefly Swarm",
+  "item.riftverse.lumbok_fell": "Lumbok Hide",
+  "item.riftverse.lumbok_fleisch": "Raw Lumbok",
+  "item.riftverse.lumbok_braten": "Cooked Lumbok",
+  "entity.riftverse.lumbok": "Lumbok",
+  "item.riftverse.lumbok_spawn_egg": "Lumbok Spawn Egg"
 }

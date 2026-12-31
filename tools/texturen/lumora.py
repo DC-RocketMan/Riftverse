@@ -701,6 +701,33 @@ def perlenbeere():
     return t
 
 
+# ============================================================================== Tierbeute (Meilenstein 12b)
+
+def bild_aus(zeilen, farben):
+    t = Tex()
+    for y, z in enumerate(zeilen):
+        for x, ch in enumerate(z):
+            if ch in farben:
+                setz(t, x, y, farben[ch])
+    return t
+
+
+def lumbok_fell():
+    f = {'o': H('#33202a'), 'd': H('#53323f'), 'm': H('#855361'), 'h': H('#a8707a'), 's': H('#d9b894'), 't': H('#48f0d0')}
+    return bild_aus(["................", "...oo......oo...", "..ohmo.oo.omho..", "..ommmommommmo..", "..odmmmhhmmmdo..", "...ommdmmdmmo...",
+                     "...omtmmmmtmo...", "...ommmddmmmo...", "...omtmmmmtmo...", "...ommdmmdmmo...", "..odmmmmmmmmdo..", "..ommsmmmmsmmo..",
+                     "..omsssmmsssmo..", "...oosoosooso...", ".....o..o..o....", "................"], f)
+
+
+def lumbok_fleisch(gebraten):
+    r = {'o': H('#4a1826'), 'd': H('#8a2c40'), 'm': H('#c04858'), 'h': H('#e07a80'), 'f': H('#f4d8cc'), 'b': H('#efe6cc'), 'g': H('#c9bb98')}
+    if gebraten:
+        r.update({'o': H('#35190e'), 'd': H('#6a3518'), 'm': H('#9a5626'), 'h': H('#c98240'), 'f': H('#e8b878')})
+    return bild_aus(["................", ".........ooo....", ".......oohhmo...", "......ohhmmmmo..", ".....ohmmffmmo..", "....ohmmfmmfmdo.",
+                     "...ohmmmfmmfmdo.", "...ohmmmmffmmdo.", "...ommmmmmmmdo..", "...omdmmmmmddo..", "...oodddmdddo...", "..obgooddddo....",
+                     ".obbg..oooo.....", "obbbg...........", ".ogbg...........", "..oo............"], r)
+
+
 # ============================================================================== Ausgabe
 
 EINFACH = {'glockenbusch': glockenbusch, 'dornenlicht': dornenlicht, 'federbusch': federbusch, 'sternenklee': sternenklee,
@@ -791,6 +818,9 @@ def alles(wurzel):
     os.makedirs(env, exist_ok=True)
     gasriese().save(os.path.join(env, 'lumora_gasriese.png'))
     speichern(os.path.join(wurzel, 'item'), 'perlenbeere', perlenbeere())
+    speichern(os.path.join(wurzel, 'item'), 'lumbok_fell', lumbok_fell())
+    speichern(os.path.join(wurzel, 'item'), 'lumbok_fleisch', lumbok_fleisch(False))
+    speichern(os.path.join(wurzel, 'item'), 'lumbok_braten', lumbok_fleisch(True))
     return n
 
 

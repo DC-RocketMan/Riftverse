@@ -53,7 +53,7 @@ public class Schwarm extends Block {
 
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource r) {
-        boolean nacht = level.getSkyDarken() > 4;
+        boolean nacht = LumoraVerhalten.istNacht(level);
         int n = nacht ? 6 : (r.nextInt(4) == 0 ? 1 : 0);
         for (int i = 0; i < n; i++) {
             double w = r.nextDouble() * Math.PI * 2, rad = r.nextDouble() * 5;

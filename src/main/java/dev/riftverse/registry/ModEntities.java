@@ -77,7 +77,14 @@ public final class ModEntities {
                     dev.riftverse.dorf.Irrlicht::new, MobCategory.MISC).sized(0.4f, 0.4f).noSave().fireImmune()
                     .clientTrackingRange(8).updateInterval(2).build("irrlicht"));
 
+    // --- Neue Universen, Meilenstein 12b: Tiere von Lumora ---
+    public static final DeferredHolder<EntityType<?>, EntityType<dev.riftverse.lumora.tier.Lumbok>> LUMBOK =
+            ENTITIES.register("lumbok", () -> EntityType.Builder.<dev.riftverse.lumora.tier.Lumbok>of(
+                    dev.riftverse.lumora.tier.Lumbok::new, MobCategory.CREATURE).sized(1.5f, 1.8f).eyeHeight(1.1f)
+                    .clientTrackingRange(10).build("lumbok"));
+
     public static void registerAttributes(EntityAttributeCreationEvent event) {
+        event.put(LUMBOK.get(), dev.riftverse.lumora.tier.Lumbok.createAttributes().build());
         event.put(GLEEB.get(), dev.riftverse.dorf.Gleeb.createAttributes().build());
         event.put(GLIMMHASE.get(), dev.riftverse.dorf.Glimmhase.createAttributes().build());
         event.put(PUSTELING.get(), dev.riftverse.dorf.Pusteling.createAttributes().build());
@@ -89,6 +96,9 @@ public final class ModEntities {
     }
 
     public static void registerSpawnPlacements(RegisterSpawnPlacementsEvent event) {
+        event.register(LUMBOK.get(), net.minecraft.world.entity.SpawnPlacementTypes.ON_GROUND,
+                net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                dev.riftverse.lumora.tier.LumoraSpawn::boden, RegisterSpawnPlacementsEvent.Operation.REPLACE);
         event.register(SCHROTT_GOLEM.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 SchrottGolem::checkSpawnRules, RegisterSpawnPlacementsEvent.Operation.REPLACE);
         event.register(GLIMMHASE.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
