@@ -50,15 +50,16 @@ public final class LumoraBestand {
         }
     }
 
+    // Die Obergrenzen sind so gewählt, dass in jeder Region noch Platz für die seltenen Raubtiere bleibt
     static final List<Art> ARTEN = List.of(
             new Art(ModEntities.LUMBOK, Ort.BODEN, 10, 4, 8, 8, false, List.of("bluetenlichtungen", "kronenwald")),
-            new Art(ModEntities.GLEITROCHEN, Ort.HOCH, 8, 3, 6, 6, false, List.of()),
+            new Art(ModEntities.GLEITROCHEN, Ort.HOCH, 7, 3, 6, 5, false, List.of()),
             new Art(ModEntities.NACHTPIRSCHER, Ort.BODEN, 10, 1, 1, 2, true, List.of("kronenwald", "wurzelkathedrale")),
-            new Art(ModEntities.SCHLEIERQUALLE, Ort.NIEDRIG, 10, 2, 4, 5, false, List.of("sporental", "gischtgaerten")),
+            new Art(ModEntities.SCHLEIERQUALLE, Ort.NIEDRIG, 10, 2, 4, 4, false, List.of("sporental", "gischtgaerten")),
             new Art(ModEntities.SUMPFLAUERER, Ort.SUMPF, 9, 1, 1, 2, false, List.of("leuchtsumpf")),
-            new Art(ModEntities.KLIPPENSCHWINGE, Ort.BERG, 4, 1, 2, 2, false, List.of()),
+            new Art(ModEntities.KLIPPENSCHWINGE, Ort.BERG, 8, 1, 2, 2, false, List.of()),
             new Art(ModEntities.STACHELROLLER, Ort.BODEN, 9, 1, 2, 3, false, List.of("farnschluchten")),
-            new Art(ModEntities.GLIMMHUEPFER, Ort.BODEN, 9, 2, 4, 6, false, List.of()));
+            new Art(ModEntities.GLIMMHUEPFER, Ort.BODEN, 8, 2, 4, 4, false, List.of()));
 
     private LumoraBestand() {
     }
@@ -127,9 +128,20 @@ public final class LumoraBestand {
             case NIEDRIG -> boden + 2 + r.nextInt(3);
             case HOCH -> 115 + r.nextInt(90);
             case BERG -> {
-                // am Rand eines schwebenden Berges: hier muss einer in der Nähe sein
-                int hoch = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
-                yield hoch > 170 ? hoch + 12 + r.nextInt(12) : -1;
+                // über einem schwebenden Berg: im Umkreis einen suchen
+                int hoch = -1;
+                for (int i = 0; i < 24 && hoch < 0; i++) {
+                    double w = r.nextDouble() * Math.PI * 2, l = r.nextDouble() * WEIT;
+                    int bx = (int) (spieler.x + Math.cos(w) * l), bz = (int) (spieler.z + Math.sin(w) * l);
+                    if (!level.isPositionEntityTicking(new BlockPos(bx, 64, bz))) continue;
+                    int h = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, bx, bz);
+                    if (h > 170) {
+                        hoch = h + 10 + r.nextInt(10);
+                        x = bx;
+                        z = bz;
+                    }
+                }
+                yield hoch;
             }
         };
         if (hoehe < 0) return 0;

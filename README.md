@@ -6,6 +6,49 @@ Ein Minecraft-Modpack im Stil von Feed The Beast, inspiriert von Rick and Mortys
 Dieses Repo enthält den Riftverse-Mod für **NeoForge 1.21.1**. Die Anleitung für alles Weitere steht im
 Design-Dokument („Riftverse – Design-Dokument“), gebaut wird Meilenstein für Meilenstein.
 
+## Meilenstein 12b – Lumora, das Leben
+
+Lumora bekommt Tiere. 12b kommt in zwei Teilen: **Teil 1** die acht Tiere, **Teil 2** Lumenharz, Gegenstände, Herbarium
+und Sporennächte. Die Tiere sind eigene Entwürfe in einem gemeinsamen Stil (`docs/lumora_tiere_stil.md`): wenige klare
+Kästen, ein Umriss, den man von weitem erkennt, glatte Haut und eine Leuchtzeichnung, die nachts strahlt.
+
+| Tier | Wo | Verhalten |
+|---|---|---|
+| **Lumbok** | Blütenlichtungen, Kronenwald | Herden von 4–8; stellt seinen Blättermantel auf. Schlägt man einen, stürmt die ganze Herde. Zucht mit Laternengras |
+| **Gleitrochen** | in der Luft zwischen den Bergen | Schwärme von 3–6 in Keilform, der Bauch leuchtet nachts. Geschlagen, peitscht er mit dem Schwanz (7 Schaden) |
+| **Nachtpirscher** | Kronenwald, Wurzelkathedrale | nur nachts. Schleicht lautlos, faucht, seine Sterne erlöschen, dann springt er (12 Schaden). Licht in der Hand oder in der Nähe vertreibt ihn, drei Treffer auch |
+| **Schleierqualle** | Sporental, Gischtgärten | schwebt friedlich, nesselt bei Berührung (3 Schaden, zwei Sekunden Schweben) |
+| **Sumpflauerer** | Leuchtsumpf | liegt Tag und Nacht im Wasser wie eine Insel, nur der Leuchtköder verrät ihn. Schnellt aus bis zu 7,5 Blöcken vor (13 Schaden) |
+| **Klippenschwinge** | an den schwebenden Bergen | jagt am Tag: kreist, schreit, stößt herab (10 Schaden). Lässt Kletternde in Ruhe, ein Treffer im Sturzflug bricht ihn ab |
+| **Stachelroller** | Farnschluchten | friedlich, rollt sich ein und sticht dann bei Berührung (4 Schaden). Wirft ab und zu einen Leuchtstachel ab |
+| **Glimmhüpfer** | überall am Boden | harmlos, flieht, Beute von Nachtpirscher und Sumpflauerer |
+
+Rund um den Ankunftspunkt jagt 40 Blöcke weit nichts, und jeder Angriff kündigt sich an. `LumoraBestand` hält rund um
+jeden Spieler höchstens 25 Tiere, jede Art mit eigener Obergrenze. Der eigene Regler ersetzt die Minecraft-Listen, weil
+die Tiere auf drei Ebenen leben (unter den Bergen, im Wasser, in der Luft). Wer weit weg ist, verschwindet; gefütterte
+Lumboks und ihre Kälber bleiben.
+
+Technik: **GeckoLib 4.9.2** steckt als Jar-in-Jar im Mod; bringt ein Pack eine neuere 4er-Fassung mit, gilt diese. Modelle,
+Animationen und Texturen erzeugen die Skripte in `tools/modelle/` (`geo.py` ist das Werkzeug mit eigener Vorschau,
+`stil.py` die Farben); die `geo.json` lassen sich in Blockbench öffnen. Verhalten in `lumora/tier/`, Zeichnen in
+`client/lumora/`. **Fotostudio:** Der Workflow `Fotos` startet auf GitHub ein echtes Spiel, arbeitet
+`tools/fotos/skript.txt` ab und legt die Bilder in den Zweig `fotos` (nicht mergen). Rauchtest 12b: alle Modelldateien,
+Biome, Obergrenze, Ruhe an der Ankunft und das Verhalten jedes Tiers gegen einen Gegner.
+
+### Entscheidungen in Meilenstein 12b
+
+| Nr. | Vorschlag | Entscheidung |
+|---|---|---|
+| M12b-01 | GeckoLib einbetten | ja |
+| M12b-02 | echte Spielbilder über GitHub | ja |
+| M12b-03 | zuerst der Lumbok, er legt den Stil fest | ja; Stimmung wie in großen Alien-Naturfilmen, aber nicht detaillierter als die Umgebung (51 statt 148 Teile) |
+| M12b-04 | zwei Teile mit eigenem PR | ja |
+| M12b-05 bis 12 | die acht Tiere | alle ja |
+| M12b-13 | Angriffe kündigen sich an, Ruhe um die Ankunft | ja, manche Tiere dürfen sehr gefährlich sein und mehr Schaden machen |
+| M12b-14 | höchstens etwa 25 Tiere je Spieler | ja |
+| M12b-15 | angepasste Minecraft-Geräusche | ja |
+| M12b-16 bis 22 | Lumenharz, Gegenstände, Herbarium, Sporennächte, Ausbessern | alle ja (Teil 2); aus dem Fell wurde Haut, also Leder und Leuchtteppiche statt Wolle |
+
 ## Meilenstein 12a – Lumora, die Welt
 
 Lumora ist die erste eigene Storywelt mit 3D-Gelände: schwebende Berge über einem leuchtenden Regenwald. Sie ist

@@ -1,73 +1,29 @@
-# Tiere, die von selbst kommen: Bestand zählen und fotografieren (Runde 3)
+# Klippenschwinge und Gleitrochen in freier Wildbahn (Runde 4)
 welt lumora
 befehl time set 5000
 befehl weather clear
 befehl gamerule doMobSpawning true
 sicht 60
-kamera 1739 {u:1739,1966,+6} 1966 nach 1749 {u:1739,1966,+3} 1966
-warte 700
-zaehle sporental am Tag
-tier schleierqualle 6 1.6
-sofort n_sporental_schleierqualle
-warte 30
-tier schleierqualle 7 2
-foto n_sporental_schleierqualle_b
-kamera 1935 {u:1935,1935,+6} 1935 nach 1945 {u:1935,1935,+3} 1935
-warte 700
-zaehle sumpf am Tag
-tier sumpflauerer 6 1.6
-sofort n_sumpf_sumpflauerer
-warte 30
-tier sumpflauerer 7 2
-foto n_sumpf_sumpflauerer_b
-kamera 2498 {u:2498,2307,+6} 2307 nach 2508 {u:2498,2307,+3} 2307
-warte 700
-zaehle farn am Tag
-tier stachelroller 6 1.6
-sofort n_farn_stachelroller
-warte 30
-tier stachelroller 7 2
-foto n_farn_stachelroller_b
-kamera 2328 {u:2328,1564,+6} 1564 nach 2338 {u:2328,1564,+3} 1564
-warte 700
-zaehle wurzel am Tag
-tier glimmhuepfer 6 1.6
-sofort n_wurzel_glimmhuepfer
-warte 30
-tier glimmhuepfer 7 2
-foto n_wurzel_glimmhuepfer_b
-kamera 2208 {u:2208,2048,+6} 2048 nach 2218 {u:2208,2048,+3} 2048
-warte 700
-zaehle wiese am Tag
-tier lumbok 6 1.6
-sofort n_wiese_lumbok
-warte 30
-tier lumbok 7 2
-foto n_wiese_lumbok_b
-zaehle wiese spaeter
-tier gleitrochen 11 -4
-warte 20
-tier gleitrochen 10 -4
-sofort n_rochen
-warte 60
-tier gleitrochen 12 3
-warte 15
-tier gleitrochen 10 3
-sofort n_rochen_oben
-tier klippenschwinge 9 2
-warte 20
+kamera 2150 {u:2150,2080,+20} 2080 nach 2160 {u:2150,2080,+30} 2060
+warte 900
+zaehle Lichtung
+tier klippenschwinge 9 1
+warte 40
+tier klippenschwinge 8 1
+sofort v_schwinge_1
+warte 40
 tier klippenschwinge 8 2
-sofort n_schwinge
-befehl time set 18000
-kamera 2328 {u:2328,1564,+6} 1564 nach 2338 {u:2328,1564,+3} 1564
+sofort v_schwinge_2
+tier gleitrochen 11 -4
+warte 40
+tier gleitrochen 11 -4
+sofort v_rochen_1
+kamera 1935 {u:1935,1935,+14} 1935 nach 1945 {u:1935,1935,+6} 1945
 warte 700
-zaehle wurzel nachts
-tier nachtpirscher 7 1.5
-sofort n_pirscher
-warte 20
-tier nachtpirscher 6 1.2
-foto n_pirscher_b
-tier gleitrochen 10 -5
-warte 15
-tier gleitrochen 9 -5
-sofort n_rochen_nacht
+zaehle Sumpf
+tier sumpflauerer 5 2.5
+warte 60
+foto v_lauerer_1
+befehl time set 18000
+warte 120
+foto v_lauerer_2

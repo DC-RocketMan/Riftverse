@@ -30,7 +30,7 @@ Erst kommt die Technik, die alle neuen Welten brauchen. Dann die Story-Welten, w
 |---|---|---|---|
 | 11 | **Tiefe Fundamente** | Neuer Weltengenerator mit Überhängen, Bögen und schwebenden Bergen | 🔧 fast fertig, letzte Feedback-Runde |
 | 11b | **Das Universums-Genom** | Kein Universum gleicht mehr dem anderen | 🔜 als Nächstes |
-| 12 | **Lichter von Lumora** | Story-Welt mit schwebenden Lichtbergen | ⏳ geplant |
+| 12 | **Lichter von Lumora** | Story-Welt mit schwebenden Lichtbergen | 🔧 Welt und Tiere fertig, Lumenharz und Herbarium folgen |
 | 13 | **Was in der Tiefe schläft** | Story-Welt „Verlassene Minen“ mit dem Gräber | ⏳ geplant |
 | 14 | **Fremde Himmel** | Planeten und zwei Sonnen am Himmel, vier ruhige Welten | ⏳ geplant |
 | 15 | **Fels, Eis und Echo** | Gipfelwelt, Eiswelt, Höhlenwelt und Spiegeltürme | ⏳ geplant |
