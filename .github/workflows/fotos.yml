@@ -69,4 +69,9 @@ jobs:
           git init -q -b fotos
           git add -A
           git -c user.name="David Chapman" -c user.email="davidcchapman03@gmail.com" commit -qm "Bilder aus dem Fotostudio"
-          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" fotos
+          # Zwei Läufe können gleichzeitig fertig werden: dann kurz warten und noch einmal
+          for versuch in 1 2 3 4 5; do
+            git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" fotos && exit 0
+            sleep $((versuch * 4))
+          done
+          exit 1
