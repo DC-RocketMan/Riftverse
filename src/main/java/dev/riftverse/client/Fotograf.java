@@ -242,11 +242,21 @@ public final class Fotograf {
     /** Ist die Umgebung seit einigen Ticks vollständig geladen und gezeichnet? */
     private static boolean gezeichnet(Minecraft mc) {
         gewartet++;
-        ruhig = mc.levelRenderer.hasRenderedAllSections() && mc.level.getChunkSource().getLoadedChunksCount() > 60 ? ruhig + 1 : 0;
+        ruhig = mc.levelRenderer.hasRenderedAllSections() && geladen(mc) ? ruhig + 1 : 0;
         if (ruhig < 25 && gewartet < GEDULD) return false;
         if (gewartet >= GEDULD) Riftverse.LOGGER.warn("RIFTVERSE-FOTOS: Umgebung nicht rechtzeitig fertig");
         gewartet = 0;
         ruhig = 0;
+        return true;
+    }
+
+    /** Sind die Chunks um den Spieler da? Nach einem weiten Sprung zeigt die Zahl der geladenen Chunks noch die alte Umgebung. */
+    private static boolean geladen(Minecraft mc) {
+        int r = Math.max(4, mc.options.getEffectiveRenderDistance() - 2);
+        net.minecraft.world.level.ChunkPos m = mc.player.chunkPosition();
+        for (int x = -r; x <= r; x++) for (int z = -r; z <= r; z++) {
+            if (x * x + z * z <= r * r && !mc.level.getChunkSource().hasChunk(m.x + x, m.z + z)) return false;
+        }
         return true;
     }
 

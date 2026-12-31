@@ -9,18 +9,19 @@ import sys
 sys.path.insert(0, os.path.dirname(__file__))
 from generate import (ASSETS, DATA, NS, ALL_DIRS, HORIZONTAL, write, rl, mood, tex, block_model, blockstate, variant, loot_self, tag,  # noqa: E402
                       item_from_block, item_generated, shaped_vanilla, shapeless_vanilla, cube_all, machine_recipe2, loot_ore)
-from bridges_inn import treppen, stufe  # noqa: E402
+from bridges_inn import treppen, stufe
+from lumora import kreuz  # noqa: E402
 
 DIM = 'verlassene_minen'
 # Name: (Himmel, Nebel, Wasser, Wassernebel, Partikel, Wahrscheinlichkeit, Dauerklang, Zusatzklang, deutsch, englisch)
 # Von oben nach unten wird die Luft kälter und dunkler (M13-05)
 WIND, TIEFE = 'minecraft:ambient.basalt_deltas', 'minecraft:ambient.soul_sand_valley'
 BIOME = {
-    'minen_grubenrand': (0xD9A877, 0xC98F5A, 0x4A8A8A, 0x18383A, 'minecraft:white_ash', 0.0035, WIND, WIND, 'Grubenrand', 'Pit Edge'),
+    'minen_grubenrand': (0xCFAE8C, 0xBE9068, 0x4A8A8A, 0x18383A, 'minecraft:white_ash', 0.0035, WIND, WIND, 'Grubenrand', 'Pit Edge'),
     'minen_halden': (0xCF9C6C, 0xB98050, 0x5A7A70, 0x1C302C, 'minecraft:white_ash', 0.0060, WIND, WIND, 'Abraumhalden', 'Spoil Heaps'),
     'minen_stumpfwald': (0xC9AC8A, 0xA98A68, 0x4A6A58, 0x182820, 'minecraft:ash', 0.0040, WIND, WIND, 'Stumpfwald', 'Stump Forest'),
     'minen_rostsee': (0xD89A68, 0xC07A48, 0x35E0C0, 0x0C5A50, 'minecraft:ash', 0.0025, WIND, WIND, 'Rostsee', 'Rust Lake'),
-    'minen_siedlung': (0xD9A877, 0xC08C5C, 0x4A8A8A, 0x18383A, 'minecraft:white_ash', 0.0025, WIND, WIND, 'Arbeitersiedlung', 'Workers\' Settlement'),
+    'minen_siedlung': (0xCFAE8C, 0xB88C66, 0x4A8A8A, 0x18383A, 'minecraft:white_ash', 0.0025, WIND, WIND, 'Arbeitersiedlung', 'Workers\' Settlement'),
     'minen_terrassen': (0xC89A70, 0xA0714A, 0x3A7A80, 0x123034, 'minecraft:white_ash', 0.0050, WIND, WIND, 'Terrassen', 'Terraces'),
     'minen_sohle': (0x8A8A86, 0x4C5458, 0x1F6A78, 0x08262E, 'minecraft:ash', 0.0040, TIEFE, TIEFE, 'Sohle', 'Pit Floor'),
     'minen_schlund': (0x20303A, 0x0C161C, 0x143A44, 0x040E12, 'minecraft:warped_spore', 0.0030, TIEFE, TIEFE, 'Schlund', 'The Maw'),
@@ -122,6 +123,9 @@ def modelle():
     blockstate('grubengenerator', {f'facing={f},stufe={i}': variant(f'grubengenerator_{i}', y=y) for f, y in HORIZONTAL.items() for i in range(6)})
     block_model('schaufelrad', 'minecraft:block/cube_all', {'all': tex('stahlblech')})
     blockstate('schaufelrad', {'': variant('schaufelrad')})
+    kreuz('blindschirm', 'blindschirm', True)
+    blockstate('blindschirm', {'': variant('blindschirm')})
+    block_item('blindschirm')
     # Gleis
     for s in ('', '_an'):
         for teil, eltern in (('', 'rail_flat'), ('_raised_ne', 'template_rail_raised_ne'), ('_raised_sw', 'template_rail_raised_sw')):
@@ -165,7 +169,7 @@ def tuer():
 
 # ------------------------------------------------------------------ Beute, Tags, Rezepte
 SELBST = [n + e for n in BLECHE for e in ('', '_treppe')] + ['stahltraeger', 'warnstreifen', 'gitterrost', 'rostgitter', 'rostschotter', 'grubenlampe', 'flutlicht',
-                                                            'warnleuchte', 'foerderband', 'grubengleis', 'brecher'] + list(WAND)
+                                                            'warnleuchte', 'foerderband', 'grubengleis', 'brecher', 'blindschirm'] + list(WAND)
 
 
 def loot():
@@ -258,7 +262,7 @@ BLOCKNAMEN = {
     'grubenlampe': ('Grubenlampe', 'Mine Lamp'), 'flutlicht': ('Flutlicht', 'Floodlight'), 'warnleuchte': ('Warnleuchte', 'Warning Light'),
     'foerderband': ('Förderband', 'Conveyor Belt'), 'grubengleis': ('Grubengleis', 'Mine Rail'), 'brecher': ('Brecher', 'Ore Crusher'),
     'bunkertuer': ('Bunkertür', 'Bunker Door'), 'grubengenerator': ('Grubengenerator', 'Mine Generator'), 'schaufelrad': ('Schaufelrad', 'Bucket Wheel'),
-    'kratzspuren': ('Kratzspuren', 'Claw Marks'), 'stempeluhr': ('Stempeluhr', 'Time Clock'), 'dienstplan': ('Dienstplan', 'Duty Roster'),
+    'blindschirm': ('Blindschirm', 'Blindcap'), 'kratzspuren': ('Kratzspuren', 'Claw Marks'), 'stempeluhr': ('Stempeluhr', 'Time Clock'), 'dienstplan': ('Dienstplan', 'Duty Roster'),
     'zettel': ('Zettel', 'Note'), 'warnplakat': ('Warnplakat', 'Warning Poster')}
 ITEMNAMEN = {'keilriemen': ('Keilriemen', 'V-Belt'), 'rohes_tiefenerz': ('Rohes Tiefenerz', 'Raw Deep Ore'), 'bunkertuer': ('Bunkertür', 'Bunker Door')}
 GRUBEN = [('Grube Barbara', 'Barbara Pit'), ('Grube Frieda', 'Frieda Pit'), ('Grube Hermine', 'Hermine Pit'), ('Grube Walburga', 'Walburga Pit'), ('Grube Irmgard', 'Irmgard Pit')]

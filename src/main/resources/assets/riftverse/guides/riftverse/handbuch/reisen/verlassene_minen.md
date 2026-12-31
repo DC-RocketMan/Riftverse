@@ -29,6 +29,7 @@ item_ids:
   - riftverse:gitterrost
   - riftverse:rostgitter
   - riftverse:rostschotter
+  - riftverse:blindschirm
   - riftverse:kratzspuren
   - riftverse:stempeluhr
   - riftverse:dienstplan
@@ -79,7 +80,7 @@ fehlt. Gib die Teile in dieser Reihenfolge hinein:
 Keilriemen liegen auch in den Kisten der Minen. Danach legst du mit **leerer Hand** den Schalter um. Der Strom läuft als Welle
 durch die ganze Grube, gilt für alle Spieler und bleibt für immer an. Dann geht wieder:
 
-- **Grubenlampen** brennen immer, **Flutlichter** gehen bei Dunkelheit an.
+- **Grubenlampen** brennen immer, **Flutlichter** werfen bei Dunkelheit helle Kegel auf den Boden.
 - **Förderkörbe** in den Fördertürmen: Rechtsklick steigt ein, vorwärts fährt hoch, rückwärts hinunter, Schleichen steigt
   aus. Sie halten an jeder Sohle. Ohne Strom bleibt die Leiter im Schacht.
 - **Förderbänder** tragen alles, was darauf steht. Wer schleicht, bleibt stehen.
@@ -98,7 +99,7 @@ Außerhalb der Minen schaltet Redstone diese Blöcke.
 </Row>
 
 Ein Mischerz, das es nur hier gibt. Die Erzmühle macht daraus **Eisen-, Kupfer- und Zinnstaub** auf einmal. Oben ist es selten,
-in den Stollen häufiger, im Schlund ragt es überall aus dem Fels.
+in den Stollen häufiger, im Schlund steckt es überall im Fels. Dort unten leuchten nur die bleichen **Blindschirme**.
 
 ## Bauen mit Rost
 

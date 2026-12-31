@@ -2,6 +2,7 @@ package dev.riftverse.registry;
 
 import dev.riftverse.minen.Brecher;
 import dev.riftverse.minen.Bunkertuer;
+import dev.riftverse.minen.Flutlicht;
 import dev.riftverse.minen.Foerderband;
 import dev.riftverse.minen.Gitterrost;
 import dev.riftverse.minen.Grubengenerator;
@@ -48,7 +49,7 @@ public final class ModMinen {
     public static final DeferredBlock<SlabBlock> STAHLBLECH_STUFE = baustein("stahlblech_stufe", () -> new SlabBlock(metall(MapColor.STONE)));
     public static final DeferredBlock<RotatedPillarBlock> STAHLTRAEGER = baustein("stahltraeger", () -> new RotatedPillarBlock(metall(MapColor.STONE)));
     public static final DeferredBlock<Block> WARNSTREIFEN = baustein("warnstreifen", () -> new Block(metall(MapColor.COLOR_YELLOW)));
-    public static final DeferredBlock<Gitterrost> GITTERROST = baustein("gitterrost", () -> new Gitterrost(metall(MapColor.STONE).noOcclusion()));
+    public static final DeferredBlock<Gitterrost> GITTERROST = baustein("gitterrost", () -> new Gitterrost(metall(MapColor.STONE).noOcclusion().forceSolidOn()));
     public static final DeferredBlock<IronBarsBlock> ROSTGITTER = baustein("rostgitter", () -> new IronBarsBlock(metall(MapColor.NONE).noOcclusion()));
     public static final DeferredBlock<Block> ROSTSCHOTTER = baustein("rostschotter",
             () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BROWN).strength(0.6f).sound(SoundType.GRAVEL)));
@@ -60,12 +61,17 @@ public final class ModMinen {
                     .requiresCorrectToolForDrops().strength(3.5f, 3.0f).sound(SoundType.DEEPSLATE)));
     public static final DeferredItem<Item> ROHES_TIEFENERZ = ModItems.ITEMS.register("rohes_tiefenerz", () -> new Item(new Item.Properties()));
 
+    /** Bleicher Pilz aus dem Schlund, das einzige Licht dort unten. */
+    public static final DeferredBlock<dev.riftverse.minen.Blindschirm> BLINDSCHIRM = baustein("blindschirm",
+            () -> new dev.riftverse.minen.Blindschirm(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_BLUE).noCollission().instabreak()
+                    .sound(SoundType.FUNGUS).lightLevel(s -> 7).pushReaction(PushReaction.DESTROY).offsetType(BlockBehaviour.OffsetType.XZ)));
+
     // ------------------------------------------------------------------ hört auf den Strom der Grube (M13-16)
 
     /** Lampe in einem Drahtkorb, an Decke, Wand oder Boden. Brennt mit Strom immer. */
     public static final DeferredBlock<StromLicht> GRUBENLAMPE = baustein("grubenlampe", () -> new StromLicht(StromLicht.Art.LAMPE, licht(15)));
     /** Großer Scheinwerfer: brennt mit Strom, sobald es dunkel wird. */
-    public static final DeferredBlock<StromLicht> FLUTLICHT = baustein("flutlicht", () -> new StromLicht(StromLicht.Art.FLUTLICHT, licht(15)));
+    public static final DeferredBlock<Flutlicht> FLUTLICHT = baustein("flutlicht", () -> new Flutlicht(licht(15)));
     public static final DeferredBlock<StromLicht> WARNLEUCHTE = baustein("warnleuchte", () -> new StromLicht(StromLicht.Art.WARNLEUCHTE, licht(9)));
     public static final DeferredBlock<Foerderband> FOERDERBAND = baustein("foerderband", () -> new Foerderband(metall(MapColor.COLOR_BLACK)));
     public static final DeferredBlock<Grubengleis> GRUBENGLEIS = baustein("grubengleis",

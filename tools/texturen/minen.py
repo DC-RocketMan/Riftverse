@@ -371,6 +371,20 @@ def tuer(oben):
     return t
 
 
+def blindschirm():
+    t = Tex(16, 16, T)
+    blass, licht, stiel = H('#a8c8c8'), H('#d8fff8'), H('#c8c0b0')
+    for x0, h, r in ((4, 6, 2), (10, 9, 3), (13, 4, 1)):
+        for y in range(h):
+            t.p(x0, 15 - y, stiel if y % 3 else dunkel(stiel, 0.2))
+        for dx in range(-r, r + 1):
+            for dy in range(0, r):
+                if abs(dx) + dy <= r:
+                    t.p(x0 + dx, 15 - h - dy, licht if dy == 0 else blass)
+        t.p(x0, 15 - h - r + 1, H('#7a9a9c'))
+    return t
+
+
 def keilriemen():
     t = Tex(16, 16, T)
     t.ring(7.5, 7.5, 5.4, STAHL[0], 1.4); t.ring(7.5, 7.5, 5.4, STAHL[2], 0.5)
@@ -398,7 +412,7 @@ def alles(wurzel):
          'foerderband_top': band_top(1), 'foerderband_top_an': band_top(8), 'foerderband_side': band_seite(),
          'grubengleis': gleis(False), 'grubengleis_an': gleis(True), 'grubenlampe': lampe(False), 'grubenlampe_an': lampe(True),
          'flutlicht_front': flutlicht(False), 'flutlicht_front_an': flutlicht(True), 'warnleuchte': warnleuchte(False), 'warnleuchte_an': warnleuchte(True),
-         'tiefenerz': tiefenerz(), 'kratzspuren': kratzspuren(), 'stempeluhr': stempeluhr(), 'grubengenerator_side': generator(False, 0),
+         'tiefenerz': tiefenerz(), 'kratzspuren': kratzspuren(), 'blindschirm': blindschirm(), 'stempeluhr': stempeluhr(), 'grubengenerator_side': generator(False, 0),
          'brecher_top': brecher('top'), 'brecher_side': brecher('side'), 'brecher_front': brecher('front'), 'brecher_front_an': brecher('front', True),
          'bunkertuer_oben': tuer(True), 'bunkertuer_unten': tuer(False)}
     for i in range(3):

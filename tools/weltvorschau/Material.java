@@ -69,7 +69,7 @@ final class Material {
                 + "riftverse:teppichflechte 7 riftverse:funkenorchidee 9 riftverse:wuergranke 4 riftverse:spiegelseerose 8 riftverse:schleiertang 8 "
                 + "riftverse:lumenholz_ader 11 riftverse:lumenlaub 2 riftverse:schirmlaub_unterseite 8 riftverse:wurzelholz_ader 9 riftverse:traenenlaub 3 "
                 + "riftverse:palmholz 5 riftverse:hoehenbirke_holz 5 riftverse:farnwedel 2 riftverse:schirmling_hut 3 riftverse:schirmling_lamellen 11 "
-                + "riftverse:sporenturm_kappe 9 riftverse:fallwasser 2 riftverse:grubenlampe 15 riftverse:flutlicht 15 riftverse:warnleuchte 9").split(" (?=[a-z])")) {
+                + "riftverse:sporenturm_kappe 9 riftverse:fallwasser 2 riftverse:grubenlampe 15 riftverse:flutlicht 15 riftverse:warnleuchte 9 riftverse:blindschirm 7").split(" (?=[a-z])")) {
             String[] t = s.split(" ");
             LICHT.put(t[0], Integer.parseInt(t[1]));
         }
@@ -124,7 +124,7 @@ final class Material {
         else if (n.matches("(glockenbusch|dornenlicht|federbusch|sternenklee|kugelpilz|wirbelbluete|kristallrose|tauglocke|schwebsamen|fangkelch"
                 + "|faecherfarn|laternengras|leuchtschilf|atemblatt|sonnenkelch|mondlilie|seufzerbluete|luftknolle|perlenranke|traenenranke|lichtliane"
                 + "|schleiertang|teppichflechte|funkenorchidee|wuergranke)(_.*)?")) art = Art.KREUZ;
-        else if (n.matches("fluxkristall_cluster|fressende_flora|lichtranke|kraeuterbuendel|mondkraut|(sternenblume|leuchtglocke|funkenmohn|zauberpilz)_.*")) art = Art.KREUZ;
+        else if (n.matches("blindschirm|fluxkristall_cluster|fressende_flora|lichtranke|kraeuterbuendel|mondkraut|(sternenblume|leuchtglocke|funkenmohn|zauberpilz)_.*")) art = Art.KREUZ;
     }
 
     private void vanilla(String n) {

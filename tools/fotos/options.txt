@@ -5,7 +5,7 @@ tutorialStep:none
 skipMultiplayerWarning:true
 joinedFirstServer:true
 narrator:0
-renderDistance:10
+renderDistance:16
 simulationDistance:6
 entityDistanceScaling:2.0
 graphicsMode:1

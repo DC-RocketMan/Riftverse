@@ -222,4 +222,9 @@ public final class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<dev.riftverse.minen.Schaufelrad.Nabe>> SCHAUFELRAD =
             BLOCK_ENTITIES.register("schaufelrad", () -> BlockEntityType.Builder.of(dev.riftverse.minen.Schaufelrad.Nabe::new,
                     ModMinen.SCHAUFELRAD.get()).build(null));
+
+    /** Lichtkegel der Flutlichter (Meilenstein 13a). */
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<dev.riftverse.minen.Flutlicht.Kegel>> FLUTLICHT =
+            BLOCK_ENTITIES.register("flutlicht", () -> BlockEntityType.Builder.of(dev.riftverse.minen.Flutlicht.Kegel::new,
+                    ModMinen.FLUTLICHT.get()).build(null));
 }

@@ -1,44 +1,45 @@
-# Verlassene Minen (13a), erste Runde: Überblick ohne Strom, dann Strom an
+# Verlassene Minen (13a), Runde 2
 welt verlassene_minen
 befehl time set 5000
 befehl weather clear
 befehl gamerule doMobSpawning false
-sicht 70
-kamera 1851.5 141.8 2048.5 nach 2168 40 2048
-warte 40
+sicht 75
+kamera 1849.5 142.7 2048.5 nach 2168 30 2060
 foto a_ankunft
-kamera 1880 152 2112 nach 1812 146 2048
-foto a_bagger_1
-kamera 1905 135 2010 nach 1840 142 2048
-foto a_bagger_2
-kamera 2168 175 1655 nach 2168 -10 2060
+kamera 1870 160 2150 nach 1835 140 2048
+foto a_bagger
+kamera 2010 170 1790 nach 2190 -20 2080
 foto a_grube
-kamera 1770 143 1915 nach 1715 134 1833
+kamera 1790 158 1940 nach 1712 128 1830
 foto a_siedlung
-kamera 1880 146 2240 nach 1845 140 2283
+kamera 1905 150 2235 nach 1845 140 2283
 foto a_kraftwerk
-kamera 1851 133 2286 nach 1844 131.5 2280
-foto a_kraftwerk_innen
-kamera 1960 142 1700 nach 1914 137 1741
+kamera 1965 150 1700 nach 1914 137 1741
 foto a_brecher
-kamera 2225 150 2410 nach 2168 142 2465
+kamera 2230 160 2405 nach 2168 140 2475
 foto a_foerderturm
-kamera 2230 -60 2010 nach 2130 -20 2100
+kamera 2130 -55 2010 nach 2190 20 2110
 foto a_sohle
-kamera 2046 -95 2068 nach 2010 -101 2071
-foto a_bohrer
-kamera 2190 -160 1960 nach 2235 -150 1915
-foto a_schlund
-kamera 1851.5 150 2060 nach 2100 60 2048
+kamera 2000 66.7 2048.3 nach 1900 66 2048
+foto a_stollen
 befehl riftverse minen strom an
 befehl time set 18000
-warte 160
-foto b_nacht_grube
-kamera 1880 152 2112 nach 1812 146 2048
-foto b_nacht_bagger
-kamera 1770 143 1915 nach 1715 134 1833
+kamera 2010 170 1790 nach 2190 -20 2080
+warte 200
+foto b_grube
+kamera 1849.5 142.7 2048.5 nach 2168 30 2060
 warte 60
-foto b_nacht_siedlung
-kamera 1851 133 2286 nach 1844 131.5 2280
-foto b_kraftwerk_innen
-# Runde 1b
+foto b_ankunft
+kamera 1870 160 2150 nach 1835 140 2048
+foto b_bagger
+kamera 1790 158 1940 nach 1712 128 1830
+warte 60
+foto b_siedlung
+kamera 1905 150 2235 nach 1845 140 2283
+foto b_kraftwerk
+kamera 1913 66.7 2048.3 nach 1800 66 2048
+foto b_stollen
+kamera 2160 -165 1960 nach 2240 -150 1900
+foto b_schlund
+kamera 2090 -72 2066 nach 2040 -92 2070
+foto b_bohrtunnel

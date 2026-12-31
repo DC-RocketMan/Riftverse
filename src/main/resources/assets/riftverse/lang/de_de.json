@@ -1281,5 +1281,6 @@
   "notiz.riftverse.minen.12.text": "Heilige Barbara, wir haben zu tief gegraben. Wir haben die Tür nicht aufgemacht. Wir waren die Tür.",
   "meldung.riftverse.minen.nur_dort": "Das geht nur in den Verlassenen Minen",
   "meldung.riftverse.minen.strom_an": "Strom an",
-  "meldung.riftverse.minen.strom_aus": "Strom aus"
+  "meldung.riftverse.minen.strom_aus": "Strom aus",
+  "block.riftverse.blindschirm": "Blindschirm"
 }

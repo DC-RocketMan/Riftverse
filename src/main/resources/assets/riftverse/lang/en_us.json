@@ -1276,5 +1276,6 @@
   "notiz.riftverse.minen.12.text": "Saint Barbara, we dug too deep. We did not open the door. We were the door.",
   "meldung.riftverse.minen.nur_dort": "This only works in the Abandoned Mines",
   "meldung.riftverse.minen.strom_an": "power on",
-  "meldung.riftverse.minen.strom_aus": "power off"
+  "meldung.riftverse.minen.strom_aus": "power off",
+  "block.riftverse.blindschirm": "Blindcap"
 }

@@ -456,7 +456,8 @@ public final class MinenBau {
                 boolean luft = c.getBlockState(pos.set(x, y, z)).isAir();
                 long h = MinenGelaende.hash(x * 31L + y, z, 0x5A41L);
                 double w = MinenGelaende.einheit(h, 0);
-                if (luft && festDrueber && w < 0.07) {
+                double nest = g.klumpen(3, x, z);
+                if (luft && festDrueber && w < (nest > 0.2 ? 0.05 : 0.012)) {
                     // hängende Steinnadel
                     int l = 1 + (int) (MinenGelaende.einheit(h, 16) * MinenGelaende.einheit(h, 16) * 11);
                     for (int k = 0; k < l; k++) {
@@ -464,9 +465,10 @@ public final class MinenBau {
                         c.setBlockState(pos, (k > l - 2 ? Blocks.COBBLED_DEEPSLATE_WALL : Blocks.DEEPSLATE).defaultBlockState(), false);
                     }
                 } else if (!luft && !festDrueber) {
-                    if (w < 0.012) saeule(c, pos, x, y + 1, z, 2 + (int) (MinenGelaende.einheit(h, 16) * 5));
-                    else if (w < 0.022) c.setBlockState(pos.set(x, y + 1, z), Blocks.BONE_BLOCK.defaultBlockState(), false);
-                    else if (w < 0.03) c.setBlockState(pos.set(x, y + 1, z), ModMinen.TIEFENERZ.get().defaultBlockState(), false);
+                    if (w < (nest > 0.2 ? 0.012 : 0.003)) saeule(c, pos, x, y + 1, z, 2 + (int) (MinenGelaende.einheit(h, 16) * 5));
+                    else if (w < 0.0142) c.setBlockState(pos.set(x, y + 1, z), Blocks.BONE_BLOCK.defaultBlockState(), false);
+                    else if (w > 0.80 && g.klumpen(4, x, z) > 0.52 || w > 0.9985) c.setBlockState(pos.set(x, y + 1, z), ModMinen.BLINDSCHIRM.get().defaultBlockState(), false);
+                    else if (w < 0.0155) c.setBlockState(pos.set(x, y + 1, z), ModMinen.TIEFENERZ.get().defaultBlockState(), false);
                 }
                 festDrueber = !luft;
             }
