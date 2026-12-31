@@ -24,16 +24,17 @@ In [Lumora](lumora.md) leben eigene Tiere. Manche sind friedlich, manche nicht, 
   <ItemImage id="lumbok_braten" scale="2" />
 </Row>
 
-Ein sechsbeiniger Grasfresser, dem ein kleiner Garten auf dem Rücken wächst. Nachts leuchten seine Laternenknollen.
+Ein großer Grasfresser mit geschwungenen Hörnern und einem Mantel aus lebenden Blättern. Nachts leuchten die Linien auf
+seiner Haut, die Blattrippen und die Laternen am Schwanz.
 Lumboks ziehen in Herden über die Blütenlichtungen und durch den Kronenwald.
 
 - **Friedlich**, solange du keinen schlägst. Dann senkt die **ganze Herde** die Hörner und stürmt los. Ein Treffer
   kostet ohne Rüstung vier Herzen und wirft dich weit zurück.
-- **So weichst du aus:** Vor jedem Sturm scharrt der Lumbok mit dem Vorderbein. Er rennt danach nur geradeaus. Mach
+- **So weichst du aus:** Vor jedem Sturm stellt der Lumbok seinen Mantel auf und scharrt mit dem Vorderbein. Er rennt danach nur geradeaus. Mach
   im letzten Moment einen Schritt zur Seite. Nach vier Stürmen beruhigt er sich.
 - **Zucht:** mit Laternengras.
 - **Beute:** Lumbok-Fell und Fleisch. Der Braten macht richtig satt.
 
 <RecipeFor id="lumbok_braten" />
 
-> **Garagen-Notiz:** Ich wollte nur eine Knolle pflücken. Es waren acht Lumboks. Ich habe jetzt sechs Hufabdrücke.
+> **Garagen-Notiz:** Ich wollte nur ein Blatt pflücken. Es waren acht Lumboks. Ich habe jetzt vier Hufabdrücke.

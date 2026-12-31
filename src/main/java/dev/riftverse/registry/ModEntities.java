@@ -80,7 +80,7 @@ public final class ModEntities {
     // --- Neue Universen, Meilenstein 12b: Tiere von Lumora ---
     public static final DeferredHolder<EntityType<?>, EntityType<dev.riftverse.lumora.tier.Lumbok>> LUMBOK =
             ENTITIES.register("lumbok", () -> EntityType.Builder.<dev.riftverse.lumora.tier.Lumbok>of(
-                    dev.riftverse.lumora.tier.Lumbok::new, MobCategory.CREATURE).sized(1.5f, 1.8f).eyeHeight(1.1f)
+                    dev.riftverse.lumora.tier.Lumbok::new, MobCategory.CREATURE).sized(1.8f, 2.3f).eyeHeight(2.0f)
                     .clientTrackingRange(10).build("lumbok"));
 
     public static void registerAttributes(EntityAttributeCreationEvent event) {

@@ -84,7 +84,7 @@ Nachts leuchtet alles in Türkis, Violett und Magenta, und am Himmel hängt ein 
 - **Acht Regionen** mit eigener Stimmung, darunter Kronenwald, Sporental, Leuchtsumpf und Wurzelkathedrale
 - **Rund 36 Pflanzen**, die nachts zu leuchten beginnen
 - Riesige Wunderorte wie der **Mutterbaum** als Wegmarken
-- Kreaturen: sechsbeinige Grasfresser, fliegende Rochen und ein nächtliches Raubtier, das sich durch sein Leuchten verrät
+- Kreaturen: große Grasfresser mit Blättermantel, fliegende Rochen und ein nächtliches Raubtier, das sich durch sein Leuchten verrät
 - Neuer Rohstoff **Lumenharz** für Lichtbauteile, Linsen und ein Nachtsicht-Modul
 
 ### 13 · Was in der Tiefe schläft

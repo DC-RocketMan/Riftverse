@@ -15,6 +15,6 @@ public final class LumoraClient {
 
     @SubscribeEvent
     public static void renderers(EntityRenderersEvent.RegisterRenderers event) {
-        event.registerEntityRenderer(ModEntities.LUMBOK.get(), c -> new LumoraTierRenderer<>(c, "lumbok", "kopf", 0.9f, 0.5f));
+        event.registerEntityRenderer(ModEntities.LUMBOK.get(), c -> new LumoraTierRenderer<>(c, "lumbok", "kopf", 1.1f, 0.5f));
     }
 }

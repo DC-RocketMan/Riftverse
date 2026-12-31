@@ -59,6 +59,15 @@ class Kasten:
     def __init__(self, von, gr, stoff, rot, pivot, inflate, name):
         self.von, self.gr, self.stoff, self.rot, self.pivot, self.inflate, self.name = von, gr, stoff, rot, pivot, inflate, name
         self.uv = None
+        self.achse = None   # Anfang und Ende, wenn der Kasten ein Glied ist
+
+
+    def mitte_z(self, y):
+        """Mitte eines schräg stehenden Glieds in der Höhe y (für Linien, die an Beinen hinunterlaufen)."""
+        if not self.achse:
+            return self.von[2] + self.gr[2] / 2
+        (_, y0, z0), (_, y1, z1) = self.achse
+        return z0 if y0 == y1 else z0 + (z1 - z0) * max(0, min(1, (y - y0) / (y1 - y0)))
 
 
 class Knochen:
@@ -92,6 +101,33 @@ class Modell:
         p2 = (-pivot[0], pivot[1], pivot[2]) if pivot else None
         self.box(knochen, v2, gr, stoff, r2, p2, inflate)
 
+    def stab(self, knochen, a, b, breit, hoch, stoff, name='', ueber=0.6, kante=0.0):
+        """Glied von Punkt a nach Punkt b in beliebiger Richtung. `breit` quer, `hoch` in der dritten Richtung, `ueber` lässt
+        die Enden ineinanderlaufen. Mit `kante` > 0 wird der Querschnitt achteckig (zwei gekreuzte Kästen)."""
+        d = [q - p for p, q in zip(a, b)]
+        lang = math.sqrt(sum(c * c for c in d))
+        d = [c / lang for c in d]
+        rot = (math.degrees(math.asin(max(-1, min(1, -d[1])))), math.degrees(math.atan2(-d[0], -d[2])) if abs(d[0]) + abs(d[2]) > 1e-6 else 0, 0)
+        # genau nach hinten gerichtete Glieder: nicht um die Hochachse drehen, sondern umgekehrt bauen
+        if d[2] > 0 and abs(d[1]) < 0.98:
+            return self.stab(knochen, b, a, breit, hoch, stoff, name, ueber, kante)
+        l2 = lang + 2 * ueber
+        def leg(w, h):
+            self.box(knochen, (a[0] - w / 2, a[1] - h / 2, a[2] - lang - ueber), (w, h, max(1, round(l2))), stoff, rot, tuple(a), name=name)
+            self.knochen[knochen].kaesten[-1].achse = (a, b)
+        if kante:
+            leg(breit, hoch * (1 - kante))
+            leg(breit * (1 - kante), hoch)
+        else:
+            leg(breit, hoch)
+
+    def schlauch(self, knochen, punkte, stoff, name=''):
+        """Runder Körper entlang einer Linie in der Mittelebene. Punkte: (y, z, halbe Breite, halbe Höhe), von hinten nach vorn."""
+        for (y0, z0, w0, h0), (y1, z1, w1, h1) in zip(punkte, punkte[1:]):
+            w, h = (w0 + w1), (h0 + h1)
+            for fw, fh in ((1, 0.5), (0.8, 0.8), (0.48, 1)):
+                self.stab(knochen, (0, y0, z0), (0, y1, z1), w * fw, h * fh, stoff, name)
+
     # -------------------------------------------------------------- UV
     def packen(self):
         """Verteilt die Kästen (Box-UV) auf eine möglichst kleine Textur mit Zweierpotenzen."""
@@ -101,7 +137,7 @@ class Modell:
             x, y, z = (math.floor(g) for g in k.gr)
             masse.append((max(1, 2 * (x + z)), max(1, y + z), k))
         masse.sort(key=lambda m: (-m[1], -m[0]))
-        for tw, th in ((64, 64), (128, 64), (128, 128), (256, 128), (256, 256)):
+        for tw, th in ((64, 64), (128, 64), (128, 128), (256, 128), (256, 256), (512, 256)):
             if self._regale(masse, tw, th):
                 self.tw, self.th = tw, th
                 return
@@ -146,12 +182,15 @@ class Modell:
 
     # -------------------------------------------------------------- Textur
     def malen(self):
-        """Malt jedes Texel mit der Stofffunktion an seiner Stelle im Raum (Ruhehaltung, ohne Knochendrehung)."""
+        """Malt jedes Texel mit der Stofffunktion an seiner Stelle im Raum (Ruhehaltung mit gedrehtem Kasten, ohne Knochendrehung)."""
         grund = np.zeros((self.th, self.tw, 4), np.uint8)
         licht = np.zeros((self.th, self.tw, 4), np.uint8)
         for b in self.reihen:
             for k in b.kaesten:
+                K = self._kastenlage(k)
                 for ecken, uv, n in self.flaechen(k):
+                    ecken = (K[:3, :3] @ ecken.T).T + K[:3, 3]
+                    n = K[:3, :3] @ n
                     u0, u1 = uv[:, 0].min(), uv[:, 0].max()
                     v0, v1 = uv[:, 1].min(), uv[:, 1].max()
                     # affine Abbildung UV → Raum aus drei Ecken
@@ -235,6 +274,16 @@ class Modell:
         Z = np.array([[cz, -sz, 0], [sz, cz, 0], [0, 0, 1]])
         return Z @ Y @ X
 
+    def _kastenlage(self, k):
+        """Eigene Drehung eines Kastens als 4×4-Matrix in GeckoLib-Koordinaten."""
+        K = np.eye(4)
+        if k.rot:
+            R = self._rot(math.radians(-k.rot[0]), math.radians(-k.rot[1]), math.radians(k.rot[2]))
+            pv = np.array([-k.pivot[0], k.pivot[1], k.pivot[2]], float)
+            K[:3, :3] = R
+            K[:3, 3] = pv - R @ pv
+        return K
+
     def _lage(self, anim, t):
         """Knochen → 4×4-Matrix in GeckoLib-Koordinaten."""
         a = self.anims.get(anim)
@@ -272,13 +321,7 @@ class Modell:
         for b in self.reihen:
             M = lagen[b.name]
             for k in b.kaesten:
-                K = np.eye(4)
-                if k.rot:
-                    R = self._rot(math.radians(-k.rot[0]), math.radians(-k.rot[1]), math.radians(k.rot[2]))
-                    pv = np.array([-k.pivot[0], k.pivot[1], k.pivot[2]], float)
-                    K[:3, :3] = R
-                    K[:3, 3] = pv - R @ pv
-                G = M @ K
+                G = M @ self._kastenlage(k)
                 for ecken, uv, nor in self.flaechen(k):
                     P = (G[:3, :3] @ ecken.T).T + G[:3, 3]
                     N = G[:3, :3] @ nor

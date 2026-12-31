@@ -42,8 +42,8 @@ import java.util.EnumSet;
 import java.util.List;
 
 /**
- * Lumbok (Meilenstein 12b, M12b-05): sechsbeiniger Grasfresser der Blütenlichtungen und des Kronenwalds mit einem
- * leuchtenden Moosgarten auf dem Rücken. Friedlich und in Herden unterwegs. Schlägt man einen, senkt die ganze Herde die
+ * Lumbok (Meilenstein 12b, M12b-05): großer Grasfresser der Blütenlichtungen und des Kronenwalds mit einem Mantel
+ * aus lebenden Blättern, den er zum Drohen aufstellt. Friedlich und in Herden unterwegs. Schlägt man einen, senkt die ganze Herde die
  * Hörner und stürmt los ({@link SturmGoal}). Zucht mit Laternengras.
  */
 public class Lumbok extends Animal implements GeoEntity {
