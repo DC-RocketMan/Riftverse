@@ -28,7 +28,7 @@ Technik: `universe/minen/MinenGelaende` (Karte und 3D-Dichte), `MinenBau` (Bauwe
 `registry/ModMinen`, Verhalten in `minen/`: `MinenStrom` speichert fünf Netze, `MinenTakt` schickt die Welle und gleicht
 später geladene Chunks an. Zum Ausprobieren: `/riftverse minen strom an|aus` und `/riftverse minen notiz <1..12>`. Daten
 erzeugt `tools/daten/minen.py`, Texturen `tools/texturen/minen.py`. Rauchtest 13a: Typ, Karte, Ankunft, Generator, Welle,
-Lampen, Flutlicht, Band, Gleis, Brecher, Förderkorb, Notizen und Tiefenerz.
+Lampen, Flutlicht, Band, Brecher, Förderkorb, Notizen und Tiefenerz.
 
 ### Entscheidungen in Meilenstein 13
 
