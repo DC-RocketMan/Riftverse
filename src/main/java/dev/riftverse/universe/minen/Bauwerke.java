@@ -275,10 +275,9 @@ final class Bauwerke {
         for (int y = 1; y <= hoch; y++) {
             for (int[] e : new int[][]{{-1, -1}, {1, -1}, {-1, 1}, {1, 1}}) q.set(e[0], y, e[1], TRAEGER);
             int k = y % 4;
-            q.set(-1, y, k == 0 ? 0 : k == 2 ? 0 : 0, k % 2 == 0 ? q.saeule(TRAEGER, 2) : Blocks.AIR.defaultBlockState());
+            q.set(-1, y, 0, k % 2 == 0 ? q.saeule(TRAEGER, 2) : Blocks.AIR.defaultBlockState());
             q.set(1, y, 0, k % 2 == 1 ? q.saeule(TRAEGER, 2) : Blocks.AIR.defaultBlockState());
             q.set(0, y, -1, q.leiter(1));
-            q.set(0, y, -2, y % 6 == 0 ? GITTER.defaultBlockState() : Blocks.AIR.defaultBlockState());
             q.set(0, y, 1, k == 0 ? q.saeule(TRAEGER, 0) : Blocks.AIR.defaultBlockState());
             // Die Leiter braucht eine Wand
             q.set(0, y, -2, ROST);
@@ -307,8 +306,8 @@ final class Bauwerke {
         q.set(6, hoch + 5, 0, q.waag(FLUT, 0));
         // Laufkatze, Seil und Last
         q.box(last - 1, hoch + 5, -1, last + 1, hoch + 5, 1, GELB);
-        for (int y = hoch + 4; y > hoch + 4 - haken; y--) q.dazu(last, y, 0, q.kette(1));
         int ly = hoch + 4 - haken;
+        for (int s = -1; s <= 1; s += 2) q.seil(last + s, hoch + 4, 0, last + s, ly, 0, 0);
         for (int s = -1; s <= 1; s += 2) q.set(last + s, ly, 0, q.kette(0));
         q.box(last - 2, ly - 3, -1, last + 2, ly - 1, 1, ROST);
         q.box(last - 1, ly - 2, 0, last + 1, ly - 1, 0, Blocks.GRAVEL);
@@ -380,7 +379,7 @@ final class Bauwerke {
         q.set(1, 38, 0, STAHL);
         q.set(1, 39, 0, q.an(WARNL, 4));
         q.set(0, 38, 0, Blocks.AIR);
-        for (int y = 29; y > 3; y--) q.dazu(0, y, 0, q.kette(1));
+        q.seil(0, 33, 0, 0, 4, 0, 0);
         // Seil zur Fördermaschine und das Maschinenhaus dahinter
         q.seil(4, 35, 0, 34, 6, 0);
         q.huelle(33, -1, -6, 46, 7, 6, Blocks.BRICKS.defaultBlockState());
@@ -543,13 +542,18 @@ final class Bauwerke {
         q.set(0, 6, 9, q.waag(FLUT, 1));
         q.set(9, 0, 6, Blocks.CHEST.defaultBlockState());
         // Umspannplatz: Maste mit Leitungen
-        for (int i = 0; i < 3; i++) strommast(q, 16 + i * 5, 0, 0, 7);
+        for (int i = 0; i < 3; i++) strommast(q, 16 + i * 5, 0, 0, 7, i < 2 ? 5 : 0);
     }
 
-    static void strommast(Zeichner q, int x, int y, int z, int hoch) {
+    /** Holzmast; {@code weiter}: Abstand zum nächsten Mast, zu dem drei Leitungen laufen (0: keiner). */
+    static void strommast(Zeichner q, int x, int y, int z, int hoch, int weiter) {
         for (int k = 0; k <= hoch; k++) q.set(x, y + k, z, k == 0 ? Blocks.STONE_BRICKS.defaultBlockState() : q.saeule(Blocks.STRIPPED_SPRUCE_LOG, 1));
         for (int s = -2; s <= 2; s++) q.set(x, y + hoch - 1, z + s, q.saeule(Blocks.STRIPPED_SPRUCE_LOG, 2));
         for (int s = -2; s <= 2; s += 2) q.set(x, y + hoch, z + s, s == 0 ? q.an(LAMPE, 4) : Blocks.LIGHTNING_ROD.defaultBlockState());
+        for (int s = -2; s <= 2; s += 4) {
+            q.set(x, y + hoch, z + s, ModMinen.SEILROLLE.get());
+            if (weiter > 0) q.seil(x, y + hoch, z + s, x + weiter, y + hoch, z + s, 0.3f + weiter * 0.05f);
+        }
     }
 
     // ------------------------------------------------------------------ Siedlung (M13-13)
@@ -775,5 +779,54 @@ final class Bauwerke {
         // Aufgerissener Mantel: hier kam etwas heraus
         for (int x = -4; x <= 0; x++) for (int y = -3; y <= 3; y++) if (Math.hypot((x + 2) * 1.2, y * 0.8) < 2.6) for (int z = -7; z <= -5; z++) q.set(x, y, z, Blocks.AIR);
         q.set(-1, -3, -4, Blocks.BONE_BLOCK);
+    }
+
+    // ------------------------------------------------------------------ Gerippe im Schlund
+
+    /** Das Gerippe von etwas sehr Großem in der größten Halle: Wirbelsäule, Rippenbögen, Schädel ohne Augen. */
+    static void gerippe(Zeichner q) {
+        BlockState laengs = q.saeule(Blocks.BONE_BLOCK, 0), hoch = q.saeule(Blocks.BONE_BLOCK, 1), quer = q.saeule(Blocks.BONE_BLOCK, 2);
+        for (int x = -34; x <= 20; x++) {
+            int y = 17 - Math.abs(x + 4) * Math.abs(x + 4) / 70;
+            q.set(x, y, 0, laengs);
+            q.set(x, y - 1, 0, laengs);
+            if (Math.floorMod(x, 3) == 0) {
+                q.set(x, y + 1, 0, hoch);
+                q.set(x, y + 2, 0, hoch);
+                q.set(x, y, 1, quer);
+                q.set(x, y, -1, quer);
+            }
+            // Rippen, zum Schwanz hin kürzer
+            if (Math.floorMod(x, 5) == 0 && x > -26 && x < 16) {
+                double weit = 11 - Math.abs(x + 2) * 0.22;
+                for (int s = -1; s <= 1; s += 2) {
+                    boolean gebrochen = w(q, x, 1, s, 91) < 0.25;
+                    for (double t = 0; t < (gebrochen ? 0.55 : 1); t += 0.03) {
+                        double a = t * Math.PI * 0.86;
+                        int ry = (int) Math.round(y - (1 - Math.cos(a)) * (y + 1) / 1.9), rz = (int) Math.round(Math.sin(a) * weit);
+                        q.set(x, ry, s * rz, t < 0.3 ? quer : hoch);
+                    }
+                }
+            }
+        }
+        // Schädel: lang, flach, vorne die Kiefer, keine Augenhöhlen
+        for (int x = 21; x <= 36; x++) {
+            double t = (x - 21) / 15.0, br = 4.6 - 2.6 * t, h = 4.4 - 2.4 * t;
+            int my = 11 - (int) (t * 5);
+            for (int z = -5; z <= 5; z++) for (int y = -5; y <= 5; y++) {
+                double d = Math.hypot(z / br, y / h);
+                if (d < 1.05 && d > 0.62) q.set(x, my + y, z, laengs);
+            }
+            if (x > 26) {
+                int ky = my - 5 - (x - 26) / 4;
+                for (int s = -1; s <= 1; s += 2) {
+                    q.set(x, ky, s * (int) Math.round(br), laengs);
+                    if (x % 2 == 0) {
+                        q.set(x, ky + 1, s * (int) Math.round(br), Blocks.CALCITE);
+                        q.set(x, my - (int) Math.round(h) - 1, s * (int) Math.round(br), Blocks.CALCITE);
+                    }
+                }
+            }
+        }
     }
 }

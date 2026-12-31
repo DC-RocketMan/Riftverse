@@ -1282,5 +1282,6 @@
   "meldung.riftverse.minen.nur_dort": "Das geht nur in den Verlassenen Minen",
   "meldung.riftverse.minen.strom_an": "Strom an",
   "meldung.riftverse.minen.strom_aus": "Strom aus",
-  "block.riftverse.blindschirm": "Blindschirm"
+  "block.riftverse.blindschirm": "Blindschirm",
+  "block.riftverse.seilrolle": "Seilrolle"
 }

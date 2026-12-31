@@ -31,7 +31,7 @@ public class Vorschau {
                 int c = Multiverse.cellCenter(0);
                 if (p.gelaende instanceof dev.riftverse.universe.minen.MinenGelaende g) {
                     for (var w : g.werke()) System.out.println(w.art() + " " + (w.x() - c) + "," + (w.z() - c) + " y" + w.y() + " d" + w.dreh() + " a" + w.a());
-                    for (var w : g.stollen()) System.out.println("stollen " + (w.x0() - c) + "," + (w.z0() - c) + " -> " + (w.x1() - c) + "," + (w.z1() - c) + " y" + w.y() + (w.haupt() ? " haupt" : ""));
+                    for (var w : g.stollen()) System.out.println("stollen " + (w.x0() - c) + "," + (w.z0() - c) + " -> " + (w.x1() - c) + "," + (w.z1() - c) + " y" + w.y() + (w.haupt() ? " haupt" : dev.riftverse.universe.minen.MinenBau.hatBunker(w) ? " bunker" : ""));
                     for (var w : g.gruben()) System.out.println("grube " + w.name() + " " + (w.x() - c) + "," + (w.z() - c) + " r" + (int) w.r() + " boden" + w.boden() + " wasser" + w.wasser());
                 }
             }

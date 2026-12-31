@@ -122,7 +122,15 @@ public final class MinenTakt {
             ChunkPos cp = new ChunkPos(c);
             LevelChunk chunk = level.getChunkSource().getChunkNow(cp.x, cp.z);
             if (chunk == null) continue;
-            for (BlockPos p : stromBloecke(chunk)) if (wellen.isEmpty() || !inWelle(p)) angleichen(level, p, strom, nacht);
+            boolean spaeter = false;
+            for (BlockPos p : stromBloecke(chunk)) {
+                if (!wellen.isEmpty() && inWelle(p)) spaeter = true;
+                else angleichen(level, p, strom, nacht);
+            }
+            // Während der Welle geladen: noch einmal nachsehen, wenn sie hier vorbei ist
+            if (spaeter) synchronized (geladen) {
+                offen.addAndMoveToLast(c);
+            }
         }
     }
 

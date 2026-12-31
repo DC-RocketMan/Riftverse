@@ -42,7 +42,7 @@ public final class MinenGelaende implements Gelaende {
     /** Der große Bagger steht am Westrand der Großen Grube, sein Ausleger zeigt nach Osten über die Grube. */
     public static final int BAGGER_DX = BARBARA_DX - BARBARA_R - 34, BAGGER_DZ = 0;
     /** Ankunft (muss zu {@code Einzigartig} passen): auf dem Ausleger des großen Baggers (M13-06). */
-    public static final int ANKUNFT_DX = BAGGER_DX + 47, ANKUNFT_DZ = 0;
+    public static final int ANKUNFT_DX = BAGGER_DX + 48, ANKUNFT_DZ = 5;
     private static final long KARTE = 0x4D494E454EL;
 
     /** Gegenden und Ebenen, je eine hat ihr eigenes Biom. */
@@ -280,14 +280,14 @@ public final class MinenGelaende implements Gelaende {
     private List<Hohl> schlundLegen(RandomSource r) {
         List<Hohl> out = new ArrayList<>();
         Grube g = gruben.get(0);
-        double bx = g.x() - 66, bz = g.z() + 18;
+        double bx = g.x() - 74, bz = g.z() + 18;
         // Bohrtunnel: beginnt auf der trockenen Westseite der Sohle und führt nach Westen hinunter
-        out.add(new Hohl(bx, -64, bz, bx - 92, -104, bz + 6, 8.5, 1));
+        out.add(new Hohl(bx, -56.5, bz, bx - 96, -104, bz + 6, 8.5, 1));
         double[][] hallen = {{bx - 150, -122, bz + 10, 46, 0.55}, {bx - 60, -146, bz + 150, 58, 0.52}, {g.x() + 120, -138, g.z() + 120, 52, 0.6},
                 {g.x() + 60, -150, g.z() - 120, 72, 0.44}, {bx - 170, -154, bz - 150, 50, 0.5}};
         for (double[] h : hallen) out.add(new Hohl(h[0], h[1], h[2], h[0], h[1], h[2], h[3], h[4]));
         int[][] wege = {{0, 1}, {1, 2}, {2, 3}, {3, 4}, {4, 0}, {0, 3}};
-        out.add(new Hohl(bx - 92, -104, bz + 6, hallen[0][0] + 20, -118, hallen[0][2], 9.5, 1));
+        out.add(new Hohl(bx - 96, -104, bz + 6, hallen[0][0] + 20, -118, hallen[0][2], 9.5, 1));
         for (int[] w : wege) {
             double[] a = hallen[w[0]], b = hallen[w[1]];
             double mx = (a[0] + b[0]) / 2 + r.nextInt(60) - 30, mz = (a[2] + b[2]) / 2 + r.nextInt(60) - 30, my = (a[1] + b[1]) / 2 - 8 + r.nextInt(12);
@@ -316,6 +316,12 @@ public final class MinenGelaende implements Gelaende {
             }
         }
         return w;
+    }
+
+    /** Mitte und Bodenhöhe der größten Halle: Dort liegt das Gerippe, das Nest des Gräbers. */
+    public int[] nest() {
+        Grube g = gruben.get(0);
+        return new int[]{g.x() + 60, g.z() - 120, -180};
     }
 
     /** Mitte des Riesenbohrers im Bohrtunnel. */
@@ -460,7 +466,7 @@ public final class MinenGelaende implements Gelaende {
         if (t >= 1) {
             // Sohle: auf der Westseite trocken, sonst flach unter Wasser
             double seite = (x - g.x()) / g.rBoden();
-            h = Math.min(h, g.boden() + 3.2 - 6.5 * glatt(0.5 + seite * 0.9) + 1.6 * fbm(huegel, x / 34.0, z / 34.0, 2));
+            h = Math.min(h, g.boden() + 7.4 - 11 * glatt(0.55 + seite * 0.95) + 1.6 * fbm(huegel, x / 34.0, z / 34.0, 2));
             h = Math.max(h, g.boden() - 6);
         }
         return h;
@@ -607,12 +613,15 @@ public final class MinenGelaende implements Gelaende {
         final double h = hoehe(x, z);
         Grube b = gruben.get(0);
         final boolean unten = Math.hypot(x - b.x(), z - b.z()) < 430;
+        // Felssäulen, die in den Hallen stehen geblieben sind
+        final double pfeiler = unten ? 22 * glatt((fleck.getValue(x / 21.0 + 60, z / 21.0) - 0.60) / 0.16) : 0;
         return y -> {
             double d = (h - y) / 4.0 + 0.001;
             if (unten && y < -50 && d > 0) {
                 double s = schlundInnen(x, y, z);
                 if (s > -14) {
                     double rau = y > -102 ? 0.4 : 2.6 * fels.noise(x / 15.0, y / 11.0, z / 15.0) + 1.4 * fels.noise(x / 6.0, y / 5.0, z / 6.0);
+                    if (y < -112 && s > 0) rau += pfeiler * (0.8 + 0.35 * fels.noise(x / 9.0, y / 14.0, z / 9.0));
                     d = Math.min(d, (-s + rau) / 3.0);
                 }
             }
@@ -679,7 +688,7 @@ public final class MinenGelaende implements Gelaende {
         return new Bloecke() {
             @Override
             public BlockState oberflaeche(int y) {
-                if (y < SCHLUND_Y) return w < 0.16 ? KIES : w < 0.3 ? BRUCH : w < 0.34 ? KALK : schicht(x, y, z);
+                if (y < SCHLUND_Y) return fl > 0.45 ? KIES : fein > 0.3 ? BRUCH : schicht(x, y, z);
                 if (y < nass) return drin ? (fein > 0.2 ? KIES : y < 0 ? BRUCH : ROTSAND) : fein > 0.35 ? KIES : fl > 0 ? ROTSAND : SCHLAMM;
                 if (drin) {
                     if (!Double.isNaN(str)) return w < 0.62 ? KIES : LEHM;

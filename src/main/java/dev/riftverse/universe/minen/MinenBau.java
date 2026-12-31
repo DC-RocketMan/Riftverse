@@ -91,6 +91,8 @@ public final class MinenBau {
         // Riesenbohrer im Bohrtunnel: Der Tunnel zeigt nach Westen, der Bohrkopf auch
         double[] b = g.bohrer();
         out.add(new Werk("bohrer", (int) b[0], (int) b[1], (int) b[2], 2, 40, 0, 0));
+        int[] nest = g.nest();
+        out.add(new Werk("gerippe", nest[0], nest[2], nest[1], 0, 42, 0, 0));
         return out;
     }
 
@@ -143,7 +145,9 @@ public final class MinenBau {
         }
         out.add(new Werk("wasserturm", p.x() + (gross ? 6 : 14), y, p.z() - (gross ? 16 : 4), 0, 8, 0, 0));
         if (gross) out.add(new Werk("kapelle", p.x() - 74, y, p.z() + 4, 0, 24, 0, 0));
-        for (int k = -4; k <= 4; k++) if (Math.abs(k * 15) < p.r() - 10) out.add(new Werk("strommast", p.x() + k * 15 + 7, y, p.z() + 5, 0, 4, 6, 0));
+        for (int k = -4; k <= 4; k++) if (Math.abs(k * 15) < p.r() - 10) {
+            out.add(new Werk("strommast", p.x() + k * 15 + 7, y, p.z() + 5, 0, 4, 6, k < 4 && Math.abs((k + 1) * 15) < p.r() - 10 ? 15 : 0));
+        }
     }
 
     private static int boden(MinenGelaende g, int x, int z) {
@@ -179,8 +183,8 @@ public final class MinenBau {
             int mx = (s.x0() + s.x1()) / 2, mz = (s.z0() + s.z1()) / 2;
             if (q.trifft(mx, mz, s.laenge() / 2 + 8)) stollen(q, g, s);
         }
-        for (Werk w : g.werke()) if (q.trifft(w.x(), w.z(), w.r())) bauen(q.bei(w.x(), w.y(), w.z(), w.dreh()), g, w);
         schlund(chunk, g, pos);
+        for (Werk w : g.werke()) if (q.trifft(w.x(), w.z(), w.r())) bauen(q.bei(w.x(), w.y(), w.z(), w.dreh()), g, w);
     }
 
     private static void bauen(Zeichner q, MinenGelaende g, Werk w) {
@@ -197,8 +201,9 @@ public final class MinenBau {
             case "baracke" -> Bauwerke.baracke(q, w.a());
             case "wasserturm" -> Bauwerke.wasserturm(q);
             case "kapelle" -> Bauwerke.kapelle(q);
-            case "strommast" -> Bauwerke.strommast(q, 0, 0, 0, w.a());
+            case "strommast" -> Bauwerke.strommast(q, 0, 0, 0, w.a(), w.b());
             case "bohrer" -> Bauwerke.bohrer(q);
+            case "gerippe" -> Bauwerke.gerippe(q);
             default -> {
             }
         }
@@ -211,7 +216,8 @@ public final class MinenBau {
         for (int lx = 0; lx < 16; lx++) for (int lz = 0; lz < 16; lz++) {
             int x = cp.getMinBlockX() + lx, z = cp.getMinBlockZ() + lz;
             int spiegel = g.wasser(x, z);
-            if (spiegel == Integer.MIN_VALUE) continue;
+            // Nur wo der Boden offen liegt: Tunnel, die unter dem Wasserspiegel weiterlaufen, bleiben trocken
+            if (spiegel == Integer.MIN_VALUE || g.hoehe(x, z) >= spiegel) continue;
             for (int y = spiegel; y > c.getMinBuildHeight() + 1; y--) {
                 if (!c.getBlockState(pos.set(x, y, z)).isAir()) break;
                 c.setBlockState(pos, w, false);
@@ -351,7 +357,7 @@ public final class MinenBau {
         int lang = s.laenge();
         int dreh = s.laengsX() ? (s.x1() > s.x0() ? 0 : 2) : (s.z1() > s.z0() ? 1 : 3);
         q.bei(s.x0(), s.y(), s.z0(), dreh);
-        long hs = MinenGelaende.hash(s.x0() * 7L + s.y(), s.z0() * 7L + s.x1(), 0x5354L);
+        long hs = zahl(s);
         boolean verschuettet = !s.haupt() && MinenGelaende.einheit(hs, 0) < 0.35;
         int bruch = verschuettet ? (int) (lang * (0.35 + 0.4 * MinenGelaende.einheit(hs, 16))) : -99;
         for (int x = s.haupt() ? -2 : 0; x <= lang; x++) {
@@ -405,7 +411,17 @@ public final class MinenBau {
             q.set(-3, 3, 3, q.an(ModMinen.WARNPLAKAT.get(), 2));
         }
         // Bunker: Ende eines Nebenstollens auf der mittleren Sohle
-        if (!s.haupt() && !verschuettet && MinenGelaende.einheit(hs, 24) < 0.22) bunker(q, lang);
+        if (hatBunker(s)) bunker(q, lang);
+    }
+
+    private static long zahl(MinenGelaende.Stollen s) {
+        return MinenGelaende.hash(s.x0() * 7L + s.y(), s.z0() * 7L + s.x1(), 0x5354L);
+    }
+
+    /** Endet dieser Nebenstollen an einem Schutzbunker? */
+    public static boolean hatBunker(MinenGelaende.Stollen s) {
+        long hs = zahl(s);
+        return !s.haupt() && MinenGelaende.einheit(hs, 0) >= 0.35 && MinenGelaende.einheit(hs, 24) < 0.22;
     }
 
     private static boolean schachtNahe(MinenGelaende g, MinenGelaende.Stollen s) {

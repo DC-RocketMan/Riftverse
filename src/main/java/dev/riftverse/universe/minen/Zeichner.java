@@ -177,18 +177,16 @@ final class Zeichner {
         }
     }
 
-    /** Stahlseil: schräge Kette, waagrechte und senkrechte Stücke wechseln sich ab. */
+    /** Stahlseil zwischen zwei Punkten, hängt je nach Länge etwas durch. */
     void seil(int x0, int y0, int z0, int x1, int y1, int z1) {
-        boolean langX = Math.abs(x1 - x0) >= Math.abs(z1 - z0);
-        int n = Math.max(Math.abs(x1 - x0), Math.abs(z1 - z0));
-        int vorher = y0;
-        for (int i = 0; i <= n; i++) {
-            double t = n == 0 ? 0 : (double) i / n;
-            int x = (int) Math.round(x0 + (x1 - x0) * t), y = (int) Math.round(y0 + (y1 - y0) * t), z = (int) Math.round(z0 + (z1 - z0) * t);
-            set(x, y, z, kette(langX ? 0 : 2));
-            for (int k = Math.min(vorher, y) + (vorher < y ? 0 : 1); k < Math.max(vorher, y) + (vorher < y ? 0 : 1); k++) if (k != y) set(x, k, z, kette(1));
-            vorher = y;
-        }
+        double l = Math.hypot(Math.hypot(x1 - x0, y1 - y0), z1 - z0);
+        seil(x0, y0, z0, x1, y1, z1, (float) (l * 0.025));
+    }
+
+    void seil(int x0, int y0, int z0, int x1, int y1, int z1, float hang) {
+        if (!drin(x0, z0) || oy + y0 <= unten || oy + y0 >= oben) return;
+        dev.riftverse.minen.Seilrolle.spannen(chunk, new BlockPos(weltX(x0, z0), oy + y0, weltZ(x0, z0)), weltX(x1, z1) - weltX(x0, z0), y1 - y0,
+                weltZ(x1, z1) - weltZ(x0, z0), hang);
     }
 
     /** Senkrechte Scheibe (Rad) in der Ebene quer zu z: Ring mit Speichen. */

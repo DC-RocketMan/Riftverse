@@ -24,6 +24,7 @@ public final class MinenClient {
     public static void renderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerBlockEntityRenderer(ModBlockEntities.SCHAUFELRAD.get(), SchaufelradRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.FLUTLICHT.get(), FlutlichtRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.SEILROLLE.get(), SeilRenderer::new);
         event.registerEntityRenderer(ModEntities.FOERDERKORB.get(), Korb::new);
     }
 

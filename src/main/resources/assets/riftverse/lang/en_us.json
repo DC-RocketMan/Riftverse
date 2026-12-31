@@ -1277,5 +1277,6 @@
   "meldung.riftverse.minen.nur_dort": "This only works in the Abandoned Mines",
   "meldung.riftverse.minen.strom_an": "power on",
   "meldung.riftverse.minen.strom_aus": "power off",
-  "block.riftverse.blindschirm": "Blindcap"
+  "block.riftverse.blindschirm": "Blindcap",
+  "block.riftverse.seilrolle": "Cable Anchor"
 }

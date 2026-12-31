@@ -51,6 +51,8 @@ public final class ModMinen {
     public static final DeferredBlock<Block> WARNSTREIFEN = baustein("warnstreifen", () -> new Block(metall(MapColor.COLOR_YELLOW)));
     public static final DeferredBlock<Gitterrost> GITTERROST = baustein("gitterrost", () -> new Gitterrost(metall(MapColor.STONE).noOcclusion().forceSolidOn()));
     public static final DeferredBlock<IronBarsBlock> ROSTGITTER = baustein("rostgitter", () -> new IronBarsBlock(metall(MapColor.NONE).noOcclusion()));
+    /** Hier sind Stahlseile und Stromleitungen festgemacht. */
+    public static final DeferredBlock<dev.riftverse.minen.Seilrolle> SEILROLLE = fest("seilrolle", () -> new dev.riftverse.minen.Seilrolle(metall(MapColor.STONE).noOcclusion()));
     public static final DeferredBlock<Block> ROSTSCHOTTER = baustein("rostschotter",
             () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BROWN).strength(0.6f).sound(SoundType.GRAVEL)));
 

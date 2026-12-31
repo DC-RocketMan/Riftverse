@@ -106,9 +106,9 @@ final class Material {
     }
 
     private void mod(String n, boolean nacht) {
-        String t = n.replaceAll("_(treppe|stufe)$", "").replaceAll("^(flutlicht|brecher|dienstplan|zettel|warnplakat|schaufelrad|bunkertuer|grubengenerator)$", "@$1");
+        String t = n.replaceAll("_(treppe|stufe)$", "").replaceAll("^(flutlicht|brecher|dienstplan|zettel|warnplakat|schaufelrad|bunkertuer|grubengenerator|seilrolle)$", "@$1");
         if (t.startsWith("@")) t = Map.of("@flutlicht", "flutlicht_front", "@brecher", "brecher_front", "@dienstplan", "aushang_0", "@zettel", "aushang_1",
-                "@warnplakat", "aushang_2", "@schaufelrad", "stahlblech", "@bunkertuer", "bunkertuer_oben", "@grubengenerator", "grubengenerator_front_0").get(t);
+                "@warnplakat", "aushang_2", "@schaufelrad", "stahlblech", "@bunkertuer", "bunkertuer_oben", "@grubengenerator", "grubengenerator_front_0", "@seilrolle", "stahlblech").get(t);
         int[] an = nacht ? lade(t + "_an") : null;
         seite = an != null ? an : lade(t);
         if (seite == null) seite = lade(t + "_still");

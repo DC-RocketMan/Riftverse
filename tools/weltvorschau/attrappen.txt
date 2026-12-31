@@ -450,3 +450,6 @@ public class MinenNotizen { public static void einrichten(net.minecraft.world.le
 //// dev/riftverse/minen/MinenLeben.java
 package dev.riftverse.minen;
 public class MinenLeben { public static void beleben(net.minecraft.server.level.WorldGenRegion r, dev.riftverse.universe.minen.MinenGelaende g) {} }
+//// dev/riftverse/minen/Seilrolle.java
+package dev.riftverse.minen;
+public class Seilrolle { public static void spannen(net.minecraft.world.level.chunk.ChunkAccess c, net.minecraft.core.BlockPos p, int dx, int dy, int dz, float h) {} }

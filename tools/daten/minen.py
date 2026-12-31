@@ -121,6 +121,9 @@ def modelle():
     for i in range(6):
         block_model(f'grubengenerator_{i}', 'minecraft:block/orientable', {'top': tex('stahlblech'), 'side': tex('grubengenerator_side'), 'front': tex(f'grubengenerator_front_{i}')})
     blockstate('grubengenerator', {f'facing={f},stufe={i}': variant(f'grubengenerator_{i}', y=y) for f, y in HORIZONTAL.items() for i in range(6)})
+    block_model('seilrolle', 'minecraft:block/block', {'t': tex('stahlblech'), 'particle': tex('stahlblech')}, elements=[kasten([5, 5, 5], [11, 11, 11], '#t')])
+    blockstate('seilrolle', {'': variant('seilrolle')})
+    write(os.path.join(DATA, NS, 'loot_table', 'blocks', 'seilrolle.json'), {'type': 'minecraft:block', 'pools': []})
     block_model('schaufelrad', 'minecraft:block/cube_all', {'all': tex('stahlblech')})
     blockstate('schaufelrad', {'': variant('schaufelrad')})
     kreuz('blindschirm', 'blindschirm', True)
@@ -259,7 +262,7 @@ BLOCKNAMEN = {
     'maschinenblech_stufe': ('Maschinenblechstufe', 'Machine Plating Slab'), 'stahlblech_stufe': ('Stahlblechstufe', 'Old Steel Slab'),
     'stahltraeger': ('Stahlträger', 'Steel Girder'), 'warnstreifen': ('Warnstreifen', 'Hazard Stripes'), 'gitterrost': ('Gitterrost', 'Metal Grate'),
     'rostgitter': ('Rostgitter', 'Rusty Bars'), 'rostschotter': ('Rostschotter', 'Rusty Gravel'), 'tiefenerz': ('Tiefenerz', 'Deep Ore'),
-    'grubenlampe': ('Grubenlampe', 'Mine Lamp'), 'flutlicht': ('Flutlicht', 'Floodlight'), 'warnleuchte': ('Warnleuchte', 'Warning Light'),
+    'seilrolle': ('Seilrolle', 'Cable Anchor'), 'grubenlampe': ('Grubenlampe', 'Mine Lamp'), 'flutlicht': ('Flutlicht', 'Floodlight'), 'warnleuchte': ('Warnleuchte', 'Warning Light'),
     'foerderband': ('Förderband', 'Conveyor Belt'), 'grubengleis': ('Grubengleis', 'Mine Rail'), 'brecher': ('Brecher', 'Ore Crusher'),
     'bunkertuer': ('Bunkertür', 'Bunker Door'), 'grubengenerator': ('Grubengenerator', 'Mine Generator'), 'schaufelrad': ('Schaufelrad', 'Bucket Wheel'),
     'blindschirm': ('Blindschirm', 'Blindcap'), 'kratzspuren': ('Kratzspuren', 'Claw Marks'), 'stempeluhr': ('Stempeluhr', 'Time Clock'), 'dienstplan': ('Dienstplan', 'Duty Roster'),
