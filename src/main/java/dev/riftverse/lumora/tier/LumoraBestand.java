@@ -76,6 +76,17 @@ public final class LumoraBestand {
     @SubscribeEvent
     public static void onLevelTick(LevelTickEvent.Post event) {
         if (!(event.getLevel() instanceof ServerLevel level) || level.dimension() != UniverseType.LUMORA.dimension()) return;
+        if (level.getGameTime() % TAKT == 0 && LumoraVerhalten.sporennacht(level)) {
+            // einmal zu Beginn der Nacht ankündigen
+            long t = Math.floorMod(level.getDayTime(), 24000L);
+            if (t >= 12600 && t < 12600 + TAKT) {
+                for (ServerPlayer p : level.players()) {
+                    p.displayClientMessage(net.minecraft.network.chat.Component.translatable("meldung.riftverse.sporennacht")
+                            .withStyle(net.minecraft.ChatFormatting.LIGHT_PURPLE), true);
+                    p.playNotifySound(net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_CHIME, net.minecraft.sounds.SoundSource.AMBIENT, 1.2f, 0.5f);
+                }
+            }
+        }
         if (level.getGameTime() % TAKT != 0 || !level.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING)) return;
         for (ServerPlayer p : level.players()) if (!p.isSpectator()) auffuellen(level, p.position(), 3);
     }
@@ -118,7 +129,8 @@ public final class LumoraBestand {
     }
 
     private static int grenze(ServerLevel level, Art a) {
-        return a.hoechstens;
+        // in einer Sporennacht sind doppelt so viele Nachtpirscher unterwegs (M12b-20)
+        return a.nurNachts && LumoraVerhalten.sporennacht(level) ? a.hoechstens * 2 : a.hoechstens;
     }
 
     private static int gruppe(ServerLevel level, Art a, int x, int boden, int z, int anzahl, Vec3 spieler) {

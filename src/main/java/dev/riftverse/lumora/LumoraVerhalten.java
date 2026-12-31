@@ -49,6 +49,21 @@ public final class LumoraVerhalten {
         return nachtStaerke(level) > 0.5f;
     }
 
+    /**
+     * Ist heute Sporennacht (M12b-20)? Aus je sechs Nächten trifft es eine, welche, steht durch die Tageszahl fest. So wissen
+     * Server und Spieler es ohne Absprache. Gilt nur in Lumora und nur, solange es dunkel ist.
+     */
+    public static boolean sporennacht(Level level) {
+        return level.dimension() == dev.riftverse.universe.UniverseType.LUMORA.dimension() && istNacht(level)
+                && sporentag(Math.floorDiv(level.getDayTime(), 24000L));
+    }
+
+    public static boolean sporentag(long tag) {
+        long block = Math.floorDiv(tag, 6L), h = (block * 0x9E3779B97F4A7C15L) ^ 0x53504F52454EL;
+        h ^= h >>> 29;
+        return Math.floorMod(tag, 6L) == Math.floorMod(h, 6L);
+    }
+
     public static Vector3f farbe(int rgb) {
         return new Vector3f(((rgb >> 16) & 0xFF) / 255f, ((rgb >> 8) & 0xFF) / 255f, (rgb & 0xFF) / 255f);
     }
@@ -62,6 +77,12 @@ public final class LumoraVerhalten {
     /** Partikel der Art (Client). Leuchtpartikel kommen wie in Bridge's Inn aus {@link LeuchtLogik#partikel}. */
     public static void partikel(LumoraArt art, BlockState state, Level level, BlockPos pos, RandomSource r) {
         LeuchtLogik.partikel(state, level, pos, r, art.farbe, art.hoehe);
+        if (state.getValue(LeuchtLogik.LEUCHTET) && sporennacht(level)) {
+            // Sporennacht: Die Pflanzen sprühen, die Funken steigen hoch auf
+            for (int i = 0; i < 2; i++) level.addParticle(new DustParticleOptions(farbe(art.farbe), 1.0f), pos.getX() + r.nextDouble(),
+                    pos.getY() + art.hoehe * r.nextDouble() + 0.2, pos.getZ() + r.nextDouble(), 0, 0.12, 0);
+            if (r.nextInt(6) == 0) level.addParticle(ParticleTypes.END_ROD, pos.getX() + 0.5, pos.getY() + art.hoehe, pos.getZ() + 0.5, 0, 0.05, 0);
+        }
         boolean nacht = state.getValue(LeuchtLogik.LEUCHTET) || state.getValue(LeuchtLogik.ANGEREGT);
         double x = pos.getX() + 0.5, y = pos.getY(), z = pos.getZ() + 0.5;
         switch (art) {

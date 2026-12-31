@@ -187,6 +187,26 @@ final class LumoraPflanzen {
         if (frei(c, pos, x, y, z)) setzen(c, pos, x, y, z, s);
     }
 
+    private static boolean inKrone(int cx, int cz, int dx, int dy, int dz, double rx, double ry, long salz) {
+        double d = (dx * dx + dz * dz) / (rx * rx) + (dy * dy) / (ry * ry);
+        return d <= 0.65 || d <= 1 - 0.35 * LumoraGelaende.einheit(LumoraGelaende.hash(cx + dx, cz + dz, salz + dy * 31L), 0);
+    }
+
+    /**
+     * Setzt einen Block und füllt die Lücke zum vorigen: Schräge Äste und Wedel berühren sich sonst nur an den Kanten und
+     * sehen aus, als schwebten sie (M12b-21).
+     */
+    private static void glied(ChunkAccess c, BlockPos.MutableBlockPos pos, int vx, int vy, int vz, int x, int y, int z, BlockState s, boolean laub) {
+        int px = vx, py = vy, pz = vz;
+        while (px != x || py != y || pz != z) {
+            if (px != x) px += Integer.signum(x - px);
+            else if (pz != z) pz += Integer.signum(z - pz);
+            else py += Integer.signum(y - py);
+            if (laub) blatt(c, pos, px, py, pz, s);
+            else holz(c, pos, px, py, pz, s, false);
+        }
+    }
+
     /** Krone als abgeflachte, zerzauste Kugel. */
     private static void krone(ChunkAccess c, BlockPos.MutableBlockPos pos, int cx, int cy, int cz, double rx, double ry,
                               BlockState s, RandomSource r, long salz) {
@@ -195,9 +215,12 @@ final class LumoraPflanzen {
             for (int dz = -ix; dz <= ix; dz++) {
                 if (!drin(c, cx + dx, cz + dz)) continue;
                 for (int dy = -iy; dy <= iy; dy++) {
-                    double d = (dx * dx + dz * dz) / (rx * rx) + (dy * dy) / (ry * ry);
-                    long h = LumoraGelaende.hash(cx + dx, cz + dz, salz + dy * 31L);
-                    if (d <= 1 - 0.35 * LumoraGelaende.einheit(h, 0)) blatt(c, pos, cx + dx, cy + dy, cz + dz, s);
+                    if (!inKrone(cx, cz, dx, dy, dz, rx, ry, salz)) continue;
+                    // ein Blatt braucht einen Nachbarn näher an der Mitte, sonst schwebt es einzeln am Rand (M12b-21)
+                    int sx = Integer.signum(dx), sy = Integer.signum(dy), sz = Integer.signum(dz);
+                    if (dx == 0 && dy == 0 && dz == 0 || sx != 0 && inKrone(cx, cz, dx - sx, dy, dz, rx, ry, salz)
+                            || sy != 0 && inKrone(cx, cz, dx, dy - sy, dz, rx, ry, salz)
+                            || sz != 0 && inKrone(cx, cz, dx, dy, dz - sz, rx, ry, salz)) blatt(c, pos, cx + dx, cy + dy, cz + dz, s);
                 }
             }
         }
@@ -270,12 +293,13 @@ final class LumoraPflanzen {
             int laenge = (mutter ? 14 : 5) + r.nextInt(mutter ? 14 : 5);
             int ex = kx, ez = kz, ey = ay;
             for (int s = 1; s <= laenge; s++) {
+                int vx = ex, vy = ey, vz = ez;
                 ex = kx + (int) Math.round(Math.cos(w) * s);
                 ez = kz + (int) Math.round(Math.sin(w) * s);
                 ey = ay + s / 3;
                 BlockState ast = ModLumora.LUMENHOLZ.get().defaultBlockState().setValue(RotatedPillarBlock.AXIS,
                         Math.abs(Math.cos(w)) > Math.abs(Math.sin(w)) ? Direction.Axis.X : Direction.Axis.Z);
-                holz(c, pos, ex, ey, ez, ast, false);
+                glied(c, pos, vx, vy, vz, ex, ey, ez, ast, false);
                 if (mutter && s < laenge / 2) holz(c, pos, ex, ey + 1, ez, ast, false);
             }
             krone(c, pos, ex, ey + 1, ez, mutter ? 9 + r.nextInt(4) : 4 + r.nextInt(3), mutter ? 4 : 2.5, laub, r, 0x4C41L + i);
@@ -323,10 +347,15 @@ final class LumoraPflanzen {
         // Äste zur Krone
         for (int i = 0; i < 5; i++) {
             double w = i * Math.PI * 2 / 5 + r.nextDouble();
+            int vx = x, vy = y + hoehe - 2, vz = z;
+            BlockState ast = ModLumora.SCHIRMHOLZ.get().defaultBlockState().setValue(RotatedPillarBlock.AXIS,
+                    Math.abs(Math.cos(w)) > Math.abs(Math.sin(w)) ? Direction.Axis.X : Direction.Axis.Z);
             for (int s = 1; s < rad * 0.6; s++) {
-                holz(c, pos, x + (int) Math.round(Math.cos(w) * s), y + hoehe - 2 + s / 4, z + (int) Math.round(Math.sin(w) * s),
-                        ModLumora.SCHIRMHOLZ.get().defaultBlockState().setValue(RotatedPillarBlock.AXIS,
-                                Math.abs(Math.cos(w)) > Math.abs(Math.sin(w)) ? Direction.Axis.X : Direction.Axis.Z), false);
+                int bx = x + (int) Math.round(Math.cos(w) * s), by = y + hoehe - 2 + s / 4, bz = z + (int) Math.round(Math.sin(w) * s);
+                glied(c, pos, vx, vy, vz, bx, by, bz, ast, false);
+                vx = bx;
+                vy = by;
+                vz = bz;
             }
         }
         aufsitzer(c, pos, x, y + 3, y + hoehe - 3, z, 1, ModLumora.FUNKENORCHIDEE.get(), r, 2);
@@ -420,10 +449,14 @@ final class LumoraPflanzen {
         blatt(c, pos, tx, top, tz, wedel);
         for (int i = 0; i < 7; i++) {
             double w = i * Math.PI * 2 / 7 + r.nextDouble() * 0.3;
+            int vx = tx, vy = top, vz = tz;
             for (int s = 1; s <= 6; s++) {
                 int bx = tx + (int) Math.round(Math.cos(w) * s), bz = tz + (int) Math.round(Math.sin(w) * s);
                 int by = top + (s < 3 ? 1 : 3 - s / 2 - (s > 4 ? 1 : 0));
-                blatt(c, pos, bx, by, bz, wedel);
+                glied(c, pos, vx, vy, vz, bx, by, bz, wedel, true);
+                vx = bx;
+                vy = by;
+                vz = bz;
             }
         }
     }
@@ -438,8 +471,10 @@ final class LumoraPflanzen {
         for (int dy = 0; dy < hoehe; dy++) {
             // knorrig: knickt in der Mitte zur Seite
             if (dy == hoehe / 2) {
+                int vx = tx, vz = tz;
                 tx += (int) Math.round(Math.cos(w));
                 tz += (int) Math.round(Math.sin(w));
+                glied(c, pos, vx, y + dy - 1, vz, tx, y + dy - 1, tz, holz, false);
             }
             holz(c, pos, tx, y + dy, tz, holz, dy < 1);
         }
@@ -458,10 +493,14 @@ final class LumoraPflanzen {
         blatt(c, pos, x, y + hoehe, z, wedel);
         for (int i = 0; i < 8; i++) {
             double w = i * Math.PI / 4 + r.nextDouble() * 0.2;
+            int vx = x, vy = y + hoehe, vz = z;
             for (int s = 1; s <= 5; s++) {
                 int bx = x + (int) Math.round(Math.cos(w) * s), bz = z + (int) Math.round(Math.sin(w) * s);
                 int by = y + hoehe + (s <= 2 ? 0 : -(s - 2));
-                blatt(c, pos, bx, by, bz, wedel);
+                glied(c, pos, vx, vy, vz, bx, by, bz, wedel, true);
+                vx = bx;
+                vy = by;
+                vz = bz;
             }
         }
     }
@@ -502,8 +541,10 @@ final class LumoraPflanzen {
         int tx = x, tz = z;
         for (int dy = -1; dy < hoehe; dy++) {
             if (dy > 0 && dy % 6 == 0) {
+                int vx = tx, vz = tz;
                 tx += (int) Math.round(Math.cos(w));
                 tz += (int) Math.round(Math.sin(w));
+                glied(c, pos, vx, y + dy - 1, vz, tx, y + dy - 1, tz, stiel, false);
             }
             holz(c, pos, tx, y + dy, tz, stiel, dy < 1);
         }
@@ -798,6 +839,18 @@ final class LumoraPflanzen {
         return false;
     }
 
+    /** Seufzerblüten unter Überhängen, Felskanten und Farnwedeln, überall in den Farnschluchten (M12b-22). */
+    private static void seufzer(ChunkAccess c, BlockPos.MutableBlockPos pos, int x, int z) {
+        for (int y = 128; y > LumoraGelaende.WASSER; y--) {
+            if (!zustand(c, pos, x, y, z).isAir()) continue;
+            BlockState oben = zustand(c, pos, x, y + 1, z);
+            boolean wedel = oben.is(ModLumora.FARNWEDEL.get());
+            if (!wedel && !stein(oben) && !erde(oben)) continue;
+            double u = LumoraGelaende.einheit(LumoraGelaende.hash(x, z, 0x5355465AL + y), 0);
+            if (u < (wedel ? 0.05 : 0.2) && zustand(c, pos, x, y - 1, z).isAir()) setzen(c, pos, x, y, z, ModLumora.SEUFZERBLUETE.get().defaultBlockState());
+        }
+    }
+
     private static void boden(ChunkAccess c, LumoraGelaende g, BlockPos.MutableBlockPos pos, RandomSource r, int x0, int z0) {
         BlockState fallwasser = ModLumora.FALLWASSER.get().defaultBlockState();
         for (int lx = 0; lx < 16; lx++) {
@@ -807,6 +860,7 @@ final class LumoraPflanzen {
                 if (y < 0) continue;
                 BlockState unten = zustand(c, pos, x, y, z);
                 LumoraGelaende.Region reg = g.region(x, 70, z);
+                if (reg == LumoraGelaende.Region.FARNSCHLUCHTEN) seufzer(c, pos, x, z);
                 boolean nass = zustand(c, pos, x, y + 1, z).is(Blocks.WATER);
                 double u = r.nextDouble();
                 if (nass) {

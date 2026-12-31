@@ -24,6 +24,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import net.neoforged.neoforge.client.event.ViewportEvent;
 import org.joml.Matrix4f;
 
 /**
@@ -100,5 +101,34 @@ public final class LumoraHimmel {
             level.addParticle(new DustParticleOptions(LumoraVerhalten.farbe(farbe), 0.5f + r.nextFloat() * 0.4f), x, y, z,
                     (r.nextDouble() - 0.5) * 0.04, (r.nextDouble() - 0.5) * 0.02, (r.nextDouble() - 0.5) * 0.04);
         }
+    }
+
+    /** Sporennacht (M12b-20): leuchtende Sporen in der ganzen Luft, die langsam aufsteigen. */
+    @SubscribeEvent
+    public static void sporen(ClientTickEvent.Post event) {
+        Minecraft mc = Minecraft.getInstance();
+        ClientLevel level = mc.level;
+        Player p = mc.player;
+        if (!lumora(level) || p == null || mc.isPaused() || !LumoraVerhalten.sporennacht(level)) return;
+        RandomSource r = level.random;
+        int[] farben = {0xFF6AE0, 0xB080FF, 0x50F0E0, 0xFF9AD8};
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        for (int i = 0; i < 14; i++) {
+            double x = p.getX() + (r.nextDouble() - 0.5) * 44, y = p.getY() - 4 + r.nextDouble() * 18, z = p.getZ() + (r.nextDouble() - 0.5) * 44;
+            if (!level.getBlockState(pos.set(x, y, z)).isAir()) continue;
+            level.addParticle(new DustParticleOptions(LumoraVerhalten.farbe(farben[r.nextInt(farben.length)]), 0.7f + r.nextFloat() * 0.6f), x, y, z,
+                    (r.nextDouble() - 0.5) * 0.03, 0.05, (r.nextDouble() - 0.5) * 0.03);
+        }
+    }
+
+    /** In einer Sporennacht schimmern Nebel und Horizont violett. */
+    @SubscribeEvent
+    public static void nebelfarbe(ViewportEvent.ComputeFogColor event) {
+        ClientLevel level = Minecraft.getInstance().level;
+        if (!lumora(level) || !LumoraVerhalten.sporennacht(level)) return;
+        float k = LumoraVerhalten.nachtStaerke(level);
+        event.setRed(event.getRed() + 0.13f * k);
+        event.setGreen(event.getGreen() + 0.03f * k);
+        event.setBlue(event.getBlue() + 0.17f * k);
     }
 }

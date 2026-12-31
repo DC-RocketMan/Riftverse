@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "L",
+    "S",
+    "F"
+  ],
+  "key": {
+    "L": {
+      "item": "riftverse:leuchtstachel"
+    },
+    "S": {
+      "item": "minecraft:stick"
+    },
+    "F": {
+      "item": "minecraft:feather"
+    }
+  },
+  "result": {
+    "id": "minecraft:spectral_arrow",
+    "count": 4
+  }
+}

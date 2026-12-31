@@ -1,20 +1,52 @@
-# Klippenschwinge und Gleitrochen in freier Wildbahn (Runde 5)
+# Teil 2: Lumenharz, Lampen, Herbarium, Sporennacht (Runde 1)
 welt lumora
 befehl time set 5000
 befehl weather clear
-befehl gamerule doMobSpawning true
+kamera 2150 {u:2156,2064,+3} 2075 nach 2164 {u:2160,2060,+1} 2060
+warte 60
+befehl fill 2148 {u:2160,2064,-1} 2052 2174 {u:2160,2064,-1} 2074 minecraft:grass_block
+befehl fill 2148 {u:2160,2064} 2052 2174 {u:2160,2064,+8} 2074 minecraft:air
+befehl setblock 2154 {u:2160,2064} 2060 riftverse:lumenlampe_tuerkis
+befehl setblock 2156 {u:2160,2064} 2060 riftverse:lumenlampe_violett
+befehl setblock 2158 {u:2160,2064} 2060 riftverse:lumenlampe_magenta
+befehl setblock 2160 {u:2160,2064} 2060 riftverse:lumenlampe_gold
+befehl setblock 2162 {u:2160,2064} 2060 riftverse:lumenfackel
+befehl fill 2164 {u:2160,2064} 2060 2164 {u:2160,2064,+2} 2060 riftverse:lumenholz_ader
+befehl fill 2166 {u:2160,2064} 2060 2166 {u:2160,2064,+2} 2060 riftverse:lumenholz_ader[voll=false]
+befehl fill 2153 {u:2160,2064} 2062 2161 {u:2160,2064} 2064 riftverse:leuchtteppich
+befehl summon item 2157 {u:2160,2064,+1.2} 2066 {Item:{id:"riftverse:lumenharz",count:1},Age:-32768,NoGravity:1b,PickupDelay:32767}
+befehl summon item 2158.4 {u:2160,2064,+1.2} 2066 {Item:{id:"riftverse:lumenlinse",count:1},Age:-32768,NoGravity:1b,PickupDelay:32767}
+befehl summon item 2159.8 {u:2160,2064,+1.2} 2066 {Item:{id:"riftverse:klauendolch",count:1},Age:-32768,NoGravity:1b,PickupDelay:32767}
+befehl summon item 2161.2 {u:2160,2064,+1.2} 2066 {Item:{id:"riftverse:herbarium",count:1},Age:-32768,NoGravity:1b,PickupDelay:32767}
+befehl summon item 2162.6 {u:2160,2064,+1.2} 2066 {Item:{id:"riftverse:leuchtklaue",count:1},Age:-32768,NoGravity:1b,PickupDelay:32767}
+befehl summon item 2164 {u:2160,2064,+1.2} 2066 {Item:{id:"riftverse:leuchtstachel",count:1},Age:-32768,NoGravity:1b,PickupDelay:32767}
 sicht 60
-kamera 2150 {u:2150,2080,+20} 2080 nach 2160 {u:2150,2080,+30} 2060
-warte 700
-zaehle Lichtung
-tier klippenschwinge 9 1
-warte 40
-tier klippenschwinge 8 1
-sofort v_schwinge_1
-warte 40
-tier klippenschwinge 8 2
-sofort v_schwinge_2
-tier gleitrochen 11 -4
-warte 40
-tier gleitrochen 11 -4
-sofort v_rochen_1
+kamera 2160 {u:2160,2064,+3.2} 2070 nach 2160 {u:2160,2064,+0.8} 2062
+foto h_dinge
+befehl time set 18000
+warte 60
+foto h_dinge_nacht
+herbarium h_buch 14
+# Vergleich: normale Nacht, dann eine Sporennacht (Tag 0 bis 5 durchgehen)
+kamera 2150 {u:2156,2064,+4} 2084 nach 2175 {u:2160,2060,+4} 2050
+befehl gamerule randomTickSpeed 400
+warte 150
+befehl gamerule randomTickSpeed 3
+befehl time set 18000
+warte 60
+foto s_tag0
+befehl time set 42000
+warte 80
+foto s_tag1
+befehl time set 66000
+warte 80
+foto s_tag2
+befehl time set 90000
+warte 80
+foto s_tag3
+befehl time set 114000
+warte 80
+foto s_tag4
+befehl time set 138000
+warte 80
+foto s_tag5

@@ -55,7 +55,7 @@ Lumboks ziehen in Herden über die Blütenlichtungen und durch den Kronenwald.
 - **So weichst du aus:** Vor jedem Sturm stellt der Lumbok seinen Mantel auf und scharrt mit dem Vorderbein. Er rennt danach nur geradeaus. Mach
   im letzten Moment einen Schritt zur Seite. Nach vier Stürmen beruhigt er sich.
 - **Zucht:** mit Laternengras.
-- **Beute:** Lumbok-Haut und Fleisch. Der Braten macht richtig satt.
+- **Beute:** Lumbok-Haut (wird zu Leder oder [Leuchtteppich](lumenharz.md)) und Fleisch. Der Braten macht richtig satt.
 
 <RecipeFor id="lumbok_braten" />
 
@@ -79,10 +79,12 @@ Schwarzviolettes Raubtier mit einem Fell wie ein Sternenhimmel. Er schleicht sic
   Seite.
 - **Der Sprung kostet ohne Rüstung sechs Herzen**, danach schlägt er mit den Krallen zu.
 - **Licht hilft:** Halte eine Fackel oder Laterne in der Hand oder stell dich an eine. Dann faucht er nur und verzieht
-  sich. Leuchtpflanzen beeindrucken ihn nicht.
+  sich. Leuchtpflanzen beeindrucken ihn nicht. Am weitesten wirkt die
+  [Lumenfackel](lumenharz.md).
 - **Drei Treffer** vertreiben ihn für eine Weile.
 - **Am Tag** geht er dir aus dem Weg.
-- **Beute:** Leuchtklauen.
+- **Beute:** Leuchtklauen, daraus wird ein [Klauendolch](lumenharz.md).
+- In einer [Sporennacht](lumenharz.md) sind doppelt so viele unterwegs.
 
 ## Schleierqualle
 
