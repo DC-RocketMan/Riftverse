@@ -35,7 +35,8 @@ import java.util.function.Supplier;
 @EventBusSubscriber(modid = Riftverse.MODID)
 public final class LumoraBestand {
     public static final int HOECHSTENS = 25;
-    private static final int UMKREIS = 96, NAH = 26, WEIT = 74, TAKT = 40;
+    /** Gezählt wird etwas weiter, als Tiere bleiben dürfen, damit keins außerhalb der Zählung lebt. */
+    private static final int UMKREIS = (int) LumoraWesen.FERN + 6, NAH = 26, WEIT = 74, TAKT = 40;
 
     enum Ort {BODEN, SUMPF, NIEDRIG, HOCH, BERG}
 

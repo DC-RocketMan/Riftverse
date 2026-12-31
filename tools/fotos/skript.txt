@@ -3,7 +3,6 @@ welt lumora
 befehl time set 5000
 befehl weather clear
 befehl gamerule doMobSpawning true
-sicht 60
 kamera 2150 {u:2150,2080,+20} 2080 nach 2160 {u:2150,2080,+30} 2060
 warte 900
 zaehle Lichtung
