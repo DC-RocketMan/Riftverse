@@ -124,9 +124,9 @@ def schwanzhaut(p, n, i):
     return mix(TINTE, PETROL, (p[2] - 14) / 14) * (0.94 + 0.12 * korn(p, 2)), None
 
 
-# Mantel: (z, Ansatzhöhe, Breite, Länge) von vorn nach hinten und die Ruhelage der Blätter (Neigung nach außen in Grad)
-MANTEL = [(-16, 37.6, 11, 15), (-9, 37.4, 13, 19), (-2, 34.4, 13, 18), (5, 32.6, 11, 15), (11.5, 31.0, 9, 11)]
-RUHE = [96, 106, 114, 116, 110]
+# Mantel: (z, Ansatzhöhe, Breite, Länge, Abstand von der Mitte) von vorn nach hinten und die Ruhelage der Blätter (Neigung nach außen in Grad)
+MANTEL = [(-13, 35.4, 11, 14, 7.8), (-7, 35.2, 13, 17, 7.8), (-1, 32.6, 13, 15, 5.8), (6, 33.2, 11, 13, 5.6), (12, 33.4, 9, 11, 5.2)]
+RUHE = [142, 146, 146, 144, 138]
 BEINE = [('vl', 6.6, -13.0), ('vr', -6.6, -13.0), ('hl', 5.4, 12.0), ('hr', -5.4, 12.0)]
 
 
@@ -140,7 +140,7 @@ def bauen():
     m.bone('hals', (0, 31, -19), 'koerper')
     m.stab('hals', (0, 30, -18), (0, 33.6, -33), 8, 10, halshaut, 'hals')
     m.bone('kehle', (0, 27.5, -23), 'hals')
-    m.stab('kehle', (0, 26.0, -21), (0, 28.6, -30), 4, 4, kehlsack, 'kehlsack')
+    m.stab('kehle', (0, 24.6, -20.5), (0, 26.8, -28), 5, 3, kehlsack, 'kehlsack')
     m.bone('kopf', (0, 34, -33), 'hals')
     m.box('kopf', (-4.5, 30, -41), (9, 9, 9), kopfhaut, rot=(12, 0, 0), pivot=(0, 34, -33), name='kopf')
     m.stab('kopf', (0, 33, -39), (0, 28.0, -49), 6, 6, kopfhaut, 'kopf')
@@ -155,11 +155,11 @@ def bauen():
             m.stab('kopf', (s * a[0], a[1], a[2]), (s * e[0], e[1], e[2]), d, d, horn, 'horn', ueber=0.5)
         m.bone('ohr_' + sn, (s * 3.8, 36.5, -33), 'kopf')
         m.stab('ohr_' + sn, (s * 4, 36, -33), (s * 10, 34.4, -28), 3, 1, haut, 'ohr')
-    for k, (pz, py, w, l) in enumerate(MANTEL):
+    for k, (pz, py, w, l, ab) in enumerate(MANTEL):
         for s, sn in ((1, 'l'), (-1, 'r')):
             b = f'blatt{k}_{sn}'
-            m.bone(b, (s * 1.8, py, pz), 'koerper', (0, 0, s * RUHE[k]))
-            m.box(b, (s * 1.8, py - 1, pz - w / 2), (0, l, w), blatt, rot=(-34, 0, 0), pivot=(s * 1.8, py, pz), name='blatt')
+            m.bone(b, (s * ab, py, pz), 'koerper', (0, 0, s * RUHE[k]))
+            m.box(b, (s * ab, py - 1, pz - w / 2), (0, l, w), blatt, rot=(-34, 0, 0), pivot=(s * ab, py, pz), name='blatt')
     for name, bx, bz in BEINE:
         v = name[0] == 'v'
         p = [(bx, 27, bz), (bx, 15.5, bz + 1.5), (bx, 5.5, bz)] if v else [(bx, 25, bz), (bx, 15, bz - 3), (bx, 7, bz + 3)]
@@ -227,7 +227,7 @@ def animieren(m):
         m.anim(name, dauer, sp, bilder=20)
 
     gang('gehen', 1.5, 19, 34, 0.5, {'hl': 0.0, 'vl': 0.25, 'hr': 0.5, 'vr': 0.75}, 4, 0.8)
-    gang('rennen', 0.6, 40, 58, 2.0, {'hl': 0.0, 'hr': 0.12, 'vl': 0.5, 'vr': 0.62}, 52, 5)
+    gang('rennen', 0.6, 40, 58, 2.0, {'hl': 0.0, 'hr': 0.12, 'vl': 0.5, 'vr': 0.62}, 95, 5)
 
     # Fressen: der lange Hals senkt sich bis ins Gras
     m.anim('fressen', 3.0, {'hals': {'rot': x(lambda t: 50 * rampe(t, 0.2, 0.18))}, 'kopf': {'rot': x(lambda t: 2 * rampe(t, 0.2, 0.18))},
@@ -244,12 +244,12 @@ def animieren(m):
                            'knie_vl': {'rot': x(lambda t: 34 * max(0, math.cos(t * tau * 3)))},
                            'ohr_l': {'rot': z(lambda t: -20)}, 'ohr_r': {'rot': z(lambda t: 20)},
                            'schwanz1': {'rot': x(lambda t: -34 * rampe(t, 0.2, 0.1))},
-                           **mantel(lambda k, t: (RUHE[k] - 24) * rampe(max(0, t - k * 0.02), 0.16, 0.1) + 2.5 * math.sin(t * tau * 9 + k))},
+                           **mantel(lambda k, t: (RUHE[k] - 20) * rampe(max(0, t - k * 0.02), 0.16, 0.1) + 2.5 * math.sin(t * tau * 9 + k))},
            schleife=False, bilder=36)
     m.anim('stoss', 0.5, {'hals': {'rot': x(lambda t: 30 * math.sin(min(1, t * 2.2) * math.pi / 2) - 62 * max(0, t - 0.4) * (1 - t) * 4)},
                           'kopf': {'rot': x(lambda t: 20 * math.sin(min(1, t * 2.2) * math.pi / 2) - 20 * max(0, (t - 0.55) / 0.45))},
                           'koerper': {'pos': z(lambda t: -4 * math.sin(t * math.pi))},
-                          **mantel(lambda k, t: 60 * math.sin(t * math.pi))}, schleife=False, bilder=12)
+                          **mantel(lambda k, t: 95 * math.sin(t * math.pi))}, schleife=False, bilder=12)
 
 
 if __name__ == '__main__':
