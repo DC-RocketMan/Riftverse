@@ -7,6 +7,9 @@ on:
       - 'tools/fotos/skript.txt'
   workflow_dispatch:
 
+permissions:
+  contents: write   # nur für den Bilder-Zweig „fotos“
+
 concurrency:
   group: fotos-${{ github.ref }}
   cancel-in-progress: true
@@ -54,3 +57,16 @@ jobs:
             fotos.log
             run/fotos/crash-reports
           if-no-files-found: ignore
+
+      # Zweig „fotos“: ein einziger Commit mit den neuesten Bildern, ohne Verbindung zum Code. So bleibt das Repo klein.
+      - name: Bilder in den Zweig fotos legen
+        if: always()
+        run: |
+          rm -rf /tmp/bilder && mkdir -p /tmp/bilder && cd /tmp/bilder
+          cp "$GITHUB_WORKSPACE"/run/fotos/screenshots/*.png . 2>/dev/null || true
+          grep -aE "RIFTVERSE-FOTOS|ERROR\]|Exception|error:|Caused by|at dev\.riftverse" "$GITHUB_WORKSPACE/fotos.log" > fotos.log || true
+          echo "$GITHUB_SHA" > commit.txt
+          git init -q -b fotos
+          git add -A
+          git -c user.name="David Chapman" -c user.email="davidcchapman03@gmail.com" commit -qm "Bilder aus dem Fotostudio"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" fotos

@@ -9,3 +9,4 @@ foto probe_gasriese_tag
 befehl time set 18000
 warte 40
 foto probe_gasriese_nacht
+# 2

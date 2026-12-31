@@ -1,7 +1,8 @@
 # Fotostudio
 
 Macht echte Bilder aus Minecraft, ohne dass jemand am Rechner sitzt. Der Workflow `Fotos` (`.github/workflows/fotos.yml`)
-startet auf GitHub ein Spiel mit dem Mod, arbeitet `skript.txt` ab und lädt die Bilder als Artefakt `fotos` hoch. Er läuft
+startet auf GitHub ein Spiel mit dem Mod, arbeitet `skript.txt` ab, lädt die Bilder als Artefakt `fotos` hoch und legt sie in
+den Zweig `fotos` (ein einziger Commit, wird jedes Mal ersetzt). Er läuft
 bei jedem Push, der `skript.txt` ändert. Lokal geht es mit `./gradlew runFotos`.
 
 Eine Zeile ist ein Schritt, `#` leitet einen Kommentar ein:
