@@ -16,9 +16,9 @@ Kästen, ein Umriss, den man von weitem erkennt, glatte Haut und eine Leuchtzeic
 |---|---|---|
 | **Lumbok** | Blütenlichtungen, Kronenwald | Herden von 4–8; stellt seinen Blättermantel auf. Schlägt man einen, stürmt die ganze Herde. Zucht mit Laternengras |
 | **Gleitrochen** | in der Luft zwischen den Bergen | Schwärme von 3–6 in Keilform, der Bauch leuchtet nachts. Geschlagen, peitscht er mit dem Schwanz (7 Schaden) |
-| **Nachtpirscher** | Kronenwald, Wurzelkathedrale | nur nachts. Schleicht lautlos, faucht, seine Sterne erlöschen, dann springt er (12 Schaden). Licht in der Hand oder in der Nähe vertreibt ihn, drei Treffer auch |
+| **Nachtpirscher** | Kronenwald, Wurzelkathedrale | nur nachts. Schleicht lautlos, faucht, seine Leuchtlinien erlöschen, dann springt er (13 Schaden). Licht in der Hand oder in der Nähe vertreibt ihn, drei Treffer auch |
 | **Schleierqualle** | Sporental, Gischtgärten | schwebt friedlich, nesselt bei Berührung (3 Schaden, zwei Sekunden Schweben) |
-| **Sumpflauerer** | Leuchtsumpf | liegt Tag und Nacht im Wasser wie eine Insel, nur der Leuchtköder verrät ihn. Schnellt aus bis zu 7,5 Blöcken vor (13 Schaden) |
+| **Sumpflauerer** | Leuchtsumpf | kauert Tag und Nacht im Wasser, nur Moosrücken und Leuchtköder schauen heraus. Richtet sich auf und schnellt aus bis zu 7,5 Blöcken vor (13 Schaden) |
 | **Klippenschwinge** | an den schwebenden Bergen | jagt am Tag: kreist, schreit, stößt herab (10 Schaden). Lässt Kletternde in Ruhe, ein Treffer im Sturzflug bricht ihn ab |
 | **Stachelroller** | Farnschluchten | friedlich, rollt sich ein und sticht dann bei Berührung (4 Schaden). Wirft ab und zu einen Leuchtstachel ab |
 | **Glimmhüpfer** | überall am Boden | harmlos, flieht, Beute von Nachtpirscher und Sumpflauerer |

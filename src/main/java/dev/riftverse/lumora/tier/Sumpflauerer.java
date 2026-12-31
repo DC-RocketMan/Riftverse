@@ -43,7 +43,7 @@ public class Sumpflauerer extends LumoraWesen {
     }
 
     public static AttributeSupplier.Builder createAttributes() {
-        return PathfinderMob.createMobAttributes().add(Attributes.MAX_HEALTH, 50).add(Attributes.ARMOR, 4).add(Attributes.MOVEMENT_SPEED, 0.2)
+        return PathfinderMob.createMobAttributes().add(Attributes.MAX_HEALTH, 60).add(Attributes.ARMOR, 4).add(Attributes.MOVEMENT_SPEED, 0.2)
                 .add(Attributes.ATTACK_DAMAGE, 13).add(Attributes.ATTACK_KNOCKBACK, 0.3).add(Attributes.KNOCKBACK_RESISTANCE, 0.8)
                 .add(Attributes.FOLLOW_RANGE, 20).add(Attributes.STEP_HEIGHT, 1.1).add(Attributes.WATER_MOVEMENT_EFFICIENCY, 1);
     }
@@ -155,7 +155,7 @@ public class Sumpflauerer extends LumoraWesen {
                     }
                 }
                 case STOESST -> {
-                    Vec3 vorn = Vec3.directionFromRotation(0, yBodyRot).scale(1.2);
+                    Vec3 vorn = Vec3.directionFromRotation(0, yBodyRot).scale(1.5);
                     if (!getroffen && getBoundingBox().move(vorn).inflate(0.5, 0.6, 0.5).intersects(z.getBoundingBox())) {
                         getroffen = true;
                         playSound(SoundEvents.EVOKER_FANGS_ATTACK, 1.2f, 0.6f);

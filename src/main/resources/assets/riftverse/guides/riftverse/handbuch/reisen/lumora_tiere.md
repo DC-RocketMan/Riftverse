@@ -73,11 +73,11 @@ Segelt in kleinen Schwärmen zwischen den schwebenden Bergen. Von unten siehst d
 
 <ItemImage id="leuchtklaue" scale="2" />
 
-Schwarzviolettes Raubtier mit einem Fell wie ein Sternenhimmel. Er schleicht sich lautlos an.
+Großes violettes Raubtier mit zwei Knochensicheln am Kopf und Segeln auf dem Rücken. Er schleicht sich lautlos an.
 
-- **Das Zeichen:** Er faucht, und **die Sterne in seinem Fell erlöschen**. Eine gute Sekunde später springt er. Geh zur
+- **Das Zeichen:** Er faucht, und **die Leuchtlinien auf seiner Haut erlöschen**. Eine gute Sekunde später springt er. Geh zur
   Seite.
-- **Der Sprung kostet ohne Rüstung sechs Herzen**, danach schlägt er mit den Krallen zu.
+- **Der Sprung kostet ohne Rüstung sechseinhalb Herzen**, danach schlägt er mit den Krallen zu.
 - **Licht hilft:** Halte eine Fackel oder Laterne in der Hand oder stell dich an eine. Dann faucht er nur und verzieht
   sich. Leuchtpflanzen beeindrucken ihn nicht. Am weitesten wirkt die
   [Lumenfackel](lumenharz.md).
@@ -93,10 +93,10 @@ nesselt, und zwei Sekunden lang hebst du ab. Manche nutzen das als Fahrstuhl.
 
 ## Sumpflauerer
 
-Was im Leuchtsumpf wie eine kleine Insel mit Schilf aussieht, hat manchmal Zähne.
+Was im Leuchtsumpf wie ein bemooster Stein aussieht, hat manchmal Zähne. Sehr viele Zähne.
 
 - **Das Zeichen:** ein einzelnes goldenes Licht, das über dem Wasser wippt. Das ist sein Köder.
-- Kommst du näher als acht Blöcke, reißt er das Maul auf und schnellt vor. **Ein Biss kostet ohne Rüstung sechseinhalb
+- Kommst du näher als acht Blöcke, richtet er sich auf, spreizt den Kragen, reißt das Maul auf und schnellt vor. **Ein Biss kostet ohne Rüstung sechseinhalb
   Herzen** und macht dich langsam.
 - Lauf aufs Trockene und bleib nicht stehen. Weit folgt er dir nicht.
 - **Beute:** Leuchttintenbeutel und Leder.
