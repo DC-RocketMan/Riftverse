@@ -1,0 +1,23 @@
+{
+  "parent": "riftverse:steiger_gesehen",
+  "display": {
+    "icon": {
+      "id": "riftverse:kernstein"
+    },
+    "title": {
+      "translate": "advancements.riftverse.steiger_tresor.title"
+    },
+    "description": {
+      "translate": "advancements.riftverse.steiger_tresor.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": true
+  },
+  "criteria": {
+    "offen": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

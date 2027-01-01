@@ -42,6 +42,12 @@ item_ids:
   - riftverse:klopfer_spawn_egg
   - riftverse:rostkaefer_spawn_egg
   - riftverse:lampenmotte_spawn_egg
+  - riftverse:steiger_spawn_egg
+  - riftverse:hohlstein
+  - riftverse:kernstein_ader
+  - riftverse:kernstein
+  - riftverse:steigerhacke
+  - riftverse:marke
 ---
 
 # Verlassene Minen
@@ -144,6 +150,73 @@ findet er auch ohne Geräusch. Ein Treffer kostet ohne Rüstung acht Herzen, er 
 Gräbt er sich ein, bleiben seine Wunden. Wer ihn besiegt, tut es für alle Spieler, und sein Gerippe bleibt liegen. Nach
 **sieben Tagen** kommt ein Nachfolger. Er ist genauso stark, und er weiß, wer seinen Vorgänger getötet hat: Diese Spieler hört
 er anderthalbmal so weit, und er bleibt immer in ihrer Nähe.
+
+## Das Bohrloch in Grube Irmgard
+
+Die tiefste Sohle von Irmgard endet in einer **Bohrkammer**. Daneben liegt das Büro des Steigers mit seinem **Tresor**. In der
+Mitte ist ein Loch: 90 Blöcke Schacht, eine Leiter, und unten eine schwarze Kugel aus **Hohlstein**. Das Gestänge steckt in etwas,
+das schlägt.
+
+<Row>
+  <BlockImage id="kernstein_ader" scale="3" />
+  <ItemImage id="kernstein" scale="3" />
+  <BlockImage id="hohlstein" scale="3" />
+</Row>
+
+Nur dort gibt es **Kernstein**. Du brauchst mindestens eine Diamantspitzhacke. Und du bist dort nicht allein.
+
+## Der Steiger
+
+Zwölf Bergleute gingen in die letzte Nachtschicht. Der Zwölfte zählt noch.
+
+Er fängt erst an, wenn du ihn am Bohrloch **zum ersten Mal gesehen** hast. Danach kennt er dich, und er findet dich überall **unter
+Tage** in den Minen: im Stollen, in Höhlen und in deinem eigenen Tunnel. In andere Welten und nach oben folgt er dir nicht.
+
+| Wann | Was passiert |
+|---|---|
+| alle 10 bis 20 Minuten unter Tage | Er kommt. Erz abbauen lockt ihn schneller an. Mindestens fünf Minuten hast du Ruhe |
+| die ersten zwei Male | Er steht nur da und schaut. Schaust du weg, ist er fort |
+| danach | Er kommt auch von hinten |
+
+**So merkst du ihn:** Eine leise Spieluhr spielt. Fackeln gehen aus (sie brennen später wieder), Hackenschläge haben ein Echo,
+dein Rückweg ist zugemauert. **Bricht die Musik ab, steht er hinter dir.**
+
+**Steht er hinter dir:**
+
+- Schau ihn an, dann steht er still. Aber deine Lampe wird schwächer, und bei jedem Flackern ist er einen Schritt näher.
+- Schaust du weg, kommt er. Erwischt er dich, kostet das ohne Rüstung **sieben Herzen**, und er gräbt dich ein.
+- Geh rückwärts, bis du 30 Blöcke weg bist, oder lauf nach oben.
+
+**Willst du kämpfen:**
+
+- Er hat **300 Leben** und reicht weiter als dein Schwert. Ein Treffer kostet ohne Rüstung vier Herzen.
+- Sind seine Augen **ganz schwarz**, geht alles durch ihn hindurch, und er schlägt zuerst zurück.
+- Glimmt ein **heller Punkt** in seinen Augen, ist er verwundbar. Das passiert nach jedem seiner Hiebe.
+- Eine **Grubenlampe**, die du neben ihm hinsetzt, blendet ihn drei Sekunden. Danach ist sie eine Minute durchgebrannt, und er
+  fällt eine Weile nicht mehr darauf herein.
+- Auf Pfeile legt er den Kopf schief. Dann gräbt er sich weg und kommt hinter dir heraus, jedes Mal schneller.
+
+**Brennende Grubenlampen** halten ihn auf, aber nicht für immer: Er bleibt stehen und löscht eine nach der anderen. Kisten und
+alles, was du gebaut hast, lässt er in Ruhe. Besiegt zerfällt er zu Staub. Nach fünf Tagen ist er wieder da.
+
+## Steigerhacke, Marken und Tresor
+
+<Row>
+  <ItemImage id="steigerhacke" scale="3" />
+  <ItemImage id="marke" scale="3" />
+</Row>
+
+<Row>
+  <RecipeFor id="steigerhacke" />
+</Row>
+
+- **Steigerhacke:** schneller als Netherit, und weder Gräber noch Klopfer hören sie. Der Steiger hört sie immer: Mit ihr kommt er
+  deutlich früher.
+- **Messingmarken:** Jeder der zwölf Bergleute hatte eine. Nummer 1 bis 11 liegen in den Kisten der Minen, jede nur einmal. Nummer
+  12 trägt der Steiger, er verliert sie, wenn du ihn besiegst.
+- **Tresor:** Lege alle zwölf Marken ein. Er zeigt dir, welche fehlen. Drin liegt das Beste, was es in den Minen gibt.
+
+**Kisten** werden nach unten hin besser: Unter Höhe 40 und noch einmal unter Höhe −10 liegt mehr darin.
 
 ## Ausrüstung für unten
 

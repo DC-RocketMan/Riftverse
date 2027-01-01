@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "KKK",
+    "KHK",
+    " S "
+  ],
+  "key": {
+    "K": {
+      "item": "riftverse:kernstein"
+    },
+    "H": {
+      "item": "minecraft:diamond_pickaxe"
+    },
+    "S": {
+      "item": "minecraft:stick"
+    }
+  },
+  "result": {
+    "id": "riftverse:steigerhacke"
+  }
+}

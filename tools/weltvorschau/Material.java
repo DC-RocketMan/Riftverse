@@ -26,7 +26,7 @@ final class Material {
     private static final Map<String, Integer> LICHT = new HashMap<>();
 
     static {
-        f("bedrock 555555 stone 7f7f7f deepslate 4f4f54 cobbled_deepslate 4d4d52 polished_deepslate 48484a andesite 888888 diorite bdbdbe tuff 6c6d66 "
+        f("bedrock 555555 stone 7f7f7f deepslate 4f4f54 cobbled_deepslate 4d4d52 deepslate_bricks 464649 cracked_deepslate_bricks 404043 polished_deepslate 48484a andesite 888888 diorite bdbdbe tuff 6c6d66 "
                 + "calcite dfe0dc dirt 866043 coarse_dirt 77553b rooted_dirt 90684c grass_block 7fb238 podzol 5b3f18 mycelium 6f6265 moss_block 596d2d moss_carpet 596d2d "
                 + "mud 3c3a3d packed_mud 8e6b50 mud_bricks 89684f clay a0a6b3 gravel 837f7e sand dbcfa3 sandstone d8cb9b red_sand be6621 red_sandstone b5611f "
                 + "terracotta 985e43 smooth_basalt 48484e basalt 505156 blackstone 2a242a dripstone_block 866b5c nether_wart_block 730302 bone_block e5e1cf "
@@ -69,7 +69,7 @@ final class Material {
                 + "riftverse:teppichflechte 7 riftverse:funkenorchidee 9 riftverse:wuergranke 4 riftverse:spiegelseerose 8 riftverse:schleiertang 8 "
                 + "riftverse:lumenholz_ader 11 riftverse:lumenlaub 2 riftverse:schirmlaub_unterseite 8 riftverse:wurzelholz_ader 9 riftverse:traenenlaub 3 "
                 + "riftverse:palmholz 5 riftverse:hoehenbirke_holz 5 riftverse:farnwedel 2 riftverse:schirmling_hut 3 riftverse:schirmling_lamellen 11 "
-                + "riftverse:sporenturm_kappe 9 riftverse:fallwasser 2 riftverse:grubenlampe 15 riftverse:flutlicht 15 riftverse:warnleuchte 9 riftverse:blindschirm 7").split(" (?=[a-z])")) {
+                + "riftverse:sporenturm_kappe 9 riftverse:fallwasser 2 riftverse:grubenlampe 15 riftverse:flutlicht 15 riftverse:warnleuchte 9 riftverse:blindschirm 7 riftverse:kernstein_ader 7 riftverse:kernherz 10").split(" (?=[a-z])")) {
             String[] t = s.split(" ");
             LICHT.put(t[0], Integer.parseInt(t[1]));
         }

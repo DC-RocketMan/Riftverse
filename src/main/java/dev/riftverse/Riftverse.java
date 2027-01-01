@@ -45,6 +45,8 @@ public class Riftverse {
         ModFluids.FLUIDS.register(modBus);
         ModBlocks.BLOCKS.register(modBus);
         ModArmorMaterials.MATERIALS.register(modBus);
+        dev.riftverse.registry.ModSounds.SOUNDS.register(modBus);
+        dev.riftverse.minen.steiger.MarkeFunktion.FUNKTIONEN.register(modBus);
         ModItems.ITEMS.register(modBus);
         ModBlockEntities.BLOCK_ENTITIES.register(modBus);
         ModMenus.MENUS.register(modBus);
@@ -72,6 +74,7 @@ public class Riftverse {
         modBus.addListener(dev.riftverse.dorf.Huhn::register);
         modBus.addListener(dev.riftverse.network.RuestungPayload::register);
         modBus.addListener(dev.riftverse.minen.BebenPayload::register);
+        modBus.addListener(dev.riftverse.minen.steiger.MusikPayload::register);
         modBus.addListener(ModBlockEntities::registerCapabilities);
 
         // Riftverse-Stromnetz: verteilt am Ende jedes Server-Ticks

@@ -1,0 +1,214 @@
+{
+  "variants": {
+    "facing=north,stufe=0": {
+      "model": "riftverse:block/tresor_0"
+    },
+    "facing=north,stufe=1": {
+      "model": "riftverse:block/tresor_1"
+    },
+    "facing=north,stufe=2": {
+      "model": "riftverse:block/tresor_2"
+    },
+    "facing=north,stufe=3": {
+      "model": "riftverse:block/tresor_3"
+    },
+    "facing=north,stufe=4": {
+      "model": "riftverse:block/tresor_4"
+    },
+    "facing=north,stufe=5": {
+      "model": "riftverse:block/tresor_5"
+    },
+    "facing=north,stufe=6": {
+      "model": "riftverse:block/tresor_6"
+    },
+    "facing=north,stufe=7": {
+      "model": "riftverse:block/tresor_7"
+    },
+    "facing=north,stufe=8": {
+      "model": "riftverse:block/tresor_8"
+    },
+    "facing=north,stufe=9": {
+      "model": "riftverse:block/tresor_9"
+    },
+    "facing=north,stufe=10": {
+      "model": "riftverse:block/tresor_10"
+    },
+    "facing=north,stufe=11": {
+      "model": "riftverse:block/tresor_11"
+    },
+    "facing=north,stufe=12": {
+      "model": "riftverse:block/tresor_12"
+    },
+    "facing=north,stufe=13": {
+      "model": "riftverse:block/tresor_13"
+    },
+    "facing=east,stufe=0": {
+      "model": "riftverse:block/tresor_0",
+      "y": 90
+    },
+    "facing=east,stufe=1": {
+      "model": "riftverse:block/tresor_1",
+      "y": 90
+    },
+    "facing=east,stufe=2": {
+      "model": "riftverse:block/tresor_2",
+      "y": 90
+    },
+    "facing=east,stufe=3": {
+      "model": "riftverse:block/tresor_3",
+      "y": 90
+    },
+    "facing=east,stufe=4": {
+      "model": "riftverse:block/tresor_4",
+      "y": 90
+    },
+    "facing=east,stufe=5": {
+      "model": "riftverse:block/tresor_5",
+      "y": 90
+    },
+    "facing=east,stufe=6": {
+      "model": "riftverse:block/tresor_6",
+      "y": 90
+    },
+    "facing=east,stufe=7": {
+      "model": "riftverse:block/tresor_7",
+      "y": 90
+    },
+    "facing=east,stufe=8": {
+      "model": "riftverse:block/tresor_8",
+      "y": 90
+    },
+    "facing=east,stufe=9": {
+      "model": "riftverse:block/tresor_9",
+      "y": 90
+    },
+    "facing=east,stufe=10": {
+      "model": "riftverse:block/tresor_10",
+      "y": 90
+    },
+    "facing=east,stufe=11": {
+      "model": "riftverse:block/tresor_11",
+      "y": 90
+    },
+    "facing=east,stufe=12": {
+      "model": "riftverse:block/tresor_12",
+      "y": 90
+    },
+    "facing=east,stufe=13": {
+      "model": "riftverse:block/tresor_13",
+      "y": 90
+    },
+    "facing=south,stufe=0": {
+      "model": "riftverse:block/tresor_0",
+      "y": 180
+    },
+    "facing=south,stufe=1": {
+      "model": "riftverse:block/tresor_1",
+      "y": 180
+    },
+    "facing=south,stufe=2": {
+      "model": "riftverse:block/tresor_2",
+      "y": 180
+    },
+    "facing=south,stufe=3": {
+      "model": "riftverse:block/tresor_3",
+      "y": 180
+    },
+    "facing=south,stufe=4": {
+      "model": "riftverse:block/tresor_4",
+      "y": 180
+    },
+    "facing=south,stufe=5": {
+      "model": "riftverse:block/tresor_5",
+      "y": 180
+    },
+    "facing=south,stufe=6": {
+      "model": "riftverse:block/tresor_6",
+      "y": 180
+    },
+    "facing=south,stufe=7": {
+      "model": "riftverse:block/tresor_7",
+      "y": 180
+    },
+    "facing=south,stufe=8": {
+      "model": "riftverse:block/tresor_8",
+      "y": 180
+    },
+    "facing=south,stufe=9": {
+      "model": "riftverse:block/tresor_9",
+      "y": 180
+    },
+    "facing=south,stufe=10": {
+      "model": "riftverse:block/tresor_10",
+      "y": 180
+    },
+    "facing=south,stufe=11": {
+      "model": "riftverse:block/tresor_11",
+      "y": 180
+    },
+    "facing=south,stufe=12": {
+      "model": "riftverse:block/tresor_12",
+      "y": 180
+    },
+    "facing=south,stufe=13": {
+      "model": "riftverse:block/tresor_13",
+      "y": 180
+    },
+    "facing=west,stufe=0": {
+      "model": "riftverse:block/tresor_0",
+      "y": 270
+    },
+    "facing=west,stufe=1": {
+      "model": "riftverse:block/tresor_1",
+      "y": 270
+    },
+    "facing=west,stufe=2": {
+      "model": "riftverse:block/tresor_2",
+      "y": 270
+    },
+    "facing=west,stufe=3": {
+      "model": "riftverse:block/tresor_3",
+      "y": 270
+    },
+    "facing=west,stufe=4": {
+      "model": "riftverse:block/tresor_4",
+      "y": 270
+    },
+    "facing=west,stufe=5": {
+      "model": "riftverse:block/tresor_5",
+      "y": 270
+    },
+    "facing=west,stufe=6": {
+      "model": "riftverse:block/tresor_6",
+      "y": 270
+    },
+    "facing=west,stufe=7": {
+      "model": "riftverse:block/tresor_7",
+      "y": 270
+    },
+    "facing=west,stufe=8": {
+      "model": "riftverse:block/tresor_8",
+      "y": 270
+    },
+    "facing=west,stufe=9": {
+      "model": "riftverse:block/tresor_9",
+      "y": 270
+    },
+    "facing=west,stufe=10": {
+      "model": "riftverse:block/tresor_10",
+      "y": 270
+    },
+    "facing=west,stufe=11": {
+      "model": "riftverse:block/tresor_11",
+      "y": 270
+    },
+    "facing=west,stufe=12": {
+      "model": "riftverse:block/tresor_12",
+      "y": 270
+    },
+    "facing=west,stufe=13": {
+      "model": "riftverse:block/tresor_13",
+      "y": 270
+    }
+  }
+}

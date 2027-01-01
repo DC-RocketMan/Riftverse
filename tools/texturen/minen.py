@@ -449,6 +449,128 @@ def klopfstein():
     return t
 
 
+# ------------------------------------------------------------------ Meilenstein 13c: der Steiger
+SCHWARZ = [H('#07070a'), H('#0c0c11'), H('#121219'), H('#1b1b25'), H('#2b2b3a')]
+GLUT = [H('#2a0508'), H('#5a0c10'), H('#96201a'), H('#d8502a'), H('#ffa04a'), H('#ffe0a0')]
+
+
+def hohlstein():
+    """Zu glatt für Stein: fast schwarz, mit einem Schimmer, der schräg über die Fläche läuft."""
+    rnd = r_('hohlstein')
+    t = Tex(16, 16)
+    for y in range(16):
+        for x in range(16):
+            k = ((x + y * 0.6) % 16) / 16
+            c = mix(SCHWARZ[1], SCHWARZ[3], max(0, 1 - abs(k - 0.35) * 5) * 0.55)
+            t.p(x, y, c if rnd.random() > 0.05 else SCHWARZ[0])
+    for x, y in ((3, 11), (4, 11), (11, 4), (12, 3)):
+        t.p(x, y, SCHWARZ[4])
+    return t
+
+
+def kernstein_ader(phase, bilder):
+    """Glühende Klumpen im schwarzen Stein, das Glühen atmet."""
+    t = hohlstein()
+    p = 0.5 + 0.5 * math.sin(2 * math.pi * phase / bilder)
+    for cx, cy, r in ((4.5, 4.0, 2.6), (11.0, 6.5, 3.0), (6.0, 11.5, 2.8), (13.0, 13.0, 1.9)):
+        for y in range(16):
+            for x in range(16):
+                d = math.hypot(x - cx, (y - cy) * 1.15) / r
+                if d < 1:
+                    s = (1 - d) * 4.2 + p * 0.9 - 0.2
+                    i = max(0, min(4, int(s)))
+                    t.p(x, y, mix(GLUT[i], GLUT[i + 1], s - i if 0 <= s - i <= 1 else 0))
+                elif d < 1.3:
+                    t.p(x, y, SCHWARZ[0])
+    return t
+
+
+def kernherz(phase, bilder):
+    """Haut, unter der etwas schlägt: dunkles Fleisch mit Adern, die im Takt aufleuchten."""
+    rnd = r_('kernherz')
+    m = flecken(rnd, 6, 3, 6)
+    t = Tex(16, 16)
+    u = phase / bilder
+    schlag = max(0, 1 - abs(u - 0.15) * 9) + 0.7 * max(0, 1 - abs(u - 0.38) * 9)
+    for y in range(16):
+        for x in range(16):
+            a = abs(math.sin(x * 0.75 + 1.6 * math.sin(y * 0.5)) * math.cos(y * 0.62 + 1.1 * math.sin(x * 0.45)))
+            c = mix(GLUT[0], GLUT[1], m(x, y) * 0.9)
+            if a < 0.17:
+                c = mix(GLUT[2], GLUT[4], min(1, schlag))
+            elif a < 0.3:
+                c = mix(c, GLUT[2], 0.35 + 0.5 * min(1, schlag))
+            t.p(x, y, c)
+    return t
+
+
+def tresor_front(stufe):
+    """Tresortür mit zwölf Mulden im Kreis; jede eingelegte Marke glänzt. 13 = offen."""
+    t = Tex(16, 16)
+    t.rect(0, 0, 15, 15, STAHL[1])
+    t.bevel(0, 0, 15, 15, STAHL[3], STAHL[0])
+    if stufe == 13:
+        t.rect(2, 2, 13, 13, H('#0a090b'))
+        for x in range(2, 14):
+            t.p(x, 7, STAHL[1]); t.p(x, 8, STAHL[0])
+        for x, y in ((4, 6), (5, 6), (9, 12), (10, 12), (11, 12), (10, 11)):
+            t.p(x, y, GELB[3])
+        return t
+    t.disc(7.5, 7.5, 6.4, STAHL[2])
+    for k in range(12):
+        w = math.pi * 2 * k / 12 - math.pi / 2
+        x, y = round(7.5 + 5.1 * math.cos(w)), round(7.5 + 5.1 * math.sin(w))
+        t.p(x, y, GELB[4] if k < stufe else STAHL[0])
+    t.disc(7.5, 7.5, 2.3, STAHL[3])
+    for d in range(-3, 4):
+        t.p(7 + d, 7, STAHL[4] if d % 2 else STAHL[3]); t.p(7, 7 + d, STAHL[4] if d % 2 else STAHL[3])
+    t.p(7, 7, STAHL[0]); t.p(8, 8, STAHL[0])
+    return t
+
+
+def tresor_seite():
+    t = blech('tresor', STAHL, 0.12)
+    for x in range(3, 13):
+        t.p(x, 3, STAHL[1]); t.p(x, 12, STAHL[1])
+    return t
+
+
+def kernstein():
+    t = Tex(16, 16, T)
+    t.sprite(['....55......', '...5445.....', '..544435....', '..5433345...', '.54332234...', '.53322223...', '.43221122...', '..3211112...', '...21111....', '....111.....'],
+             {str(i): GLUT[i] for i in range(6)}, 2, 3)
+    t.outline()
+    return t
+
+
+def marke():
+    """Runde Messingmarke mit Loch."""
+    t = Tex(16, 16, T)
+    t.shaded_disc(7.5, 8.5, 5.6, [H('#5c4018'), H('#8a6424'), H('#b48834'), H('#d6a640'), H('#f0cf78')])
+    t.ring(7.5, 8.5, 4.2, H('#8a6424'), 0.6)
+    t.p(7, 4, T); t.p(8, 4, T)
+    for x, y in ((6, 8), (6, 9), (6, 10), (9, 8), (9, 9), (9, 10), (7, 11), (8, 11), (7, 7), (8, 7)):
+        t.p(x, y, H('#4a3010'))
+    t.outline()
+    return t
+
+
+def steigerhacke():
+    """Schmale schwarze Hacke, in der Schneide glüht Kernstein."""
+    t = Tex(16, 16, T)
+    for k in range(10):
+        t.p(2 + k, 13 - k, H('#2c2320')); t.p(3 + k, 13 - k, H('#4a3a30'))
+    for x, y in ((6, 2), (7, 2), (8, 2), (9, 3), (10, 3), (11, 4), (12, 5), (12, 6), (13, 7), (13, 8), (13, 9)):
+        t.p(x, y, GLUT[3])
+    for x, y in ((7, 3), (8, 3), (9, 4), (10, 4), (11, 5), (11, 6), (12, 7), (12, 8)):
+        t.p(x, y, SCHWARZ[4])
+    for x, y in ((9, 5), (10, 5), (10, 6)):
+        t.p(x, y, SCHWARZ[3])
+    t.p(5, 2, GLUT[4]); t.p(13, 10, GLUT[4]); t.p(10, 3, GLUT[4]); t.p(12, 5, GLUT[4])
+    t.outline()
+    return t
+
+
 def helm_schicht():
     """Rüstungsbild 64 × 32: nur der Kopf, vorne die Lampe."""
     t = Tex(64, 32, T)
@@ -491,10 +613,17 @@ def alles(wurzel):
         speichern(blk, n, t)
     with open(os.path.join(blk, 'foerderband_top_an.png.mcmeta'), 'w') as fh:
         json.dump({'animation': {'frametime': 2}}, fh, indent=2)
+    from lumora import mcmeta
+    speichern(blk, 'hohlstein', hohlstein()); speichern(blk, 'tresor_side', tresor_seite())
+    speichern(blk, 'kernstein_ader', [kernstein_ader(i, 12) for i in range(12)]); mcmeta(blk, 'kernstein_ader', 5)
+    speichern(blk, 'kernherz', [kernherz(i, 16) for i in range(16)]); mcmeta(blk, 'kernherz', 2)
+    for i in range(14):
+        speichern(blk, f'tresor_front_{i}', tresor_front(i))
+    speichern(itm, 'kernstein', kernstein()); speichern(itm, 'marke', marke()); speichern(itm, 'steigerhacke', steigerhacke())
     speichern(itm, 'keilriemen', keilriemen()); speichern(itm, 'rohes_tiefenerz', brocken()); speichern(itm, 'bunkertuer', tuer(True))
     speichern(itm, 'grubenhelm', grubenhelm()); speichern(itm, 'filzsohlen', filzsohlen()); speichern(itm, 'klopfstein', klopfstein())
     speichern(os.path.join(wurzel, 'models', 'armor'), 'grubenhelm_layer_1', helm_schicht())
-    return len(b) + 7
+    return len(b) + 28
 
 
 if __name__ == '__main__':

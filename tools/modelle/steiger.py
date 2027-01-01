@@ -245,11 +245,9 @@ def hinterkopf(p, n, i):
     return c, c * SCHIMMER * (1 - t)
 
 
-def auge(p, n, i):
-    """Ganz hinten in der Höhle sitzt ein stumpfer, nasser Punkt. Er schaut einen an."""
-    if n[2] < -0.5 and i['tx'] == 1 and i['ty'] == 1:
-        return rgb('#57534f'), rgb('#3a3836')
-    return NICHTS, None
+def blick(p, n, i):
+    """Der helle Punkt ganz hinten in der Augenhöhle: Solange er glimmt, ist er verwundbar (K-07)."""
+    return rgb('#fff3c8'), rgb('#ffe9b0')
 
 
 def schlund(p, n, i):
@@ -322,8 +320,10 @@ def bauen():
         m.box('kopf', (-w / 2 + 2, KY + dy, KZ), (w - 4, h, zt + 1), hinterkopf, name='hinterkopf')
     m.bone('gesicht_a', (0, KY, KZ), 'kopf')
     na = Relief('a').kaesten(m, 'gesicht_a', 'a')
-    for s in (1, -1):       # schwarzer Grund hinter den Augen
-        m.box('gesicht_a', (s * 2.5 - 1.5, KY * K - 2, KZ * K - 2.2), (3, 3, 1), auge, name='auge', roh=True)
+    m.bone('blick', (0, KY + 1, KZ - 2), 'gesicht_a')
+    for s in (1, -1):       # schwarzer Grund hinter den Augen und der Punkt darin
+        m.box('gesicht_a', (s * 2.5 - 1.5, KY * K - 2, KZ * K - 2.2), (3, 3, 1), schlund, name='auge', roh=True)
+        m.box('blick', (s * 2.5 - 0.5, KY * K - 1, KZ * K - 2.5), (1, 1, 1), blick, name='blick', roh=True)
     # Gesicht B: Oberteil als Relief, darunter Maul, Kiefer und Strähnen
     m.bone('gesicht_b', (0, KY, KZ), 'kopf')
     nb = Relief('b').kaesten(m, 'gesicht_b', 'b')
@@ -379,35 +379,132 @@ def bauen():
     return m
 
 
+WEG, DA = (0.001,) * 3, (1, 1, 1)
+S = lambda t, n=1, ph=0.0: math.sin(math.tau * (n * t + ph))
+
+
+def haltung(an, tief=1.0):
+    """Gebückt für Gänge, die nur zwei Blöcke hoch sind: Knie tief gebeugt, Rücken fast waagrecht, Kopf nach oben gedreht."""
+    plus(an, 'wurzel', 'pos', lambda t: (0, -33 * K * tief, 0))
+    plus(an, 'koerper', 'rot', lambda t: (64 * tief, 0, 0))
+    plus(an, 'hals', 'rot', lambda t: (-22 * tief, 0, 0))
+    plus(an, 'kopf', 'rot', lambda t: (-40 * tief, 0, 0))
+    for s, sn in ((1, 'l'), (-1, 'r')):
+        plus(an, 'bein_' + sn, 'rot', lambda t, s=s: (-70 * tief, s * 10 * tief, 0))
+        plus(an, 'knie_' + sn, 'rot', lambda t: (116 * tief, 0, 0))
+
+
+def plus(an, knochen, art, f):
+    sp = an.setdefault(knochen, {})
+    alt = sp.get(art)
+    sp[art] = f if alt is None else (lambda t, a=alt, b=f: tuple(u + v for u, v in zip(a(t), b(t))))
+
+
+def greifen(an, auf, zu, zittern):
+    """Beide Arme nach vorn, die Hände schließen sich wie ein Käfig."""
+    for s, sn in ((1, 'l'), (-1, 'r')):
+        plus(an, 'arm_' + sn, 'rot', lambda t, s=s: (-98 * auf(t) + zittern(t, 10) * 0.5, -s * 7 * auf(t), 0))
+        plus(an, 'unterarm_' + sn, 'rot', lambda t, s=s: (-20 * auf(t), 0, s * 17 * auf(t)))
+        plus(an, 'hand_' + sn, 'rot', lambda t, s=s: (12 * auf(t), 0, s * 12 * zu(t)))
+        for k in range(4):
+            plus(an, f'finger{k}_{sn}', 'rot', lambda t, k=k, s=s: ((k - 1.5) * 9 * auf(t), 0, s * (-24 * auf(t) + 46 * zu(t))))
+            plus(an, f'finger{k}_{sn}s', 'rot', lambda t, s=s: (0, 0, s * 38 * zu(t)))
+
+
 def animieren(m):
-    S = lambda t, n=1, ph=0.0: math.sin(math.tau * (n * t + ph))
-    WEG, DA = (0.001,) * 3, (1, 1, 1)
     kipp = lambda t: weich(t, 0.45, 0.5) * (1 - weich(t, 0.9, 0.97))
+
+    def ruhig(kippen=True):
+        an = {'kopf': {'rot': (lambda t: (4, 0, 21 * kipp(t))) if kippen else (lambda t: (4, 0, 0))}, 'marke': {'rot': lambda t: (0, 0, 2.5 * S(t, 2))},
+              'gesicht_b': {'gr': lambda t: WEG}}
+        for s, sn in ((1, 'l'), (-1, 'r')):
+            an['hand_' + sn] = {'rot': lambda t, s=s: (3 * S(t, 3, 0.2 * s), 0, 2 * S(t, 2, 0.3 * s))}
+            for k in range(4):
+                an[f'finger{k}_{sn}'] = {'rot': lambda t, k=k, s=s: (0, 0, 5 * S(t, 2, 0.11 * k + 0.25 * s))}
+        return an
+
     # Er steht einfach da. Nur die Finger bewegen sich, und einmal kippt der Kopf
-    an = {'kopf': {'rot': lambda t: (4, 0, 21 * kipp(t))}, 'marke': {'rot': lambda t: (0, 0, 2.5 * S(t, 2))},
-          'gesicht_b': {'gr': lambda t: WEG}}
+    m.anim('stehen', 8.0, ruhig(), bilder=64)
+    an = ruhig()
+    haltung(an)
     for s, sn in ((1, 'l'), (-1, 'r')):
-        an['hand_' + sn] = {'rot': lambda t, s=s: (3 * S(t, 3, 0.2 * s), 0, 2 * S(t, 2, 0.3 * s))}
-        for k in range(4):
-            an[f'finger{k}_{sn}'] = {'rot': lambda t, k=k, s=s: (0, 0, 5 * S(t, 2, 0.11 * k + 0.25 * s))}
-    m.anim('stehen', 8.0, an, bilder=64)
+        plus(an, 'arm_' + sn, 'rot', lambda t, s=s: (-8 + 2 * S(t, 2, 0.2 * s), 0, s * 14))
+        plus(an, 'unterarm_' + sn, 'rot', lambda t: (-112, 0, 0))
+        plus(an, 'hand_' + sn, 'rot', lambda t: (-30, 0, 0))
+    m.anim('gebueckt', 8.0, an, bilder=64)
+
+    # Gehen: große, langsame Schritte, die Arme hängen hinterher
+    for name, tief in (('gehen', 0.0), ('kriechen', 1.0)):
+        an = ruhig(False)
+        if tief:
+            haltung(an)
+        for s, sn in ((1, 'l'), (-1, 'r')):
+            ph = 0 if s > 0 else 0.5
+            weit = 16 if tief else 24
+            plus(an, 'bein_' + sn, 'rot', lambda t, ph=ph, w=weit: (-w * S(t, 1, ph), 0, 0))
+            plus(an, 'knie_' + sn, 'rot', lambda t, ph=ph: (34 * max(0.0, S(t, 1, ph + 0.2)), 0, 0))
+            if tief:
+                plus(an, 'arm_' + sn, 'rot', lambda t, ph=ph, s=s: (-12 + 16 * S(t, 1, ph), 0, s * 14))
+                plus(an, 'unterarm_' + sn, 'rot', lambda t, ph=ph: (-108 - 14 * S(t, 1, ph + 0.25), 0, 0))
+                plus(an, 'hand_' + sn, 'rot', lambda t, ph=ph: (-30 + 12 * S(t, 1, ph + 0.25), 0, 0))
+            else:
+                plus(an, 'arm_' + sn, 'rot', lambda t, ph=ph: (20 * S(t, 1, ph - 0.1), 0, 0))
+                plus(an, 'unterarm_' + sn, 'rot', lambda t, ph=ph: (-14 - 10 * S(t, 1, ph - 0.25), 0, 0))
+        if not tief:
+            plus(an, 'koerper', 'rot', lambda t: (12, 0, 3 * S(t, 1)))
+        plus(an, 'kopf', 'rot', lambda t: (-8, 0, -6 * S(t, 1)))
+        m.anim(name, 1.3, an, bilder=20)
+
+    # Zuschlagen: ausholen, dann ein weiter Hieb quer durch den Gang (Treffer nach 0,7 s)
+    def hieb(t):
+        return weich(t, 0.02, 0.45) * (1 - weich(t, 0.52, 0.66)), weich(t, 0.52, 0.66) * (1 - weich(t, 0.78, 1.0))
+    an = {'koerper': {'rot': lambda t: (18 * hieb(t)[1] - 6 * hieb(t)[0], -26 * hieb(t)[0] + 34 * hieb(t)[1], 0)},
+          'arm_r': {'rot': lambda t: (-118 * hieb(t)[0] - 84 * hieb(t)[1], 30 * hieb(t)[0] - 34 * hieb(t)[1], 0)},
+          'unterarm_r': {'rot': lambda t: (-50 * hieb(t)[0] - 6 * hieb(t)[1], 0, 0)},
+          'kopf': {'rot': lambda t: (-6, 0, 14 * hieb(t)[0])}}
+    for k in range(4):
+        an[f'finger{k}_r'] = {'rot': lambda t, k=k: ((k - 1.5) * 10 * (hieb(t)[0] + hieb(t)[1]), 0, 0)}
+    m.anim('schlagen', 1.1, an, schleife=False, bilder=33)
+
+    # Ein Pfeil: Er legt nur den Kopf schief
+    m.anim('schief', 0.9, {'kopf': {'rot': lambda t: (0, 0, -48 * weich(t, 0.05, 0.25) * (1 - weich(t, 0.85, 1.0)))}}, schleife=False, bilder=18)
+
     # Er packt zu: Arme nach vorn, der Kopf ruckt, und dann ist es ein anderes Gesicht
-    auf = lambda t: weich(t, 0.05, 0.22)
-    b = lambda t: t > 0.24
-    beben = lambda t, n: (2.2 if b(t) else 0) * S(t, n)
-    an = {'koerper': {'rot': lambda t: (33 * auf(t), 0, beben(t, 9) * 0.4)},
-          'kopf': {'rot': lambda t: (-30 * auf(t) + beben(t, 13), 0, 24 * weich(t, 0.1, 0.2) * (1 - weich(t, 0.24, 0.3)) + beben(t, 11))},
-          'gesicht_a': {'gr': lambda t: WEG if b(t) else DA}, 'gesicht_b': {'gr': lambda t: DA if b(t) else WEG},
-          'maul': {'gr': lambda t: (1, 0.15 + 0.85 * weich(t, 0.24, 0.42) + 0.03 * S(t, 8), 1)},
-          'kiefer': {'pos': lambda t: (0, 20 * (1 - weich(t, 0.24, 0.42)) - 0.7 * S(t, 8), 0), 'rot': lambda t: (0, 0, beben(t, 7))}}
-    for s, sn in ((1, 'l'), (-1, 'r')):
-        an['arm_' + sn] = {'rot': lambda t, s=s: (-98 * auf(t) + beben(t, 10) * 0.5, -s * 7 * auf(t), 0)}
-        an['unterarm_' + sn] = {'rot': lambda t, s=s: (-20 * auf(t), 0, s * 17 * auf(t))}
-        an['hand_' + sn] = {'rot': lambda t, s=s: (12 * auf(t), 0, s * 12 * weich(t, 0.2, 0.3))}
-        for k in range(4):
-            an[f'finger{k}_{sn}'] = {'rot': lambda t, k=k, s=s: ((k - 1.5) * 9 * auf(t), 0, s * (-24 * auf(t) + 46 * weich(t, 0.22, 0.3)))}
-            an[f'finger{k}_{sn}s'] = {'rot': lambda t, s=s: (0, 0, s * 38 * weich(t, 0.2, 0.3))}
-    m.anim('packen', 2.4, an, schleife=None, bilder=96)
+    for name, tief in (('packen', 0.0), ('packen_tief', 1.0)):
+        auf = (lambda t: 0.6 + 0.4 * weich(t, 0.0, 0.2)) if tief else (lambda t: weich(t, 0.05, 0.22))
+        b = lambda t: t > 0.24
+        beben = lambda t, n: (2.2 if b(t) else 0) * S(t, n)
+        an = {'kopf': {'rot': lambda t: (beben(t, 13), 0, 24 * weich(t, 0.1, 0.2) * (1 - weich(t, 0.24, 0.3)) + beben(t, 11))},
+              'gesicht_a': {'gr': lambda t: WEG if b(t) else DA}, 'gesicht_b': {'gr': lambda t: DA if b(t) else WEG},
+              'maul': {'gr': lambda t: (1, 0.15 + 0.85 * weich(t, 0.24, 0.42) + 0.03 * S(t, 8), 1)},
+              'kiefer': {'pos': lambda t: (0, (20 * (1 - weich(t, 0.24, 0.42)) - 0.7 * S(t, 8)) * K, 0), 'rot': lambda t: (0, 0, beben(t, 7))}}
+        if tief:
+            haltung(an)
+        else:
+            plus(an, 'koerper', 'rot', lambda t: (33 * auf(t), 0, beben(t, 9) * 0.4))
+            plus(an, 'kopf', 'rot', lambda t: (-30 * auf(t), 0, 0))
+        greifen(an, auf, lambda t: weich(t, 0.22, 0.3), beben)
+        if tief:
+            for sn in 'lr':
+                plus(an, 'arm_' + sn, 'rot', lambda t: (-30, 0, 0))
+        m.anim(name, 2.4, an, schleife=None, bilder=96)
+
+    # Eingraben und Auftauchen: Er versinkt mit rudernden Armen im Boden
+    for name, f in (('graben', lambda t: weich(t, 0.1, 1.0)), ('tauchen', lambda t: 1 - weich(t, 0.0, 0.85))):
+        an = ruhig(False)
+        plus(an, 'wurzel', 'pos', lambda t, f=f: (0, -172 * K * f(t), 0))
+        for s, sn in ((1, 'l'), (-1, 'r')):
+            plus(an, 'arm_' + sn, 'rot', lambda t, s=s, f=f: (-150 * min(1, 3 * f(t)) * (1 - 0.0 * s) + 26 * S(t, 3, 0.25 * s), 0, 0))
+        m.anim(name, 0.8, an, schleife=None, bilder=24)
+
+    # Hände aus der Wand: Der Rest von ihm steckt im Fels
+    an = ruhig(False)
+    greifen(an, lambda t: 1.0, lambda t: 0.25 + 0.25 * S(t, 1), lambda t, n: 1.2 * S(t, n))
+    m.anim('haende', 3.0, an, bilder=36)
+
+    # Der Blick hat eine eigene Steuerung, damit er zu jeder Bewegung an- und ausgehen kann
+    m.anim('augen_aus', 1.0, {'blick': {'gr': lambda t: WEG}}, bilder=1)
+    m.anim('augen_an', 0.6, {'blick': {'gr': lambda t: (1.0 + 0.25 * S(t),) * 3}}, bilder=12)
 
 
 if __name__ == '__main__':

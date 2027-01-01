@@ -1,38 +1,55 @@
-# Der Steiger (13c), Runde 8: gröberes Raster, Gesicht von Hand gezeichnet
+# 13c, Runde 9: Bohrkammer, Büro, Schacht, Kugelhöhle und der Steiger darin
 welt verlassene_minen
 befehl time set 5000
-befehl weather clear
 befehl gamerule doMobSpawning false
-sicht 40
-kamera 1717.5 134.1 1845.6 nach 1717.5 133.9 1842
-befehl summon riftverse:steiger 1717.5 131 1842.5 {NoAI:1b,Rotation:[0f,0f]}
-warte 30
-foto a_tag_nah
-kamera 1719.4 134.0 1844.6 nach 1717.5 134.0 1842.5
-foto a_tag_schraeg
-sicht 50
-kamera 1719.5 133.2 1847.6 nach 1717.5 132.7 1842.5
-foto a_tag_ganz
-befehl kill @e[type=!player]
-sicht 48
 befehl item replace entity @s armor.head with riftverse:grubenhelm
-kamera 2168.1 66.6 2435.2 nach 2168.5 67.2 2441
-befehl summon riftverse:steiger 2168.5 65 2441 {NoAI:1b,Rotation:[180f,0f]}
-warte 30
-foto b_licht
-befehl item replace entity @s armor.head with minecraft:air
-warte 25
-foto c_dunkel
-befehl item replace entity @s armor.head with riftverse:grubenhelm
-befehl kill @e[type=!player]
-warte 30
-sicht 60
-kamera 2168.5 66.6 2435.2 nach 2168.5 67.45 2437.1
-befehl summon riftverse:steiger 2168.5 65 2437.1 {NoAI:1b,Rotation:[180f,34f]}
-warte 40
-foto d_hinter_dir
 sicht 75
-kamera 2168.5 66.6 2435.2 nach 2168.5 67.75 2437.1
+kamera 1516.5 -51.5 3064.5 nach 1526 -52 3056
+warte 60
+foto a_kammer
+kamera 1519.5 -53.2 3047.5 nach 1521.5 -54.2 3043.5
+foto b_buero
+kamera 1523.6 -54.5 3061.4 nach 1525.6 -75 3058.2
+foto c_schacht
+sicht 80
+kamera 1534.5 -176.5 3067.5 nach 1524.5 -174 3056.5
+befehl effect give @s minecraft:night_vision 999 0 true
+warte 20
+foto d_kugel_hell
+befehl effect clear @s
+warte 20
+foto e_kugel
+befehl summon riftverse:steiger 1519.5 -182 3050.5 {NoAI:1b,Rotation:[-45f,0f]}
+kamera 1532.5 -178.4 3063.5 nach 1519.5 -179.5 3050.5
+sicht 60
+warte 20
+foto f_steiger_unten
+befehl kill @e[type=riftverse:steiger]
+befehl fill 1535 20 3120 1560 20 3124 minecraft:deepslate
+befehl fill 1535 21 3120 1560 24 3124 minecraft:deepslate
+befehl fill 1536 21 3122 1559 22 3122 minecraft:air
+befehl summon riftverse:steiger 1546.5 21 3122.5 {Rotation:[90f,0f]}
+kamera 1542.3 22.2 3122.5 nach 1546 22.3 3122.5
+sicht 70
+warte 40
+foto g_gebueckt
+anim packen_tief
+warte 14
+foto h_packt_tief
+befehl kill @e[type=riftverse:steiger]
+befehl fill 1536 21 3121 1559 23 3123 minecraft:air
+kamera 1541.5 22.6 3122.5 nach 1546 22.3 3124.2
+befehl summon riftverse:steiger 1545.5 20.1 3125.1 {NoAI:1b,Rotation:[180f,0f]}
 warte 10
-anim packen
-film e_packen 24 2
+anim haende
+warte 15
+foto i_haende
+befehl kill @e[type=riftverse:steiger]
+befehl summon riftverse:steiger 1546.5 21 3122.5 {NoAI:1b,Rotation:[90f,0f]}
+kamera 1542.6 22.7 3122.5 nach 1546 23.4 3122.5
+warte 10
+anim augen_an
+warte 10
+foto j_augen
+anim schlagen
+film k_schlag 8 2

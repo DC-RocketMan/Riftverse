@@ -45,6 +45,10 @@ public final class ModDataComponents {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<GlobalPos>> KOPPLUNG = COMPONENTS.register("kopplung",
             () -> DataComponentType.<GlobalPos>builder().persistent(GlobalPos.CODEC).networkSynchronized(GlobalPos.STREAM_CODEC).build());
 
+    /** Nummer einer Messingmarke (Meilenstein 13c). */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> MARKE = COMPONENTS.register("marke",
+            () -> DataComponentType.<Integer>builder().persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT).build());
+
     // --- Meilenstein 6: Gadgets und Rüstung ---
 
     /** Eingebaute Module eines Rüstungsteils (Namen aus {@link dev.riftverse.ruestung.Modul}). */

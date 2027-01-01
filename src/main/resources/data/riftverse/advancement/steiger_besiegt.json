@@ -1,0 +1,23 @@
+{
+  "parent": "riftverse:steiger_gesehen",
+  "display": {
+    "icon": {
+      "id": "riftverse:marke"
+    },
+    "title": {
+      "translate": "advancements.riftverse.steiger_besiegt.title"
+    },
+    "description": {
+      "translate": "advancements.riftverse.steiger_besiegt.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": true
+  },
+  "criteria": {
+    "besiegt": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

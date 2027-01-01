@@ -60,12 +60,12 @@ public final class Laerm {
     @Nullable
     private static Art art(Holder<GameEvent> g, @Nullable Entity q) {
         // Wer in den Minen zu Hause ist, stört nicht
-        if (q instanceof Graeber || q instanceof Klopfer || q != null && q.isSpectator()) return null;
+        if (q instanceof Graeber || q instanceof Klopfer || q instanceof dev.riftverse.minen.wesen.Steiger || q != null && q.isSpectator()) return null;
         boolean leise = q != null && q.isSteppingCarefully();
         if (g.is(GameEvent.STEP) || g.is(GameEvent.SWIM)) return leise || !(q instanceof LivingEntity) ? null : q.isSprinting() ? Art.RENNEN : Art.SCHRITT;
         if (g.is(GameEvent.HIT_GROUND)) return leise || !(q instanceof Player) ? null : Art.LANDEN;
         if (g.is(GameEvent.EXPLODE) || g.is(GameEvent.LIGHTNING_STRIKE)) return Art.KNALL;
-        if (g.is(GameEvent.BLOCK_DESTROY)) return Art.ABBAU;
+        if (g.is(GameEvent.BLOCK_DESTROY)) return dev.riftverse.minen.ding.Steigerhacke.traegt(q) ? null : Art.ABBAU;   // P-02
         if (g.is(GameEvent.BLOCK_PLACE) || g.is(GameEvent.FLUID_PLACE) || g.is(GameEvent.FLUID_PICKUP)) return Art.SETZEN;
         if (g.is(GameEvent.PROJECTILE_LAND)) return Art.TREFFER;
         if (g.is(GameEvent.ENTITY_DAMAGE) || g.is(GameEvent.ENTITY_DIE)) return Art.TREFFER;

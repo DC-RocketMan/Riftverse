@@ -123,6 +123,24 @@ public final class ModMinen {
     public static final DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> ROSTKAEFER_SPAWN_EGG = ei("rostkaefer", ModEntities.ROSTKAEFER, 0xA8522A, 0xD8A828);
     public static final DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> LAMPENMOTTE_SPAWN_EGG = ei("lampenmotte", ModEntities.LAMPENMOTTE, 0x8A7C6C, 0xFFCF6A);
 
+    // ------------------------------------------------------------------ Meilenstein 13c: der Steiger
+
+    /** Der glatte schwarze Stein der Kugelhöhle. */
+    public static final DeferredBlock<Block> HOHLSTEIN = baustein("hohlstein", () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK)
+            .requiresCorrectToolForDrops().strength(9f, 1200f).sound(SoundType.POLISHED_DEEPSLATE)));
+    public static final DeferredBlock<DropExperienceBlock> KERNSTEIN_ADER = baustein("kernstein_ader",
+            () -> new DropExperienceBlock(UniformInt.of(4, 9), BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED)
+                    .requiresCorrectToolForDrops().strength(8f, 1200f).sound(SoundType.AMETHYST).lightLevel(s -> 7)));
+    /** Was am Ende des Gestänges steckt. */
+    public static final DeferredBlock<Block> KERNHERZ = fest("kernherz", () -> new Block(unzerstoerbar().mapColor(MapColor.COLOR_RED).sound(SoundType.SCULK).lightLevel(s -> 10)));
+    /** Tresor des Steigers (P-04): zwölf Marken öffnen ihn. */
+    public static final DeferredBlock<dev.riftverse.minen.Tresor> TRESOR = fest("tresor", () -> new dev.riftverse.minen.Tresor(unzerstoerbar()));
+    public static final DeferredItem<Item> KERNSTEIN = ModItems.ITEMS.register("kernstein", () -> new Item(new Item.Properties().rarity(net.minecraft.world.item.Rarity.RARE)));
+    public static final DeferredItem<dev.riftverse.minen.ding.Marke> MARKE = ModItems.ITEMS.register("marke",
+            () -> new dev.riftverse.minen.ding.Marke(new Item.Properties().stacksTo(1).fireResistant().rarity(net.minecraft.world.item.Rarity.UNCOMMON)));
+    public static final DeferredItem<dev.riftverse.minen.ding.Steigerhacke> STEIGERHACKE = ModItems.ITEMS.register("steigerhacke", dev.riftverse.minen.ding.Steigerhacke::neu);
+    public static final DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> STEIGER_SPAWN_EGG = ei("steiger", ModEntities.STEIGER, 0x1B1819, 0xECE9E2);
+
     private static DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> ei(String name, Supplier<? extends net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.Mob>> typ, int a, int b) {
         return ModItems.ITEMS.register(name + "_spawn_egg", () -> new net.neoforged.neoforge.common.DeferredSpawnEggItem(typ, a, b, new Item.Properties()));
     }
