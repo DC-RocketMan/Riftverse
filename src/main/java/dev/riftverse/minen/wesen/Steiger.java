@@ -152,7 +152,7 @@ public class Steiger extends LumoraWesen {
         setzeHell(0);
         ansehen(wen.getEyePosition(), 360);
         // So weit weg, dass sein vorgebeugtes Gesicht genau vor einem hängt; Fels hinter ihm stört ihn nicht
-        Vec3 vor = Vec3.directionFromRotation(0, getYRot()).scale(niedrig() ? 2.55 : 2.2);
+        Vec3 vor = Vec3.directionFromRotation(0, getYRot()).scale(niedrig() ? 2.15 : 1.75);
         setPos(wen.getX() - vor.x, wen.getY(), wen.getZ() - vor.z);
     }
 
@@ -382,7 +382,7 @@ public class Steiger extends LumoraWesen {
                 p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, GRIFFZEIT, 9, false, false));
                 net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(p, new BebenPayload(1.4f, GRIFFZEIT));
             }
-            if (zeit % 2 == 0) p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, position().add(vor.scale(niedrig() ? 1.2 : 0.95)).add(0, niedrig() ? 1.3 : 2.35, 0));
+            if (zeit % 2 == 0) p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, position().add(vor.scale(niedrig() ? 1.2 : 0.95)).add(0, niedrig() ? 1.45 : 2.6, 0));
         }
         if (zeit == 11) playSound(ModSounds.STEIGER_SCHREI.get(), 2.2f, 1f);
         if (zeit == GRIFFSCHADEN) opfer.hurt(damageSources().mobAttack(this), GRIFF);

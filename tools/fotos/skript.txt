@@ -1,4 +1,4 @@
-# 13c, Runde 13: eine echte Heimsuchung im Überlebensmodus, in Zeitlupe
+# 13c, Runde 14: eine echte Heimsuchung im Überlebensmodus, in Zeitlupe
 welt verlassene_minen
 befehl time set 5000
 befehl gamerule doMobSpawning false
@@ -16,8 +16,26 @@ sofort b_nichts_ahnend
 befehl execute as @s at @s run tp @s ~ ~ ~ 180 -14
 film c_blickduell 20 5
 befehl execute as @s at @s run tp @s ~ ~ ~ 0 0
-film d_gepackt 80 1
+film d_gepackt 50 1
 befehl tick rate 20
 befehl effect give @s minecraft:instant_health 1 10
 warte 90
 sofort e_eingegraben
+# im eigenen, zwei Blöcke hohen Tunnel
+befehl riftverse minen steiger ruhe
+befehl fill 1534 18 3117 1566 27 3127 minecraft:deepslate
+befehl fill 1536 21 3122 1564 22 3122 minecraft:air
+kamera 1550.5 22.62 3122.5 nach 1560 22.62 3122.5
+warte 60
+befehl gamemode survival @s
+befehl tp @s 1550.5 21 3122.5 -90 0
+befehl effect give @s minecraft:instant_health 1 10
+befehl tick rate 4
+warte 10
+befehl riftverse minen steiger hinter
+warte 4
+befehl execute as @s at @s run tp @s ~ ~ ~ 90 8
+film f_tunnel 14 4
+befehl execute as @s at @s run tp @s ~ ~ ~ -90 0
+film g_tunnel 50 1
+befehl tick rate 20
