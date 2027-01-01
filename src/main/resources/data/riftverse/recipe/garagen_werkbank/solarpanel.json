@@ -1,0 +1,26 @@
+{
+  "type": "riftverse:werkbank_shaped",
+  "pattern": [
+    "KGK",
+    "GKG",
+    "STS"
+  ],
+  "key": {
+    "K": {
+      "item": "riftverse:kohle_staub"
+    },
+    "G": {
+      "item": "minecraft:glass"
+    },
+    "S": {
+      "item": "riftverse:basis_schaltkreis"
+    },
+    "T": {
+      "item": "riftverse:tonnenreaktor"
+    }
+  },
+  "result": {
+    "id": "riftverse:solarpanel"
+  },
+  "loetzinn": 1
+}

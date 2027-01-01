@@ -146,7 +146,38 @@ public final class ModEntities {
                     dev.riftverse.minen.wesen.Steiger::new, MobCategory.MISC).sized(0.7f, 3.5f).eyeHeight(3.2f)
                     .clientTrackingRange(10).build("steiger"));
 
+    // --- Neue Universen, Meilenstein 14b: Steppe und Doppelsonnen-Wüste ---
+    public static final DeferredHolder<EntityType<?>, EntityType<dev.riftverse.steppe.Wildpferd>> WILDPFERD =
+            ENTITIES.register("wildpferd", () -> EntityType.Builder.<dev.riftverse.steppe.Wildpferd>of(dev.riftverse.steppe.Wildpferd::new, MobCategory.CREATURE)
+                    .sized(1.3f, 1.55f).eyeHeight(1.5f).passengerAttachments(1.42f).clientTrackingRange(10).build("wildpferd"));
+    public static final DeferredHolder<EntityType<?>, EntityType<dev.riftverse.steppe.Bison>> BISON =
+            ENTITIES.register("bison", () -> EntityType.Builder.<dev.riftverse.steppe.Bison>of(dev.riftverse.steppe.Bison::new, MobCategory.CREATURE)
+                    .sized(1.6f, 1.95f).eyeHeight(1.3f).clientTrackingRange(10).build("bison"));
+    public static final DeferredHolder<EntityType<?>, EntityType<dev.riftverse.steppe.Steppenwolf>> STEPPENWOLF =
+            ENTITIES.register("steppenwolf", () -> EntityType.Builder.<dev.riftverse.steppe.Steppenwolf>of(dev.riftverse.steppe.Steppenwolf::new, MobCategory.CREATURE)
+                    .sized(0.75f, 1.0f).eyeHeight(0.85f).clientTrackingRange(10).build("steppenwolf"));
+    public static final DeferredHolder<EntityType<?>, EntityType<dev.riftverse.steppe.Steppenadler>> STEPPENADLER =
+            ENTITIES.register("steppenadler", () -> EntityType.Builder.<dev.riftverse.steppe.Steppenadler>of(dev.riftverse.steppe.Steppenadler::new, MobCategory.CREATURE)
+                    .sized(1.0f, 0.7f).eyeHeight(0.5f).clientTrackingRange(12).build("steppenadler"));
+    public static final DeferredHolder<EntityType<?>, EntityType<dev.riftverse.steppe.Murmeltier>> MURMELTIER =
+            ENTITIES.register("murmeltier", () -> EntityType.Builder.<dev.riftverse.steppe.Murmeltier>of(dev.riftverse.steppe.Murmeltier::new, MobCategory.CREATURE)
+                    .sized(0.55f, 0.6f).eyeHeight(0.45f).clientTrackingRange(8).build("murmeltier"));
+    public static final DeferredHolder<EntityType<?>, EntityType<dev.riftverse.steppe.Steppenbewohner>> STEPPENBEWOHNER =
+            ENTITIES.register("steppenbewohner", () -> EntityType.Builder.<dev.riftverse.steppe.Steppenbewohner>of(dev.riftverse.steppe.Steppenbewohner::new, MobCategory.MISC)
+                    .sized(0.6f, 1.9f).eyeHeight(1.65f).clientTrackingRange(10).build("steppenbewohner"));
+    /** Der Sandwurm (M14-27). Wird nicht gespeichert: Unter dem Sand führt {@code Wurmjagd} ihn weiter. */
+    public static final DeferredHolder<EntityType<?>, EntityType<dev.riftverse.wueste.Sandwurm>> SANDWURM =
+            ENTITIES.register("sandwurm", () -> EntityType.Builder.<dev.riftverse.wueste.Sandwurm>of(dev.riftverse.wueste.Sandwurm::new, MobCategory.MISC)
+                    .sized(5.4f, 5.4f).eyeHeight(2.7f).noSave().fireImmune().clientTrackingRange(16).updateInterval(1).build("sandwurm"));
+
     public static void registerAttributes(EntityAttributeCreationEvent event) {
+        event.put(WILDPFERD.get(), dev.riftverse.steppe.Wildpferd.createAttributes().build());
+        event.put(BISON.get(), dev.riftverse.steppe.Bison.createAttributes().build());
+        event.put(STEPPENWOLF.get(), dev.riftverse.steppe.Steppenwolf.createAttributes().build());
+        event.put(STEPPENADLER.get(), dev.riftverse.steppe.Steppenadler.createAttributes().build());
+        event.put(MURMELTIER.get(), dev.riftverse.steppe.Murmeltier.createAttributes().build());
+        event.put(STEPPENBEWOHNER.get(), dev.riftverse.steppe.Steppenbewohner.createAttributes().build());
+        event.put(SANDWURM.get(), dev.riftverse.wueste.Sandwurm.createAttributes().build());
         event.put(STEIGER.get(), dev.riftverse.minen.wesen.Steiger.createAttributes().build());
         event.put(GRAEBER.get(), dev.riftverse.minen.wesen.Graeber.createAttributes().build());
         event.put(KLOPFER.get(), dev.riftverse.minen.wesen.Klopfer.createAttributes().build());

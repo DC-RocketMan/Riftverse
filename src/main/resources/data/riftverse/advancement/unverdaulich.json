@@ -1,0 +1,23 @@
+{
+  "parent": "riftverse:wurmzeichen",
+  "display": {
+    "icon": {
+      "id": "riftverse:sonnenglas"
+    },
+    "title": {
+      "translate": "advancements.riftverse.unverdaulich.title"
+    },
+    "description": {
+      "translate": "advancements.riftverse.unverdaulich.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": true
+  },
+  "criteria": {
+    "ausgespuckt": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

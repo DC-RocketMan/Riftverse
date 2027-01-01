@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "riftverse:block/windgrasballen"
+    },
+    "axis=z": {
+      "model": "riftverse:block/windgrasballen_liegend",
+      "x": 90
+    },
+    "axis=x": {
+      "model": "riftverse:block/windgrasballen_liegend",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

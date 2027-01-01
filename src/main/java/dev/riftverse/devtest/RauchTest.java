@@ -263,7 +263,7 @@ public final class RauchTest {
             portal.setSpawnReturn(false);
             level.addFreshEntity(portal);
         }
-        check(UniverseType.reachableWith(1).size() == 7, "Kanone Mk I erreicht sieben Universumstypen (mit den drei Story-Welten und der Weißen Ebene)");
+        check(UniverseType.reachableWith(1).size() == 9, "Kanone Mk I erreicht neun Universumstypen (mit den drei Story-Welten und den drei ruhigen Welten)");
 
         // --- Meteoritenkrater -------------------------------------------------------------
         BlockPos crater = KraterOrte.nearest(level, 0, 0, 3);

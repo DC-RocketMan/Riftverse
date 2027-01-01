@@ -58,7 +58,9 @@ public final class UniverseProfile {
         // Meilenstein 13
         MINEN("Tagebaugruben"),
         // Meilenstein 14a: die Weiße Ebene, überall gleich hoch
-        EBENE("Nichts");
+        EBENE("Nichts"),
+        // Meilenstein 14b: Steppe und Doppelsonnen-Wüste (GenomGelaende)
+        GRASLAND("Grasland"), DUENEN("Dünenmeer");
         public final String label;
         Terrain(String label) { this.label = label; }
     }
@@ -133,7 +135,13 @@ public final class UniverseProfile {
             Map.entry(UniverseType.VERLASSENE_MINEN, List.of(
                     new Palette("Rostland", Blocks.COARSE_DIRT, Blocks.PACKED_MUD, Blocks.STONE, Blocks.GRAVEL))),
             Map.entry(UniverseType.WEISSE_EBENE, List.of(
-                    new Palette("Weiß", ModHimmel.LEERGRUND.get(), ModHimmel.LEERGRUND.get(), ModHimmel.LEERGRUND.get(), ModHimmel.LEERGRUND.get()))));
+                    new Palette("Weiß", ModHimmel.LEERGRUND.get(), ModHimmel.LEERGRUND.get(), ModHimmel.LEERGRUND.get(), ModHimmel.LEERGRUND.get()))),
+            Map.entry(UniverseType.STEPPE, List.of(
+                    new Palette("Goldgras", Blocks.GRASS_BLOCK, Blocks.DIRT, Blocks.STONE, Blocks.GRAVEL))),
+            // Doppelsonnen-Wüste: Der Sand liegt tief, die Streifen der Tafelberge kommen aus GenomGelaende
+            Map.entry(UniverseType.DOPPELSONNEN_WUESTE, List.of(
+                    new Palette("Sandmeer", Blocks.SAND, Blocks.SAND, Blocks.SANDSTONE, Blocks.SAND),
+                    new Palette("Rote Dünen", Blocks.RED_SAND, Blocks.RED_SAND, Blocks.RED_SANDSTONE, Blocks.RED_SAND))));
 
     // ------------------------------------------------------------------ Cache
 
@@ -241,6 +249,8 @@ public final class UniverseProfile {
             case LUMORA -> Terrain.LUMORA;
             case VERLASSENE_MINEN -> Terrain.MINEN;
             case WEISSE_EBENE -> Terrain.EBENE;
+            case STEPPE -> Terrain.GRASLAND;
+            case DOPPELSONNEN_WUESTE -> Terrain.DUENEN;
         };
         this.terrain = einzigartig != null ? einzigartig.terrain() : gewuerfelt;
         List<Palette> palettes = PALETTES.get(look);
@@ -257,7 +267,7 @@ public final class UniverseProfile {
             case SPIEGEL -> 0.004f + r.nextFloat() * 0.008f;
             case LEERE, GEZUECHTET, TEST_EINZIGARTIG -> 0.3f + r.nextFloat() * 0.15f;   // Anteil der Raster-Felder mit einem Kern
             case MAGISCHES_DORF -> 0.012f;   // Funkelbäume
-            case TEST_DICHTE, LUMORA, VERLASSENE_MINEN, WEISSE_EBENE -> 0f;
+            case TEST_DICHTE, LUMORA, VERLASSENE_MINEN, WEISSE_EBENE, STEPPE, DOPPELSONNEN_WUESTE -> 0f;
         };
         float plantAlt = switch (look) {
             case SCHROTT -> 0.01f + r.nextFloat() * 0.03f;
@@ -270,7 +280,7 @@ public final class UniverseProfile {
             case SPIEGEL -> 0.06f + r.nextFloat() * 0.12f;
             case LEERE, GEZUECHTET, TEST_EINZIGARTIG -> 0f;
             case MAGISCHES_DORF -> 0.42f;   // kunterbunt: fast überall Blumen
-            case WEISSE_EBENE -> 0f;
+            case WEISSE_EBENE, STEPPE, DOPPELSONNEN_WUESTE -> 0f;
             case VERLASSENE_MINEN -> 0f;    // die Minen gestalten sich selbst (MinenBau)
             case TEST_DICHTE -> 0.05f;      // Kerzen in den Regionsfarben
             case LUMORA -> 0.5f;            // Lumora pflanzt selbst (LumoraBau), das ist nur der Grundwert
@@ -302,7 +312,7 @@ public final class UniverseProfile {
 
         // Schwebeinseln haben keine Seen: unter ihnen ist nur das Nichts
         // Verlassene Minen: das Wasser liegt in jeder Grube anders hoch, MinenBau füllt es ein
-        boolean dry = look == UniverseType.VERLASSENE_MINEN || look == UniverseType.WEISSE_EBENE || palette.surface() == Blocks.RED_SAND || look == UniverseType.NIEDRIGGRAVITATION || look == UniverseType.LEERE;
+        boolean dry = look == UniverseType.VERLASSENE_MINEN || look == UniverseType.WEISSE_EBENE || look == UniverseType.DOPPELSONNEN_WUESTE || palette.surface() == Blocks.RED_SAND || look == UniverseType.NIEDRIGGRAVITATION || look == UniverseType.LEERE;
         int fluidAlt = dry ? Integer.MIN_VALUE : terrain == Terrain.DORFLAND ? dev.riftverse.dorf.DorfPlan.WASSER
                 : terrain == Terrain.DICHTETEST ? 58
                 : terrain == Terrain.LUMORA ? dev.riftverse.universe.lumora.LumoraGelaende.WASSER
@@ -367,7 +377,8 @@ public final class UniverseProfile {
             for (int i = 0; i < arten; i++) {
                 RandomSource ri = RandomSource.create(UniverseId.mix(seed ^ (0x464F524DL + i * 0x9E37L)));
                 formen[i] = i == 0 ? terrain : grundform(look, ri);
-                pal[i] = palettes.get(Math.floorMod(paletteRoll + i, palettes.size()));
+                // Der Sand hat in der ganzen Wüste eine Farbe
+                pal[i] = look == UniverseType.DOPPELSONNEN_WUESTE ? palette : palettes.get(Math.floorMod(paletteRoll + i, palettes.size()));
             }
             GenomGelaende gg = new GenomGelaende(look, genom, seed, id.cellX(), id.cellZ(), regionen, formen, pal);
             this.gelaende = gg;
@@ -378,7 +389,8 @@ public final class UniverseProfile {
                 GenomBereiche.Bereich[] b = GenomBereiche.fuer(zucht != null ? zucht.landschaft() : type);
                 if (b != null) wasser = Math.max(wasser, 0.8 * b[Merkmal.WASSER.ordinal()].bis());
             }
-            this.fluidLevel = look == UniverseType.NIEDRIGGRAVITATION ? Integer.MIN_VALUE
+            this.fluidLevel = look == UniverseType.NIEDRIGGRAVITATION || look == UniverseType.DOPPELSONNEN_WUESTE ? Integer.MIN_VALUE
+                    : look == UniverseType.STEPPE ? gg.flussSpiegel()
                     : gg.wasserspiegel(Math.pow(wasser, 1.5) * 0.75);
             gg.wasserSetzen(this.fluidLevel);
         } else {
@@ -409,6 +421,11 @@ public final class UniverseProfile {
             case ORGANISCH -> weighted(r, Terrain.values(), 45, 0, 15, 10, 30, 0, 0);
             case HOCHGRAVITATION -> weighted(r, Terrain.values(), 0, 0, 0, 0, 0, 30, 0, 0, 70);
             case SPIEGEL -> weighted(r, Terrain.values(), 35, 20, 20, 15, 10, 0, 0);
+            case STEPPE -> Terrain.GRASLAND;
+            case DOPPELSONNEN_WUESTE -> {
+                int w = r.nextInt(100);
+                yield w < 25 ? Terrain.DUENEN : w < 68 ? Terrain.TERRACED : Terrain.CANYON;
+            }
             default -> Terrain.ROLLING;
         };
     }
@@ -684,6 +701,8 @@ public final class UniverseProfile {
         if (!caves) return false;
         // Lumora: Höhlen nur im Boden, nie in den schwebenden Bergen
         if (look == UniverseType.LUMORA && y > 100) return false;
+        // Doppelsonnen-Wüste: Alle Höhlen sind Gänge des Sandwurms (M14-28)
+        if (gelaende instanceof GenomGelaende g && look == UniverseType.DOPPELSONNEN_WUESTE) return g.wurmgang(x, y, z) < 1;
         double n = caveNoise.noise(x / 26.0, y / 14.0, z / 26.0);
         if (genom == null) return Math.abs(n) < 0.055;
         // Gänge werden mit den Höhlen breiter, ab „mittel“ kommen große Hallen dazu (M11b-05)

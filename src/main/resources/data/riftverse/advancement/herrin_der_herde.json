@@ -1,0 +1,23 @@
+{
+  "parent": "riftverse:etwas_zieht_dich",
+  "display": {
+    "icon": {
+      "id": "minecraft:saddle"
+    },
+    "title": {
+      "translate": "advancements.riftverse.herrin_der_herde.title"
+    },
+    "description": {
+      "translate": "advancements.riftverse.herrin_der_herde.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "herde": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

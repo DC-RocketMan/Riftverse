@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "FBF",
+    "FRF",
+    "FBF"
+  ],
+  "key": {
+    "F": {
+      "item": "riftverse:jurtenfilz"
+    },
+    "B": {
+      "item": "minecraft:blue_dye"
+    },
+    "R": {
+      "item": "minecraft:red_dye"
+    }
+  },
+  "result": {
+    "id": "riftverse:jurtenborte",
+    "count": 6
+  }
+}

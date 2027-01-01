@@ -18,10 +18,31 @@ import java.util.concurrent.ConcurrentHashMap;
  * Winkel in Grad, Größen als Radius auf einer Himmelskugel mit Radius 100, Farben als 0xRRGGBB.
  */
 public record Himmelsbild(UniverseId id, @Nullable Sonne sonne, List<Mond> monde, List<Planet> planeten, Sterne sterne,
-                          @Nullable Polarlicht polarlicht, @Nullable Galaxie galaxie, int daemmerung) {
+                          @Nullable Polarlicht polarlicht, @Nullable Galaxie galaxie, int daemmerung, @Nullable ZweiteSonne zweite, @Nullable Berge berge) {
+
+    /** Himmel ohne zweite Sonne und ohne Berge am Horizont. */
+    public Himmelsbild(UniverseId id, @Nullable Sonne sonne, List<Mond> monde, List<Planet> planeten, Sterne sterne,
+                       @Nullable Polarlicht polarlicht, @Nullable Galaxie galaxie, int daemmerung) {
+        this(id, sonne, monde, planeten, sterne, polarlicht, galaxie, daemmerung, null, null);
+    }
 
     /** @param groesse Faktor auf die normale Sonne */
     public record Sonne(float groesse, int farbe) {
+    }
+
+    /**
+     * Die kleine zweite Sonne der Wüste (M14-23): Sie läuft der großen hinterher, deshalb geht die Sonne zweimal unter.
+     *
+     * @param vor        so viele Grad ist die große Sonne der Uhr voraus
+     * @param nach       so viele Grad läuft die kleine hinterher
+     * @param neigung    wie schräg ihre Bahn liegt
+     * @param daemmerung Farbe der zweiten Dämmerung
+     */
+    public record ZweiteSonne(Sonne sonne, float vor, float nach, float neigung, int daemmerung) {
+    }
+
+    /** Ferne Schneeberge rund um den Horizont (M14-15). @param drehung in Grad */
+    public record Berge(int bild, float drehung, float hoehe) {
     }
 
     /**
@@ -125,6 +146,8 @@ public record Himmelsbild(UniverseId id, @Nullable Sonne sonne, List<Mond> monde
         Sterne sterne = new Sterne(1100 + r.nextInt(900), aus(r, STERNE), aus(r, STERNE), 4 + r.nextInt(4),
                 r.nextInt(100) < 65 ? von(r, 0.45, 1) : 0, aus(r, BAENDER), von(r, 15, 75), von(r, 0, 360));
         int daemmerung = aus(r, DAEMMERUNGEN);
+        ZweiteSonne zweite = null;
+        Berge berge = null;
 
         switch (t) {
             case SCHROTT -> {
@@ -173,6 +196,20 @@ public record Himmelsbild(UniverseId id, @Nullable Sonne sonne, List<Mond> monde
                 for (Planet p : planeten) gespiegelt.add(new Planet(p.bild, 360 - p.richtung, p.hoehe, p.radius, p.farbe, -p.kippen, p.drehzeit, p.ring, p.trabanten));
                 planeten = gespiegelt;
             }
+            case STEPPE -> {
+                // Hoher, klarer Himmel: normale Sonne, viele Sterne, ringsum Schneeberge
+                sonne = new Sonne(von(r, 0.85, 1.1), 0xFFF6DC);
+                planeten.clear();
+                sterne = new Sterne(2300, sterne.farbeA, sterne.farbeB, 8, von(r, 0.8, 1), sterne.bandFarbe, sterne.bandNeigung, sterne.bandDrehung);
+                daemmerung = r.nextBoolean() ? 0xFF8A3A : 0xFF6E5A;
+                berge = new Berge(r.nextInt(2), von(r, 0, 360), von(r, 0.85, 1.15));
+            }
+            case DOPPELSONNEN_WUESTE -> {
+                sonne = new Sonne(von(r, 1.75, 2.1), 0xFFD070);
+                zweite = new ZweiteSonne(new Sonne(von(r, 0.5, 0.66), 0xE8F2FF), 9, 15, von(r, 8, 15) * (r.nextBoolean() ? 1 : -1), 0xA050E8);
+                daemmerung = 0xFF7A1E;
+                licht = null;
+            }
             case LEERE -> {
                 sonne = null;
                 monde.clear();
@@ -184,7 +221,12 @@ public record Himmelsbild(UniverseId id, @Nullable Sonne sonne, List<Mond> monde
             default -> {
             }
         }
-        return new Himmelsbild(id, sonne, List.copyOf(monde), List.copyOf(planeten), sterne, licht, galaxie, daemmerung);
+        return new Himmelsbild(id, sonne, List.copyOf(monde), List.copyOf(planeten), sterne, licht, galaxie, daemmerung, zweite, berge);
+    }
+
+    /** Winkel der großen Sonne auf ihrer Bahn; {@code uhr} ist der Sonnenwinkel nach der Tageszeit. */
+    public double sonnenWinkel(double uhr) {
+        return zweite == null ? uhr : uhr + zweite.vor;
     }
 
     private static Mond mond(RandomSource r, boolean haupt) {

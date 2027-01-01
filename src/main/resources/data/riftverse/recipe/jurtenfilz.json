@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "WGW",
+    "GWG",
+    "WGW"
+  ],
+  "key": {
+    "W": {
+      "tag": "minecraft:wool"
+    },
+    "G": {
+      "item": "riftverse:windgras"
+    }
+  },
+  "result": {
+    "id": "riftverse:jurtenfilz",
+    "count": 8
+  }
+}

@@ -20,6 +20,11 @@
     "riftverse:fluid_mixer",
     "riftverse:biomasse_kessel",
     "riftverse:schwebstein",
-    "riftverse:tiefenerz"
+    "riftverse:tiefenerz",
+    "riftverse:solarpanel",
+    "riftverse:solarverbund_1",
+    "riftverse:solarverbund_2",
+    "riftverse:solarverbund_3",
+    "riftverse:sonnenglas_panel"
   ]
 }

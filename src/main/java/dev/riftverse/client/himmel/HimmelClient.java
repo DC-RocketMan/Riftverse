@@ -54,7 +54,23 @@ public final class HimmelClient {
     }
 
     /** Himmel nach {@link Himmelsbild}; sonst wie die Oberwelt. */
-    static final class RiftHimmel extends DimensionSpecialEffects.OverworldEffects {
+    static class RiftHimmel extends DimensionSpecialEffects.OverworldEffects {
+        private final float wolken;
+
+        RiftHimmel() {
+            this(192);
+        }
+
+        /** @param wolken Höhe der Wolken, {@link Float#NaN} für keine */
+        RiftHimmel(float wolken) {
+            this.wolken = wolken;
+        }
+
+        @Override
+        public float getCloudHeight() {
+            return wolken;
+        }
+
         @Override
         public boolean renderSky(ClientLevel level, int ticks, float teil, Matrix4f sicht, Camera kamera, Matrix4f projektion, boolean neblig, Runnable nebel) {
             UniverseId id = hier(level, kamera.getBlockPosition());
@@ -129,6 +145,8 @@ public final class HimmelClient {
         public static void himmel(RegisterDimensionSpecialEffectsEvent event) {
             event.register(Riftverse.id("himmel"), new RiftHimmel());
             event.register(SpiegelZeit.EFFECTS, new RiftHimmel());
+            event.register(Riftverse.id("weite"), new RiftHimmel(300));   // Steppe: hoher Himmel (M14-13)
+            event.register(SpiegelZeit.DOPPELSONNE, new RiftHimmel(Float.NaN));
             event.register(Riftverse.id("lumora"), new RiftHimmel());
             event.register(Riftverse.id("weisse_ebene"), new WeisserHimmel());
         }

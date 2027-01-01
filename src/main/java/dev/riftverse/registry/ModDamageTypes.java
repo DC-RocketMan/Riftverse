@@ -10,6 +10,8 @@ import net.minecraft.world.level.Level;
 /** Schadenstypen liegen als JSON unter data/riftverse/damage_type/. */
 public final class ModDamageTypes {
     /** Schlag an einer blanken Leitung unter Strom. */
+    public static final ResourceKey<DamageType> HITZE = ResourceKey.create(Registries.DAMAGE_TYPE, Riftverse.id("hitze"));
+    public static final ResourceKey<DamageType> VERSCHLUCKT = ResourceKey.create(Registries.DAMAGE_TYPE, Riftverse.id("verschluckt"));
     public static final ResourceKey<DamageType> STROMSCHLAG = ResourceKey.create(Registries.DAMAGE_TYPE, Riftverse.id("stromschlag"));
     /** Säureseen und Säureregen der toxischen Welt. */
     public static final ResourceKey<DamageType> SAEURE = ResourceKey.create(Registries.DAMAGE_TYPE, Riftverse.id("saeure"));

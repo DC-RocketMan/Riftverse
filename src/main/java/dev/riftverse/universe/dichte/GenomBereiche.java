@@ -42,7 +42,7 @@ public final class GenomBereiche {
         zeile("Hochgravitation", "0 - schwach", "mittel–stark", "schwach", "schwach", "aus", "aus", "aus", "mittel–stark", "schwach", "schwach", "schwach–stark", "mittel–stark", "mittel–stark", "schwach–mittel", "sehr stark");
         zeile("Spiegelwelt", "schwach–mittel", "mittel–stark", "schwach", "mittel–stark", "schwach–stark", "schwach–stark", "mittel–sehr stark", "mittel–stark", "mittel–sehr stark", "mittel–stark", "mittel–stark", "schwach–mittel", "schwach–mittel", "mittel–stark", "schwach–stark");
         zeile("Leere Welt", "aus", "mittel–stark", "aus", "schwach–mittel", "aus", "schwach", "schwach–mittel", "aus", "schwach", "aus", "schwach", "schwach", "aus", "schwach", "schwach");
-        // Geplante Welten (noch ohne Typ im Code)
+        // Ab Meilenstein 14; die Zeilen ohne Typ sind geplante Welten
         zeile("Weiße Ebene", "aus", "aus", "aus", "aus", "aus", "aus", "aus", "aus", "aus", "aus", "schwach", "aus", "aus", "aus", "aus");
         zeile("Doppelsonnen-Wüste", "schwach–stark", "mittel–sehr stark", "aus", "mittel–stark", "schwach–mittel", "mittel–stark", "aus", "mittel–stark", "schwach–mittel", "schwach", "schwach", "mittel", "stark–sehr stark", "schwach–mittel", "schwach–stark");
         zeile("Steppe", "schwach", "stark–sehr stark", "schwach", "schwach", "aus", "aus", "aus", "schwach", "schwach–mittel", "stark–sehr stark", "schwach", "schwach–mittel", "aus", "schwach–mittel", "schwach–mittel");
@@ -62,17 +62,19 @@ public final class GenomBereiche {
     }
 
     /** Welche Tabellenzeile zu welchem Typ im Code gehört. */
-    private static final Map<UniverseType, String> ZEILE_FUER = new EnumMap<>(Map.of(
-            UniverseType.SCHROTT, "Schrottwelt",
-            UniverseType.KRISTALL, "Kristallwelt",
-            UniverseType.TOXISCH, "Toxische Welt",
-            UniverseType.NIEDRIGGRAVITATION, "Niedriggravitation",
-            UniverseType.ZEITDILATATION, "Zeitdilatation",
-            UniverseType.ORGANISCH, "Organische Welt",
-            UniverseType.HOCHGRAVITATION, "Hochgravitation",
-            UniverseType.SPIEGEL, "Spiegelwelt",
-            UniverseType.LEERE, "Leere Welt",
-            UniverseType.WEISSE_EBENE, "Weiße Ebene"));
+    private static final Map<UniverseType, String> ZEILE_FUER = new EnumMap<>(Map.ofEntries(
+            Map.entry(UniverseType.SCHROTT, "Schrottwelt"),
+            Map.entry(UniverseType.KRISTALL, "Kristallwelt"),
+            Map.entry(UniverseType.TOXISCH, "Toxische Welt"),
+            Map.entry(UniverseType.NIEDRIGGRAVITATION, "Niedriggravitation"),
+            Map.entry(UniverseType.ZEITDILATATION, "Zeitdilatation"),
+            Map.entry(UniverseType.ORGANISCH, "Organische Welt"),
+            Map.entry(UniverseType.HOCHGRAVITATION, "Hochgravitation"),
+            Map.entry(UniverseType.SPIEGEL, "Spiegelwelt"),
+            Map.entry(UniverseType.LEERE, "Leere Welt"),
+            Map.entry(UniverseType.WEISSE_EBENE, "Weiße Ebene"),
+            Map.entry(UniverseType.STEPPE, "Steppe"),
+            Map.entry(UniverseType.DOPPELSONNEN_WUESTE, "Doppelsonnen-Wüste")));
 
     private static void zeile(String welt, String... werte) {
         if (werte.length != Merkmal.ALLE.length) throw new IllegalStateException(welt + ": " + werte.length + " Merkmale");

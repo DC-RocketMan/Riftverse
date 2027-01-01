@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "riftverse:block/murmelbau"
+      },
+      {
+        "model": "riftverse:block/murmelbau",
+        "y": 90
+      },
+      {
+        "model": "riftverse:block/murmelbau",
+        "y": 180
+      },
+      {
+        "model": "riftverse:block/murmelbau",
+        "y": 270
+      }
+    ]
+  }
+}

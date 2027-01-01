@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "active=false,facing=north": {
+      "model": "riftverse:block/sonnenglas_panel"
+    },
+    "active=true,facing=north": {
+      "model": "riftverse:block/sonnenglas_panel"
+    },
+    "active=false,facing=east": {
+      "model": "riftverse:block/sonnenglas_panel"
+    },
+    "active=true,facing=east": {
+      "model": "riftverse:block/sonnenglas_panel"
+    },
+    "active=false,facing=south": {
+      "model": "riftverse:block/sonnenglas_panel"
+    },
+    "active=true,facing=south": {
+      "model": "riftverse:block/sonnenglas_panel"
+    },
+    "active=false,facing=west": {
+      "model": "riftverse:block/sonnenglas_panel"
+    },
+    "active=true,facing=west": {
+      "model": "riftverse:block/sonnenglas_panel"
+    }
+  }
+}

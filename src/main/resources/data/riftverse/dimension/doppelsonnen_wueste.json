@@ -1,0 +1,15 @@
+{
+  "type": "riftverse:doppelsonnen_wueste",
+  "generator": {
+    "type": "riftverse:multiverse",
+    "universe": "doppelsonnen_wueste",
+    "biome_source": {
+      "type": "riftverse:universe",
+      "universe": "doppelsonnen_wueste",
+      "biomes": [
+        "riftverse:wueste_gold",
+        "riftverse:wueste_kupfer"
+      ]
+    }
+  }
+}

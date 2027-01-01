@@ -2994,4 +2994,6 @@ if __name__ == '__main__':
     minen.alles()
     import himmel   # Meilenstein 14a: Himmel und Weiße Ebene
     himmel.alles()
+    import weite   # Meilenstein 14b: Steppe und Doppelsonnen-Wüste
+    weite.alles()
     print('fertig')

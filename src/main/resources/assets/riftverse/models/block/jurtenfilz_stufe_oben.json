@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab_top",
+  "textures": {
+    "bottom": "riftverse:block/jurtenfilz",
+    "top": "riftverse:block/jurtenfilz",
+    "side": "riftverse:block/jurtenfilz"
+  }
+}

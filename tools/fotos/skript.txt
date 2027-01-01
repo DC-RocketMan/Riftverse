@@ -1,49 +1,78 @@
-# 14a: die besten Ansichten
-sicht 80
-welt lumora
-befehl time set 12600
-kamera 2048 420 2048 nach 2148 482 2075
-warte 40
-foto 1_lumora_abend
+# 14b: erste Runde
+sicht 70
+welt steppe
+befehl time set 4000
+kamera 2048 {b:2048,2048,+5} 2048 nach 2148 {b:2048,2048,+6} 1990
+warte 60
+foto 01_steppe
+kamera 2144 {b:2144,2020,+12} 2022 nach 2144 {b:2144,1976,+2} 1976
+befehl riftverse steppe tiere
+warte 60
+foto 02_lager
+tier riftverse:steppenbewohner 3.2 0.4
+foto 03_bewohner
+tier riftverse:wildpferd 6 1
+foto 04_pferd
+tier riftverse:bison 7 1
+foto 05_bison
+tier riftverse:murmeltier 2.5 0.3
+foto 06_murmeltier
+tier riftverse:steppenadler 5 0.5
+foto 07_adler
+kamera 1892 {b:1892,2280,+6} 2280 nach 1892 {b:1892,2252,+3} 2252
+warte 20
+foto 08_steinkreis
+befehl time set 12300
+kamera 2048 {b:2048,2048,+4} 2048 nach 1950 {b:2048,2048,+10} 2060
+warte 20
+foto 09_steppe_abend
 befehl time set 18000
-warte 10
-foto 2_lumora_nacht
-welt schrottwelt
-befehl time set 13200
-kamera 2048 200 2048 nach 2048 210 2090
+befehl summon riftverse:steppenwolf 2040 {b:2040,2040} 2040
+befehl summon riftverse:steppenwolf 2042 {b:2042,2042} 2042
+kamera 2048 {b:2048,2048,+4} 2048 nach 2040 {b:2040,2040,+1} 2040
 warte 20
-blick mond 0 14
-foto 3_schrottwelt
-welt kristallwelt
-kamera 2048 170 2048 nach 2048 205 1960
-warte 20
-foto 4_kristallwelt
-welt hochgravitation
-befehl time set 12500
-kamera 2048 120 2048 nach 2048 120 1960
-warte 20
-blick planet 0 4
-foto 5_hochgravitation
-welt leere_welt
-kamera 2048 200 2048 nach 2120 260 2048
-warte 10
-blick galaxie 0 4
-foto 6_leere_welt
-welt toxische_welt
-kamera 2048 {b:2048,2048,+14} 2048 nach 1970 {b:2048,2048,+30} 2048
-warte 10
-befehl riftverse himmel finsternis
-befehl time add 960
-warte 30
-blick sonne 0 24
-foto 7_finsternis
-sicht 65
-welt weisse_ebene
-kamera 2048 69 2048 nach 2048 64.5 2060
-warte 20
-spur
-befehl riftverse weiss wuerfel
+tier riftverse:steppenwolf 3.5 0.5
+foto 10_wolf
+welt doppelsonnen_wueste
+befehl time set 7000
+kamera 2048 {b:2048,2048,+10} 2048 nach 2150 {b:2048,2048,+4} 2100
 warte 40
-spur
-warte 5
-foto 8_weisse_ebene
+foto 11_wueste
+befehl summon minecraft:horse 2054 {b:2054,2054} 2054
+befehl summon minecraft:armor_stand 2052 {b:2052,2050} 2050
+befehl time set 13500
+kamera 2048 {b:2048,2048,+3} 2048 nach 2053 {b:2053,2053} 2053
+warte 20
+foto 12_zwei_schatten
+befehl time set 16600
+blick sonne 0 -4
+warte 10
+foto 13_sonnenuntergang_1
+befehl time set 17600
+warte 10
+foto 14_sonnenuntergang_2
+befehl time set 7000
+kamera 2048 {b:2048,2048,+14} 2048 nach 2090 {b:2048,2048,-4} 2090
+warte 10
+befehl tick rate 8
+befehl riftverse wueste wurm
+warte 60
+serie 15_welle 4 20
+befehl riftverse wueste sprung
+warte 40
+film 16_sprung 14 6
+befehl tick rate 20
+befehl riftverse wueste sturm
+befehl time add 700
+kamera 2048 {b:2048,2048,+6} 2048 nach 2148 {b:2048,2048,+20} 2048
+warte 20
+foto 17_sturm_0
+kamera 2048 {b:2048,2048,+6} 2048 nach 1948 {b:2048,2048,+20} 2048
+foto 18_sturm_1
+kamera 2048 {b:2048,2048,+6} 2048 nach 2048 {b:2048,2048,+20} 2148
+foto 19_sturm_2
+kamera 2048 {b:2048,2048,+6} 2048 nach 2048 {b:2048,2048,+20} 1948
+foto 20_sturm_3
+befehl time add 1000
+warte 20
+foto 21_im_sturm

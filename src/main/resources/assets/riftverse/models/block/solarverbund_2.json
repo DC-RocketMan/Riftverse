@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "riftverse:block/solarverbund_2_top",
+    "bottom": "riftverse:block/casing_t1_top",
+    "side": "riftverse:block/solarverbund_2_side"
+  }
+}

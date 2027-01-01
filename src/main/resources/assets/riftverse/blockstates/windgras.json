@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "phase=0": {
+      "model": "riftverse:block/windgras_0"
+    },
+    "phase=1": {
+      "model": "riftverse:block/windgras_1"
+    },
+    "phase=2": {
+      "model": "riftverse:block/windgras_2"
+    },
+    "phase=3": {
+      "model": "riftverse:block/windgras_3"
+    },
+    "phase=4": {
+      "model": "riftverse:block/windgras_4"
+    },
+    "phase=5": {
+      "model": "riftverse:block/windgras_5"
+    },
+    "phase=6": {
+      "model": "riftverse:block/windgras_6"
+    },
+    "phase=7": {
+      "model": "riftverse:block/windgras_7"
+    }
+  }
+}

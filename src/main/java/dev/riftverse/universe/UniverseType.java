@@ -93,7 +93,17 @@ public enum UniverseType implements StringRepresentable {
      * Weiße Ebene (Meilenstein 14a): eine endlose weiße Fläche ohne Horizont, Schatten und Geräusche. Selten (Gewicht 2,
      * M14-02), ohne Gefahr und ohne Modifikatoren. Irgendwo liegen schwarze Würfel aus Leerfaser.
      */
-    WEISSE_EBENE("weisse_ebene", 1, 1.0, 2);
+    WEISSE_EBENE("weisse_ebene", 1, 1.0, 2),
+    /**
+     * Steppe (Meilenstein 14b): goldgrünes Gras bis zum Horizont, durch das der Wind läuft, Wildpferde, Bisons und Lager der
+     * Steppenbewohner. Häufig (Gewicht 8, M14-02); gefährlich sind nur die Stampede und nachts die Wölfe.
+     */
+    STEPPE("steppe", 1, 1.0, 8),
+    /**
+     * Doppelsonnen-Wüste (Meilenstein 14b): Dünen, gestreifte Tafelberge und zwei Sonnen. Unter dem Sand hört der Sandwurm
+     * auf jeden Schritt; mittags ist die Hitze gefährlich, und manchmal kommt ein Sandsturm. Gewicht 7.
+     */
+    DOPPELSONNEN_WUESTE("doppelsonnen_wueste", 1, 1.0, 7);
 
     /** Mehr Höhe kostet zu viel Arbeitsspeicher (Entscheidung M11-08). */
     public static final int MAX_HOEHE = 1024;
