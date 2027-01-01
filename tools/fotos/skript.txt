@@ -1,37 +1,35 @@
-# Der Steiger (13c), Runde 4: im Stollen zwischen den Balken
+# Der Steiger (13c), Runde 5: Gesicht A als Relief, Gesicht B beim Zupacken
 welt verlassene_minen
 befehl time set 5000
 befehl weather clear
 befehl gamerule doMobSpawning false
+sicht 40
+kamera 1717.5 134.1 1845.6 nach 1717.5 133.9 1842
+befehl summon riftverse:steiger 1717.5 131 1842.5 {NoAI:1b,Rotation:[0f,0f]}
+warte 30
+foto a_tag_nah
+kamera 1719.4 134.0 1844.6 nach 1717.5 134.0 1842.5
+foto a_tag_schraeg
+sicht 50
+kamera 1719.5 133.2 1847.6 nach 1717.5 132.7 1842.5
+foto a_tag_ganz
+befehl kill @e[type=!player]
 sicht 48
 befehl item replace entity @s armor.head with riftverse:grubenhelm
 kamera 2168.1 66.6 2435.2 nach 2168.5 67.2 2441
-befehl summon riftverse:steiger_maske 2168.5 65 2441 {NoAI:1b,Rotation:[180f,0f]}
+befehl summon riftverse:steiger 2168.5 65 2441 {NoAI:1b,Rotation:[180f,0f]}
 warte 30
-foto b_licht_maske
+foto b_licht
 befehl item replace entity @s armor.head with minecraft:air
 warte 25
-foto c_dunkel_maske
+foto c_dunkel
 befehl item replace entity @s armor.head with riftverse:grubenhelm
 befehl kill @e[type=!player]
 warte 30
-kamera 2168.1 66.6 2435.2 nach 2168.5 67.2 2441
-befehl summon riftverse:steiger_klage 2168.5 65 2441 {NoAI:1b,Rotation:[180f,0f]}
-warte 30
-foto b_licht_klage
-befehl item replace entity @s armor.head with minecraft:air
-warte 25
-foto c_dunkel_klage
-befehl item replace entity @s armor.head with riftverse:grubenhelm
-befehl kill @e[type=!player]
-warte 30
-kamera 2168.1 66.6 2435.2 nach 2168.5 67.2 2441
-befehl summon riftverse:steiger_verkehrt 2168.5 65 2441 {NoAI:1b,Rotation:[180f,0f]}
-warte 30
-foto b_licht_verkehrt
-befehl item replace entity @s armor.head with minecraft:air
-warte 25
-foto c_dunkel_verkehrt
-befehl item replace entity @s armor.head with riftverse:grubenhelm
-befehl kill @e[type=!player]
-warte 30
+sicht 70
+kamera 2168.5 66.6 2435.2 nach 2168.5 67.5 2437.4
+befehl summon riftverse:steiger 2168.5 65 2437.4 {NoAI:1b,Rotation:[180f,0f]}
+warte 40
+foto d_hinter_dir
+anim packen
+film e_packen 24 2

@@ -140,24 +140,14 @@ public final class ModEntities {
                     dev.riftverse.minen.ding.KlopfsteinWurf::new, MobCategory.MISC).sized(0.25f, 0.25f)
                     .clientTrackingRange(4).updateInterval(10).build("klopfstein"));
 
-    /** Der Steiger (13c): drei Gesichter zur Auswahl, am Ende bleibt eines. */
-    public static final DeferredHolder<EntityType<?>, EntityType<dev.riftverse.minen.wesen.Steiger>> STEIGER_MASKE =
-            ENTITIES.register("steiger_maske", () -> EntityType.Builder.<dev.riftverse.minen.wesen.Steiger>of(
+    /** Der Steiger (13c): trägt Gesicht A, beim Zupacken Gesicht B. */
+    public static final DeferredHolder<EntityType<?>, EntityType<dev.riftverse.minen.wesen.Steiger>> STEIGER =
+            ENTITIES.register("steiger", () -> EntityType.Builder.<dev.riftverse.minen.wesen.Steiger>of(
                     dev.riftverse.minen.wesen.Steiger::new, MobCategory.MISC).sized(0.7f, 3.5f).eyeHeight(3.2f)
-                    .clientTrackingRange(10).build("steiger_maske"));
-    public static final DeferredHolder<EntityType<?>, EntityType<dev.riftverse.minen.wesen.Steiger>> STEIGER_KLAGE =
-            ENTITIES.register("steiger_klage", () -> EntityType.Builder.<dev.riftverse.minen.wesen.Steiger>of(
-                    dev.riftverse.minen.wesen.Steiger::new, MobCategory.MISC).sized(0.7f, 3.5f).eyeHeight(3.2f)
-                    .clientTrackingRange(10).build("steiger_klage"));
-    public static final DeferredHolder<EntityType<?>, EntityType<dev.riftverse.minen.wesen.Steiger>> STEIGER_VERKEHRT =
-            ENTITIES.register("steiger_verkehrt", () -> EntityType.Builder.<dev.riftverse.minen.wesen.Steiger>of(
-                    dev.riftverse.minen.wesen.Steiger::new, MobCategory.MISC).sized(0.7f, 3.5f).eyeHeight(3.2f)
-                    .clientTrackingRange(10).build("steiger_verkehrt"));
+                    .clientTrackingRange(10).build("steiger"));
 
     public static void registerAttributes(EntityAttributeCreationEvent event) {
-        event.put(STEIGER_MASKE.get(), dev.riftverse.minen.wesen.Steiger.createAttributes().build());
-        event.put(STEIGER_KLAGE.get(), dev.riftverse.minen.wesen.Steiger.createAttributes().build());
-        event.put(STEIGER_VERKEHRT.get(), dev.riftverse.minen.wesen.Steiger.createAttributes().build());
+        event.put(STEIGER.get(), dev.riftverse.minen.wesen.Steiger.createAttributes().build());
         event.put(GRAEBER.get(), dev.riftverse.minen.wesen.Graeber.createAttributes().build());
         event.put(KLOPFER.get(), dev.riftverse.minen.wesen.Klopfer.createAttributes().build());
         event.put(ROSTKAEFER.get(), dev.riftverse.minen.wesen.Rostkaefer.createAttributes().build());

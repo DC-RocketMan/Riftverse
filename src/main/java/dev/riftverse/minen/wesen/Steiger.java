@@ -9,7 +9,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.Level;
 import software.bernie.geckolib.animation.AnimatableManager;
 
-/** Der Steiger (Meilenstein 13c): noch ohne Verhalten, steht für die Auswahl des Gesichts nur da. */
+/** Der Steiger (Meilenstein 13c): noch ohne Verhalten, steht nur da. */
 public class Steiger extends LumoraWesen {
     public Steiger(EntityType<? extends Steiger> type, Level level) {
         super(type, level);
@@ -28,6 +28,6 @@ public class Steiger extends LumoraWesen {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        TierAnim.eintragen(this, controllers, 5, t -> "stehen", new String[]{"stehen"}, new String[]{});
+        TierAnim.eintragen(this, controllers, 5, t -> "stehen", new String[]{"stehen"}, new String[]{"packen"});
     }
 }
