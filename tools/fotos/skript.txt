@@ -1,4 +1,4 @@
-# 13c, Runde 12: eine echte Heimsuchung im Überlebensmodus, in Zeitlupe
+# 13c, Runde 13: eine echte Heimsuchung im Überlebensmodus, in Zeitlupe
 welt verlassene_minen
 befehl time set 5000
 befehl gamerule doMobSpawning false
@@ -14,9 +14,9 @@ befehl riftverse minen steiger hinter
 warte 4
 sofort b_nichts_ahnend
 befehl execute as @s at @s run tp @s ~ ~ ~ 180 -14
-film c_blickduell 40 5
+film c_blickduell 20 5
 befehl execute as @s at @s run tp @s ~ ~ ~ 0 0
-film d_gepackt 60 1
+film d_gepackt 80 1
 befehl tick rate 20
 befehl effect give @s minecraft:instant_health 1 10
 warte 90

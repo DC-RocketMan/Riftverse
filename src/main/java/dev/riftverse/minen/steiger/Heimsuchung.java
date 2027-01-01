@@ -298,13 +298,13 @@ public final class Heimsuchung {
     // ------------------------------------------------------------------ 3: Hinter dir
 
     private void hinter(ServerLevel level) {
-        Vec3 o = hinter(level, opfer, 2.9);
+        Vec3 o = hinter(level, opfer, 3.2);
         if (o == null) {
             if (zeit > dauer + 400) enden(level, 0.7);
             return;
         }
         er = erscheinen(level, o);
-        naechstesFlackern = 70;
+        naechstesFlackern = 80;
         wechseln(Phase.HINTER, DUELL_ENDE);
     }
 
@@ -321,18 +321,18 @@ public final class Heimsuchung {
             if (gesehen == 1) opfer.playNotifySound(SoundEvents.WARDEN_HEARTBEAT, SoundSource.HOSTILE, 1f, 0.6f);
             if (++flackern >= naechstesFlackern) {
                 flackern = 0;
-                naechstesFlackern = Math.max(28, naechstesFlackern - 7);
+                naechstesFlackern = Math.max(30, naechstesFlackern - 6);
                 // Ein Lidschlag Dunkelheit, und er steht näher
                 opfer.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 24, 0, false, false));
                 opfer.playNotifySound(SoundEvents.COPPER_BULB_TURN_OFF, SoundSource.HOSTILE, 1f, 0.6f);
-                er.schritt(opfer.position(), 0.9);
+                er.schritt(opfer.position(), 0.7);
             }
         } else {
             ungesehen++;
             // Noch nicht bemerkt: Er wartet, atmet und greift dann zu. Danach kommt er, sobald man wegschaut
             if (!bemerkt && zeit == 60) Streich.ATEM.spielen(level, opfer);
             if (bemerkt && ungesehen > 5 || zeit > 130) er.schritt(opfer.position(), weit > 7 ? 0.34 : 0.2);
-            else if (weit > 3.4) er.schritt(opfer.position(), 0.25);
+            else if (weit > 3.6) er.schritt(opfer.position(), 0.25);
         }
         er.ansehen(opfer.getEyePosition(), 360);
         if (er.position().subtract(opfer.position()).horizontalDistance() < (ja ? 1.25 : 1.7) && Math.abs(er.getY() - opfer.getY()) < 2.5) {

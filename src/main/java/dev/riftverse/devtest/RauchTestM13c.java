@@ -246,7 +246,7 @@ final class RauchTestM13c {
                 hinsehen(ort(40, 0));
                 check(Heimsuchung.beginnen(welt, spieler, Heimsuchung.Phase.HINTER), "13c: später kommt er von hinten");
                 er = Heimsuchung.er();
-                check(er != null && er.distanceTo(spieler) < 4 && !er.gesehenVon(spieler), "13c: er steht hinter einem");
+                check(er != null && er.distanceTo(spieler) < 4.5 && !er.gesehenVon(spieler), "13c: er steht hinter einem");
                 if (er == null) {
                     ende(stand);
                     return;
