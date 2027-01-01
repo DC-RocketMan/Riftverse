@@ -26,7 +26,7 @@ public final class MinenClient {
         event.registerBlockEntityRenderer(ModBlockEntities.FLUTLICHT.get(), FlutlichtRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.SEILROLLE.get(), SeilRenderer::new);
         event.registerEntityRenderer(ModEntities.FOERDERKORB.get(), Korb::new);
-        event.registerEntityRenderer(ModEntities.STEIGER.get(), c -> new dev.riftverse.client.lumora.LumoraTierRenderer<>(c, "steiger", "hals", 0.3f, 1).gross(0.35f));
+        event.registerEntityRenderer(ModEntities.STEIGER.get(), c -> new dev.riftverse.client.lumora.LumoraTierRenderer<>(c, "steiger", "hals", 0.3f, 1).gross(0.35f / 0.6f));
         // Meilenstein 13b
         event.registerEntityRenderer(ModEntities.GRAEBER.get(), c -> new dev.riftverse.client.lumora.LumoraTierRenderer<>(c, "graeber", null, 2f, 1).gross(1.5f));
         event.registerEntityRenderer(ModEntities.KLOPFER.get(), c -> new dev.riftverse.client.lumora.LumoraTierRenderer<>(c, "klopfer", null, 0.45f, 1));

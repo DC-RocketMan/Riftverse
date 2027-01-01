@@ -1,4 +1,4 @@
-# Der Steiger (13c), Runde 7: Gesicht A als Relief, Gesicht B beim Zupacken
+# Der Steiger (13c), Runde 8: gröberes Raster, Gesicht von Hand gezeichnet
 welt verlassene_minen
 befehl time set 5000
 befehl weather clear

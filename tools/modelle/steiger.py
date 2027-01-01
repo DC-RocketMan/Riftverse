@@ -2,7 +2,8 @@
 
 Zwei Gesichter in einem Modell: Gesicht A (glatt, zu breiter Mund) trägt er immer, Gesicht B (Kiefer hängt viel zu tief,
 Kohletränen) erst, wenn er zupackt. Beide Gesichter sind Reliefs: eine Höhenkarte, in der jeder Bildpunkt seine eigene Tiefe
-hat, mit eingerechnetem Schatten. Das Modell ist 160 Einheiten hoch und im Spiel auf 0,35 verkleinert.
+hat, mit eingerechnetem Schatten. Alle Maße hier sind für 160 Einheiten Höhe gedacht; `Grob` rechnet sie auf ein gröberes
+Raster um (K), damit er zum Rest der Welt passt. Im Spiel ist er 3,5 Blöcke hoch.
 """
 import math
 
@@ -16,7 +17,32 @@ JACKE, JACKE_D, JACKE_H = rgb('#332e2b'), rgb('#191617'), rgb('#51473d')
 STAUB, KNOCHEN, BLUT = rgb('#8a7c6a'), rgb('#d9cfb8'), rgb('#4a1a1c')
 MESSING, MESSING_D = rgb('#d6a640'), rgb('#6a4a18')
 SCHIMMER = 0.26
+K = 0.6                 # Raster: kleiner = gröbere Bildpunkte. Im Spiel verkleinert um 0,35 / K
 KY, KZ = 145, -5        # Mitte des Kopfes
+
+
+class Grob(Modell):
+    """Nimmt Maße im feinen Raster und baut daraus Kästen mit ganzen Bildpunkten im groben."""
+
+    def bone(self, name, pivot, eltern=None, rot=None):
+        return super().bone(name, tuple(c * K for c in pivot), eltern, rot)
+
+    def box(self, knochen, von, gr, stoff, rot=None, pivot=None, inflate=0.0, name='', roh=False):
+        if not roh:
+            pivot = pivot or tuple(v + g / 2 for v, g in zip(von, gr))
+            neu = tuple(g * K if g < 0.7 else max(1, round(g * K)) for g in gr)
+            von = tuple((v + g / 2) * K - n / 2 for v, g, n in zip(von, gr, neu))
+            gr, pivot = neu, tuple(c * K for c in pivot)
+        super().box(knochen, von, gr, lambda p, n, i: stoff(tuple(c / K for c in p), n, i), rot, pivot, inflate, name)
+
+    def stab(self, knochen, a, b, breit, hoch, stoff, name='', ueber=0.6, kante=0.0):
+        if b[2] > a[2] and abs(b[1] - a[1]) < 0.98 * math.dist(a, b):
+            a, b = b, a
+        lang, d = math.dist(a, b), [q - p for p, q in zip(a, b)]
+        d = [c / lang for c in d]
+        rot = (math.degrees(math.asin(max(-1, min(1, -d[1])))), math.degrees(math.atan2(-d[0], -d[2])) if abs(d[0]) + abs(d[2]) > 1e-6 else 0, 0)
+        for w, h in ([(breit, hoch * (1 - kante)), (breit * (1 - kante), hoch)] if kante else [(breit, hoch)]):
+            self.box(knochen, (a[0] - w / 2, a[1] - h / 2, a[2] - lang - ueber), (w, h, lang + 2 * ueber), stoff, rot, tuple(a), name=name)
 
 
 def glocke(a, b):
@@ -90,107 +116,66 @@ def finger(p, n, i):
 
 def marke(p, n, i):
     """Angelaufene Messingmarke mit der 12, tief eingeschlagen."""
-    bild = ('.1.222.', '11...2.', '.1...2.', '.1.222.', '.1.2...', '.1.2...', '.1.222.')
+    bild = ('1.222', '1...2', '1.222', '1.2..', '1.222')
     a, b = i['tx'] - 1, i['ty'] - 1
     c = mix(MESSING_D, MESSING, 0.15 + 0.55 * rausch(p, 3.0, 4)) * (0.9 + 0.15 * korn(p, 5))
-    if n[2] < -0.5:
-        if i['tx'] in (0, 8) and i['ty'] in (0, 8):
-            return None, None
-        if 0 <= a < 7 and 0 <= b < 7 and bild[b][a] != '.':
-            return mix(c, NICHTS, 0.88), None
-        if i['tx'] == 0 or i['ty'] == 0:
-            c = c * 1.25
+    if n[2] < -0.5 and 0 <= a < 5 and 0 <= b < 5 and bild[b][a] != '.':
+        return mix(c, NICHTS, 0.88), None
     return c, None
 
 
 # ------------------------------------------------------------------ Gesichter als Höhenkarte
-def breite(v, art):
-    """Halbe Breite des Kopfes in der Höhe v (Mitte = 0, Scheitel = 15, Kinn = −15)."""
-    punkte = [(-15.5, 2.6), (-14, 4.0), (-11, 5.4), (-7, 7.0), (-2, 8.9), (3, 9.1), (7, 9.2), (10, 8.8), (12.5, 7.6), (14.5, 5.4), (16, 2.6)]
-    for (v0, b0), (v1, b1) in zip(punkte, punkte[1:]):
-        if v <= v1:
-            return b0 + (b1 - b0) * max(0, (v - v0) / (v1 - v0))
-    return punkte[-1][1]
+# Eine Gesichtshälfte von der Mitte nach außen, oben nach unten. o Loch, p Blick, r Rand, m Mund, s Schatten, n Nase, k Nasenloch, t Kohleträne
+KARTE = {
+    'a': ('...   ', '....  ', '..... ', '..... ', '..... ', '..... ', '..... ', '.rrr. ', '.qoq. ', '.opor ', '.qoq. ', 'n.r.. ', 'n...m ', 's..rm ',
+          '..rm  ', 'mmm.  ', 's..   ', '..    '),
+    'b': ('...   ', '....  ', '..... ', '..... ', 's.s.. ', '.s.s. ', 's.... ', '.rrrs ', '.oooo ', '.oooo ', 'n.ooo ', 'n.qoo ', 'k.t.t ')}
+WOELBUNG = (5.2, 5.0, 4.5, 3.6, 2.2, 1.0)
 
 
-def mundlinie(a):
-    """Der Mund von Gesicht A: in der Mitte fast gerade, läuft um die Wangen herum nach oben."""
-    return -8.6 + 0.035 * a * a + 4.2 * weich(a, 3.0, 9.5)
-
-
-def punkt(art, u, v):
-    """(Tiefe nach vorn, Farbe) an der Stelle u, v. Tiefe None = außerhalb."""
-    a, b = abs(u), breite(v, art)
-    if a > b + 0.1:
+def punkt(art, spalte, zeile):
+    """(Tiefe nach vorn, Farbe) in Bildpunkten. Tiefe None = außerhalb."""
+    karte, a = KARTE[art], spalte if spalte >= 0 else -spalte - 1
+    z = karte[zeile][a] if a < 6 else ' '
+    if z == ' ':
         return None, None
-    h = 8.6 * math.sqrt(max(0.02, 1 - 0.86 * (a / (b + 0.6)) ** 2)) - 0.05 * max(0, v - 6) ** 2 - 0.02 * max(0, -v - 9) ** 2
-    h += 0.9 * glocke((a - 4.2) / 3.2, (v - 6.6) / 1.5)                     # Brauenbogen
-    h += 1.0 * glocke((a - 6.6) / 2.0, (v + 1.6) / 1.8)                     # Wangenknochen
-    h -= 1.9 * glocke((a - 5.2) / 2.0, (v + 6.2) / 2.6)                     # eingefallene Wangen
-    h -= 0.8 * glocke((a - 8.6) / 1.6, (v - 7.5) / 3.0)                     # Schläfen
-    farbe, schwarz = 0.0, 0.0
-    p = (u + 40, v + 150, 3.0)
-    if art == 'a':
-        # Nase: nur ein Rücken, der nirgends richtig endet
-        h += 1.7 * math.exp(-(u / 1.25) ** 2) * weich(v, -4.2, -1.6) * (1 - weich(v, 1.5, 7.0))
-        h += 0.5 * glocke((a - 1.5) / 0.9, (v + 2.6) / 0.9)
-        h -= 1.5 * glocke((a - 4.0) / 2.9, (v - 2.0) / 2.7)                 # Höhle
-        r = math.hypot(a - 4.0, v - 2.0)
-        h += 0.7 * math.exp(-((r - 2.6) / 0.6) ** 2)                        # Lidrand, zu rund, zu weit offen
-        if r < 1.8:
-            h, schwarz = h - 5.5, 1.0
-        elif r < 2.7:
-            farbe = 0.42
-        # Oberlippe und Kinn
-        h += 0.5 * glocke(u / 3.6, (v + 7.1) / 0.8) + 0.45 * glocke(u / 3.0, (v + 9.8) / 0.9) + 1.3 * glocke(u / 2.4, (v + 13.3) / 1.6)
-        h -= 0.5 * glocke(u / 0.8, (v + 5.6) / 1.0)
-        m = mundlinie(a)
-        dick = 0.56 * math.sqrt(1 + (mundlinie(a + 0.5) - mundlinie(a - 0.5)) ** 2)
-        if a < 9.2 and abs(v - m) < dick:
-            h, schwarz = h - 1.6, 0.62 + 0.38 * weich(a, 2.5, 5.5)
-        elif a < 9.2 and abs(v - m) < 1.6:
-            farbe = max(farbe, 0.30 * weich(a, 1, 6))                       # gespannte Haut am Mund
-        if a > 2 and abs(v - (m + 2.4 + 0.10 * a)) < 0.6 and 3 < a < 7.5:
-            farbe = max(farbe, 0.28)                                        # Lachfalten, die nicht dazu passen
-    else:
-        h += 1.2 * math.exp(-(u / 1.2) ** 2) * weich(v, -4.5, -2.0) * (1 - weich(v, 0.5, 6.0))
-        # Augenhöhlen hängen nach außen herunter
-        r = math.hypot((a - 4.6) / 3.1, (v - 2.0 + 0.5 * (a - 4.6)) / 3.7)
-        h -= 1.0 * math.exp(-((r - 1.1) / 0.35) ** 2)
-        if r < 1:
-            h, schwarz = h - 6.5, 1.0
-        elif r < 1.3:
-            farbe = 0.75
-        for au, tief in ((3.4, 9.5), (5.2, 13.0), (6.6, 7.0)):              # Kohletränen
-            l = tief * (0.75 + 0.25 * korn((au * 3, 1 if u > 0 else 0, 0), 9))
-            if abs(a - au - 0.25 * math.sin(v * 0.7)) < 0.55 and 1 - l < v < 0:
-                schwarz = max(schwarz, 0.75 * (1 - weich(-v, l * 0.35, l)))
-        if 0.5 < a < 1.6 and -4.6 < v < -2.6:
-            h, schwarz = h - 1.5, 0.9                                       # Nasenlöcher, Schlitze
-        h += 0.5 * math.sin(v * 1.9) * weich(v, 7.5, 9.0) * (1 - weich(a, 4, 7))   # hochgezogene Stirn
-        # Haut zieht sich zum Maul hin in Strähnen
-        if v < -5:
-            farbe = max(farbe, 0.5 * weich(rausch((u * 3, v * 0.5, 7), 2.6, 41), 0.45, 0.75))
-    # Haarrisse und Adern
-    riss = abs(rausch((u * 1.0 + 60, v * 0.8 + 20, 1), 4.2, 51) - 0.5)
-    if riss < 0.018 and v > 4:
-        farbe = max(farbe, 0.34)
-    c = mix(mix(KREIDE_S, KREIDE, 0.62 + 0.38 * rausch(p, 7.0, 1)), ADER_B, 0.35 * weich(rausch((u * 1.4, v * 0.7, 9), 3.2, 61), 0.66, 0.8) * weich(a, 4, 8))
-    c = mix(c, KREIDE_T, farbe)
-    return h, mix(c, NICHTS, schwarz)
+    h = WOELBUNG[a] - 0.5 * max(0, 2 - zeile) - 0.35 * max(0, zeile - 14)
+    p = (spalte + 40.5, 30.5 - zeile, 3.0)
+    c = mix(KREIDE_S, KREIDE, 0.6 + 0.4 * rausch(p, 4.5, 1)) * (0.97 + 0.05 * korn(p, 3))
+    if zeile == 6:
+        h += 0.4                                            # Brauenbogen
+    if zeile == 11 and a in (2, 3):
+        h += 0.6                                            # Wangenknochen
+    if z == 'n':
+        h += 1.0 if zeile == 11 else 0.8
+    elif z == 'r':
+        h, c = h - 0.4, mix(c, KREIDE_T, 0.55)
+    elif z == 's':
+        h, c = h - 0.3, mix(c, KREIDE_T, 0.3)
+    elif z == 'q':
+        h, c = h - 1.5, mix(NICHTS, c, 0.22)
+    elif z in 'op':
+        h, c = h - 3.5, NICHTS
+    elif z == 'm':
+        h, c = h - 1.0, mix(NICHTS, c, 0.22 if a < 2 else 0.05)
+    elif z == 'k':
+        h, c = h - 1.0, mix(NICHTS, c, 0.1)
+    elif z == 't':
+        c = mix(RUSS, c, 0.35)
+    return h, c
 
 
 class Relief:
     """Höhenkarte mit Farbe; daraus werden Kästen, die nach vorn genau so weit stehen wie das Gesicht dort."""
 
-    def __init__(self, art, v_von, v_bis, versatz=0.0):
-        self.us = [k + 0.5 for k in range(-10, 10)]
-        self.vs = [k + 0.5 for k in range(v_von, v_bis)]
-        self.h = np.full((len(self.vs), len(self.us)), np.nan)
+    def __init__(self, art):
+        zeilen = len(KARTE[art])
+        self.halb, self.v0 = 6, 9 - zeilen                  # unterste Zeile über der Mitte des Kopfes
+        self.h = np.full((zeilen, 12), np.nan)
         self.c = {}
-        for j, v in enumerate(self.vs):
-            for i, u in enumerate(self.us):
-                h, c = punkt(art, u, v)
+        for j in range(zeilen):
+            for i in range(12):
+                h, c = punkt(art, i - 6, zeilen - 1 - j)
                 if h is not None:
                     self.h[j, i], self.c[j, i] = h, c
         self.schatten()
@@ -202,17 +187,17 @@ class Relief:
         q = np.pad(f, 3, mode='edge')
         for (j, i), c in list(self.c.items()):
             o = q[j:j + 7, i:i + 7]
-            dx, dy = (o[3, 4] - o[3, 2]) / 2, (o[4, 3] - o[2, 3]) / 2
+            dx, dy = (o[3, 4] - o[3, 2]) * 0.35, (o[4, 3] - o[2, 3]) * 0.35
             n = np.array([-dx, -dy, 1.0]) / math.sqrt(dx * dx + dy * dy + 1)
             l = np.array([0.12, 0.62, 0.77])
             hell = 0.5 + 0.56 * max(0, float(n @ l))
-            tiefer = float(np.clip(o - o[3, 3], 0, 2.5).mean())
+            tiefer = float(np.clip(o[1:6, 1:6] - o[3, 3], 0, 1.5).mean())
             self.c[j, i] = c * min(1.08, hell * (1.06 - 0.42 * min(1, tiefer)))
 
     def stoff(self, hinten):
         def f(p, n, i):
-            a = min(len(self.us) - 1, max(0, int(math.floor(p[0])) + 10))
-            b = min(len(self.vs) - 1, max(0, int(math.floor(p[1] - KY - self.vs[0] + 0.5))))
+            a = min(2 * self.halb - 1, max(0, int(math.floor(p[0] * K)) + self.halb))
+            b = min(len(self.h) - 1, max(0, int(math.floor((p[1] - KY) * K)) - self.v0))
             c = self.c.get((b, a))
             if c is None:
                 c = RUSS
@@ -220,8 +205,8 @@ class Relief:
                 # Seiten der kleinen Stufen: dunkler, nach hinten in den Ruß
                 t = weich(p[2], KZ - 4.5, KZ + 0.5)
                 # was tief hinter der Oberfläche liegt, ist schwarz (Augen, Mund)
-                tiefe = p[2] - (KZ - self.h[b, a]) if not np.isnan(self.h[b, a]) else 9
-                c = mix(mix(c * 0.86, NICHTS, weich(tiefe, 0.7, 2.2) * (1 - t)), RUSS, t)
+                tiefe = p[2] - (KZ - self.h[b, a] / K) if not np.isnan(self.h[b, a]) else 9
+                c = mix(mix(c * 0.86, NICHTS, weich(tiefe, 1.2, 4) * (1 - t)), RUSS, t)
                 return c, c * SCHIMMER * (1 - t)
             return c, c * SCHIMMER
         return f
@@ -249,7 +234,7 @@ class Relief:
                 t = max(2, math.ceil(q[j, i] - np.nanmin(um)) + 1)
                 if rand:
                     t = max(t, math.ceil(q[j, i]) + 2)
-                m.box(knochen, (self.us[i] - 0.5, KY + self.vs[j] - 0.5, KZ - q[j, i]), (w, k, t), stoff, name=name)
+                m.box(knochen, (i - self.halb, KY * K + self.v0 + j, KZ * K - q[j, i]), (w, k, t), stoff, name=name, roh=True)
                 zahl += 1
         return zahl
 
@@ -262,7 +247,7 @@ def hinterkopf(p, n, i):
 
 def auge(p, n, i):
     """Ganz hinten in der Höhle sitzt ein stumpfer, nasser Punkt. Er schaut einen an."""
-    if n[2] < -0.5 and i['tx'] == (1 if p[0] > 0 else 2) and i['ty'] == 1:
+    if n[2] < -0.5 and i['tx'] == 1 and i['ty'] == 1:
         return rgb('#57534f'), rgb('#3a3836')
     return NICHTS, None
 
@@ -306,7 +291,7 @@ def saeule(m, knochen, punkte, stoff, name=''):
 
 
 def bauen():
-    m = Modell('steiger', 3, 4)
+    m = Grob('steiger', 3, 4)
     m.bone('wurzel', (0, 0, 0))
     m.bone('koerper', (0, 72, 0), 'wurzel')
     saeule(m, 'koerper', [(69, 0, 5.5, 3.6), (74, 0, 6.5, 4), (78, 0, 6, 3.8)], hose, 'becken')
@@ -323,7 +308,7 @@ def bauen():
     m.box('koerper', (-6, 48, 4.2), (12, 31, 0.3), saum, rot=(3, 0, 0), pivot=(0, 79, 4.2), name='saum')
     # Marke hängt an der Brust, etwas schief
     m.bone('marke', (5.6, 108, -8.6), 'koerper', (0, 0, -6))
-    m.box('marke', (1.4, 99, -8.9), (9, 9, 0.6), marke, name='marke')
+    m.box('marke', (0.4, 97, -8.9), (7 / K, 7 / K, 0.6), marke, name='marke')
     # Hals: zu lang, Sehnen und Kehlkopf
     m.bone('hals', (0, 116, -3.5), 'koerper')
     m.stab('hals', (0, 115, -2.6), (0, 133, -4.4), 5, 5, haut, 'hals', kante=0.3)
@@ -332,16 +317,16 @@ def bauen():
         m.stab('hals', (s * 1.4, 116, -5.6), (s * 2.8, 131, -4.6), 1, 1, haut, 'hals')
     m.bone('kopf', (0, 131, -3.5), 'hals')
     # Hinterkopf gemeinsam für beide Gesichter
-    for dy, h, w, zt in ((-9, 4, 9, 4), (-5, 5, 14, 6), (0, 5, 17, 8), (5, 5, 18, 9), (10, 3, 16, 7), (13, 2, 9, 4)):
+    for dy, h, w, zt in ((-9, 4, 9, 4), (-5, 5, 13, 6), (0, 5, 16, 8), (5, 5, 16, 9), (10, 3, 13, 7), (13, 2, 9, 4)):
         m.box('kopf', (-w / 2, KY + dy, KZ - 1), (w, h, zt), hinterkopf, name='hinterkopf')
         m.box('kopf', (-w / 2 + 2, KY + dy, KZ), (w - 4, h, zt + 1), hinterkopf, name='hinterkopf')
     m.bone('gesicht_a', (0, KY, KZ), 'kopf')
-    na = Relief('a', -15, 15).kaesten(m, 'gesicht_a', 'a')
+    na = Relief('a').kaesten(m, 'gesicht_a', 'a')
     for s in (1, -1):       # schwarzer Grund hinter den Augen
-        m.box('gesicht_a', (s * 4 - 2, KY, KZ - 3.4), (4, 4, 1), auge, name='auge')
+        m.box('gesicht_a', (s * 2.5 - 1.5, KY * K - 2, KZ * K - 2.2), (3, 3, 1), auge, name='auge', roh=True)
     # Gesicht B: Oberteil als Relief, darunter Maul, Kiefer und Strähnen
     m.bone('gesicht_b', (0, KY, KZ), 'kopf')
-    nb = Relief('b', -7, 15).kaesten(m, 'gesicht_b', 'b')
+    nb = Relief('b').kaesten(m, 'gesicht_b', 'b')
     m.box('gesicht_b', (-5, KY - 7, KZ - 5), (10, 3, 5), schlund, name='maul')
     for s in (1, -1):
         m.box('gesicht_b', (s * 4.6 - 3.5, KY - 2, KZ - 1.8), (7, 7, 1), schlund, name='auge')
