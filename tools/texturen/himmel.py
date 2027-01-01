@@ -364,7 +364,7 @@ def tarn_schicht():
                 t.p(x0 + x, y0 + y, (c[0], c[1], c[2], 255 if y < h - aus else 255 - (y - h + aus + 1) * 50))
     flaeche(20, 16, 8, 4)        # Schultern
     flaeche(16, 20, 24, 12, 3)   # Brust, Seiten, Rücken
-    flaeche(44, 16, 8, 4)
+    flaeche(44, 16, 4, 4)        # Ärmel oben; unten bleiben sie offen
     flaeche(40, 20, 16, 8, 3)    # Ärmel
     for x, y in ((23, 21), (24, 21), (23, 22), (24, 22)):
         t.p(x, y, H('#08080b'))

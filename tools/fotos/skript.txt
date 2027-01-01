@@ -1,46 +1,34 @@
-# 14a, Runde 3: Tageslicht, Planeten, Umhang, Spuren
-sicht 80
-welt lumora
-befehl time set 1000
-kamera 2048 420 2048 nach 2148 482 2075
+# 14a, Runde 4: Finsternis mit Landschaft, Umhang, Herz der Ebene
+sicht 85
+welt toxische_welt
+befehl riftverse himmel finsternis
+warte 20
+kamera 2048 {b:2048,2048,+14} 2048 nach 1970 {b:2048,2048,+30} 2048
 warte 40
-foto lumora_morgen
-befehl time set 6000
-warte 10
-foto lumora_tag
-befehl time set 12600
-warte 10
-foto lumora_abend
-welt niedriggravitation
-befehl time set 15000
-kamera 2048 300 2048 nach 2048 320 1960
+foto finsternis_vorher
+befehl time add 960
+warte 30
+foto finsternis_total
+welt schrottwelt
+befehl time set 14200
+kamera 2048 {b:2048,2048,+20} 2048 nach 2120 {b:2048,2048,+34} 2048
+warte 30
+blick mond 0 16
+foto schrott_land
+welt zeitdilatation
+befehl time set 18000
+kamera 2048 210 2048 nach 2048 235 1960
 warte 20
-blick planet 0 10
-foto niedrig_planet
-befehl time set 3000
+foto zeit_polarlicht
+welt leere_welt
+kamera 2048 200 2048 nach 2120 260 2048
 warte 10
-foto niedrig_planet_tag
-welt spiegelwelt
-befehl time set 2500
-kamera 2048 290 2048 nach 2120 290 2048
-warte 20
-blick mond 0 10
-foto spiegel
-welt kristallwelt
-kamera 2048 200 2048 nach 1960 235 2048
-warte 20
-foto kristall_west
+blick galaxie 0 8
+foto leere
 welt weisse_ebene
-kamera 2048 70 2048 nach 2048 64.5 2060
-warte 20
-spur
-befehl summon minecraft:cow 2046 65 2055 {NoAI:1b,Rotation:[150f,0f]}
-befehl summon minecraft:armor_stand 2049.5 65 2053 {ShowArms:1b,NoBasePlate:1b,Rotation:[180f,0f],ArmorItems:[{},{},{id:"riftverse:tarnumhang",count:1},{id:"minecraft:player_head",count:1}]}
-warte 20
-sicht 60
-foto weiss_spur
 kamera 2049.5 66.6 2050 nach 2049.5 65.9 2053
+befehl summon minecraft:armor_stand 2049.5 65 2053 {ShowArms:1b,NoBasePlate:1b,Rotation:[180f,0f],ArmorItems:[{},{},{id:"riftverse:tarnumhang",count:1},{id:"minecraft:player_head",count:1}]}
+warte 30
 foto umhang_vorn
 kamera 2051 66.6 2056 nach 2049.5 65.9 2053
 foto umhang_hinten
-befehl give @s riftverse:tarnumhang
