@@ -91,6 +91,8 @@ public final class MinenBau {
         // Riesenbohrer im Bohrtunnel: Der Tunnel zeigt nach Westen, der Bohrkopf auch
         double[] b = g.bohrer();
         out.add(new Werk("bohrer", (int) b[0], (int) b[1], (int) b[2], 2, 40, 0, 0));
+        int[] loch = g.bohrloch();
+        out.add(new Werk("bohrloch", loch[0], loch[2], loch[1], 0, MinenGelaende.KUGEL_R + 6, loch[2] - loch[3], 0));
         int[] nest = g.nest();
         out.add(new Werk("gerippe", nest[0], nest[2], nest[1], 0, 42, 0, 0));
         return out;
@@ -203,6 +205,7 @@ public final class MinenBau {
             case "kapelle" -> Bauwerke.kapelle(q);
             case "strommast" -> Bauwerke.strommast(q, 0, 0, 0, w.a(), w.b());
             case "bohrer" -> Bauwerke.bohrer(q);
+            case "bohrloch" -> Bohrloch.bauen(q, w.a());
             case "gerippe" -> Bauwerke.gerippe(q);
             default -> {
             }

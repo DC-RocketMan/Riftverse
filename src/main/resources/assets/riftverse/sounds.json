@@ -1,0 +1,36 @@
+{
+  "steiger.leise": {
+    "sounds": [
+      {
+        "name": "riftverse:steiger_leise",
+        "stream": true
+      }
+    ]
+  },
+  "steiger.kampf": {
+    "sounds": [
+      {
+        "name": "riftverse:steiger_kampf",
+        "stream": true
+      }
+    ]
+  },
+  "steiger.atem": {
+    "sounds": [
+      {
+        "name": "riftverse:steiger_atem",
+        "stream": false
+      }
+    ],
+    "subtitle": "untertitel.riftverse.steiger.atem"
+  },
+  "steiger.schrei": {
+    "sounds": [
+      {
+        "name": "riftverse:steiger_schrei",
+        "stream": false
+      }
+    ],
+    "subtitle": "untertitel.riftverse.steiger.schrei"
+  }
+}

@@ -101,6 +101,19 @@ final class Zeichner {
         if (nachbarn(s)) chunk.markPosForPostprocessing(pos.set(wx, wy, wz));
     }
 
+    /** Lesepult mit einer bestimmten Notiz. */
+    void pult(int x, int y, int z, int r, int notiz) {
+        BlockState s = Blocks.LECTERN.defaultBlockState().setValue(net.minecraft.world.level.block.LecternBlock.HAS_BOOK, true)
+                .setValue(HorizontalDirectionalBlock.FACING, richtung(r));
+        set(x, y, z, s);
+        int wx = weltX(x, z), wz = weltZ(x, z), wy = oy + y;
+        if (!drin(x, z) || !(s.getBlock() instanceof EntityBlock eb)) return;
+        BlockEntity be = eb.newBlockEntity(new BlockPos(wx, wy, wz), s);
+        if (be == null) return;
+        dev.riftverse.minen.MinenNotizen.legen(be, notiz);
+        chunk.setBlockEntity(be);
+    }
+
     void set(int x, int y, int z, Block b) {
         set(x, y, z, b.defaultBlockState());
     }

@@ -1,0 +1,23 @@
+{
+  "parent": "riftverse:strom_wieder_an",
+  "display": {
+    "icon": {
+      "id": "riftverse:grubenhelm"
+    },
+    "title": {
+      "translate": "advancements.riftverse.steiger_gesehen.title"
+    },
+    "description": {
+      "translate": "advancements.riftverse.steiger_gesehen.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": true
+  },
+  "criteria": {
+    "gesehen": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

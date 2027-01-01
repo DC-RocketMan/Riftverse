@@ -204,10 +204,27 @@ def loot():
              ding('grubenhelm', 4), ding('minecraft:redstone', 6, 2, 6), ding('klopfstein', 8, 2, 5), ding('filzsohlen', 5)]
     fass = [ding('minecraft:coal', 12, 1, 4), ding('minecraft:bread', 6), ding('minecraft:rotten_flesh', 6, 1, 2), ding('minecraft:string', 8, 1, 3), ding('minecraft:leather', 8, 1, 2),
             ding('minecraft:rail', 8, 2, 6), ding('minecraft:iron_nugget', 10, 2, 8), ding('minecraft:glass_bottle', 6), ding('kupferdraht', 5, 1, 3), ding('keilriemen', 2), ding('klopfstein', 4, 1, 2)]
+    # Kisten werden mit der Tiefe besser (P-05). Die Höhe zählt erst beim Öffnen, das gilt also auch für alte Kisten
+    def tiefer(y, dinge, von, bis, chance=1.0):
+        return {'rolls': {'type': 'minecraft:uniform', 'min': von, 'max': bis}, 'bonus_rolls': 0, 'entries': dinge, 'conditions': [
+            {'condition': 'minecraft:location_check', 'predicate': {'position': {'y': {'max': y}}}}] + ([{'condition': 'minecraft:random_chance', 'chance': chance}] if chance < 1 else [])}
+
+    mitte = [ding('rohes_tiefenerz', 12, 4, 10), ding('minecraft:gold_ingot', 10, 1, 4), ding('minecraft:redstone', 8, 4, 12), ding('minecraft:lapis_lazuli', 7, 4, 10), ding('minecraft:iron_ingot', 10, 2, 6),
+             ding('grubenlampe', 8, 1, 3), ding('minecraft:golden_apple', 2), ding('minecraft:experience_bottle', 5, 2, 5)]
+    unten = [ding('minecraft:diamond', 12, 1, 3), ding('rohes_tiefenerz', 10, 8, 18), ding('minecraft:gold_ingot', 9, 3, 7), ding('minecraft:emerald', 5, 1, 4), ding('minecraft:ancient_debris', 2),
+             ding('minecraft:golden_apple', 5), ding('minecraft:diamond_pickaxe', 1), ding('minecraft:experience_bottle', 7, 4, 10), ding('grubenlampe', 7, 2, 4)]
+    marke = {'rolls': 1, 'bonus_rolls': 0, 'entries': [{'type': 'minecraft:item', 'name': rl('marke'), 'functions': [{'function': rl('marke')}]}],
+             'conditions': [{'condition': 'minecraft:random_chance', 'chance': 0.22}]}
     for name, dinge, von, bis, chance in (('minen_kiste', truhe, 3, 6, 0.4), ('minen_fass', fass, 1, 3, 0.05)):
+        kiste = name == 'minen_kiste'
         write(os.path.join(DATA, NS, 'loot_table', 'chests', name + '.json'), {'type': 'minecraft:chest', 'pools': [
             {'rolls': {'type': 'minecraft:uniform', 'min': von, 'max': bis}, 'bonus_rolls': 0, 'entries': dinge},
-            {'rolls': 1, 'bonus_rolls': 0, 'entries': [notiz(n) for n in range(1, 13)], 'conditions': [{'condition': 'minecraft:random_chance', 'chance': chance}]}]})
+            {'rolls': 1, 'bonus_rolls': 0, 'entries': [notiz(n) for n in range(1, 13)], 'conditions': [{'condition': 'minecraft:random_chance', 'chance': chance}]}]
+            + ([tiefer(40, mitte, 1, 3), tiefer(-10, unten, 1, 3), marke] if kiste else [tiefer(-10, mitte, 1, 1, 0.4)])})
+    fest = lambda n, von, bis: {'rolls': 1, 'bonus_rolls': 0, 'entries': [ding(n, 1, von, bis)]}
+    write(os.path.join(DATA, NS, 'loot_table', 'chests', 'steiger_tresor.json'), {'type': 'minecraft:chest', 'pools': [
+        fest('kernstein', 10, 14), fest('minecraft:diamond', 12, 18), fest('minecraft:netherite_ingot', 2, 3), fest('minecraft:totem_of_undying', 1, 1), fest('minecraft:enchanted_golden_apple', 1, 2),
+        {'rolls': 1, 'bonus_rolls': 0, 'entries': [notiz(16)]}]})
 
 
 def leben():
@@ -233,6 +250,46 @@ def leben():
         'parent': rl('strom_wieder_an'), 'display': {'icon': {'id': rl('klopfstein')}, 'title': {'translate': 'advancements.riftverse.graeber_besiegt.title'},
             'description': {'translate': 'advancements.riftverse.graeber_besiegt.description'}, 'frame': 'challenge', 'show_toast': True, 'announce_to_chat': True, 'hidden': True},
         'criteria': {'besiegt': {'trigger': 'minecraft:impossible'}}})
+
+
+def steiger():
+    """Der Steiger, das Bohrloch und alles, was sich dort holen lässt (Meilenstein 13c)."""
+    from lumora import tierbeute
+    for n in ('hohlstein', 'kernstein_ader'):
+        cube_all(n)
+    block_model('kernherz', 'minecraft:block/cube_all', {'all': tex('kernherz')})
+    blockstate('kernherz', {'': variant('kernherz')})
+    for i in range(14):
+        block_model(f'tresor_{i}', 'minecraft:block/orientable', {'top': tex('tresor_side'), 'side': tex('tresor_side'), 'front': tex(f'tresor_front_{i}')})
+    blockstate('tresor', {f'facing={f},stufe={i}': variant(f'tresor_{i}', y=y) for f, y in HORIZONTAL.items() for i in range(14)})
+    loot_self('hohlstein')
+    loot_ore('kernstein_ader', 'kernstein')
+    for n in ('kernstein', 'marke'):
+        item_generated(n)
+    item_generated('steigerhacke', handheld=True)
+    write(os.path.join(ASSETS, 'models', 'item', 'steiger_spawn_egg.json'), {'parent': 'minecraft:item/template_spawn_egg'})
+    tierbeute('steiger', [('minecraft:coal', 6, 12), ('minecraft:bone', 1, 3), ('kernstein', 1, 2)])
+    shaped_vanilla('minen/steigerhacke', ['KKK', 'KHK', ' S '], {'K': 'kernstein', 'H': 'minecraft:diamond_pickaxe', 'S': 'minecraft:stick'}, 'steigerhacke')
+    tag('block', 'minecraft:mineable/pickaxe', ['hohlstein', 'kernstein_ader'])
+    tag('block', 'minecraft:needs_diamond_tool', ['hohlstein', 'kernstein_ader'])
+    tag('item', 'minecraft:pickaxes', ['steigerhacke'])
+    for art in ('block', 'item'):
+        tag(art, 'c:ores', ['kernstein_ader'])
+        tag(art, 'c:ores/kernstein', ['kernstein_ader'])
+    tag('item', 'c:gems', ['kernstein'])
+    tag('item', 'c:gems/kernstein', ['kernstein'])
+    for name, eltern, krit, bild, rahmen in (('steiger_gesehen', 'strom_wieder_an', 'gesehen', 'grubenhelm', 'task'), ('steiger_besiegt', 'steiger_gesehen', 'besiegt', 'marke', 'challenge'),
+                                             ('steiger_tresor', 'steiger_gesehen', 'offen', 'kernstein', 'challenge')):
+        write(os.path.join(DATA, NS, 'advancement', name + '.json'), {
+            'parent': rl(eltern), 'display': {'icon': {'id': rl(bild)}, 'title': {'translate': f'advancements.riftverse.{name}.title'},
+                'description': {'translate': f'advancements.riftverse.{name}.description'}, 'frame': rahmen, 'show_toast': True, 'announce_to_chat': True, 'hidden': True},
+            'criteria': {krit: {'trigger': 'minecraft:impossible'}}})
+    # Klänge (tools/klang/steiger.py)
+    p = os.path.join(ASSETS, 'sounds.json')
+    data = json.load(open(p, encoding='utf-8')) if os.path.exists(p) else {}
+    for n, unter in (('leise', None), ('kampf', None), ('atem', 'untertitel.riftverse.steiger.atem'), ('schrei', 'untertitel.riftverse.steiger.schrei')):
+        data[f'steiger.{n}'] = {'sounds': [{'name': rl(f'steiger_{n}'), 'stream': unter is None}], **({'subtitle': unter} if unter else {})}
+    write(p, data)
 
 
 def tags():
@@ -290,9 +347,12 @@ BLOCKNAMEN = {
     'seilrolle': ('Seilrolle', 'Cable Anchor'), 'grubenlampe': ('Grubenlampe', 'Mine Lamp'), 'flutlicht': ('Flutlicht', 'Floodlight'), 'warnleuchte': ('Warnleuchte', 'Warning Light'),
     'foerderband': ('Förderband', 'Conveyor Belt'), 'grubengleis': ('Grubengleis', 'Mine Rail'), 'brecher': ('Brecher', 'Ore Crusher'),
     'bunkertuer': ('Bunkertür', 'Bunker Door'), 'grubengenerator': ('Grubengenerator', 'Mine Generator'), 'schaufelrad': ('Schaufelrad', 'Bucket Wheel'),
+    'hohlstein': ('Hohlstein', 'Hollowstone'), 'kernstein_ader': ('Kernstein-Ader', 'Corestone Vein'), 'kernherz': ('Was dort schlägt', 'What Beats There'), 'tresor': ('Tresor des Steigers', 'Foreman\'s Safe'),
     'blindschirm': ('Blindschirm', 'Blindcap'), 'kratzspuren': ('Kratzspuren', 'Claw Marks'), 'stempeluhr': ('Stempeluhr', 'Time Clock'), 'dienstplan': ('Dienstplan', 'Duty Roster'),
     'zettel': ('Zettel', 'Note'), 'warnplakat': ('Warnplakat', 'Warning Poster')}
-ITEMNAMEN = {'grubenhelm': ('Grubenhelm', 'Mining Helmet'), 'filzsohlen': ('Filzsohlen', 'Felt Soles'), 'klopfstein': ('Klopfstein', 'Knocking Stone'),
+ITEMNAMEN = {'kernstein': ('Kernstein', 'Corestone'), 'marke': ('Messingmarke', 'Brass Tag'), 'steigerhacke': ('Steigerhacke', 'Foreman\'s Pickaxe'),
+             'steiger_spawn_egg': ('Steiger-Spawn-Ei', 'Foreman Spawn Egg'),
+             'grubenhelm': ('Grubenhelm', 'Mining Helmet'), 'filzsohlen': ('Filzsohlen', 'Felt Soles'), 'klopfstein': ('Klopfstein', 'Knocking Stone'),
              'graeber_spawn_egg': ('Gräber-Spawn-Ei', 'Digger Spawn Egg'), 'klopfer_spawn_egg': ('Klopfer-Spawn-Ei', 'Knocker Spawn Egg'),
              'rostkaefer_spawn_egg': ('Rostkäfer-Spawn-Ei', 'Rust Beetle Spawn Egg'), 'lampenmotte_spawn_egg': ('Lampenmotten-Spawn-Ei', 'Lamp Moth Spawn Egg'), 'keilriemen': ('Keilriemen', 'V-Belt'), 'rohes_tiefenerz': ('Rohes Tiefenerz', 'Raw Deep Ore'), 'bunkertuer': ('Bunkertür', 'Bunker Door')}
 GRUBEN = [('Grube Barbara', 'Barbara Pit'), ('Grube Frieda', 'Frieda Pit'), ('Grube Hermine', 'Hermine Pit'), ('Grube Walburga', 'Walburga Pit'), ('Grube Irmgard', 'Irmgard Pit')]
@@ -308,6 +368,39 @@ TEXTE = {
     'halsband.riftverse.welt.verlassene_minen': ('Hier riecht es nach Eisen. Und ganz unten riecht es nach etwas anderem.', 'It smells of iron here. And far below it smells of something else.'),
     'entity.riftverse.graeber': ('Der Gräber', 'The Digger'), 'entity.riftverse.klopfer': ('Klopfer', 'Knocker'),
     'entity.riftverse.rostkaefer': ('Rostkäfer', 'Rust Beetle'), 'entity.riftverse.lampenmotte': ('Lampenmotte', 'Lamp Moth'),
+    'entity.riftverse.steiger': ('Der Steiger', 'The Foreman'),
+    'item.riftverse.marke.nummer': ('Messingmarke Nr. %s', 'Brass Tag No. %s'),
+    'item.riftverse.marke.info': ('Gehört in den Tresor in Grube Irmgard', 'Belongs in the safe in Irmgard Pit'),
+    'item.riftverse.marke.1': ('Hollerbach, Hauer', 'Hollerbach, hewer'), 'item.riftverse.marke.2': ('Kranz, Hauer', 'Kranz, hewer'),
+    'item.riftverse.marke.3': ('Wieser, Lokführer', 'Wieser, engine driver'), 'item.riftverse.marke.4': ('Petz, Schlepper', 'Petz, haulier'),
+    'item.riftverse.marke.5': ('Aumann, Schießmeister', 'Aumann, shotfirer'), 'item.riftverse.marke.6': ('Brandl, Schlosser', 'Brandl, fitter'),
+    'item.riftverse.marke.7': ('Der junge Brandl. Erste Schicht', 'Young Brandl. First shift'), 'item.riftverse.marke.8': ('Dornauer, Lampenwart', 'Dornauer, lamp keeper'),
+    'item.riftverse.marke.9': ('Egger, Bohrmeister', 'Egger, driller'), 'item.riftverse.marke.10': ('Fux, Sanitäter', 'Fux, medic'),
+    'item.riftverse.marke.11': ('Der Name ist zerkratzt. Von innen', 'The name is scratched out. From the inside'), 'item.riftverse.marke.12': ('Steiger. Mehr steht da nicht', 'Foreman. It says nothing else'),
+    'item.riftverse.steigerhacke.info': ('Gräber und Klopfer hören sie nicht', 'The Digger and the Knockers cannot hear it'),
+    'item.riftverse.steigerhacke.info2': ('Er hört sie immer', 'He always hears it'),
+    'untertitel.riftverse.steiger.atem': ('Jemand atmet', 'Someone breathes'), 'untertitel.riftverse.steiger.schrei': ('Etwas schreit', 'Something screams'),
+    'meldung.riftverse.steiger.begraben': ('Er hat dich eingegraben. Grab dich frei.', 'He has buried you. Dig yourself out.'),
+    'meldung.riftverse.steiger.besiegt': ('Der Steiger ist zu Staub zerfallen. Irgendwo unten klopft sich jemand den Staub wieder von der Jacke.',
+        'The Foreman has crumbled to dust. Somewhere below, someone is brushing the dust off his jacket again.'),
+    'meldung.riftverse.tresor.fehlt': ('Es fehlen die Marken %s', 'Missing tags: %s'),
+    'meldung.riftverse.tresor.schon': ('Marke %s liegt schon drin', 'Tag %s is already inside'),
+    'meldung.riftverse.tresor.leer': ('Der Tresor ist leer', 'The safe is empty'),
+    'meldung.riftverse.tresor.auf': ('Zwölf Marken. Die Schicht ist vollzählig. Der Tresor springt auf.', 'Twelve tags. The shift is complete. The safe springs open.'),
+    'meldung.riftverse.minen.nur_unter_tage': ('Das geht nur unter Tage in den Minen', 'This only works underground in the mines'),
+    'meldung.riftverse.minen.steiger_zeichen': ('Er weiß jetzt, wo du bist', 'He knows where you are now'),
+    'meldung.riftverse.minen.steiger_steht': ('Er steht schon da', 'He is already standing there'),
+    'meldung.riftverse.minen.steiger_hinter': ('Dreh dich um', 'Turn around'),
+    'meldung.riftverse.minen.steiger_kampf': ('Er wehrt sich', 'He fights back'),
+    'meldung.riftverse.minen.steiger_ruhe': ('Er ist fort', 'He is gone'),
+    'meldung.riftverse.minen.steiger_vergessen': ('Er kennt niemanden mehr', 'He no longer knows anyone'),
+    'meldung.riftverse.minen.steiger_streich': ('Da war doch was', 'Was that something?'),
+    'advancements.riftverse.steiger_gesehen.title': ('Da stand doch wer', 'Someone Was Standing There'),
+    'advancements.riftverse.steiger_gesehen.description': ('Sieh ihn am Ende des Gangs. Ab jetzt kennt er dich', 'See him at the end of the tunnel. From now on he knows you'),
+    'advancements.riftverse.steiger_besiegt.title': ('Schicht im Schacht', 'End of Shift'),
+    'advancements.riftverse.steiger_besiegt.description': ('Der Steiger ist besiegt. Für fünf Tage', 'The Foreman has been defeated. For five days'),
+    'advancements.riftverse.steiger_tresor.title': ('Vollzählig', 'All Accounted For'),
+    'advancements.riftverse.steiger_tresor.description': ('Bring alle zwölf Marken zurück', 'Bring back all twelve tags'),
     'entity.riftverse.klopfstein': ('Klopfstein', 'Knocking Stone'), 'block.riftverse.helmlicht': ('Helmlicht', 'Helmet Light'),
     'item.riftverse.grubenhelm.info': ('Die Lampe leuchtet dorthin, wohin du schaust', 'The lamp shines where you look'),
     'item.riftverse.klopfstein.info': ('Laut, wo er aufschlägt. Jeder dritte zerspringt', 'Loud where it lands. One in three shatters'),
@@ -387,6 +480,15 @@ NOTIZEN = [
      '"Control room here. Who cut the power?" – "I did. It hears the machines. It came because of the machines. Never switch anything on again. Do you hear me? Never ag"'),
     ('Zettel an der Kapelle', 'Note at the Chapel', 'Heilige Barbara, wir haben zu tief gegraben. Wir haben die Tür nicht aufgemacht. Wir waren die Tür.',
      'Saint Barbara, we dug too deep. We did not open the door. We were the door.'),
+    # 13 bis 16: das Bohrloch in Irmgard (Meilenstein 13c)
+    ('Bohrbericht Irmgard, 90 Meter', 'Drilling Report Irmgard, 90 Metres', 'Der Bohrer geht seit heute früh wie durch Butter. Kein Bohrklein, kein Widerstand. Egger sagt, da unten ist Luft. Wir haben einen Spiegel am Seil hinuntergelassen. Er kam trocken zurück und beschlagen.',
+     'Since this morning the drill has been going in like butter. No cuttings, no resistance. Egger says there is air down there. We lowered a mirror on a rope. It came back dry and fogged up.'),
+    ('Aus dem Büro des Steigers', 'From the Foreman\'s Office', 'Ich gehe selbst hinunter. Zwölf Mann sind meine Schicht, da schicke ich keinen vor. Marken bleiben hier, damit jeder weiß, wer fehlt. Ich nehme meine mit. Jemand muss ja zählen.',
+     'I am going down myself. Twelve men are my shift, I will not send anyone ahead. The tags stay here, so everyone knows who is missing. I am taking mine with me. Somebody has to count.'),
+    ('Notizbuch, unten gefunden', 'Notebook, Found Below', 'Es ist warm. Es schlägt. Ich habe die Hand darauf gelegt, und es hat meinen Takt angenommen. Oder ich seinen. Oben rufen sie meinen Namen. Ich komme gleich. Ich muss nur noch nachsehen, ob alle da sind.',
+     'It is warm. It beats. I put my hand on it and it took on my rhythm. Or I took on its. Up there they are calling my name. I will be right up. I just have to check that everyone is here.'),
+    ('Im Tresor', 'Inside the Safe', 'Anwesend: 12. Abgemeldet: 0. Danke, dass du sie zurückgebracht hast. Ich komme trotzdem weiter vorbei. Jemand muss ja zählen.',
+     'Present: 12. Signed out: 0. Thank you for bringing them back. I will keep coming by all the same. Somebody has to count.'),
 ]
 
 
@@ -418,6 +520,7 @@ def alles():
     tags()
     rezepte()
     leben()
+    steiger()
     texte()
 
 

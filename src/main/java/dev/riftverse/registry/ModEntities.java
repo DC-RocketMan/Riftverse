@@ -140,7 +140,14 @@ public final class ModEntities {
                     dev.riftverse.minen.ding.KlopfsteinWurf::new, MobCategory.MISC).sized(0.25f, 0.25f)
                     .clientTrackingRange(4).updateInterval(10).build("klopfstein"));
 
+    /** Der Steiger (13c): trägt Gesicht A, beim Zupacken Gesicht B. */
+    public static final DeferredHolder<EntityType<?>, EntityType<dev.riftverse.minen.wesen.Steiger>> STEIGER =
+            ENTITIES.register("steiger", () -> EntityType.Builder.<dev.riftverse.minen.wesen.Steiger>of(
+                    dev.riftverse.minen.wesen.Steiger::new, MobCategory.MISC).sized(0.7f, 3.5f).eyeHeight(3.2f)
+                    .clientTrackingRange(10).build("steiger"));
+
     public static void registerAttributes(EntityAttributeCreationEvent event) {
+        event.put(STEIGER.get(), dev.riftverse.minen.wesen.Steiger.createAttributes().build());
         event.put(GRAEBER.get(), dev.riftverse.minen.wesen.Graeber.createAttributes().build());
         event.put(KLOPFER.get(), dev.riftverse.minen.wesen.Klopfer.createAttributes().build());
         event.put(ROSTKAEFER.get(), dev.riftverse.minen.wesen.Rostkaefer.createAttributes().build());

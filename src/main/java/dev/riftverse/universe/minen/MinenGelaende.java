@@ -331,6 +331,20 @@ public final class MinenGelaende implements Gelaende {
         return new double[]{t.x0() + (t.x1() - t.x0()) * k, t.y0() + (t.y1() - t.y0()) * k, t.z0() + (t.z1() - t.z0()) * k};
     }
 
+    /** Bohrloch in Grube Irmgard (S-05, S-06): Mitte x, z, Boden der Bohrkammer, Mitte und Halbmesser der schwarzen Kugelhöhle. */
+    public static final int KAMMER_AB = 104, KUGEL_Y = -166, KUGEL_R = 18;
+
+    public int[] bohrloch() {
+        Schacht s = schaechte.get(4);
+        return new int[]{s.x() + KAMMER_AB, s.z(), s.unten(), KUGEL_Y, KUGEL_R};
+    }
+
+    /** Ist die Stelle im Bohrschacht oder in der Kugelhöhle darunter? */
+    public boolean imBohrloch(double x, double y, double z) {
+        int[] b = bohrloch();
+        return y < b[2] - 30 && Math.hypot(x - b[0], z - b[1]) < KUGEL_R + 2;
+    }
+
     public int baggerX() {
         return mitteX + BAGGER_DX;
     }

@@ -18,6 +18,7 @@ public final class ModCreativeTab {
                     .icon(() -> new ItemStack(ModItems.GARAGEN_WERKBANK.get()))
                     .displayItems((params, output) -> {
                         ModItems.ITEMS.getEntries().forEach(entry -> output.accept(entry.get()));
+                        for (int n = 1; n <= 12; n++) output.accept(dev.riftverse.minen.ding.Marke.stapel(n));
                         output.accept(ModItems.ENERGIEZELLE.get().charged());
                     })
                     .build());

@@ -18,11 +18,11 @@ import net.minecraft.world.level.storage.loot.LootTable;
 import java.util.List;
 
 /**
- * Notizen der Bergleute (M13-17, M13-18): zwölf kurze Entwürfe als beschriebene Bücher. Titel und Text stehen in der
+ * Notizen der Bergleute (M13-17, M13-18): sechzehn kurze Entwürfe (13 bis 16 gehören zum Steiger) als beschriebene Bücher. Titel und Text stehen in der
  * Sprachdatei ({@code notiz.riftverse.minen.<n>.titel} und {@code .text}), David ändert sie dort.
  */
 public final class MinenNotizen {
-    public static final int ANZAHL = 12;
+    public static final int ANZAHL = 16, ALLGEMEIN = 12;
     public static final ResourceKey<LootTable> KISTE = ResourceKey.create(Registries.LOOT_TABLE, Riftverse.id("chests/minen_kiste"));
     public static final ResourceKey<LootTable> FASS = ResourceKey.create(Registries.LOOT_TABLE, Riftverse.id("chests/minen_fass"));
 
@@ -38,12 +38,17 @@ public final class MinenNotizen {
         return b;
     }
 
+    /** Legt eine bestimmte Notiz auf ein Lesepult. */
+    public static void legen(BlockEntity be, int n) {
+        if (be instanceof LecternBlockEntity l) l.setBook(buch(n));
+    }
+
     /** Beim Erzeugen der Welt: Kisten und Fässer bekommen ihre Beute, Lesepulte eine Notiz. */
     public static void einrichten(BlockEntity be, long hash) {
         if (be instanceof RandomizableContainerBlockEntity k) {
             k.setLootTable(be.getBlockState().is(net.minecraft.world.level.block.Blocks.BARREL) ? FASS : KISTE, hash);
         } else if (be instanceof LecternBlockEntity l) {
-            l.setBook(buch(1 + (int) (MinenGelaende.einheit(hash, 0) * (ANZAHL - 0.001))));
+            l.setBook(buch(1 + (int) (MinenGelaende.einheit(hash, 0) * (ALLGEMEIN - 0.001))));
         }
     }
 }

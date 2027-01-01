@@ -95,6 +95,7 @@ public class Helmlicht extends Block {
         ServerLevel level = p.serverLevel();
         // Auch die Helmlampe flackert, wenn er kommt
         if (GraeberTakt.stufe() >= 1 && GraeberTakt.imSchlund(level, p.position()) && level.random.nextInt(3) == 0) return;
+        if (dev.riftverse.minen.steiger.Heimsuchung.dunkelt(p) && level.random.nextInt(5) < 3) return;
         BlockPos z = ziel(p);
         setzen(level, z);
         // Auf halbem Weg noch eines, damit der Weg dorthin nicht dunkel bleibt

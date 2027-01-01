@@ -114,6 +114,7 @@ public final class GraeberTakt {
         if (!(e.getLevel() instanceof ServerLevel l) || !MinenStrom.istMine(l)) return;
         vergessen();
         dunkel.clear();
+        blitze.clear();
     }
 
     private static void vergessen() {
@@ -247,9 +248,32 @@ public final class GraeberTakt {
         }
     }
 
+    /** Löscht eine brennende Lampe; nach {@code dauer} Ticks richtet sie sich wieder nach dem Strom. */
+    public static void ausmachen(ServerLevel level, BlockPos p, int dauer) {
+        BlockState s = level.getBlockState(p);
+        if (!(s.getBlock() instanceof StromLicht)) return;
+        if (s.getValue(StromLicht.AN)) level.setBlock(p, s.setValue(StromLicht.AN, false), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+        dunkel.put(p.immutable(), level.getGameTime() + dauer);
+    }
+
+    /** Eine Lampe brennt kurz auf, auch ohne Strom, und ist danach {@code danach} Ticks durchgebrannt. */
+    public static void aufblitzen(ServerLevel level, BlockPos p, int dauer, int danach) {
+        BlockState s = level.getBlockState(p);
+        if (!(s.getBlock() instanceof StromLicht)) return;
+        level.setBlock(p, s.setValue(StromLicht.AN, true), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+        blitze.put(p.immutable(), new long[]{level.getGameTime() + dauer, danach});
+    }
+
+    private static final Map<BlockPos, long[]> blitze = new HashMap<>();
+
     private static void lampenZurueck(ServerLevel level, boolean alle) {
-        if (dunkel.isEmpty()) return;
         long t = level.getGameTime();
+        if (!blitze.isEmpty()) blitze.entrySet().removeIf(e -> {
+            if (!alle && e.getValue()[0] > t) return false;
+            if (level.isLoaded(e.getKey())) ausmachen(level, e.getKey(), (int) e.getValue()[1]);
+            return true;
+        });
+        if (dunkel.isEmpty()) return;
         dunkel.entrySet().removeIf(e -> {
             if (!alle && e.getValue() > t) return false;
             BlockPos p = e.getKey();

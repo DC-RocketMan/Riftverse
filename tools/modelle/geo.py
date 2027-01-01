@@ -137,7 +137,7 @@ class Modell:
             x, y, z = (math.floor(g) for g in k.gr)
             masse.append((max(1, 2 * (x + z)), max(1, y + z), k))
         masse.sort(key=lambda m: (-m[1], -m[0]))
-        for tw, th in ((64, 64), (128, 64), (128, 128), (256, 128), (256, 256), (512, 256)):
+        for tw, th in ((64, 64), (128, 64), (128, 128), (256, 128), (256, 256), (512, 256), (512, 512)):
             if self._regale(masse, tw, th):
                 self.tw, self.th = tw, th
                 return
