@@ -227,16 +227,16 @@ def galaxie():
 
 def milchstrasse():
     """Helles Band mit dunklen Staubwolken, waagerecht kachelbar. Weiß, die Farbe kommt aus dem Universum."""
-    w, h = 256, 48
+    w, h = 512, 96
     r = rng('milch')
-    v = rauschen(r, w, h, 12, 3, 5)
-    staub = rauschen(r, w, h, 9, 4, 4)
+    v = rauschen(r, w, h, 12, 3, 6)
+    staub = rauschen(r, w, h, 9, 4, 5)
     y = (np.arange(h) + 0.5) / h * 2 - 1
     quer = np.exp(-(y / 0.42) ** 2)[:, None]
     a = quer * (0.16 + 0.62 * strecken(v) ** 1.6)
     a *= np.where(np.abs(y)[:, None] < 0.34, np.clip(1.5 - 1.7 * strecken(staub), 0.12, 1), 1)
     a *= np.clip((1 - np.abs(y)) / 0.3, 0, 1)[:, None]
-    punkte = r.random((h, w)) < 0.05 * quer
+    punkte = r.random((h, w)) < 0.03 * quer
     a[punkte] += 0.22
     return auf_schwarz(np.full((h, w, 3), 255.0), np.round(np.clip(a, 0, 1) * 16) / 16)
 

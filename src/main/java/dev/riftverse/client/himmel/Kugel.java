@@ -75,10 +75,11 @@ final class Kugel {
      * @param drehung Drehung um die Achse, 0 bis 1
      * @param licht   Richtung zur Sonne
      * @param tag     Helligkeit des Himmels: am Tag verschwindet die Nachtseite im Blau
+     * @param weich   Lufthülle: Das Licht reicht um den Planeten herum, und am Tag bleibt er als Ganzes blass zu sehen
      * @param glimmen Mindesthelligkeit (Glutmonde leuchten selbst)
      */
     static void kugel(Matrix4f m, Lage l, float radius, ResourceLocation bild, float drehung, Vector3f licht, float tag, float alpha, int farbe,
-                      float glimmen, @Nullable RingMass ring) {
+                      boolean weich, float glimmen, @Nullable RingMass ring) {
         float fr = (farbe >> 16 & 255) / 255f, fg = (farbe >> 8 & 255) / 255f, fb = (farbe & 255) / 255f;
         int breit = LAENGEN + 1;
         float[] px = new float[breit * (BREITEN + 1)], py = new float[px.length], pz = new float[px.length], hell = new float[px.length];
@@ -97,15 +98,15 @@ final class Kugel {
                 float zum = -(nx * px[k] + ny * py[k] + nz * pz[k]) / WEIT;
                 sicht[k] = zum > 0;
                 float lichtWinkel = nx * licht.x + ny * licht.y + nz * licht.z;
-                float s = Mth.clamp(lichtWinkel * 1.7f + 0.14f, 0, 1) * (0.68f + 0.32f * Mth.clamp(zum, 0, 1));
+                float s = Mth.clamp(weich ? lichtWinkel * 1.05f + 0.42f + 0.18f * tag : lichtWinkel * 1.7f + 0.14f, weich ? 0.42f * tag : 0, 1) * (0.68f + 0.32f * Mth.clamp(zum, 0, 1));
                 if (ring != null && Math.abs(an) > 0.02f) {
                     // Strahl zur Sonne: Trifft er den Ring, liegt dieser Punkt im Ringschatten
                     float t = -h / an;
                     if (t > 0) {
                         float qx = nx + licht.x * t, qy = ny + licht.y * t, qz = nz + licht.z * t;
                         float d = Mth.sqrt(qx * qx + qy * qy + qz * qz) * radius;
-                        float weich = (ring.aussen - ring.innen) * 0.12f;
-                        float im = Mth.clamp((d - ring.innen) / weich, 0, 1) * Mth.clamp((ring.aussen - d) / weich, 0, 1);
+                        float saum = (ring.aussen - ring.innen) * 0.12f;
+                        float im = Mth.clamp((d - ring.innen) / saum, 0, 1) * Mth.clamp((ring.aussen - d) / saum, 0, 1);
                         s *= 1 - 0.58f * im;
                     }
                 }
@@ -131,7 +132,7 @@ final class Kugel {
     private static void punkt(BufferBuilder buf, Matrix4f m, float[] x, float[] y, float[] z, float[] hell, int k, int i, int b, float drehung,
                               float tag, float alpha, float fr, float fg, float fb) {
         float h = hell[k];
-        float a = alpha * (h * (1 - 0.34f * tag) + (1 - h) * (1 - tag) * 0.97f);
+        float a = alpha * ((float) Math.sqrt(h) * (1 - 0.30f * tag) + (1 - (float) Math.sqrt(h)) * (1 - tag) * 0.97f);
         float c = 0.03f + 0.97f * h;
         buf.addVertex(m, x[k], y[k], z[k]).setUv((float) i / LAENGEN + drehung, (float) b / BREITEN).setColor(fr * c, fg * c, fb * c, Mth.clamp(a, 0, 1));
     }

@@ -213,6 +213,20 @@ public final class Fotograf {
             });
             // spur: fremde Fußspur quer vor die Kamera (Weiße Ebene)
             case "spur" -> dev.riftverse.client.weiss.Fussspuren.fremd(mc.player.position(), Vec3.directionFromRotation(0, mc.player.getYRot()), mc.level.getGameTime());
+            // blick <sonne|mond|planet|galaxie>: Kamera dreht sich zu diesem Himmelskörper
+            case "blick" -> {
+                String[] z = rest.strip().split("\\s+");
+                float[] b = dev.riftverse.client.himmel.HimmelClient.blick(mc.level, mc.player.blockPosition(), z[0]);
+                if (b == null) Riftverse.LOGGER.warn("RIFTVERSE-FOTOS: kein {} am Himmel", z[0]);
+                else {
+                    float dreh = z.length > 1 ? Float.parseFloat(z[1]) : 0, neig = z.length > 2 ? Float.parseFloat(z[2]) : 0;
+                    auf(srv, () -> {
+                        ServerPlayer p = spieler(srv);
+                        p.teleportTo(p.serverLevel(), p.getX(), p.getY(), p.getZ(), b[0] + dreh, b[1] + neig);
+                    });
+                }
+                warten = 4;
+            }
             case "sicht" -> mc.options.fov().set(Integer.parseInt(rest.strip()));
             case "warte" -> warten = Integer.parseInt(rest.strip());
             case "anim" -> auf(srv, () -> {

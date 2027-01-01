@@ -38,6 +38,16 @@ public final class HimmelClient {
         return level == null ? null : Multiverse.at(level, pos);
     }
 
+    /** Blickrichtung (Drehung, Neigung) zu einem Himmelskörper, oder null, wenn es ihn hier nicht gibt. Für das Fotostudio. */
+    @Nullable
+    public static float[] blick(ClientLevel level, BlockPos pos, String was) {
+        UniverseId id = hier(level, pos);
+        Himmelsbild b = id == null ? null : Himmelsbild.von(id);
+        Vector3f r = b == null ? null : HimmelMaler.ort(level, b, was);
+        if (r == null) return null;
+        return new float[]{(float) Math.toDegrees(Math.atan2(-r.x, r.z)), (float) -Math.toDegrees(Math.asin(r.y))};
+    }
+
     static float dunkel(ClientLevel level, BlockPos pos) {
         UniverseId id = hier(level, pos);
         return id == null ? 0 : Himmelsereignis.dunkel(id, Himmelsereignis.zeit(level));
@@ -64,14 +74,17 @@ public final class HimmelClient {
     }
 
     /** Die Weiße Ebene hat keinen Himmel: nichts wird gezeichnet, also bleibt das Weiß des Nebels stehen (M14-08). */
-    static final class WeisserHimmel extends DimensionSpecialEffects {
+    public static final class WeisserHimmel extends DimensionSpecialEffects {
+        /** So hell kommt der Boden aus der Lichtberechnung von Minecraft (1 × 0,96 + 0,75 × 0,04); alles andere passt sich an. */
+        public static final float WEISS = 252 / 255f;
+
         WeisserHimmel() {
             super(Float.NaN, true, SkyType.NONE, false, false);
         }
 
         @Override
         public Vec3 getBrightnessDependentFogColor(Vec3 farbe, float hell) {
-            return new Vec3(1, 1, 1);
+            return new Vec3(WEISS, WEISS, WEISS);
         }
 
         @Override

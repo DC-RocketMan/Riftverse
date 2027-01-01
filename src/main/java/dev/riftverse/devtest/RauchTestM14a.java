@@ -51,7 +51,7 @@ final class RauchTestM14a {
                 for (Himmelsbild.Mond m : b.monde()) ok &= m.radius() >= 2 && m.radius() <= 24 && m.bild() >= Himmelsbild.Mond.ZERBROCHEN && m.bild() < 4 && m.umlauf() >= 0;
                 for (Himmelsbild.Planet p : b.planeten()) ok &= p.radius() <= 45 && p.hoehe() > 10 && p.hoehe() < 65 && p.bild() >= 0 && p.bild() < 5 && p.drehzeit() > 0;
                 if (!ok) falsch.append(' ').append(t.id()).append('#').append(i);
-                if (i > 0) {
+                if (i > 0 && !t.einzigartig()) {
                     geprueft++;
                     if (!b.sterne().equals(Himmelsbild.von(new UniverseId(t, i - 1, 0)).sterne())) verschieden++;
                 }

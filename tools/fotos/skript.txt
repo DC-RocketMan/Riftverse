@@ -1,61 +1,76 @@
-# 14a, Runde 1: Himmel aller Welten und die Weiße Ebene
+# 14a, Runde 2: Himmel genauer, jede Welt mit ihrem Besonderen
 sicht 80
 welt lumora
-befehl time set 6000
+befehl time set 1000
 kamera 2048 420 2048 nach 2148 482 2075
 warte 40
-foto lumora_tag
-befehl time set 18000
-warte 20
-foto lumora_nacht
-sicht 40
-foto lumora_riese
-sicht 90
-welt schrottwelt
-befehl time set 18000
-kamera 2048 200 2048 nach 2048 290 2090
-warte 20
-foto schrott_nacht
-befehl time set 15500
-kamera 2048 200 2048 nach 2120 245 2048
+foto lumora_morgen
+befehl time set 6000
 warte 10
-foto schrott_abend
+foto lumora_tag
+befehl time set 12600
+warte 10
+foto lumora_abend
+befehl time set 18000
+warte 10
+foto lumora_nacht
+welt schrottwelt
+befehl time set 13200
+kamera 2048 200 2048 nach 2048 210 2090
+warte 20
+blick mond 0 14
+foto schrott_mond
 welt kristallwelt
-kamera 2048 170 2048 nach 2048 215 1960
+kamera 2048 170 2048 nach 2048 205 1960
 warte 20
 foto kristall_tag
 welt leere_welt
 kamera 2048 200 2048 nach 2120 260 2048
-warte 20
-foto leere_1
-kamera 2048 200 2048 nach 1976 260 2048
-foto leere_2
+warte 10
+blick galaxie
+foto leere
 welt niedriggravitation
-befehl time set 18000
-kamera 2048 260 2048 nach 2048 320 1960
+befehl time set 15000
+kamera 2048 200 2048 nach 2048 320 1960
 warte 20
-foto niedrig_nord
-kamera 2048 260 2048 nach 2120 310 2048
-foto niedrig_ost
+blick planet 0 12
+foto niedrig_planet
+befehl time set 3000
+warte 10
+foto niedrig_planet_tag
+welt hochgravitation
+befehl time set 12500
+kamera 2048 120 2048 nach 2048 120 1960
+warte 20
+blick planet 0 4
+foto hoch_planet
+welt spiegelwelt
+befehl time set 3500
+kamera 2048 170 2048 nach 2120 190 2048
+warte 20
+blick mond
+foto spiegel
+welt organische_welt
+befehl time set 12900
+kamera 2048 150 2048 nach 1960 160 2048
+warte 20
+foto organisch_abend
+welt zeitdilatation
+befehl time set 18000
+kamera 2048 170 2048 nach 2120 200 2048
+warte 20
+blick mond 0 12
+foto zeit_nacht
 welt toxische_welt
 befehl riftverse himmel finsternis
 warte 20
-befehl time add 600
-kamera 2048 200 2048 nach 1970 262 2048
+befehl time add 960
+kamera 2048 130 2048 nach 1970 192 2048
 warte 30
-foto finsternis_1
-befehl time add 360
-warte 30
-foto finsternis_2
-befehl riftverse himmel sternschnuppen
-warte 20
-befehl time add 4000
-kamera 2048 200 2048 nach 2048 260 2110
-warte 60
-foto schnuppen
-serie schnuppen_s 4 15
+blick sonne 0 18
+foto finsternis
 welt weisse_ebene
-kamera 2048 66.62 2048 nach 2048 64 2068
+kamera 2048 67.5 2048 nach 2048 63 2060
 warte 20
 spur
 warte 5

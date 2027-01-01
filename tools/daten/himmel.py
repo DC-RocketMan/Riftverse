@@ -41,9 +41,10 @@ def welt():
 
 
 def bloecke():
-    # Ohne Schattierung und voll hell: Man sieht keine Kante, auch nicht am Rand eines Lochs
+    # Ohne Schattierung und voll hell: Man sieht keine Kante, auch nicht am Rand eines Lochs. Nur die Mitte des Bilds, damit am
+    # Horizont keine Nachbarfarben aus dem Texturatlas durchblitzen
     for n in ('leergrund', 'schwarzer_wuerfel'):
-        flaeche = lambda f: {'texture': '#t', 'cullface': f}  # noqa: E731
+        flaeche = lambda f: {'texture': '#t', 'cullface': f, 'uv': [4, 4, 12, 12]}  # noqa: E731
         block_model(n, 'minecraft:block/block', {'t': tex(n), 'particle': tex(n)}, ambientocclusion=False, elements=[
             {'from': [0, 0, 0], 'to': [16, 16, 16], 'shade': False, 'neoforge_data': {'block_light': 15, 'sky_light': 15},
              'faces': {f: flaeche(f) for f in ('north', 'south', 'east', 'west', 'up', 'down')}}])

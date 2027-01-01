@@ -263,7 +263,7 @@ public final class RauchTest {
             portal.setSpawnReturn(false);
             level.addFreshEntity(portal);
         }
-        check(UniverseType.reachableWith(1).size() == 6, "Kanone Mk I erreicht sechs Universumstypen (mit Bridge's Inn, Lumora und den Verlassenen Minen)");
+        check(UniverseType.reachableWith(1).size() == 7, "Kanone Mk I erreicht sieben Universumstypen (mit den drei Story-Welten und der Weißen Ebene)");
 
         // --- Meteoritenkrater -------------------------------------------------------------
         BlockPos crater = KraterOrte.nearest(level, 0, 0, 3);

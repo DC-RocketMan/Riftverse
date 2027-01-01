@@ -23,6 +23,7 @@ import net.neoforged.neoforge.client.event.sound.PlaySoundEvent;
 public final class WeisseStille {
     /** So weit sieht man einen schwarzen Würfel als grauen Punkt im Weiß. */
     private static final float SICHT = 190;
+    private static final float WEISS = dev.riftverse.client.himmel.HimmelClient.WeisserHimmel.WEISS;
     private static boolean drin;
 
     private WeisseStille() {
@@ -60,9 +61,9 @@ public final class WeisseStille {
     @SubscribeEvent
     public static void nebelfarbe(ViewportEvent.ComputeFogColor event) {
         if (!weiss(Minecraft.getInstance().level) || event.getCamera().getFluidInCamera() != FogType.NONE) return;
-        event.setRed(1);
-        event.setGreen(1);
-        event.setBlue(1);
+        event.setRed(WEISS);
+        event.setGreen(WEISS);
+        event.setBlue(WEISS);
     }
 
     @SubscribeEvent

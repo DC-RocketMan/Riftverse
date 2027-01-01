@@ -69,9 +69,15 @@ final class HimmelMaler {
         float dunkel = Himmelsereignis.dunkel(h.id(), zeit);
         float regen = 1 - level.getRainLevel(teil);
         float tageszeit = level.getTimeOfDay(teil), sonnenwinkel = tageszeit * 360;
-        float tag = Mth.clamp((level.getSkyDarken(teil) - 0.2f) / 0.8f, 0, 1) * (1 - 0.9f * dunkel);
+        // Bei einer Finsternis bleibt „tag“, sonst stünden die Nachtseiten der Monde als schwarze Löcher im Himmel
+        float tag = Mth.clamp((level.getSkyDarken(teil) - 0.2f) / 0.8f, 0, 1);
         float nacht = Math.max(level.getStarBrightness(teil) * 2, 0.85f * dunkel) * regen;
         Vec3 farbe = level.getSkyColor(kamera.getPosition(), teil).scale(1 - 0.9 * dunkel);
+        if (h.galaxie() == null) {
+            // Die Nacht ist nicht überall gleich schwarz
+            int nf = h.sterne().bandFarbe();
+            farbe = farbe.add(new Vec3(nf >> 16 & 255, nf >> 8 & 255, nf & 255).scale(0.075 / 255 * Math.min(1, nacht) * (1 - dunkel)));
+        }
 
         PoseStack ps = new PoseStack();
         ps.mulPose(sicht);
@@ -125,7 +131,7 @@ final class HimmelMaler {
             float da = regen * Mth.clamp((ort.y + 0.12f) / 0.14f, 0, 1);
             if (da <= 0.02f) continue;
             if (mond.bild() == Mond.ZERBROCHEN) zerbrochen(m, mond, ort, tag, da, uhr);
-            else Kugel.kugel(m, Lage.von(ort, mond.neigung() * 0.6f, 0), mond.radius(), MONDE[mond.bild()], 0.1f * mond.bild(), sonne, tag, da, mond.farbe(),
+            else Kugel.kugel(m, Lage.von(ort, mond.neigung() * 0.6f, 0), mond.radius(), MONDE[mond.bild()], 0.1f * mond.bild(), sonne, tag, da, mond.farbe(), false,
                     mond.bild() == 3 ? 0.3f * (1 - tag) : 0, null);
         }
 
@@ -154,6 +160,18 @@ final class HimmelMaler {
         return true;
     }
 
+    /** Wo etwas gerade am Himmel steht, für das Fotostudio: {@code sonne}, {@code mond}, {@code planet} oder {@code galaxie}. */
+    static Vector3f ort(ClientLevel level, Himmelsbild h, String was) {
+        float w = level.getTimeOfDay(1) * 360;
+        return switch (was) {
+            case "planet" -> h.planeten().isEmpty() ? null : Kugel.richtung(h.planeten().getFirst().richtung(), h.planeten().getFirst().hoehe());
+            case "galaxie" -> h.galaxie() == null ? null : Kugel.richtung(h.galaxie().richtung(), h.galaxie().hoehe());
+            case "mond" -> h.monde().isEmpty() ? null
+                    : bahn(h.monde().getFirst().drehung(), h.monde().getFirst().neigung(), Himmelsbild.winkel(h.monde().getFirst(), w, Himmelsereignis.zeit(level)));
+            default -> bahn(0, 0, w);
+        };
+    }
+
     private static boolean blind(Camera k) {
         return k.getEntity() instanceof LivingEntity e && (e.hasEffect(MobEffects.BLINDNESS) || e.hasEffect(MobEffects.DARKNESS));
     }
@@ -176,7 +194,7 @@ final class HimmelMaler {
         BufferBuilder b = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLE_FAN, DefaultVertexFormat.POSITION);
         float weit = Math.signum(y) * 512;
         b.addVertex(0, y, 0);
-        for (int i = -180; i <= 180; i += 45) b.addVertex(weit * Mth.cos(i * Mth.DEG_TO_RAD), y, 512 * Mth.sin(i * Mth.DEG_TO_RAD));
+        for (int i = -180; i <= 180; i += 15) b.addVertex(weit * Mth.cos(i * Mth.DEG_TO_RAD), y, 512 * Mth.sin(i * Mth.DEG_TO_RAD));
         return hochladen(b);
     }
 
@@ -337,7 +355,7 @@ final class HimmelMaler {
         RingMass r = p.ring() == null ? null : new RingMass(p.ring().innen() * p.radius(), p.ring().aussen() * p.radius());
         trabanten(m, p, l, sonne, tag, regen, uhr, true);
         if (r != null) Kugel.ring(m, l, r, p.radius(), RINGE[p.ring().bild()], sonne, tag, regen, true);
-        Kugel.kugel(m, l, p.radius(), PLANETEN[p.bild()], (float) (-uhr / p.drehzeit() % 1), sonne, tag, regen, p.farbe(), 0, r);
+        Kugel.kugel(m, l, p.radius(), PLANETEN[p.bild()], (float) (-uhr / p.drehzeit() % 1), sonne, tag, regen, p.farbe(), true, 0, r);
         if (r != null) Kugel.ring(m, l, r, p.radius(), RINGE[p.ring().bild()], sonne, tag, regen, false);
         trabanten(m, p, l, sonne, tag, regen, uhr, false);
     }
@@ -348,7 +366,7 @@ final class HimmelMaler {
             float c = (float) Math.cos(w), s = (float) Math.sin(w);
             if (c < 0 != hinten) continue;
             Vector3f ort = new Vector3f(l.vorn()).mul(c).add(new Vector3f(l.rechts()).mul(s)).mul(t.bahn() * p.radius()).add(l.mitte()).normalize();
-            Kugel.kugel(m, Lage.von(ort, 0, 0), t.radius(), MONDE[t.bild()], (float) (w / Math.PI / 2), sonne, tag, regen, 0xFFFFFF, 0, null);
+            Kugel.kugel(m, Lage.von(ort, 0, 0), t.radius(), MONDE[t.bild()], (float) (w / Math.PI / 2), sonne, tag, regen, 0xFFFFFF, false, 0, null);
         }
     }
 
@@ -398,7 +416,7 @@ final class HimmelMaler {
     // ------------------------------------------------------------------ Polarlicht
 
     private static void polarlicht(Matrix4f m, Himmelsbild.Polarlicht p, float tag, float nacht, float regen, double uhr) {
-        float k = (p.tags() ? Math.max(0.62f, Math.min(1, nacht)) : Math.min(1, nacht)) * regen * p.staerke();
+        float k = (p.tags() ? 1 : Math.min(1, nacht)) * regen * p.staerke();
         if (k < 0.02f) return;
         // Am hellen Himmel würde addiertes Licht nur weiß, deshalb wird dort überdeckt
         boolean hell = tag > 0.35f;
@@ -416,8 +434,8 @@ final class HimmelMaler {
                 float stark = (float) (Mth.clamp(1.15 - Math.abs(u) * 1.15, 0, 1) * (0.45 + 0.55 * Math.sin(u * 9.7 + t * 0.7 + s * 2) * Math.sin(u * 4.1 - t * 0.31))
                         * (0.72 + 0.28 * Math.sin(u * 61 + t * 2.3)));
                 float hoch = (float) (34 + 12 * Math.sin(u * 5.3 + t * 0.5 + s));
-                stark = Math.max(0, stark) * k * (hell ? 0.95f : 0.62f);
-                if (i > 0) vorhang(b, m, vorX, vorZ, vorH, vorF, x, z, hoch, stark, 46 + s * 7, p);
+                stark = Math.max(0, stark) * k * (hell ? 1.35f : 0.62f);
+                if (i > 0) vorhang(b, m, vorX, vorZ, vorH, vorF, x, z, hoch, stark, 46 + s * 7, p, hell);
                 vorX = x;
                 vorZ = z;
                 vorH = hoch;
@@ -428,8 +446,18 @@ final class HimmelMaler {
         if (hell) licht();
     }
 
-    private static void vorhang(BufferBuilder b, Matrix4f m, float x0, float z0, float h0, float s0, float x1, float z1, float h1, float s1, float y, Himmelsbild.Polarlicht p) {
+    private static float satt(float f) {
+        return f * f * 0.9f;
+    }
+
+    private static void vorhang(BufferBuilder b, Matrix4f m, float x0, float z0, float h0, float s0, float x1, float z1, float h1, float s1, float y, Himmelsbild.Polarlicht p, boolean hell) {
         float ar = (p.farbeA() >> 16 & 255) / 255f, ag = (p.farbeA() >> 8 & 255) / 255f, ab = (p.farbeA() & 255) / 255f;
+        if (hell) {
+            // am hellen Himmel wirken nur satte Farben
+            ar = satt(ar);
+            ag = satt(ag);
+            ab = satt(ab);
+        }
         float br = (p.farbeB() >> 16 & 255) / 255f, bg = (p.farbeB() >> 8 & 255) / 255f, bb = (p.farbeB() & 255) / 255f;
         // unten ein weicher Saum, dann kräftig, nach oben in die zweite Farbe auslaufend
         float[] hoehe = {-0.12f, 0, 0.35f, 1}, deck = {0, 1, 0.52f, 0}, misch = {0, 0, 0.45f, 1};

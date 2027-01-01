@@ -35,7 +35,7 @@ final class Sternschnuppen {
             weg = w.normalize();
             tempo = (gross ? 1.5f : 2.2f) + R.nextFloat() * 1.6f;
             lang = gross ? 26 + R.nextFloat() * 16 : 9 + R.nextFloat() * 13;
-            breit = gross ? 0.62f : 0.20f + R.nextFloat() * 0.16f;
+            breit = gross ? 0.5f : 0.20f + R.nextFloat() * 0.16f;
             dauer = gross ? 34 : 12 + R.nextInt(12);
             farbe = FARBEN[R.nextInt(FARBEN.length)];
         }
@@ -74,12 +74,12 @@ final class Sternschnuppen {
             Vector3f ende = new Vector3f(kopf).sub(new Vector3f(s.weg).mul(Math.min(s.lang, s.tempo * t)));
             Vector3f quer = new Vector3f(s.ort).cross(s.weg).normalize();
             float r = (s.farbe >> 16 & 255) / 255f, g = (s.farbe >> 8 & 255) / 255f, bl = (s.farbe & 255) / 255f;
-            streifen(b, m, kopf, ende, quer, s.breit * 2.6f, r, g, bl, hell * 0.28f);
+            streifen(b, m, kopf, ende, quer, s.breit * 2.6f, r, g, bl, hell * 0.18f);
             streifen(b, m, kopf, ende, quer, s.breit, r, g, bl, hell);
             // heller Kopf
             Vector3f vor = new Vector3f(kopf).add(new Vector3f(s.weg).mul(s.breit * 2));
             Vector3f nach = new Vector3f(kopf).sub(new Vector3f(s.weg).mul(s.breit * 2));
-            streifen(b, m, vor, nach, quer, s.breit * 1.5f, 1, 1, 1, hell);
+            streifen(b, m, vor, nach, quer, s.breit * 1.15f, 1, 1, 1, hell);
         }
         Kugel.zeichne(b);
     }

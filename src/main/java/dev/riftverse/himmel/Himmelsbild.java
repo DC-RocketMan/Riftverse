@@ -178,7 +178,7 @@ public record Himmelsbild(UniverseId id, @Nullable Sonne sonne, List<Mond> monde
                 monde.clear();
                 planeten.clear();
                 licht = null;
-                galaxie = new Galaxie(von(r, 0, 360), von(r, 32, 58), von(r, 62, 84), von(r, 38, 62));
+                galaxie = new Galaxie(von(r, 0, 360), von(r, 34, 56), von(r, 46, 58), von(r, 46, 66));
                 sterne = new Sterne(2600, sterne.farbeA, sterne.farbeB, 7, 0.5f, sterne.bandFarbe, sterne.bandNeigung, sterne.bandDrehung);
             }
             default -> {
