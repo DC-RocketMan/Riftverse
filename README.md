@@ -6,6 +6,47 @@ Ein Minecraft-Modpack im Stil von Feed The Beast, inspiriert von Rick and Mortys
 Dieses Repo enthält den Riftverse-Mod für **NeoForge 1.21.1**. Die Anleitung für alles Weitere steht im
 Design-Dokument („Riftverse – Design-Dokument“), gebaut wird Meilenstein für Meilenstein.
 
+## Meilenstein 14a – Fremde Himmel und die Weiße Ebene
+
+Jedes Universum hat jetzt seinen eigenen Himmel. Und es gibt einen Ort, an dem gar nichts ist.
+
+| Teil | Neu |
+|---|---|
+| **Eigener Himmel** | Jedes Zufallsuniversum würfelt Sternbilder, Milchstraße, Sonne, ein bis drei Monde, manchmal einen Planeten mit Ring und kleinen Monden oder ein Polarlicht. Er folgt nur aus dem Universum, sieht also bei jedem Besuch und für jeden gleich aus |
+| **Echte Kugeln** | Monde und Planeten haben Tag- und Nachtseite, je nachdem, wo die Sonne steht. Ringe werfen ihren Schatten auf den Planeten und umgekehrt, und die Sonne verschwindet hinter Planeten |
+| **Lumora** | Der Gasriese dreht sich, seine Wolkenbänder ziehen, zwei kleine Monde kreisen um ihn |
+| **Alte Welten** | zerbrochener Mond (Schrottwelt), Polarlicht am Tag (Kristallwelt), Galaxie (Leere Welt), rasende Monde (Zeitdilatation), riesiger Nachbarplanet (Hochgravitation), alles doppelt (Spiegelwelt), großer Planet mit vielen Monden (Niedriggravitation) |
+| **Sternschnuppennacht** | eine von je acht Nächten |
+| **Sonnenfinsternis** | an einem von je zwölf Tagen, am Nachmittag, anderthalb Minuten: Es wird dunkel, Sterne und Korona erscheinen |
+| **Weiße Ebene** | neuer Universumstyp ab Mk I (Gewicht 2): kein Horizont, kein Geräusch, kein Schatten, keine Kreaturen, keine Gefahr |
+| **Fußspuren** | bleiben ein paar Minuten. Ganz selten kreuzt man eine fremde, die plötzlich aufhört |
+| **Schwarze Würfel** | vier je Universum. Ab 420 Blöcken hört man den eigenen Herzschlag, näher wird er lauter und schneller. Ein Würfel gibt rund elf Leerfasern |
+| **Tarnumhang** | aus sieben Leerfasern: Kreaturen bemerken einen erst aus einem Viertel der Entfernung. Wer hört statt schaut (Gräber, Klopfer), fällt nicht darauf herein |
+
+Technik: `himmel/Himmelsbild` würfelt den Himmel, `himmel/Himmelsereignis` legt die Tage fest (beides rechnen Server und Client
+gleich, es wird nichts übertragen). `client/himmel/HimmelMaler` ersetzt den Himmel von Minecraft, `Kugel` zeichnet die Körper.
+Neue Welten brauchen nur `"effects": "riftverse:himmel"` im `dimension_type`. `weiss/WeisseEbene` baut die Ebene,
+`weiss/WeissesHerz` führt den Herzschlag und `client/weiss` nimmt Farbe, Klang und Schatten weg. Daten: `tools/daten/himmel.py`,
+Texturen: `tools/texturen/himmel.py`. Zum Ausprobieren: `/riftverse reise <typ>`, `/riftverse himmel info|finsternis|sternschnuppen`
+und in der Ebene `/riftverse weiss wuerfel`. Mit Shaderpacks entscheidet das Pack, wie viel vom eigenen Himmel zu sehen ist.
+
+### Entscheidungen in Meilenstein 14
+
+| Nr. | Vorschlag | Entscheidung |
+|---|---|---|
+| M14-01, 02 | drei Teile (14a Himmel und Weiße Ebene, 14b Steppe und Wüste, 14c Fremde Heimat), Gewichte 8, 7, 6 und 2 | ja |
+| M14-03 bis 07 | Himmelsbaukasten, Lumoras Gasriese, eigener Himmel je Universum, alte Welten, seltene Ereignisse | alle ja |
+| M14-08 bis 12 | Weiße Ebene, schwarze Würfel, Herzschlag, Fußspuren, Tarnumhang | alle ja |
+| M14-13 bis 20 | Steppe: Gras mit Windwellen, Wildpferde, Bisons, Adler, Murmeltiere, Wölfe, Windgras | alle ja |
+| M14-21 | Steinkreise und Jurten | ja, in den Jurten wohnen Steppenbewohner, ähnlich wie Dorfbewohner |
+| M14-22 bis 26, 28, 29 | Wüste: Dünen, zwei Sonnen, zwei Schatten, Hitze, Sandsturm, Wurmgänge, Sonnenglas | alle ja |
+| M14-27 | Sandwurm | ja, groß: Er verdrängt den Sand und verschluckt den Spieler, wie in „Dune“ |
+| M14-30 | Sonnenglas-Solarpanel | ja, dazu normale Solarpanels nach dem Vorbild von IndustrialCraft 2 |
+| M14-31, 32, 34 | Fremde Heimat mit neun Abweichungen und Spuren eines Spielers | alle ja |
+| M14-33 | vier weitere Abweichungen | ja, beim eigenen Haus wird vor 14c geklärt, ob wertvolle Blöcke mitkommen |
+| M14-35 | Trugeisen ersetzt Eisen | offen, wird vor 14c neu vorgeschlagen |
+| M14-36 | Bilderrunden, Rauchtests, Handbuch, README | ja |
+
 ## Meilenstein 13c – Der Steiger
 
 In Grube Irmgard haben sie etwas angebohrt, das sie nicht hätten anbohren sollen. Seitdem zählt der zwölfte Mann der

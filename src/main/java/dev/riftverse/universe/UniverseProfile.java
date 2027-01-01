@@ -1,6 +1,7 @@
 package dev.riftverse.universe;
 
 import dev.riftverse.registry.ModBlocks;
+import dev.riftverse.registry.ModHimmel;
 import dev.riftverse.story.NameGen;
 import dev.riftverse.universe.dichte.Dichtefeld;
 import dev.riftverse.universe.dichte.Genom;
@@ -55,7 +56,9 @@ public final class UniverseProfile {
         // Meilenstein 12
         LUMORA("Schwebende Lichtberge"),
         // Meilenstein 13
-        MINEN("Tagebaugruben");
+        MINEN("Tagebaugruben"),
+        // Meilenstein 14a: die Weiße Ebene, überall gleich hoch
+        EBENE("Nichts");
         public final String label;
         Terrain(String label) { this.label = label; }
     }
@@ -128,7 +131,9 @@ public final class UniverseProfile {
                     new Palette("Lichtwald", Blocks.GRASS_BLOCK, Blocks.DIRT, Blocks.STONE, Blocks.CLAY))),
             // Verlassene Minen: Böden und Gesteinsschichten kommen aus MinenGelaende
             Map.entry(UniverseType.VERLASSENE_MINEN, List.of(
-                    new Palette("Rostland", Blocks.COARSE_DIRT, Blocks.PACKED_MUD, Blocks.STONE, Blocks.GRAVEL))));
+                    new Palette("Rostland", Blocks.COARSE_DIRT, Blocks.PACKED_MUD, Blocks.STONE, Blocks.GRAVEL))),
+            Map.entry(UniverseType.WEISSE_EBENE, List.of(
+                    new Palette("Weiß", ModHimmel.LEERGRUND.get(), ModHimmel.LEERGRUND.get(), ModHimmel.LEERGRUND.get(), ModHimmel.LEERGRUND.get()))));
 
     // ------------------------------------------------------------------ Cache
 
@@ -212,7 +217,7 @@ public final class UniverseProfile {
         this.rohstoff = zucht != null ? zucht.rohstoff() : einzigartig != null ? einzigartig.vorlage() : type;
         this.gefahren = zucht == null || zucht.gefahren();
         this.name = einzigartig != null ? einzigartig.name() : NameGen.universeName(r);
-        this.modifiers = einzigartig != null ? List.of() : UniverseModifier.roll(r);
+        this.modifiers = einzigartig != null || type == UniverseType.WEISSE_EBENE ? List.of() : UniverseModifier.roll(r);
         // Meilenstein 11b: das Genom, eigener Würfelstrom; gezüchtete Universen nehmen ihren Bauplan
         UniverseType genomTyp = zucht != null ? zucht.landschaft() : type;
         this.genom = einzigartig != null ? null
@@ -235,6 +240,7 @@ public final class UniverseProfile {
             case TEST_DICHTE -> Terrain.DICHTETEST;
             case LUMORA -> Terrain.LUMORA;
             case VERLASSENE_MINEN -> Terrain.MINEN;
+            case WEISSE_EBENE -> Terrain.EBENE;
         };
         this.terrain = einzigartig != null ? einzigartig.terrain() : gewuerfelt;
         List<Palette> palettes = PALETTES.get(look);
@@ -251,7 +257,7 @@ public final class UniverseProfile {
             case SPIEGEL -> 0.004f + r.nextFloat() * 0.008f;
             case LEERE, GEZUECHTET, TEST_EINZIGARTIG -> 0.3f + r.nextFloat() * 0.15f;   // Anteil der Raster-Felder mit einem Kern
             case MAGISCHES_DORF -> 0.012f;   // Funkelbäume
-            case TEST_DICHTE, LUMORA, VERLASSENE_MINEN -> 0f;
+            case TEST_DICHTE, LUMORA, VERLASSENE_MINEN, WEISSE_EBENE -> 0f;
         };
         float plantAlt = switch (look) {
             case SCHROTT -> 0.01f + r.nextFloat() * 0.03f;
@@ -264,6 +270,7 @@ public final class UniverseProfile {
             case SPIEGEL -> 0.06f + r.nextFloat() * 0.12f;
             case LEERE, GEZUECHTET, TEST_EINZIGARTIG -> 0f;
             case MAGISCHES_DORF -> 0.42f;   // kunterbunt: fast überall Blumen
+            case WEISSE_EBENE -> 0f;
             case VERLASSENE_MINEN -> 0f;    // die Minen gestalten sich selbst (MinenBau)
             case TEST_DICHTE -> 0.05f;      // Kerzen in den Regionsfarben
             case LUMORA -> 0.5f;            // Lumora pflanzt selbst (LumoraBau), das ist nur der Grundwert
@@ -295,7 +302,7 @@ public final class UniverseProfile {
 
         // Schwebeinseln haben keine Seen: unter ihnen ist nur das Nichts
         // Verlassene Minen: das Wasser liegt in jeder Grube anders hoch, MinenBau füllt es ein
-        boolean dry = look == UniverseType.VERLASSENE_MINEN || palette.surface() == Blocks.RED_SAND || look == UniverseType.NIEDRIGGRAVITATION || look == UniverseType.LEERE;
+        boolean dry = look == UniverseType.VERLASSENE_MINEN || look == UniverseType.WEISSE_EBENE || palette.surface() == Blocks.RED_SAND || look == UniverseType.NIEDRIGGRAVITATION || look == UniverseType.LEERE;
         int fluidAlt = dry ? Integer.MIN_VALUE : terrain == Terrain.DORFLAND ? dev.riftverse.dorf.DorfPlan.WASSER
                 : terrain == Terrain.DICHTETEST ? 58
                 : terrain == Terrain.LUMORA ? dev.riftverse.universe.lumora.LumoraGelaende.WASSER
@@ -349,7 +356,7 @@ public final class UniverseProfile {
             this.regionen = new Regionskarte(seed ^ 0x5245474B41525445L, 256, TestGelaende.ARTEN, 16);
             this.gelaende = new TestGelaende(seed, id.cellX(), id.cellZ(), regionen);
             this.fluidLevel = fluidAlt;
-        } else if (genom != null && terrain != Terrain.KERNE) {
+        } else if (genom != null && terrain != Terrain.KERNE && terrain != Terrain.EBENE) {
             // Meilenstein 11b: alle Grundformen als 3D-Dichte, eingestellt durch das Genom
             int arten = 1 + (int) Math.round(genom.w(Merkmal.REGIONSVIELFALT) * 5);
             int groesse = 280 + (int) Math.round(320 * genom.w(Merkmal.WEITE));
@@ -527,6 +534,11 @@ public final class UniverseProfile {
             }
             case KERNE -> {
                 return core(x, z, out);
+            }
+            case EBENE -> {
+                out[0] = minY;
+                out[1] = dev.riftverse.weiss.WeisseEbene.BODEN;
+                return true;
             }
             case DORFLAND -> {
                 out[0] = minY;

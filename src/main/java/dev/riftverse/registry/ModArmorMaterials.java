@@ -31,6 +31,14 @@ public final class ModArmorMaterials {
                 List.of(new ArmorMaterial.Layer(Riftverse.id("grubenhelm"))), 0, 0);
     });
 
+    /** Tarnumhang (M14-12): schützt kaum, aber man wird übersehen. Wird mit Leerfaser geflickt. */
+    public static final DeferredHolder<ArmorMaterial, ArmorMaterial> TARNUMHANG = MATERIALS.register("tarnumhang", () -> {
+        EnumMap<ArmorItem.Type, Integer> defense = new EnumMap<>(ArmorItem.Type.class);
+        for (ArmorItem.Type t : ArmorItem.Type.values()) defense.put(t, 2);
+        return new ArmorMaterial(defense, 15, SoundEvents.ARMOR_EQUIP_LEATHER, () -> Ingredient.of(ModHimmel.LEERFASER.get()),
+                List.of(new ArmorMaterial.Layer(Riftverse.id("tarnumhang"))), 0, 0);
+    });
+
     private static DeferredHolder<ArmorMaterial, ArmorMaterial> material(String name, int helm, int brust, int hose, int stiefel, int ench) {
         return MATERIALS.register(name, () -> {
             EnumMap<ArmorItem.Type, Integer> defense = new EnumMap<>(ArmorItem.Type.class);

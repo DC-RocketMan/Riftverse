@@ -41,6 +41,7 @@ public class Riftverse {
         dev.riftverse.registry.ModDorf.init();   // Bridge's Inn: Blöcke und Items hängen an ModBlocks/ModItems
         dev.riftverse.registry.ModLumora.init();   // Lumora (Meilenstein 12a)
         dev.riftverse.registry.ModMinen.init();    // Verlassene Minen (Meilenstein 13a)
+        dev.riftverse.registry.ModHimmel.init();   // Himmel und Weiße Ebene (Meilenstein 14a)
         ModFluids.FLUID_TYPES.register(modBus);
         ModFluids.FLUIDS.register(modBus);
         ModBlocks.BLOCKS.register(modBus);

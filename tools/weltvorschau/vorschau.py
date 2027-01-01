@@ -17,7 +17,7 @@ BAU = WURZEL / "build/weltvorschau"
 # Dateien, die 1:1 aus dem Mod kommen
 ECHT = ["universe/MultiverseChunkGenerator", "universe/UniverseProfile", "universe/UniverseType", "universe/UniverseId",
         "universe/Multiverse", "universe/WeltDetails", "universe/UniverseModifier", "universe/Einzigartig", "universe/Zucht", "story/NameGen",
-        "dorf/DorfBau", "dorf/DorfPlan", "dorf/HausBauer", "dorf/HausTyp", "dorf/Naturorte", "dorf/Beruf"]
+        "dorf/DorfBau", "dorf/DorfPlan", "dorf/HausBauer", "dorf/HausTyp", "dorf/Naturorte", "dorf/Beruf", "weiss/WeisseEbene"]
 NICHT = {"DichteBefehl"}  # Befehle brauchen einen Server
 
 
@@ -87,7 +87,7 @@ def bauen():
         w = sorted(set(re.findall(rf"\b{e}\.([A-Z_]+)\b", code)))
         schreibe(src, f"net/minecraft/world/level/block/state/properties/{e}.java",
                  f"package net.minecraft.world.level.block.state.properties;\npublic enum {e} {{ {', '.join(w)} }}\n")
-    for k in ("ModBlocks", "ModDorf", "ModLumora", "ModMinen"):
+    for k in ("ModBlocks", "ModDorf", "ModLumora", "ModMinen", "ModHimmel"):
         if (JAVA / f"dev/riftverse/registry/{k}.java").exists():
             schreibe(src, f"dev/riftverse/registry/{k}.java", registry(None, k, code))
     dateien = [str(f) for f in list(src.rglob("*.java")) + echt + sorted(HIER.glob("*.java"))]

@@ -658,45 +658,6 @@ def fallwasser_frames():
     return frames
 
 
-def gasriese():
-    """256 × 256: blasser Gasriese mit Bändern und schrägem Ring, Hintergrund durchsichtig."""
-    n = 256
-    img = Image.new('RGBA', (n, n), (0, 0, 0, 0))
-    px = img.load()
-    rng = r_('gasriese')
-    baender = [rng.uniform(-1, 1) for _ in range(8)]
-    farben = [(230, 210, 190), (210, 180, 160), (190, 200, 215), (235, 225, 205), (180, 165, 170)]
-    R = 78
-    for y in range(n):
-        for x in range(n):
-            dx, dy = (x - n / 2) / R, (y - n / 2) / R
-            d = dx * dx + dy * dy
-            if d <= 1:
-                breite = dy * 4 + 0.15 * math.sin(dx * 9 + baender[int(abs(dy * 7)) % 8] * 3)
-                k = int((breite + 4) * 1.6) % len(farben)
-                c = farben[k]
-                licht = max(0.25, 1 - 0.75 * math.sqrt(d)) * (0.75 + 0.25 * (-dx + 1) / 2)
-                a = 235
-                px[x, y] = (int(c[0] * licht), int(c[1] * licht), int(c[2] * licht), a)
-    # Ring: Ellipse, schräg
-    for y in range(n):
-        for x in range(n):
-            dx, dy = (x - n / 2), (y - n / 2)
-            w = math.radians(-18)
-            rx = dx * math.cos(w) - dy * math.sin(w)
-            ry = dx * math.sin(w) + dy * math.cos(w)
-            e = math.hypot(rx / 120, ry / 30)
-            if 0.82 < e < 1.0:
-                hinten = ry < 0 and math.hypot(dx, dy) < R
-                if hinten:
-                    continue
-                band = 0.6 + 0.4 * math.sin(e * 60)
-                c = px[x, y]
-                neu = (int(210 * band), int(200 * band), int(185 * band), 150)
-                px[x, y] = neu if c[3] == 0 else tuple(int((c[i] + neu[i]) / 2) for i in range(3)) + (240,)
-    return img
-
-
 def perlenbeere():
     t = Tex()
     for cx, cy in ((6, 9), (10, 7), (9, 11)):
@@ -915,7 +876,6 @@ def alles(wurzel):
     n += 8
     env = os.path.join(wurzel, 'environment')
     os.makedirs(env, exist_ok=True)
-    gasriese().save(os.path.join(env, 'lumora_gasriese.png'))
     speichern(os.path.join(wurzel, 'item'), 'perlenbeere', perlenbeere())
     speichern(os.path.join(wurzel, 'item'), 'leuchtklaue', leuchtklaue())
     speichern(os.path.join(wurzel, 'item'), 'leuchtstachel', leuchtstachel())

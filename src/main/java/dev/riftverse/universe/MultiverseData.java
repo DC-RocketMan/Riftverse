@@ -53,6 +53,8 @@ public class MultiverseData extends SavedData {
         /** Gelände wurde zurückgesetzt und seitdem nicht wieder betreten. */
         public boolean cleared;
         public int resets;
+        /** Weiße Ebene: welche der vier schwarzen Würfel schon abgebaut sind, ein Bit je Feld (Meilenstein 14a). */
+        public int wuerfel;
 
         // --- Einzigartige Universen ---
         /** Spieler, die schon einmal angekommen sind (erste Ankunft am szenischen Punkt, Begrüßung, Karte). */
@@ -72,7 +74,7 @@ public class MultiverseData extends SavedData {
 
         boolean worthSaving() {
             return state != STATE_NONE || visits > 0 || lastVisit >= 0 || !anchors.isEmpty() || resets > 0
-                    || !angekommen.isEmpty() || resetAngefordert || !story.leer();
+                    || !angekommen.isEmpty() || resetAngefordert || !story.leer() || wuerfel != 0;
         }
 
         CompoundTag save() {
@@ -90,6 +92,7 @@ public class MultiverseData extends SavedData {
             t.put("Anchors", longs(anchors));
             t.putBoolean("Cleared", cleared);
             t.putInt("Resets", resets);
+            if (wuerfel != 0) t.putInt("Wuerfel", wuerfel);
             ListTag spieler = new ListTag();
             for (UUID u : angekommen) spieler.add(NbtUtils.createUUID(u));
             t.put("Angekommen", spieler);
@@ -113,6 +116,7 @@ public class MultiverseData extends SavedData {
             readLongs(t, "Anchors", r.anchors);
             r.cleared = t.getBoolean("Cleared");
             r.resets = t.getInt("Resets");
+            r.wuerfel = t.getInt("Wuerfel");
             for (Tag u : t.getList("Angekommen", Tag.TAG_INT_ARRAY)) r.angekommen.add(NbtUtils.loadUUID(u));
             r.resetAngefordert = t.getBoolean("ResetAngefordert");
             r.story.load(t.getCompound("Story"));
@@ -139,6 +143,7 @@ public class MultiverseData extends SavedData {
 
         /** Nach dem Löschen des Geländes: Bauzähler leeren, Story und Besuche bleiben. */
         void terrainReset() {
+            wuerfel = 0;
             placed.clear();
             blockEntities.clear();
             built = false;

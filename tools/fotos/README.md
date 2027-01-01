@@ -15,6 +15,8 @@ Eine Zeile ist ein Schritt, `#` leitet einen Kommentar ein:
 | `tier <typ> <abstand> <höhe>` | Kamera schräg vor das nächste Tier dieser Art, mit freier Sicht |
 | `herbarium <name> <anzahl>` | Bild vom aufgeschlagenen Herbarium mit so vielen Einträgen |
 | `zaehle <text>` | schreibt die Zahl der GeckoLib-Tiere je Art ins Log |
+| `spur` | legt in der Weißen Ebene eine fremde Fußspur quer vor die Kamera |
+| `blick <sonne\|mond\|planet\|galaxie> [drehung] [neigung]` | dreht die Kamera zu diesem Himmelskörper, auf Wunsch ein paar Grad daneben |
 | `sicht <grad>` | Bildwinkel (Standard 70) |
 | `anim <name>` | alle GeckoLib-Tiere spielen diese Animation |
 | `warte <ticks>` | warten |

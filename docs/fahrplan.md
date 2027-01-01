@@ -2,7 +2,7 @@
 
 Was als Nächstes ins Multiversum kommt: alle geplanten Meilensteine, ihre Namen und was sie dir im Spiel bringen.
 
-> **Stand:** 22. 11. 2026 · Der Plan kann sich noch ändern. Jeder Meilenstein wird vor dem Bauen genau abgestimmt,
+> **Stand:** 1. 1. 2027 · Der Plan kann sich noch ändern. Jeder Meilenstein wird vor dem Bauen genau abgestimmt,
 > Details kommen dabei oft dazu oder fallen weg.
 
 **Kurz gesagt:** Riftverse bekommt **17 neue Welten**, eine neue Geländeart für die Spiegelwelt und mehrere große
@@ -32,7 +32,7 @@ Erst kommt die Technik, die alle neuen Welten brauchen. Dann die Story-Welten, w
 | 11b | **Das Universums-Genom** | Kein Universum gleicht mehr dem anderen | ✅ fertig |
 | 12 | **Lichter von Lumora** | Story-Welt mit schwebenden Lichtbergen | ✅ fertig |
 | 13 | **Was in der Tiefe schläft** | Story-Welt „Verlassene Minen“ mit dem Gräber und dem Steiger | ✅ fertig |
-| 14 | **Fremde Himmel** | Planeten und zwei Sonnen am Himmel, vier ruhige Welten | ⏳ geplant |
+| 14 | **Fremde Himmel** | Planeten und zwei Sonnen am Himmel, vier ruhige Welten | 🔨 im Bau: Himmel und Weiße Ebene fertig, Steppe, Wüste und Fremde Heimat folgen |
 | 15 | **Fels, Eis und Echo** | Gipfelwelt, Eiswelt, Höhlenwelt und Spiegeltürme | ⏳ geplant |
 | 16 | **Versunkene Schätze** | Maya-Dschungel und Tiefsee | ⏳ geplant |
 | 17 | **Himmel und Hölle** | Himmelsreich mit Gewitterzone und der Abgrund | ⏳ geplant |
@@ -103,12 +103,13 @@ und Förderbänder. Die Arbeiter haben zu tief gegraben und etwas geweckt.
 
 ### 14 · Fremde Himmel
 
-Der Himmel wird lebendig: Planeten, Monde, mehrere Sonnen und Polarlichter. Lumora bekommt damit seinen echten Gasriesen.
-Dazu vier ruhigere Welten:
+Der Himmel wird lebendig: Planeten, Monde, mehrere Sonnen und Polarlichter. Jedes Universum hat seinen eigenen Himmel, und
+Lumora hat jetzt seinen echten Gasriesen. Ab und zu fallen die Sterne, oder die Sonne verfinstert sich. Dazu vier ruhigere Welten:
 
-- **Steppe:** goldgrünes Gras bis zum Horizont, Wildpferdherden, Bisons und Steppenadler
-- **Doppelsonnen-Wüste:** Dünen, gestreifte Tafelberge und ein doppelter Sonnenuntergang, Sandwürmer unter dem Sand
-- **Weiße Ebene:** eine endlose weiße Fläche ohne Horizont, ohne Geräusche, ohne Schatten. Selten und unheimlich still
+- **Steppe:** goldgrünes Gras bis zum Horizont, Wildpferdherden, Bisons, Steppenadler und Jurten mit Bewohnern
+- **Doppelsonnen-Wüste:** Dünen, gestreifte Tafelberge und ein doppelter Sonnenuntergang. Unter dem Sand
+  zieht ein Wurm seine Bahn, groß genug, um dich zu verschlucken
+- **Weiße Ebene (fertig):** eine endlose weiße Fläche ohne Horizont, ohne Geräusche, ohne Schatten. Selten und unheimlich still
 - **Fremde Heimat:** sieht aus wie die normale Overworld, bis dir auffällt, was nicht stimmt. Viereckige Sonne? Wasser,
   das nach oben fließt? Dorfbewohner mit deinem Gesicht?
 
