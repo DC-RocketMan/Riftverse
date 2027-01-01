@@ -1,40 +1,31 @@
-# 13c, Runde 10: Kugelhöhle heller, größerer Kern, Hände mit Licht, glimmende Augen
+# 13c, Runde 11: eine echte Heimsuchung im Überlebensmodus
 welt verlassene_minen
 befehl time set 5000
 befehl gamerule doMobSpawning false
-befehl gamerule doMobLoot false
 befehl item replace entity @s armor.head with riftverse:grubenhelm
-sicht 80
-kamera 1535.5 -175.5 3066.5 nach 1524.5 -176 3057
+sicht 70
+kamera 2168.5 66.62 2437.5 nach 2168.5 66.62 2450
 warte 60
-foto d_kugel
-befehl summon riftverse:steiger 1530.5 -181 3049.5 {NoAI:1b,Rotation:[-20f,0f]}
-kamera 1534.5 -178.9 3062.5 nach 1530 -178.6 3049.5
-sicht 60
+befehl fill 2166 65 2425 2170 67 2450 minecraft:air replace minecraft:rail
+befehl gamemode survival @s
 warte 20
-foto f_steiger_unten
+befehl riftverse minen steiger streich haende
+warte 5
+befehl execute as @e[type=riftverse:steiger,limit=1] at @s run tp @p[gamemode=survival] ^ ^0.9 ^3.8 facing entity @s eyes
+warte 2
+sofort a_haende_1
+warte 3
+sofort a_haende_2
 befehl kill @e[type=riftverse:steiger]
-kamera 1525.5 -146 3062.5 nach 1525.5 -180 3058
-sicht 90
-foto e_von_oben
-befehl fill 1534 18 3117 1562 27 3127 minecraft:deepslate
-befehl fill 1536 21 3121 1559 24 3123 minecraft:air
-sicht 70
-kamera 1542.5 22.6 3121.6 nach 1545.6 22.4 3123.6
-befehl summon riftverse:steiger 1545.5 20.1 3125.1 {NoAI:1b,Rotation:[180f,0f]}
-warte 10
-anim haende
+befehl tp @s 2168.5 65 2437.5 0 0
+warte 20
+befehl riftverse minen steiger hinter
 warte 15
-foto i_haende
-befehl kill @e[type=riftverse:steiger]
-sicht 55
-kamera 2168.1 66.6 2436.8 nach 2168.5 67.4 2440
-befehl summon riftverse:steiger 2168.5 65 2440 {NoAI:1b,Rotation:[180f,18f]}
-warte 40
-foto j_augen_aus
-anim augen_an
-warte 12
-foto j_augen_an
-sicht 70
-anim schlagen
-film k_schlag 10 2
+foto b_nichts_ahnend
+befehl execute as @s at @s run tp @s ~ ~ ~ 180 -14
+film c_blickduell 20 8
+befehl execute as @s at @s run tp @s ~ ~ ~ 0 0
+film d_gepackt 34 3
+befehl effect give @s minecraft:instant_health 1 10
+warte 30
+foto e_eingegraben
