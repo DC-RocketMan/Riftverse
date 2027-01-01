@@ -400,10 +400,10 @@ def plus(an, knochen, art, f):
     sp[art] = f if alt is None else (lambda t, a=alt, b=f: tuple(u + v for u, v in zip(a(t), b(t))))
 
 
-def greifen(an, auf, zu, zittern):
+def greifen(an, auf, zu, zittern, hoch=98):
     """Beide Arme nach vorn, die Hände schließen sich wie ein Käfig."""
     for s, sn in ((1, 'l'), (-1, 'r')):
-        plus(an, 'arm_' + sn, 'rot', lambda t, s=s: (-98 * auf(t) + zittern(t, 10) * 0.5, -s * 7 * auf(t), 0))
+        plus(an, 'arm_' + sn, 'rot', lambda t, s=s: (-hoch * auf(t) + zittern(t, 10) * 0.5, -s * 7 * auf(t), 0))
         plus(an, 'unterarm_' + sn, 'rot', lambda t, s=s: (-20 * auf(t), 0, s * 17 * auf(t)))
         plus(an, 'hand_' + sn, 'rot', lambda t, s=s: (12 * auf(t), 0, s * 12 * zu(t)))
         for k in range(4):
@@ -483,10 +483,10 @@ def animieren(m):
         else:
             plus(an, 'koerper', 'rot', lambda t: (33 * auf(t), 0, beben(t, 9) * 0.4))
             plus(an, 'kopf', 'rot', lambda t: (-30 * auf(t), 0, 0))
-        greifen(an, auf, lambda t: weich(t, 0.22, 0.3), beben)
+        greifen(an, auf, lambda t: weich(t, 0.22, 0.3), beben, 98 if tief else 76)
         if tief:
             for sn in 'lr':
-                plus(an, 'arm_' + sn, 'rot', lambda t: (-30, 0, 0))
+                plus(an, 'arm_' + sn, 'rot', lambda t: (-12, 0, 0))
         m.anim(name, 2.4, an, schleife=None, bilder=96)
 
     # Eingraben und Auftauchen: Er versinkt mit rudernden Armen im Boden
