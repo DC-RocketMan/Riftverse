@@ -115,7 +115,7 @@ def breite(v, art):
 
 def mundlinie(a):
     """Der Mund von Gesicht A: in der Mitte fast gerade, läuft um die Wangen herum nach oben."""
-    return -8.4 + 0.014 * a * a + 3.4 * weich(a, 3.5, 10)
+    return -8.6 + 0.035 * a * a + 4.2 * weich(a, 3.0, 9.5)
 
 
 def punkt(art, u, v):
