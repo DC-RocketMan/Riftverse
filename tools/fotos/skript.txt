@@ -1,12 +1,12 @@
-# Der Steiger (13c), Runde 3: im Stollen zwischen den Balken
+# Der Steiger (13c), Runde 4: im Stollen zwischen den Balken
 welt verlassene_minen
 befehl time set 5000
 befehl weather clear
 befehl gamerule doMobSpawning false
-sicht 38
+sicht 48
 befehl item replace entity @s armor.head with riftverse:grubenhelm
-kamera 2168.1 66.6 2428.5 nach 2168.5 67.0 2436
-befehl summon riftverse:steiger_maske 2168.5 65 2436 {NoAI:1b,Rotation:[180f,0f]}
+kamera 2168.1 66.6 2435.2 nach 2168.5 67.2 2441
+befehl summon riftverse:steiger_maske 2168.5 65 2441 {NoAI:1b,Rotation:[180f,0f]}
 warte 30
 foto b_licht_maske
 befehl item replace entity @s armor.head with minecraft:air
@@ -15,8 +15,8 @@ foto c_dunkel_maske
 befehl item replace entity @s armor.head with riftverse:grubenhelm
 befehl kill @e[type=!player]
 warte 30
-kamera 2168.1 66.6 2428.5 nach 2168.5 67.0 2436
-befehl summon riftverse:steiger_klage 2168.5 65 2436 {NoAI:1b,Rotation:[180f,0f]}
+kamera 2168.1 66.6 2435.2 nach 2168.5 67.2 2441
+befehl summon riftverse:steiger_klage 2168.5 65 2441 {NoAI:1b,Rotation:[180f,0f]}
 warte 30
 foto b_licht_klage
 befehl item replace entity @s armor.head with minecraft:air
@@ -25,8 +25,8 @@ foto c_dunkel_klage
 befehl item replace entity @s armor.head with riftverse:grubenhelm
 befehl kill @e[type=!player]
 warte 30
-kamera 2168.1 66.6 2428.5 nach 2168.5 67.0 2436
-befehl summon riftverse:steiger_verkehrt 2168.5 65 2436 {NoAI:1b,Rotation:[180f,0f]}
+kamera 2168.1 66.6 2435.2 nach 2168.5 67.2 2441
+befehl summon riftverse:steiger_verkehrt 2168.5 65 2441 {NoAI:1b,Rotation:[180f,0f]}
 warte 30
 foto b_licht_verkehrt
 befehl item replace entity @s armor.head with minecraft:air
