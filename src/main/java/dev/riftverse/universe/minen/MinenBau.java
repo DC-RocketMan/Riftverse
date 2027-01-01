@@ -397,11 +397,11 @@ public final class MinenBau {
             // Angeschnittene Adern in den Wänden: Deshalb wurde hier gegraben
             for (int seite = -1; seite <= 1; seite += 2) {
                 double a = zuf(q, x / 4, seite, 14);
-                if (x % 5 == 0 || a > 0.17) continue;
+                if (x % 5 == 0 || a > 0.23) continue;
                 for (int y = 1; y <= 3; y++) {
                     if (zuf(q, x, y * 5 + seite, 15) > 0.62) continue;
                     int z = seite * (q.hole(x, y, seite * 3).isAir() ? 4 : 3);
-                    if (!q.hole(x, y, z).isAir()) q.set(x, y, z, stollenErz(s.y(), a / 0.17));
+                    if (!q.hole(x, y, z).isAir()) q.set(x, y, z, stollenErz(s.y(), a / 0.23));
                 }
             }
             // Einsturz
