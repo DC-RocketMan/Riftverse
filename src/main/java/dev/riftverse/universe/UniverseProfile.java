@@ -694,6 +694,8 @@ public final class UniverseProfile {
     public BlockState oreAt(int x, int y, int z) {
         double n = oreNoise.noise(x / 5.0, y / 5.0, z / 5.0);
         double threshold = 0.66 - oreRichness * 0.08;
+        // In den Minen wurde nicht umsonst gegraben: etwa ein Drittel mehr Erz als anderswo
+        if (terrain == Terrain.MINEN) threshold -= 0.018;
         if (n < threshold) return null;
         long h = UniverseId.mix(seed ^ ((long) Math.floorDiv(x, 8) * 0x9E3779B97F4A7C15L)
                 ^ ((long) Math.floorDiv(y, 8) * 0xC2B2AE3D27D4EB4FL) ^ ((long) Math.floorDiv(z, 8) * 0x165667B19E3779F9L));

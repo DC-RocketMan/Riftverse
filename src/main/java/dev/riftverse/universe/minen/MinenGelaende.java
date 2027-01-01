@@ -672,7 +672,7 @@ public final class MinenGelaende implements Gelaende {
     @org.jetbrains.annotations.Nullable
     BlockState ader(int x, int y, int z) {
         double n = fels.noise(x / 6.5 + 400, y / 5.0, z / 6.5 - 400);
-        if (n < 0.46) return null;
+        if (n < 0.43) return null;
         double w = einheit(hash(Math.floorDiv(x + 3, 13) * 31L + Math.floorDiv(y, 12), Math.floorDiv(z + 5, 13), 0x41444552L), 0);
         return w < 0.50 ? ModMinen.TIEFENERZ.get().defaultBlockState() : w < 0.68 ? s(Blocks.DEEPSLATE_GOLD_ORE) : w < 0.82 ? s(Blocks.DEEPSLATE_REDSTONE_ORE)
                 : w < 0.90 ? s(Blocks.DEEPSLATE_LAPIS_ORE) : s(Blocks.DEEPSLATE_DIAMOND_ORE);
