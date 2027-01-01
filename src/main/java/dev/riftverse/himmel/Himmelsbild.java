@@ -185,13 +185,13 @@ public record Himmelsbild(UniverseId id, @Nullable Sonne sonne, List<Mond> monde
             }
             case SPIEGEL -> {
                 // Alles doppelt und gespiegelt
-                List<Mond> zweite = new ArrayList<>();
+                List<Mond> doppelt = new ArrayList<>();
                 for (Mond m : monde) {
                     Mond a = Math.abs(m.neigung) < 10 ? new Mond(m.bild, m.radius, m.farbe, m.drehung, 16, m.umlauf, m.versatz) : m;
-                    zweite.add(a);
-                    zweite.add(new Mond(a.bild, a.radius, a.farbe, a.drehung, -a.neigung, a.umlauf, a.versatz));
+                    doppelt.add(a);
+                    doppelt.add(new Mond(a.bild, a.radius, a.farbe, a.drehung, -a.neigung, a.umlauf, a.versatz));
                 }
-                monde = zweite;
+                monde = doppelt;
                 List<Planet> gespiegelt = new ArrayList<>(planeten);
                 for (Planet p : planeten) gespiegelt.add(new Planet(p.bild, 360 - p.richtung, p.hoehe, p.radius, p.farbe, -p.kippen, p.drehzeit, p.ring, p.trabanten));
                 planeten = gespiegelt;
