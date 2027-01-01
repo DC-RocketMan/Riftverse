@@ -1,4 +1,4 @@
-# Der Steiger (13c), Runde 5: Gesicht A als Relief, Gesicht B beim Zupacken
+# Der Steiger (13c), Runde 6: Gesicht A als Relief, Gesicht B beim Zupacken
 welt verlassene_minen
 befehl time set 5000
 befehl weather clear
@@ -27,8 +27,8 @@ befehl item replace entity @s armor.head with riftverse:grubenhelm
 befehl kill @e[type=!player]
 warte 30
 sicht 70
-kamera 2168.5 66.6 2435.2 nach 2168.5 67.5 2437.4
-befehl summon riftverse:steiger 2168.5 65 2437.4 {NoAI:1b,Rotation:[180f,0f]}
+kamera 2168.5 66.6 2435.2 nach 2168.5 67.35 2437.1
+befehl summon riftverse:steiger 2168.5 65 2437.1 {NoAI:1b,Rotation:[180f,28f]}
 warte 40
 foto d_hinter_dir
 anim packen

@@ -410,14 +410,13 @@ def animieren(m):
     auf = lambda t: weich(t, 0.05, 0.22)
     b = lambda t: t > 0.24
     beben = lambda t, n: (2.2 if b(t) else 0) * S(t, n)
-    an = {'koerper': {'rot': lambda t: (22 * auf(t), 0, beben(t, 9) * 0.4)},
-          'hals': {'rot': lambda t: (6 * auf(t), 0, 0)},
-          'kopf': {'rot': lambda t: (-14 * auf(t) + beben(t, 13), 0, 24 * weich(t, 0.1, 0.2) * (1 - weich(t, 0.24, 0.3)) + beben(t, 11))},
+    an = {'koerper': {'rot': lambda t: (33 * auf(t), 0, beben(t, 9) * 0.4)},
+          'kopf': {'rot': lambda t: (-30 * auf(t) + beben(t, 13), 0, 24 * weich(t, 0.1, 0.2) * (1 - weich(t, 0.24, 0.3)) + beben(t, 11))},
           'gesicht_a': {'gr': lambda t: WEG if b(t) else DA}, 'gesicht_b': {'gr': lambda t: DA if b(t) else WEG},
           'maul': {'gr': lambda t: (1, 0.15 + 0.85 * weich(t, 0.24, 0.42) + 0.03 * S(t, 8), 1)},
           'kiefer': {'pos': lambda t: (0, 20 * (1 - weich(t, 0.24, 0.42)) - 0.7 * S(t, 8), 0), 'rot': lambda t: (0, 0, beben(t, 7))}}
     for s, sn in ((1, 'l'), (-1, 'r')):
-        an['arm_' + sn] = {'rot': lambda t, s=s: (-92 * auf(t) + beben(t, 10) * 0.5, -s * 7 * auf(t), 0)}
+        an['arm_' + sn] = {'rot': lambda t, s=s: (-98 * auf(t) + beben(t, 10) * 0.5, -s * 7 * auf(t), 0)}
         an['unterarm_' + sn] = {'rot': lambda t, s=s: (-20 * auf(t), 0, s * 17 * auf(t))}
         an['hand_' + sn] = {'rot': lambda t, s=s: (12 * auf(t), 0, s * 12 * weich(t, 0.2, 0.3))}
         for k in range(4):
