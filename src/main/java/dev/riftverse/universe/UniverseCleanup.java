@@ -154,9 +154,10 @@ public final class UniverseCleanup {
         Path dim = DimensionType.getStorageFolder(id.type().dimension(), root);
         int count = 0;
         if (id.type() == UniverseType.VERLASSENE_MINEN) {
-            // Mit der Welt beginnt auch der Strom der Gruben von vorn (Meilenstein 13)
+            // Mit der Welt beginnen auch der Strom der Gruben und der Gräber von vorn (Meilenstein 13)
             try {
                 Files.deleteIfExists(dim.resolve("data").resolve("riftverse_minenstrom.dat"));
+                Files.deleteIfExists(dim.resolve("data").resolve("riftverse_graeber.dat"));
             } catch (IOException e) {
                 throw new UncheckedIOException(e);
             }

@@ -1,26 +1,38 @@
-# Verlassene Minen (13a), Runde 6: die Stromwelle als Bildfolge, letzte Winkel
+# Verlassene Minen (13b), Runde 4: ohne Flimmern, Tiere in ihrer Umgebung
 welt verlassene_minen
 befehl time set 18000
 befehl weather clear
-befehl gamerule doMobSpawning false
-sicht 75
-kamera 1905 165 1900 nach 2080 70 2060
-foto a_vorher
+sicht 60
+kamera 1702 134 1851 nach 1740 133 1842
 befehl riftverse minen strom an
-film welle 22 4
-warte 200
-foto a_nachher
-kamera 1752 152 2010 nach 1850 146 2050
+warte 300
+befehl summon riftverse:lampenmotte 1717.5 134.2 1846 {NoAI:1b,Rotation:[25f,0f]}
+warte 10
+kamera 1716 134.8 1848.2 nach 1717.5 134.4 1846
+warte 10
+foto a_motte
+befehl gamerule doMobSpawning true
+warte 400
+befehl tp @e[type=riftverse:lampenmotte] 1709 136 1843
+kamera 1706 136.5 1847 nach 1710.5 135.7 1843.5
 warte 60
-foto b_bagger_hinten
-kamera 1880 128 2030 nach 1862 137 2047
-foto b_schaufelrad
-kamera 2100 -40 2060 nach 2240 40 1900
-foto b_sohle
-befehl time set 5000
-kamera 1660 140 1868 nach 1642 137 1842
-foto c_kapelle
-kamera 1822 150 2075 nach 1850 143 2048
-foto c_bagger
-kamera 2290 150 1800 nach 2100 20 2050
-foto c_grube
+foto a_motten_lampe
+befehl kill @e[type=!player]
+befehl gamerule doMobSpawning false
+kamera 2208 -168 1912 nach 2232 -176 1930
+befehl item replace entity @s armor.head with riftverse:grubenhelm
+befehl summon riftverse:klopfer 2214.5 -170 1917.5 {Rotation:[120f,0f]}
+warte 60
+tier klopfer 2.4 0.6
+warte 5
+foto b_klopfer
+befehl kill @e[type=!player]
+kamera 2208 -168 1912 nach 2232 -176 1930
+warte 20
+befehl riftverse minen graeber rufen
+warte 40
+tier graeber 8 0.5
+warte 3
+sofort b_graeber
+tier graeber 4.5 0.8
+sofort b_graeber_kopf

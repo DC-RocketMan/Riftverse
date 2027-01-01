@@ -118,7 +118,33 @@ public final class ModEntities {
                     dev.riftverse.minen.Foerderkorb::new, MobCategory.MISC).sized(2.8f, 3.2f).fireImmune()
                     .clientTrackingRange(12).updateInterval(1).build("foerderkorb"));
 
+    /** Der Gräber (M13-19). Wird nicht gespeichert: Im Fels führt {@code GraeberTakt} ihn weiter, sein Leben steht im Spielstand. */
+    public static final DeferredHolder<EntityType<?>, EntityType<dev.riftverse.minen.wesen.Graeber>> GRAEBER =
+            ENTITIES.register("graeber", () -> EntityType.Builder.<dev.riftverse.minen.wesen.Graeber>of(
+                    dev.riftverse.minen.wesen.Graeber::new, MobCategory.MISC).sized(2.6f, 4.1f).eyeHeight(3.2f).noSave()
+                    .clientTrackingRange(12).build("graeber"));
+    public static final DeferredHolder<EntityType<?>, EntityType<dev.riftverse.minen.wesen.Klopfer>> KLOPFER =
+            ENTITIES.register("klopfer", () -> EntityType.Builder.<dev.riftverse.minen.wesen.Klopfer>of(
+                    dev.riftverse.minen.wesen.Klopfer::new, MobCategory.CREATURE).sized(0.75f, 0.85f).eyeHeight(0.6f)
+                    .clientTrackingRange(8).build("klopfer"));
+    public static final DeferredHolder<EntityType<?>, EntityType<dev.riftverse.minen.wesen.Rostkaefer>> ROSTKAEFER =
+            ENTITIES.register("rostkaefer", () -> EntityType.Builder.<dev.riftverse.minen.wesen.Rostkaefer>of(
+                    dev.riftverse.minen.wesen.Rostkaefer::new, MobCategory.CREATURE).sized(1.0f, 0.75f).eyeHeight(0.4f)
+                    .clientTrackingRange(8).build("rostkaefer"));
+    public static final DeferredHolder<EntityType<?>, EntityType<dev.riftverse.minen.wesen.Lampenmotte>> LAMPENMOTTE =
+            ENTITIES.register("lampenmotte", () -> EntityType.Builder.<dev.riftverse.minen.wesen.Lampenmotte>of(
+                    dev.riftverse.minen.wesen.Lampenmotte::new, MobCategory.AMBIENT).sized(0.5f, 0.4f).eyeHeight(0.25f)
+                    .clientTrackingRange(6).build("lampenmotte"));
+    public static final DeferredHolder<EntityType<?>, EntityType<dev.riftverse.minen.ding.KlopfsteinWurf>> KLOPFSTEIN =
+            ENTITIES.register("klopfstein", () -> EntityType.Builder.<dev.riftverse.minen.ding.KlopfsteinWurf>of(
+                    dev.riftverse.minen.ding.KlopfsteinWurf::new, MobCategory.MISC).sized(0.25f, 0.25f)
+                    .clientTrackingRange(4).updateInterval(10).build("klopfstein"));
+
     public static void registerAttributes(EntityAttributeCreationEvent event) {
+        event.put(GRAEBER.get(), dev.riftverse.minen.wesen.Graeber.createAttributes().build());
+        event.put(KLOPFER.get(), dev.riftverse.minen.wesen.Klopfer.createAttributes().build());
+        event.put(ROSTKAEFER.get(), dev.riftverse.minen.wesen.Rostkaefer.createAttributes().build());
+        event.put(LAMPENMOTTE.get(), dev.riftverse.minen.wesen.Lampenmotte.createAttributes().build());
         event.put(LUMBOK.get(), dev.riftverse.lumora.tier.Lumbok.createAttributes().build());
         event.put(GLEITROCHEN.get(), dev.riftverse.lumora.tier.Gleitrochen.createAttributes().build());
         event.put(NACHTPIRSCHER.get(), dev.riftverse.lumora.tier.Nachtpirscher.createAttributes().build());

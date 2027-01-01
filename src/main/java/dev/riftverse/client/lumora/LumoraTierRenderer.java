@@ -46,7 +46,7 @@ public class LumoraTierRenderer<T extends LivingEntity & GeoEntity> extends GeoE
     }
 
     /** Größe im Spiel im Vergleich zum Modell. */
-    LumoraTierRenderer<T> gross(float faktor) {
+    public LumoraTierRenderer<T> gross(float faktor) {
         withScale(faktor);
         return this;
     }
@@ -101,6 +101,10 @@ public class LumoraTierRenderer<T extends LivingEntity & GeoEntity> extends GeoE
             if (tier.isInvisible()) return;
             // eyes addiert die Farbe: je dunkler die Tönung, desto schwächer das Leuchten
             float hell = LumoraVerhalten.nachtStaerke(tier.level());
+            // In den Minen zählt, wie viel Himmel zu sehen ist: Unten leuchten die Tiere immer
+            if (dev.riftverse.minen.MinenStrom.istMine(tier.level())) {
+                hell = Math.max(hell, 1 - tier.level().getBrightness(net.minecraft.world.level.LightLayer.SKY, tier.blockPosition().above()) / 15f);
+            }
             float kraft = !immer && tier instanceof LumoraWesen w ? w.leuchtkraft(partial) : 1;
             int g = (int) (255 * (0.22f + 0.78f * hell) * kraft);
             if (g <= 2) return;

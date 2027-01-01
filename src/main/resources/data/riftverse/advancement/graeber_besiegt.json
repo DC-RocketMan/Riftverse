@@ -1,0 +1,23 @@
+{
+  "parent": "riftverse:strom_wieder_an",
+  "display": {
+    "icon": {
+      "id": "riftverse:klopfstein"
+    },
+    "title": {
+      "translate": "advancements.riftverse.graeber_besiegt.title"
+    },
+    "description": {
+      "translate": "advancements.riftverse.graeber_besiegt.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": true
+  },
+  "criteria": {
+    "besiegt": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

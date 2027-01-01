@@ -6,11 +6,36 @@ Ein Minecraft-Modpack im Stil von Feed The Beast, inspiriert von Rick and Mortys
 Dieses Repo enthält den Riftverse-Mod für **NeoForge 1.21.1**. Die Anleitung für alles Weitere steht im
 Design-Dokument („Riftverse – Design-Dokument“), gebaut wird Meilenstein für Meilenstein.
 
+## Meilenstein 13b – Verlassene Minen, das Leben
+
+In den Minen lebt jetzt etwas. Unten im Schlund ist es der **Gräber**: riesig, bleich, blind. Er hört alles.
+
+| Teil | Neu |
+|---|---|
+| **Gehör** | Schleichen ist unhörbar, Gehen hört er 16 Blöcke weit, Rennen 28, Abbauen 64, einen Klopfstein 80, Explosionen im ganzen Schlund. Solange man ihn nicht sieht, wandert er im Fels auf die Geräusche zu |
+| **Drei Warnstufen** | Lampen flackern (auch die am Helm), der Boden bebt und Staub fällt, dann bricht er aus der Wand. Jede Stufe dauert mindestens drei Sekunden. Wer still wird, wird vergessen |
+| **Angriff** | Er schlägt dorthin, wo er das Geräusch zuletzt gehört hat. Ein Klopfstein lockt ihn weg. Nur was seine Tasthaare berühren, findet er auch so. Kommt er nicht heran, gräbt er sich durch |
+| **Werte** | 250 Leben, 16 Schaden (acht Herzen ohne Rüstung). Er verlässt den Schlund nie, seine Wunden bleiben gespeichert |
+| **Sieg** | gilt für alle Spieler, das Gerippe des ersten bleibt liegen. Nach sieben Minecraft-Tagen kommt ein gleich starker Nachfolger. Er hört alle, die beim Kampf dabei waren, anderthalbmal so weit und bleibt in ihrer Nähe |
+| **Klopfer** | blinde Höhlentiere im Schlund, klopfen an den Fels. Beim ersten Geräusch erstarren sie, beim zweiten kreischen sie, und das ruft den Gräber |
+| **Rostkäfer** | friedlich, knabbern an rostigen Blöcken (ohne sie zu zerstören) und fressen Eisen vom Boden. Schlägt man einen, wehrt sich die Gruppe |
+| **Lampenmotten** | tanzen um brennende Lampen, Blindschirme und die Helmlampe. Fliegen alle weg, kommt der Gräber |
+| **Ausrüstung** | Grubenhelm (Lampe macht hell, wohin man schaut), Filzsohlen (unter beliebige Stiefel, Schritte nur noch 40 % so weit zu hören), Klopfstein (Wurfstein mit Lärm) |
+
+Technik: `minen/Laerm` übersetzt die GameEvents von Minecraft in Reichweite und Gewicht. `minen/GraeberTakt` führt den Gräber,
+solange er im Fels steckt (Unruhe, Warnstufen, Ausbruch), `minen/wesen/Graeber` übernimmt, sobald er draußen ist, und
+`minen/GraeberStand` speichert Leben, Siege und Feinde. Das Helmlicht ist ein unsichtbarer Block, der sich selbst löscht.
+`wesen/MinenBestand` hält höchstens 20 Tiere je Spieler. Modelle in `tools/modelle/`. Zum Ausprobieren im Schlund:
+`/riftverse minen graeber warnung|rufen|ruhe|nachfolger`. Rauchtest 13b: Gehör mit Schleichen und Filz, Warnstufen mit
+Mindestdauer, Angriff auf das Geräusch, Rückzug, Sieg, Nachfolger, Klopfer, Motten, Rostkäfer und Helmlicht.
+
+Die Entscheidungen M13-19 bis M13-32 stehen in der Tabelle von Meilenstein 13a.
+
 ## Meilenstein 13a – Verlassene Minen, die Welt
 
 Die zweite eigene Storywelt: fünf riesige Tagebaugruben, verrostete Maschinen und eine leere Siedlung. Sie ist
 **einzigartig** (eine Welt, feste Karte), ab der Kanone Mk I erreichbar (Gewicht 4) und reicht von Y −192 bis 256. 13a baut
-die Welt und den Strom; der Gräber, die Tiere und ihre Gegenstände kommen in 13b.
+die Welt und den Strom, 13b bringt den Gräber, die Tiere und ihre Gegenstände.
 
 | Teil | Neu |
 |---|---|
@@ -46,12 +71,12 @@ Lampen, Flutlicht, Band, Brecher, Förderkorb, Notizen und Tiefenerz.
 | M13-13 bis 15 | Siedlung, Bunker mit Kratzspuren, Riesenbohrer vor dem Schlund | alle ja |
 | M13-16 | Generator reparieren schaltet den Strom für alle ein | unbedingt: Danach funktioniert vieles wieder, auch die Lichter bei Nacht |
 | M13-17, 18 | Dienstpläne, Uhren, zwölf Notizen als Entwurf | ja |
-| M13-19 | Gräber: riesig, blind, bleich | ja, er soll sehr creepy sein (13b) |
-| M13-20 bis 23 | Gehör, drei Warnstufen, greift das Geräusch an, 250 Leben | alle ja (13b) |
-| M13-24 | Sieg gilt für alle, nach 7 Tagen ein Nachfolger | ja, der Nachfolger will Rache und ist gleich stark (13b) |
-| M13-25 bis 27 | Klopfer, Rostkäfer, Lampenmotten | alle ja (13b) |
+| M13-19 | Gräber: riesig, blind, bleich | ja, er soll sehr creepy sein |
+| M13-20 bis 23 | Gehör, drei Warnstufen, greift das Geräusch an, 250 Leben | alle ja |
+| M13-24 | Sieg gilt für alle, nach 7 Tagen ein Nachfolger | ja, der Nachfolger will Rache und ist gleich stark |
+| M13-25 bis 27 | Klopfer, Rostkäfer, Lampenmotten | alle ja |
 | M13-28 | Tiefenerz gibt drei Metalle | ja |
-| M13-29 bis 31 | Grubenhelm, Filzsohlen, Klopfstein | alle ja (13b) |
+| M13-29 bis 31 | Grubenhelm, Filzsohlen, Klopfstein | alle ja |
 | M13-32 | Bilderrunden, Rauchtests, Handbuch, README | ja, viele Runden aus vielen Winkeln |
 
 ## Meilenstein 12b – Lumora, das Leben

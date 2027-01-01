@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SF",
+    "FS"
+  ],
+  "key": {
+    "S": {
+      "item": "minecraft:cobbled_deepslate"
+    },
+    "F": {
+      "item": "minecraft:flint"
+    }
+  },
+  "result": {
+    "id": "riftverse:klopfstein",
+    "count": 4
+  }
+}

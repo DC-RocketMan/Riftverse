@@ -201,13 +201,38 @@ def loot():
 
     truhe = [ding('keilriemen', 14), ding('kupferdraht', 12, 2, 8), ding('eisen_platte', 12, 1, 4), ding('minecraft:coal', 14, 3, 10), ding('rohes_tiefenerz', 14, 2, 6),
              ding('minecraft:iron_pickaxe', 3), ding('minecraft:torch', 8, 2, 8), ding('minecraft:bread', 8, 1, 3), ding('minecraft:tnt', 3, 1, 3), ding('zinn_huelse', 5, 1, 3),
-             ding('minecraft:iron_helmet', 3), ding('minecraft:redstone', 6, 2, 6)]
+             ding('grubenhelm', 4), ding('minecraft:redstone', 6, 2, 6), ding('klopfstein', 8, 2, 5), ding('filzsohlen', 5)]
     fass = [ding('minecraft:coal', 12, 1, 4), ding('minecraft:bread', 6), ding('minecraft:rotten_flesh', 6, 1, 2), ding('minecraft:string', 8, 1, 3), ding('minecraft:leather', 8, 1, 2),
-            ding('minecraft:rail', 8, 2, 6), ding('minecraft:iron_nugget', 10, 2, 8), ding('minecraft:glass_bottle', 6), ding('kupferdraht', 5, 1, 3), ding('keilriemen', 2)]
+            ding('minecraft:rail', 8, 2, 6), ding('minecraft:iron_nugget', 10, 2, 8), ding('minecraft:glass_bottle', 6), ding('kupferdraht', 5, 1, 3), ding('keilriemen', 2), ding('klopfstein', 4, 1, 2)]
     for name, dinge, von, bis, chance in (('minen_kiste', truhe, 3, 6, 0.4), ('minen_fass', fass, 1, 3, 0.05)):
         write(os.path.join(DATA, NS, 'loot_table', 'chests', name + '.json'), {'type': 'minecraft:chest', 'pools': [
             {'rolls': {'type': 'minecraft:uniform', 'min': von, 'max': bis}, 'bonus_rolls': 0, 'entries': dinge},
             {'rolls': 1, 'bonus_rolls': 0, 'entries': [notiz(n) for n in range(1, 13)], 'conditions': [{'condition': 'minecraft:random_chance', 'chance': chance}]}]})
+
+
+def leben():
+    """Tiere, Beute und Ausrüstung (Meilenstein 13b)."""
+    from lumora import tierbeute
+    tierbeute('graeber', [('rohes_tiefenerz', 12, 20), ('minecraft:bone', 4, 8), ('minecraft:diamond', 2, 4)])
+    tierbeute('klopfer', [('minecraft:bone', 0, 1)])
+    tierbeute('rostkaefer', [('minecraft:iron_nugget', 2, 6), ('rohes_tiefenerz', 0, 1)])
+    tierbeute('lampenmotte', [('minecraft:glowstone_dust', 0, 1)])
+    for n in ('graeber', 'klopfer', 'rostkaefer', 'lampenmotte'):
+        write(os.path.join(ASSETS, 'models', 'item', n + '_spawn_egg.json'), {'parent': 'minecraft:item/template_spawn_egg'})
+    for n in ('grubenhelm', 'filzsohlen', 'klopfstein'):
+        item_generated(n)
+    write(os.path.join(ASSETS, 'blockstates', 'helmlicht.json'), {'variants': {'': {'model': 'minecraft:block/air'}}})
+    shaped_vanilla('minen/grubenhelm', ['IGI', 'IKI'], {'I': 'eisen_platte', 'G': 'grubenlampe', 'K': 'kupferdraht'}, 'grubenhelm')
+    shaped_vanilla('minen/filzsohlen', ['W W', 'L L'], {'W': '#minecraft:wool', 'L': 'minecraft:leather'}, 'filzsohlen')
+    shaped_vanilla('minen/klopfstein', ['SF', 'FS'], {'S': 'minecraft:cobbled_deepslate', 'F': 'minecraft:flint'}, 'klopfstein', 4)
+    tag('item', 'riftverse:rostkaefer_futter', ['minecraft:iron_nugget', 'minecraft:iron_ingot', 'minecraft:raw_iron', 'minecraft:iron_bars', 'minecraft:rail', 'minecraft:chain',
+        'minecraft:bucket', 'rohes_tiefenerz', 'rostblech', 'rostgitter', 'eisen_platte', 'eisen_staub', 'alien_schrott', 'schrottplatte'])
+    tag('block', 'riftverse:rostkaefer_knabbert', ['rostblech', 'rostblech_treppe', 'rostblech_stufe', 'rostgitter', 'rostschotter', 'gitterrost', 'minecraft:rail', 'minecraft:iron_block'])
+    tag('item', 'minecraft:head_armor', ['grubenhelm'])
+    write(os.path.join(DATA, NS, 'advancement', 'graeber_besiegt.json'), {
+        'parent': rl('strom_wieder_an'), 'display': {'icon': {'id': rl('klopfstein')}, 'title': {'translate': 'advancements.riftverse.graeber_besiegt.title'},
+            'description': {'translate': 'advancements.riftverse.graeber_besiegt.description'}, 'frame': 'challenge', 'show_toast': True, 'announce_to_chat': True, 'hidden': True},
+        'criteria': {'besiegt': {'trigger': 'minecraft:impossible'}}})
 
 
 def tags():
@@ -267,7 +292,9 @@ BLOCKNAMEN = {
     'bunkertuer': ('Bunkertür', 'Bunker Door'), 'grubengenerator': ('Grubengenerator', 'Mine Generator'), 'schaufelrad': ('Schaufelrad', 'Bucket Wheel'),
     'blindschirm': ('Blindschirm', 'Blindcap'), 'kratzspuren': ('Kratzspuren', 'Claw Marks'), 'stempeluhr': ('Stempeluhr', 'Time Clock'), 'dienstplan': ('Dienstplan', 'Duty Roster'),
     'zettel': ('Zettel', 'Note'), 'warnplakat': ('Warnplakat', 'Warning Poster')}
-ITEMNAMEN = {'keilriemen': ('Keilriemen', 'V-Belt'), 'rohes_tiefenerz': ('Rohes Tiefenerz', 'Raw Deep Ore'), 'bunkertuer': ('Bunkertür', 'Bunker Door')}
+ITEMNAMEN = {'grubenhelm': ('Grubenhelm', 'Mining Helmet'), 'filzsohlen': ('Filzsohlen', 'Felt Soles'), 'klopfstein': ('Klopfstein', 'Knocking Stone'),
+             'graeber_spawn_egg': ('Gräber-Spawn-Ei', 'Digger Spawn Egg'), 'klopfer_spawn_egg': ('Klopfer-Spawn-Ei', 'Knocker Spawn Egg'),
+             'rostkaefer_spawn_egg': ('Rostkäfer-Spawn-Ei', 'Rust Beetle Spawn Egg'), 'lampenmotte_spawn_egg': ('Lampenmotten-Spawn-Ei', 'Lamp Moth Spawn Egg'), 'keilriemen': ('Keilriemen', 'V-Belt'), 'rohes_tiefenerz': ('Rohes Tiefenerz', 'Raw Deep Ore'), 'bunkertuer': ('Bunkertür', 'Bunker Door')}
 GRUBEN = [('Grube Barbara', 'Barbara Pit'), ('Grube Frieda', 'Frieda Pit'), ('Grube Hermine', 'Hermine Pit'), ('Grube Walburga', 'Walburga Pit'), ('Grube Irmgard', 'Irmgard Pit')]
 TEXTE = {
     'universe.riftverse.verlassene_minen': ('Verlassene Minen', 'Abandoned Mines'),
@@ -279,6 +306,28 @@ TEXTE = {
     'einzigartig.riftverse.verlassene_minen.rueckkehr.3': ('Alle Uhren zeigen 3:17.', 'Every clock reads 3:17.'),
     'einzigartig.riftverse.verlassene_minen.rueckkehr.4': ('Rost auf den Lippen. Du bist wieder in den Minen.', 'Rust on your lips. You are back in the mines.'),
     'halsband.riftverse.welt.verlassene_minen': ('Hier riecht es nach Eisen. Und ganz unten riecht es nach etwas anderem.', 'It smells of iron here. And far below it smells of something else.'),
+    'entity.riftverse.graeber': ('Der Gräber', 'The Digger'), 'entity.riftverse.klopfer': ('Klopfer', 'Knocker'),
+    'entity.riftverse.rostkaefer': ('Rostkäfer', 'Rust Beetle'), 'entity.riftverse.lampenmotte': ('Lampenmotte', 'Lamp Moth'),
+    'entity.riftverse.klopfstein': ('Klopfstein', 'Knocking Stone'), 'block.riftverse.helmlicht': ('Helmlicht', 'Helmet Light'),
+    'item.riftverse.grubenhelm.info': ('Die Lampe leuchtet dorthin, wohin du schaust', 'The lamp shines where you look'),
+    'item.riftverse.klopfstein.info': ('Laut, wo er aufschlägt. Jeder dritte zerspringt', 'Loud where it lands. One in three shatters'),
+    'item.riftverse.filzsohlen.info': ('Rechtsklick klebt sie unter deine Stiefel. Schritte sind dann viel leiser', 'Right-click sticks them under your boots. Steps become much quieter'),
+    'item.riftverse.filzsohlen.barfuss': ('Zieh erst Stiefel an', 'Put on boots first'),
+    'item.riftverse.filzsohlen.schon': ('Unter deinen Stiefeln klebt schon Filz', 'Your boots already have felt soles'),
+    'item.riftverse.filzsohlen.dran': ('%s: Filzsohlen angebracht', '%s: felt soles attached'),
+    'item.riftverse.filzsohlen.unter': ('Mit Filzsohlen', 'With felt soles'),
+    'meldung.riftverse.minen.nur_im_schlund': ('Das geht nur unten im Schlund', 'This only works down in the Maw'),
+    'meldung.riftverse.minen.kein_platz': ('Hier ist kein Platz für ihn', 'There is no room for it here'),
+    'meldung.riftverse.minen.graeber_warnung': ('Er hat dich gehört', 'It has heard you'),
+    'meldung.riftverse.minen.graeber_rufen': ('Er ist da', 'It is here'),
+    'meldung.riftverse.minen.graeber_ruhe': ('Es ist still', 'It is quiet'),
+    'meldung.riftverse.minen.graeber_nachfolger': ('Der Nachfolger ist da', 'The successor has come'),
+    'meldung.riftverse.graeber.besiegt.1': ('Der Gräber ist tot. Zum ersten Mal ist es im Schlund wirklich still.', 'The Digger is dead. For the first time it is truly quiet in the Maw.'),
+    'meldung.riftverse.graeber.besiegt.2': ('Auch der Nachfolger liegt still. Irgendwo tief unten klopft es trotzdem.', 'The successor lies still too. Yet somewhere far below, something knocks.'),
+    'meldung.riftverse.graeber.nachfolger': ('Tief unten hat wieder etwas angefangen zu graben. Es sucht jemanden.', 'Far below, something has started digging again. It is looking for someone.'),
+    'meldung.riftverse.graeber.rache': ('Es erkennt dich an deinen Schritten.', 'It knows you by your footsteps.'),
+    'advancements.riftverse.graeber_besiegt.title': ('Jetzt ist Ruhe', 'Quiet at Last'),
+    'advancements.riftverse.graeber_besiegt.description': ('Der Gräber im Schlund ist besiegt', 'The Digger in the Maw has been defeated'),
     'entity.riftverse.foerderkorb': ('Förderkorb', 'Mine Cage'),
     'meldung.riftverse.minen.kein_strom': ('Kein Strom. Alles steht still.', 'No power. Nothing moves.'),
     'meldung.riftverse.minen.nur_dort': ('Das geht nur in den Verlassenen Minen', 'This only works in the Abandoned Mines'),
@@ -368,6 +417,7 @@ def alles():
     loot()
     tags()
     rezepte()
+    leben()
     texte()
 
 

@@ -65,6 +65,10 @@ public final class ModDataComponents {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> MODUS = COMPONENTS.register("modus",
             () -> DataComponentType.<Integer>builder().persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT).build());
 
+    /** Filzsohlen unter den Stiefeln (M13-30). */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> FILZ = COMPONENTS.register("filz",
+            () -> DataComponentType.<Boolean>builder().persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL).build());
+
     /** Gespeicherter Ort einer Erinnerungsphiole. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<GlobalPos>> ORT = COMPONENTS.register("ort",
             () -> DataComponentType.<GlobalPos>builder().persistent(GlobalPos.CODEC).networkSynchronized(GlobalPos.STREAM_CODEC).build());

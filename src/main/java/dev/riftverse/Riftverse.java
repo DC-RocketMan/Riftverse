@@ -71,6 +71,7 @@ public class Riftverse {
         modBus.addListener(dev.riftverse.storyline.StoryNetz::register);
         modBus.addListener(dev.riftverse.dorf.Huhn::register);
         modBus.addListener(dev.riftverse.network.RuestungPayload::register);
+        modBus.addListener(dev.riftverse.minen.BebenPayload::register);
         modBus.addListener(ModBlockEntities::registerCapabilities);
 
         // Riftverse-Stromnetz: verteilt am Ende jedes Server-Ticks

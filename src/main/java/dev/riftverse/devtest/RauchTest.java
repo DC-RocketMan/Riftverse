@@ -169,6 +169,7 @@ public final class RauchTest {
         RauchTestM12a.aufbauen(server);
         RauchTestM12b.aufbauen(server, level, base.south(420));
         RauchTestM13a.aufbauen(server);
+        RauchTestM13b.aufbauen(server);
         ticks = 0;
     }
 
@@ -366,6 +367,7 @@ public final class RauchTest {
     private static void onTick(ServerTickEvent.Post event) {
         if (wartet || ticks >= 0) RauchTestM12b.tick(event.getServer().overworld());
         if (wartet || ticks >= 0) RauchTestM13a.tick();
+        if (wartet || ticks >= 0) RauchTestM13b.tick();
         if (wartet) {
             messungenAbwarten(event.getServer());
             return;
@@ -408,9 +410,10 @@ public final class RauchTest {
     /** Beendet den Test, sobald beide Leistungsmessungen fertig sind (oder die Höchstdauer um ist). */
     private static void messungenAbwarten(MinecraftServer server) {
         double sekunden = (System.nanoTime() - wartetSeit) / 1e9;
-        if (!(RauchTestM11.fertig() && RauchTestM11b.fertig() && RauchTestM12b.fertig() && RauchTestM13a.fertig()) && sekunden < MESS_WARTEN_S) return;
+        if (!(RauchTestM11.fertig() && RauchTestM11b.fertig() && RauchTestM12b.fertig() && RauchTestM13a.fertig() && RauchTestM13b.fertig()) && sekunden < MESS_WARTEN_S) return;
         wartet = false;
         Riftverse.LOGGER.info("RIFTVERSE-RAUCHTEST: {} s auf Leistungsmessungen und Tiere gewartet", String.format(java.util.Locale.ROOT, "%.1f", sekunden));
+        check(RauchTestM13a.fertig() && RauchTestM13b.fertig(), "Meilenstein 13: alle Prüfungen sind durchgelaufen");
         RauchTestM11.ergebnis();
         RauchTestM11b.ergebnis();
 

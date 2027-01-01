@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IGI",
+    "IKI"
+  ],
+  "key": {
+    "I": {
+      "item": "riftverse:eisen_platte"
+    },
+    "G": {
+      "item": "riftverse:grubenlampe"
+    },
+    "K": {
+      "item": "riftverse:kupferdraht"
+    }
+  },
+  "result": {
+    "id": "riftverse:grubenhelm"
+  }
+}
