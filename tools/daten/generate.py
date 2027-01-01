@@ -2990,4 +2990,6 @@ if __name__ == '__main__':
     welten_11c.alles()
     import lumora   # Meilenstein 12: Lumora
     lumora.alles()
+    import minen   # Meilenstein 13: Verlassene Minen
+    minen.alles()
     print('fertig')

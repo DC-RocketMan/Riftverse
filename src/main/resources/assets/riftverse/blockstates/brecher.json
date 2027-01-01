@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "an=false,facing=north": {
+      "model": "riftverse:block/brecher"
+    },
+    "an=false,facing=east": {
+      "model": "riftverse:block/brecher",
+      "y": 90
+    },
+    "an=false,facing=south": {
+      "model": "riftverse:block/brecher",
+      "y": 180
+    },
+    "an=false,facing=west": {
+      "model": "riftverse:block/brecher",
+      "y": 270
+    },
+    "an=true,facing=north": {
+      "model": "riftverse:block/brecher_an"
+    },
+    "an=true,facing=east": {
+      "model": "riftverse:block/brecher_an",
+      "y": 90
+    },
+    "an=true,facing=south": {
+      "model": "riftverse:block/brecher_an",
+      "y": 180
+    },
+    "an=true,facing=west": {
+      "model": "riftverse:block/brecher_an",
+      "y": 270
+    }
+  }
+}

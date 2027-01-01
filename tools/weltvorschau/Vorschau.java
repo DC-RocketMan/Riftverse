@@ -13,7 +13,7 @@ import net.minecraft.world.level.chunk.ChunkAccess;
 /** Kommandozeile der Weltvorschau, siehe vorschau.py. */
 public class Vorschau {
     static Path wurzel;
-    static final Map<String, String> opt = new HashMap<>();
+    public static final Map<String, String> opt = new HashMap<>();
 
     public static void main(String[] a) throws Exception {
         wurzel = Path.of(a[0]);
@@ -26,14 +26,25 @@ public class Vorschau {
         Material.texturen = wurzel.resolve("src/main/resources/assets/riftverse/textures/block").toFile();
         String was = rest.isEmpty() ? "hilfe" : rest.get(0);
         switch (was) {
+            case "orte" -> {
+                UniverseProfile p = UniverseProfile.get(new UniverseId(UniverseType.VERLASSENE_MINEN, 0, 0));
+                int c = Multiverse.cellCenter(0);
+                if (p.gelaende instanceof dev.riftverse.universe.minen.MinenGelaende g) {
+                    for (var w : g.werke()) System.out.println(w.art() + " " + (w.x() - c) + "," + (w.z() - c) + " y" + w.y() + " d" + w.dreh() + " a" + w.a());
+                    for (var w : g.stollen()) System.out.println("stollen " + (w.x0() - c) + "," + (w.z0() - c) + " -> " + (w.x1() - c) + "," + (w.z1() - c) + " y" + w.y() + (w.haupt() ? " haupt" : dev.riftverse.universe.minen.MinenBau.hatBunker(w) ? " bunker" : ""));
+                    for (var w : g.gruben()) System.out.println("grube " + w.name() + " " + (w.x() - c) + "," + (w.z() - c) + " r" + (int) w.r() + " boden" + w.boden() + " wasser" + w.wasser());
+                }
+            }
             case "bild" -> bild(UniverseType.byId(rest.get(1)));
             case "pruefen" -> {
                 List<UniverseType> typen = rest.size() > 1 ? List.of(UniverseType.byId(rest.get(1))) : List.of(UniverseType.values());
                 boolean gut = true;
                 for (UniverseType t : typen) for (int z = 0; z < (t.einzigartig() ? 1 : zahl("zellen", 3)); z++) gut &= pruefen(t, t.einzigartig() ? 0 : z * 7 - 5, t.einzigartig() ? 0 : z * 3 - 2);
+                if (opt.containsKey("eigenschaften")) for (String e : new TreeSet<>(net.minecraft.world.level.block.state.Property.GESETZT)) System.out.println("    " + e);
                 if (!gut) System.exit(1);
             }
-            default -> System.out.println("bild <typ> [--zelle x,z] [--mitte dx,dz] [--radius 128] [--kamera schraeg|schnitt|spieler|karte,…] [--az 35] [--neig -30] [--zoom 1] [--y 90] [--nacht] [--groesse 1280x720] [--ss 2] [--aus datei.png]\npruefen [typ] [--zellen 3]");
+            case "erze" -> erze(UniverseType.byId(rest.get(1)));
+            default -> System.out.println("erze <typ> [--mitte dx,dz] [--radius 128]\nbild <typ> [--zelle x,z] [--mitte dx,dz] [--radius 128] [--kamera schraeg|schnitt|spieler|karte,…] [--az 35] [--neig -30] [--zoom 1] [--y 90] [--nacht] [--groesse 1280x720] [--ss 2] [--aus datei.png]\npruefen [typ] [--zellen 3]");
         }
     }
 
@@ -153,11 +164,34 @@ public class Vorschau {
     }
 
     /** Zahlen statt Bilder: Fehler, die man dem Bild nicht sicher ansieht. */
+    /** Zählt Erzblöcke je Chunk, getrennt nach Höhe, und wie viele davon offen an Luft oder Wasser liegen. */
+    static void erze(UniverseType typ) throws Exception {
+        int[] z = paar("zelle", ","), m0 = paar("mitte", ",");
+        Welt w = new Welt(typ, Multiverse.cellCenter(z == null ? 0 : z[0]) + (m0 == null ? 0 : m0[0]), Multiverse.cellCenter(z == null ? 0 : z[1]) + (m0 == null ? 0 : m0[1]), zahl("radius", 128));
+        w.materialien(false);
+        int[] grenzen = {-9999, -92, 0, 60, 9999};
+        double chunks = w.sx * w.sz / 256.0;
+        Map<String, int[]> n = new TreeMap<>();
+        for (int y = 1; y < w.h - 1; y++) for (int q = 1; q < w.sz - 1; q++) for (int x = 1; x < w.sx - 1; x++) {
+            String name = w.m(x, y, q).name;
+            if (!name.matches(".*(_ore|erz|schwebstein|spiegelkristall|ancient_debris)$")) continue;
+            int[] a = n.computeIfAbsent(name.replace("deepslate_", "").replace("riftverse:", ""), k -> new int[6]);
+            int hoehe = y + w.minY, i = 0;
+            while (hoehe >= grenzen[i + 1]) i++;
+            a[i]++;
+            a[4]++;
+            if (!w.fest(x + 1, y, q) || !w.fest(x - 1, y, q) || !w.fest(x, y, q + 1) || !w.fest(x, y, q - 1) || !w.fest(x, y + 1, q) || !w.fest(x, y - 1, q)) a[5]++;
+        }
+        System.out.printf(Locale.ROOT, "%s, %.0f Chunks, Blöcke je Chunk%n%-22s %9s %9s %9s %9s %9s %9s%n", typ.id(), chunks, "", "< -92", "-92..0", "0..60", "> 60", "gesamt", "offen");
+        n.forEach((k, a) -> System.out.printf(Locale.ROOT, "%-22s %9.2f %9.2f %9.2f %9.2f %9.2f %9.2f%n", k, a[0] / chunks, a[1] / chunks, a[2] / chunks, a[3] / chunks, a[4] / chunks, a[5] / chunks));
+    }
+
     static boolean pruefen(UniverseType typ, int zx, int zz) {
         UniverseId id = new UniverseId(typ, zx, zz);
         UniverseProfile p = UniverseProfile.get(id);
         ChunkAccess.DANEBEN.set(0); ChunkAccess.ZU_HOCH.set(0);
-        Welt w = new Welt(typ, Multiverse.cellCenter(zx), Multiverse.cellCenter(zz), 128);
+        int[] m0 = paar("mitte", ",");
+        Welt w = new Welt(typ, Multiverse.cellCenter(zx) + (m0 == null ? 0 : m0[0]), Multiverse.cellCenter(zz) + (m0 == null ? 0 : m0[1]), zahl("radius", 128));
         w.materialien(false);
         int min = 9999, max = -1, land = 0, wasser = 0, einzel = 0, schwebt = 0, stufe = 0;
         String wo = "", woE = "";

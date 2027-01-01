@@ -81,7 +81,12 @@ public enum UniverseType implements StringRepresentable {
      * Lumora (Meilenstein 12): schwebende Lichtberge über einem leuchtenden Regenwald. Einzigartig, ab Kanone Mk I,
      * Gewicht 4 (M12-11), 640 Blöcke hoch (M12-02).
      */
-    LUMORA("lumora", 1, 1.0, 4, true, false, -64, 640);
+    LUMORA("lumora", 1, 1.0, 4, true, false, -64, 640),
+    /**
+     * Verlassene Minen (Meilenstein 13): fünf riesige Tagebaugruben, verrostete Maschinen, darunter der Schlund.
+     * Einzigartig, ab Kanone Mk I, Gewicht 4 (M13-07), von Y −192 bis 255.
+     */
+    VERLASSENE_MINEN("verlassene_minen", 1, 1.0, 4, true, false, -192, 448);
 
     /** Mehr Höhe kostet zu viel Arbeitsspeicher (Entscheidung M11-08). */
     public static final int MAX_HOEHE = 1024;

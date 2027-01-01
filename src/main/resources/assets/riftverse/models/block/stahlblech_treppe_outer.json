@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/outer_stairs",
+  "textures": {
+    "bottom": "riftverse:block/stahlblech",
+    "top": "riftverse:block/stahlblech",
+    "side": "riftverse:block/stahlblech"
+  }
+}

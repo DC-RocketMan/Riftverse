@@ -357,7 +357,13 @@ package net.minecraft.world.level.block;
 public interface EntityBlock { net.minecraft.world.level.block.entity.BlockEntity newBlockEntity(net.minecraft.core.BlockPos p, net.minecraft.world.level.block.state.BlockState s); }
 //// net/minecraft/world/level/block/state/Property.java
 package net.minecraft.world.level.block.state;
-public class Property<T> { public final String name; public Property(String n) { name = n; } @Override public String toString() { return name; } }
+public class Property<T> {
+  /** Wer welche Eigenschaft auf welchen Block setzt: Im Spiel stürzt die Welterzeugung ab, wenn beide nicht zusammenpassen (pruefen --eigenschaften 1). */
+  public static final java.util.Set<String> GESETZT = java.util.concurrent.ConcurrentHashMap.newKeySet();
+  public final String name, besitzer;
+  public Property(String n) { name = n; besitzer = StackWalker.getInstance(StackWalker.Option.RETAIN_CLASS_REFERENCE).getCallerClass().getSimpleName(); }
+  @Override public String toString() { return name; }
+}
 //// net/minecraft/world/level/block/state/BlockState.java
 package net.minecraft.world.level.block.state;
 import java.util.*;
@@ -376,6 +382,7 @@ public class BlockState {
   public boolean hasBlockEntity() { return false; }
   public Object wert(String n) { return werte.get(n); }
   public <T, V extends T> BlockState setValue(Property<T> p, V v) {
+    Property.GESETZT.add(b.name + " <- " + p.besitzer + "." + p.name);
     return nachbarn.computeIfAbsent(p.name + "=" + v, k -> { TreeMap<String, Object> m = new TreeMap<>(werte); m.put(p.name, v); return b.zustand(m); });
   }
   public BlockState rotate(Rotation r) {
@@ -437,3 +444,12 @@ public class Gleeb { public void moveTo(double x, double y, double z, float a, f
 //// dev/riftverse/registry/ModEntities.java
 package dev.riftverse.registry;
 public class ModEntities { public static class Typ { public dev.riftverse.dorf.Gleeb create(Object l) { return null; } public Typ get() { return this; } } public static final Typ GLEEB = new Typ(); }
+//// dev/riftverse/minen/MinenNotizen.java
+package dev.riftverse.minen;
+public class MinenNotizen { public static void einrichten(net.minecraft.world.level.block.entity.BlockEntity b, long h) {} }
+//// dev/riftverse/minen/MinenLeben.java
+package dev.riftverse.minen;
+public class MinenLeben { public static void beleben(net.minecraft.server.level.WorldGenRegion r, dev.riftverse.universe.minen.MinenGelaende g) {} }
+//// dev/riftverse/minen/Seilrolle.java
+package dev.riftverse.minen;
+public class Seilrolle { public static void spannen(net.minecraft.world.level.chunk.ChunkAccess c, net.minecraft.core.BlockPos p, int dx, int dy, int dz, float h) {} }

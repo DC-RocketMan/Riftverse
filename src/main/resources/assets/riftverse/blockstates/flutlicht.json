@@ -1,0 +1,50 @@
+{
+  "variants": {
+    "an=false,facing=north": {
+      "model": "riftverse:block/flutlicht"
+    },
+    "an=false,facing=east": {
+      "model": "riftverse:block/flutlicht",
+      "y": 90
+    },
+    "an=false,facing=south": {
+      "model": "riftverse:block/flutlicht",
+      "y": 180
+    },
+    "an=false,facing=west": {
+      "model": "riftverse:block/flutlicht",
+      "y": 270
+    },
+    "an=false,facing=up": {
+      "model": "riftverse:block/flutlicht",
+      "x": 270
+    },
+    "an=false,facing=down": {
+      "model": "riftverse:block/flutlicht",
+      "x": 90
+    },
+    "an=true,facing=north": {
+      "model": "riftverse:block/flutlicht_an"
+    },
+    "an=true,facing=east": {
+      "model": "riftverse:block/flutlicht_an",
+      "y": 90
+    },
+    "an=true,facing=south": {
+      "model": "riftverse:block/flutlicht_an",
+      "y": 180
+    },
+    "an=true,facing=west": {
+      "model": "riftverse:block/flutlicht_an",
+      "y": 270
+    },
+    "an=true,facing=up": {
+      "model": "riftverse:block/flutlicht_an",
+      "x": 270
+    },
+    "an=true,facing=down": {
+      "model": "riftverse:block/flutlicht_an",
+      "x": 90
+    }
+  }
+}

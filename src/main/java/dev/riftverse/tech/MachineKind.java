@@ -17,7 +17,7 @@ import java.util.List;
  */
 public enum MachineKind {
     /** 1 Erz → 2 Staub (Eisen, Kupfer, Zinn, Gold, Xenit) */
-    ERZMUEHLE("erzmuehle", 1, 1, 30, List.of()),
+    ERZMUEHLE("erzmuehle", 1, 3, 30, List.of()),
     /** Walzen: Platte → 3 Draht · Schneiden: Platte → 2 Hülsen · Ziehen: Barren → 2 Stangen */
     WALZBANK("walzbank", 1, 1, 30, List.of("walzen", "schneiden", "ziehen")),
     /** 3 Kupfer + 1 Zinn → 4 Bronze · Eisen + Kohlestaub → Stahl */

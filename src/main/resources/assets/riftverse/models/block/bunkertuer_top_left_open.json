@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/door_top_left_open",
+  "textures": {
+    "bottom": "riftverse:block/bunkertuer_unten",
+    "top": "riftverse:block/bunkertuer_oben"
+  },
+  "render_type": "minecraft:cutout"
+}

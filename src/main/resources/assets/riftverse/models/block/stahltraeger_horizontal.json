@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column_horizontal",
+  "textures": {
+    "end": "riftverse:block/stahltraeger_top",
+    "side": "riftverse:block/stahltraeger"
+  }
+}

@@ -1,0 +1,459 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 3,
+        "max": 6
+      },
+      "bonus_rolls": 0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "riftverse:keilriemen",
+          "weight": 14,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 1
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "riftverse:kupferdraht",
+          "weight": 12,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 2,
+                "max": 8
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "riftverse:eisen_platte",
+          "weight": 12,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 4
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:coal",
+          "weight": 14,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 3,
+                "max": 10
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "riftverse:rohes_tiefenerz",
+          "weight": 14,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 2,
+                "max": 6
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:iron_pickaxe",
+          "weight": 3,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 1
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:torch",
+          "weight": 8,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 2,
+                "max": 8
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:bread",
+          "weight": 8,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 3
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:tnt",
+          "weight": 3,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 3
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "riftverse:zinn_huelse",
+          "weight": 5,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 3
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:iron_helmet",
+          "weight": 3,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 1
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:redstone",
+          "weight": 6,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 2,
+                "max": 6
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "bonus_rolls": 0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "Notiz 1",
+                  "author": "?",
+                  "pages": [
+                    "{\"translate\": \"notiz.riftverse.minen.1.text\"}"
+                  ],
+                  "resolved": true
+                },
+                "minecraft:item_name": "{\"translate\": \"notiz.riftverse.minen.1.titel\"}"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "Notiz 2",
+                  "author": "?",
+                  "pages": [
+                    "{\"translate\": \"notiz.riftverse.minen.2.text\"}"
+                  ],
+                  "resolved": true
+                },
+                "minecraft:item_name": "{\"translate\": \"notiz.riftverse.minen.2.titel\"}"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "Notiz 3",
+                  "author": "?",
+                  "pages": [
+                    "{\"translate\": \"notiz.riftverse.minen.3.text\"}"
+                  ],
+                  "resolved": true
+                },
+                "minecraft:item_name": "{\"translate\": \"notiz.riftverse.minen.3.titel\"}"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "Notiz 4",
+                  "author": "?",
+                  "pages": [
+                    "{\"translate\": \"notiz.riftverse.minen.4.text\"}"
+                  ],
+                  "resolved": true
+                },
+                "minecraft:item_name": "{\"translate\": \"notiz.riftverse.minen.4.titel\"}"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "Notiz 5",
+                  "author": "?",
+                  "pages": [
+                    "{\"translate\": \"notiz.riftverse.minen.5.text\"}"
+                  ],
+                  "resolved": true
+                },
+                "minecraft:item_name": "{\"translate\": \"notiz.riftverse.minen.5.titel\"}"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "Notiz 6",
+                  "author": "?",
+                  "pages": [
+                    "{\"translate\": \"notiz.riftverse.minen.6.text\"}"
+                  ],
+                  "resolved": true
+                },
+                "minecraft:item_name": "{\"translate\": \"notiz.riftverse.minen.6.titel\"}"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "Notiz 7",
+                  "author": "?",
+                  "pages": [
+                    "{\"translate\": \"notiz.riftverse.minen.7.text\"}"
+                  ],
+                  "resolved": true
+                },
+                "minecraft:item_name": "{\"translate\": \"notiz.riftverse.minen.7.titel\"}"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "Notiz 8",
+                  "author": "?",
+                  "pages": [
+                    "{\"translate\": \"notiz.riftverse.minen.8.text\"}"
+                  ],
+                  "resolved": true
+                },
+                "minecraft:item_name": "{\"translate\": \"notiz.riftverse.minen.8.titel\"}"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "Notiz 9",
+                  "author": "?",
+                  "pages": [
+                    "{\"translate\": \"notiz.riftverse.minen.9.text\"}"
+                  ],
+                  "resolved": true
+                },
+                "minecraft:item_name": "{\"translate\": \"notiz.riftverse.minen.9.titel\"}"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "Notiz 10",
+                  "author": "?",
+                  "pages": [
+                    "{\"translate\": \"notiz.riftverse.minen.10.text\"}"
+                  ],
+                  "resolved": true
+                },
+                "minecraft:item_name": "{\"translate\": \"notiz.riftverse.minen.10.titel\"}"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "Notiz 11",
+                  "author": "?",
+                  "pages": [
+                    "{\"translate\": \"notiz.riftverse.minen.11.text\"}"
+                  ],
+                  "resolved": true
+                },
+                "minecraft:item_name": "{\"translate\": \"notiz.riftverse.minen.11.titel\"}"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "Notiz 12",
+                  "author": "?",
+                  "pages": [
+                    "{\"translate\": \"notiz.riftverse.minen.12.text\"}"
+                  ],
+                  "resolved": true
+                },
+                "minecraft:item_name": "{\"translate\": \"notiz.riftverse.minen.12.titel\"}"
+              }
+            }
+          ]
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.4
+        }
+      ]
+    }
+  ]
+}

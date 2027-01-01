@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "P P",
+    "PKP",
+    "P P"
+  ],
+  "key": {
+    "P": {
+      "item": "riftverse:eisen_platte"
+    },
+    "K": {
+      "item": "riftverse:kupferdraht"
+    }
+  },
+  "result": {
+    "id": "riftverse:grubengleis",
+    "count": 8
+  }
+}

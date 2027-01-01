@@ -217,4 +217,19 @@ public final class ModBlockEntities {
     }
 
     private ModBlockEntities() {}
+
+    /** Schaufelrad am großen Bagger der Verlassenen Minen (Meilenstein 13a). */
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<dev.riftverse.minen.Schaufelrad.Nabe>> SCHAUFELRAD =
+            BLOCK_ENTITIES.register("schaufelrad", () -> BlockEntityType.Builder.of(dev.riftverse.minen.Schaufelrad.Nabe::new,
+                    ModMinen.SCHAUFELRAD.get()).build(null));
+
+    /** Lichtkegel der Flutlichter (Meilenstein 13a). */
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<dev.riftverse.minen.Flutlicht.Kegel>> FLUTLICHT =
+            BLOCK_ENTITIES.register("flutlicht", () -> BlockEntityType.Builder.of(dev.riftverse.minen.Flutlicht.Kegel::new,
+                    ModMinen.FLUTLICHT.get()).build(null));
+
+    /** Stahlseile und Stromleitungen (Meilenstein 13a). */
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<dev.riftverse.minen.Seilrolle.Rolle>> SEILROLLE =
+            BLOCK_ENTITIES.register("seilrolle", () -> BlockEntityType.Builder.of(dev.riftverse.minen.Seilrolle.Rolle::new,
+                    ModMinen.SEILROLLE.get()).build(null));
 }

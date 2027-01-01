@@ -168,6 +168,7 @@ public final class RauchTest {
         RauchTestM11c.aufbauen(server);
         RauchTestM12a.aufbauen(server);
         RauchTestM12b.aufbauen(server, level, base.south(420));
+        RauchTestM13a.aufbauen(server);
         ticks = 0;
     }
 
@@ -259,7 +260,7 @@ public final class RauchTest {
             portal.setSpawnReturn(false);
             level.addFreshEntity(portal);
         }
-        check(UniverseType.reachableWith(1).size() == 5, "Kanone Mk I erreicht fünf Universumstypen (mit Bridge's Inn und Lumora)");
+        check(UniverseType.reachableWith(1).size() == 6, "Kanone Mk I erreicht sechs Universumstypen (mit Bridge's Inn, Lumora und den Verlassenen Minen)");
 
         // --- Meteoritenkrater -------------------------------------------------------------
         BlockPos crater = KraterOrte.nearest(level, 0, 0, 3);
@@ -364,6 +365,7 @@ public final class RauchTest {
 
     private static void onTick(ServerTickEvent.Post event) {
         if (wartet || ticks >= 0) RauchTestM12b.tick(event.getServer().overworld());
+        if (wartet || ticks >= 0) RauchTestM13a.tick();
         if (wartet) {
             messungenAbwarten(event.getServer());
             return;
@@ -406,7 +408,7 @@ public final class RauchTest {
     /** Beendet den Test, sobald beide Leistungsmessungen fertig sind (oder die Höchstdauer um ist). */
     private static void messungenAbwarten(MinecraftServer server) {
         double sekunden = (System.nanoTime() - wartetSeit) / 1e9;
-        if (!(RauchTestM11.fertig() && RauchTestM11b.fertig() && RauchTestM12b.fertig()) && sekunden < MESS_WARTEN_S) return;
+        if (!(RauchTestM11.fertig() && RauchTestM11b.fertig() && RauchTestM12b.fertig() && RauchTestM13a.fertig()) && sekunden < MESS_WARTEN_S) return;
         wartet = false;
         Riftverse.LOGGER.info("RIFTVERSE-RAUCHTEST: {} s auf Leistungsmessungen und Tiere gewartet", String.format(java.util.Locale.ROOT, "%.1f", sekunden));
         RauchTestM11.ergebnis();

@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "riftverse:block/stahlblech_stufe"
+    },
+    "type=top": {
+      "model": "riftverse:block/stahlblech_stufe_top"
+    },
+    "type=double": {
+      "model": "riftverse:block/stahlblech"
+    }
+  }
+}

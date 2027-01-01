@@ -58,6 +58,11 @@ public class UniverseBiomeSource extends BiomeSource {
             Holder<Biome> h = nachName().get(l.biomRegion(x, QuartPos.toBlock(quartY), z).biom);
             if (h != null) return h;
         }
+        // Meilenstein 13: ein Biom je Gegend und Ebene, nach unten wird der Nebel kälter (M13-05)
+        if (p.gelaende instanceof dev.riftverse.universe.minen.MinenGelaende m) {
+            Holder<Biome> h = nachName().get(m.region(x, QuartPos.toBlock(quartY), z).biom);
+            if (h != null) return h;
+        }
         if (p.gelaende instanceof GenomGelaende g) {
             art = g.artBei(x, z);
             // Meilenstein 11c: Sonderbiome (Inselarten, Toter Wald, Glasseen …) haben ein eigenes Biom

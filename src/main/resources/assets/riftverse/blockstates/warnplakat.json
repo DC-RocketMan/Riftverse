@@ -1,0 +1,25 @@
+{
+  "variants": {
+    "facing=south": {
+      "model": "riftverse:block/warnplakat"
+    },
+    "facing=west": {
+      "model": "riftverse:block/warnplakat",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "riftverse:block/warnplakat",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "riftverse:block/warnplakat",
+      "y": 270
+    },
+    "facing=up": {
+      "model": "riftverse:block/warnplakat"
+    },
+    "facing=down": {
+      "model": "riftverse:block/warnplakat"
+    }
+  }
+}

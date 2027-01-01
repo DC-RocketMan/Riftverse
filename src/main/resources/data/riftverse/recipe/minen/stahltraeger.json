@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "B",
+    "B",
+    "B"
+  ],
+  "key": {
+    "B": {
+      "item": "riftverse:stahlblech"
+    }
+  },
+  "result": {
+    "id": "riftverse:stahltraeger",
+    "count": 6
+  }
+}

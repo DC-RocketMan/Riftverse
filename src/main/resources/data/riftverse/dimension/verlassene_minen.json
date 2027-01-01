@@ -1,0 +1,21 @@
+{
+  "type": "riftverse:verlassene_minen",
+  "generator": {
+    "type": "riftverse:multiverse",
+    "universe": "verlassene_minen",
+    "biome_source": {
+      "type": "riftverse:universe",
+      "universe": "verlassene_minen",
+      "biomes": [
+        "riftverse:minen_grubenrand",
+        "riftverse:minen_halden",
+        "riftverse:minen_stumpfwald",
+        "riftverse:minen_rostsee",
+        "riftverse:minen_siedlung",
+        "riftverse:minen_terrassen",
+        "riftverse:minen_sohle",
+        "riftverse:minen_schlund"
+      ]
+    }
+  }
+}

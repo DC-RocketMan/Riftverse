@@ -1,0 +1,94 @@
+{
+  "variants": {
+    "facing=north,stufe=0": {
+      "model": "riftverse:block/grubengenerator_0"
+    },
+    "facing=north,stufe=1": {
+      "model": "riftverse:block/grubengenerator_1"
+    },
+    "facing=north,stufe=2": {
+      "model": "riftverse:block/grubengenerator_2"
+    },
+    "facing=north,stufe=3": {
+      "model": "riftverse:block/grubengenerator_3"
+    },
+    "facing=north,stufe=4": {
+      "model": "riftverse:block/grubengenerator_4"
+    },
+    "facing=north,stufe=5": {
+      "model": "riftverse:block/grubengenerator_5"
+    },
+    "facing=east,stufe=0": {
+      "model": "riftverse:block/grubengenerator_0",
+      "y": 90
+    },
+    "facing=east,stufe=1": {
+      "model": "riftverse:block/grubengenerator_1",
+      "y": 90
+    },
+    "facing=east,stufe=2": {
+      "model": "riftverse:block/grubengenerator_2",
+      "y": 90
+    },
+    "facing=east,stufe=3": {
+      "model": "riftverse:block/grubengenerator_3",
+      "y": 90
+    },
+    "facing=east,stufe=4": {
+      "model": "riftverse:block/grubengenerator_4",
+      "y": 90
+    },
+    "facing=east,stufe=5": {
+      "model": "riftverse:block/grubengenerator_5",
+      "y": 90
+    },
+    "facing=south,stufe=0": {
+      "model": "riftverse:block/grubengenerator_0",
+      "y": 180
+    },
+    "facing=south,stufe=1": {
+      "model": "riftverse:block/grubengenerator_1",
+      "y": 180
+    },
+    "facing=south,stufe=2": {
+      "model": "riftverse:block/grubengenerator_2",
+      "y": 180
+    },
+    "facing=south,stufe=3": {
+      "model": "riftverse:block/grubengenerator_3",
+      "y": 180
+    },
+    "facing=south,stufe=4": {
+      "model": "riftverse:block/grubengenerator_4",
+      "y": 180
+    },
+    "facing=south,stufe=5": {
+      "model": "riftverse:block/grubengenerator_5",
+      "y": 180
+    },
+    "facing=west,stufe=0": {
+      "model": "riftverse:block/grubengenerator_0",
+      "y": 270
+    },
+    "facing=west,stufe=1": {
+      "model": "riftverse:block/grubengenerator_1",
+      "y": 270
+    },
+    "facing=west,stufe=2": {
+      "model": "riftverse:block/grubengenerator_2",
+      "y": 270
+    },
+    "facing=west,stufe=3": {
+      "model": "riftverse:block/grubengenerator_3",
+      "y": 270
+    },
+    "facing=west,stufe=4": {
+      "model": "riftverse:block/grubengenerator_4",
+      "y": 270
+    },
+    "facing=west,stufe=5": {
+      "model": "riftverse:block/grubengenerator_5",
+      "y": 270
+    }
+  }
+}
