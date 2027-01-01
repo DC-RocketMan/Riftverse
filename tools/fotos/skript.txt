@@ -1,4 +1,4 @@
-# 14b: erste Runde
+# 14b: erste Runde Bilder
 sicht 70
 welt steppe
 befehl time set 4000
