@@ -120,11 +120,10 @@ final class HimmelMaler {
             Vector3f b = new Vector3f(schief.vorn()).mul(Mth.cos(w)).sub(new Vector3f(schief.rechts()).mul(Mth.sin(w)));
             Kugel.schild(m, new Lage(l.mitte(), b, a, schief.achse()), h.galaxie().radius(), GALAXIE, 0, 0, 1, 1, 1, 1, 1, 1);
         }
-        deckend();
-        for (Planet p : h.planeten()) planet(m, p, sonne, tag, regen, uhr);
-
         List<Mond> monde = h.monde();
         if (h.sonne() != null) sonne(m, h, sonne, zeit, dunkel, regen, farbe);
+        deckend();
+        for (Planet p : h.planeten()) planet(m, p, sonne, tag, regen, uhr);
         deckend();
         for (Mond mond : monde) {
             Vector3f ort = bahn(mond.drehung(), mond.neigung(), Himmelsbild.winkel(mond, sonnenwinkel, zeit));
@@ -377,6 +376,11 @@ final class HimmelMaler {
         Lage l = lageAufBahn(ort);
         licht();
         float k = regen * (1 - 0.55f * dunkel);
+        // Hinter einem Planeten verschwindet sie ganz, auch ihr Schein
+        for (Planet p : h.planeten()) {
+            float ab = new Vector3f(Kugel.richtung(p.richtung(), p.hoehe())).sub(ort).length() * Kugel.WEIT, rand = SONNE_KERN * g;
+            k *= Mth.clamp((ab - p.radius() + rand) / (2 * rand), 0, 1);
+        }
         Kugel.schild(m, l, SONNE_GROSS * g, SONNE, 0, 0, 1, 1, (f >> 16 & 255) / 255f * k, (f >> 8 & 255) / 255f * k, (f & 255) / 255f * k, 1);
         float v = Himmelsereignis.versatz(h.id(), zeit);
         if (Float.isNaN(v)) return;
@@ -431,7 +435,7 @@ final class HimmelMaler {
                 double u = (double) i / teile * 2 - 1;
                 float x = (float) (u * 190);
                 float z = (float) (-62 - s * 30 + 26 * Math.sin(u * 3.1 + t * 0.23 + s) + 11 * Math.sin(u * 8.3 - t * 0.41) + 3.5 * Math.sin(u * 23 + t * 0.9));
-                float stark = (float) (Mth.clamp(1.15 - Math.abs(u) * 1.15, 0, 1) * (0.45 + 0.55 * Math.sin(u * 9.7 + t * 0.7 + s * 2) * Math.sin(u * 4.1 - t * 0.31))
+                float stark = (float) (Mth.clamp(1.3 - Math.abs(u) * 1.5, 0, 1) * (0.45 + 0.55 * Math.sin(u * 9.7 + t * 0.7 + s * 2) * Math.sin(u * 4.1 - t * 0.31))
                         * (0.72 + 0.28 * Math.sin(u * 61 + t * 2.3)));
                 float hoch = (float) (34 + 12 * Math.sin(u * 5.3 + t * 0.5 + s));
                 stark = Math.max(0, stark) * k * (hell ? 1.35f : 0.62f);

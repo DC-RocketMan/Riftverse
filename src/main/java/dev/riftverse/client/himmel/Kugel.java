@@ -98,7 +98,9 @@ final class Kugel {
                 float zum = -(nx * px[k] + ny * py[k] + nz * pz[k]) / WEIT;
                 sicht[k] = zum > 0;
                 float lichtWinkel = nx * licht.x + ny * licht.y + nz * licht.z;
-                float s = Mth.clamp(weich ? lichtWinkel * 1.05f + 0.42f + 0.18f * tag : lichtWinkel * 1.7f + 0.14f, weich ? 0.42f * tag : 0, 1) * (0.68f + 0.32f * Mth.clamp(zum, 0, 1));
+                float s = Mth.clamp(weich ? lichtWinkel * 1.05f + 0.42f : lichtWinkel * 1.7f + 0.14f, 0, 1) * (0.68f + 0.32f * Mth.clamp(zum, 0, 1));
+                // Durch die helle Luft davor wirkt ein Planet am Tag nie dunkler als der Himmel
+                if (weich) s = Mth.lerp(tag, s, 0.80f + 0.20f * s);
                 if (ring != null && Math.abs(an) > 0.02f) {
                     // Strahl zur Sonne: Trifft er den Ring, liegt dieser Punkt im Ringschatten
                     float t = -h / an;
@@ -132,7 +134,7 @@ final class Kugel {
     private static void punkt(BufferBuilder buf, Matrix4f m, float[] x, float[] y, float[] z, float[] hell, int k, int i, int b, float drehung,
                               float tag, float alpha, float fr, float fg, float fb) {
         float h = hell[k];
-        float a = alpha * ((float) Math.sqrt(h) * (1 - 0.30f * tag) + (1 - (float) Math.sqrt(h)) * (1 - tag) * 0.97f);
+        float a = alpha * ((float) Math.sqrt(h) * (1 - 0.36f * tag) + (1 - (float) Math.sqrt(h)) * (1 - tag) * 0.97f);
         float c = 0.03f + 0.97f * h;
         buf.addVertex(m, x[k], y[k], z[k]).setUv((float) i / LAENGEN + drehung, (float) b / BREITEN).setColor(fr * c, fg * c, fb * c, Mth.clamp(a, 0, 1));
     }
