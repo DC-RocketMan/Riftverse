@@ -1,34 +1,49 @@
-# 14a, Runde 4: Finsternis mit Landschaft, Umhang, Herz der Ebene
-sicht 85
-welt toxische_welt
-befehl riftverse himmel finsternis
-warte 20
-kamera 2048 {b:2048,2048,+14} 2048 nach 1970 {b:2048,2048,+30} 2048
+# 14a: die besten Ansichten
+sicht 80
+welt lumora
+befehl time set 12600
+kamera 2048 420 2048 nach 2148 482 2075
 warte 40
-foto finsternis_vorher
-befehl time add 960
-warte 30
-foto finsternis_total
-welt schrottwelt
-befehl time set 14200
-kamera 2048 {b:2048,2048,+20} 2048 nach 2120 {b:2048,2048,+34} 2048
-warte 30
-blick mond 0 16
-foto schrott_land
-welt zeitdilatation
+foto 1_lumora_abend
 befehl time set 18000
-kamera 2048 210 2048 nach 2048 235 1960
+warte 10
+foto 2_lumora_nacht
+welt schrottwelt
+befehl time set 13200
+kamera 2048 200 2048 nach 2048 210 2090
 warte 20
-foto zeit_polarlicht
+blick mond 0 14
+foto 3_schrottwelt
+welt kristallwelt
+kamera 2048 170 2048 nach 2048 205 1960
+warte 20
+foto 4_kristallwelt
+welt hochgravitation
+befehl time set 12500
+kamera 2048 120 2048 nach 2048 120 1960
+warte 20
+blick planet 0 4
+foto 5_hochgravitation
 welt leere_welt
 kamera 2048 200 2048 nach 2120 260 2048
 warte 10
-blick galaxie 0 8
-foto leere
-welt weisse_ebene
-kamera 2049.5 66.6 2050 nach 2049.5 65.9 2053
-befehl summon minecraft:armor_stand 2049.5 65 2053 {ShowArms:1b,NoBasePlate:1b,Rotation:[180f,0f],ArmorItems:[{},{},{id:"riftverse:tarnumhang",count:1},{id:"minecraft:player_head",count:1}]}
+blick galaxie 0 4
+foto 6_leere_welt
+welt toxische_welt
+kamera 2048 {b:2048,2048,+14} 2048 nach 1970 {b:2048,2048,+30} 2048
+warte 10
+befehl riftverse himmel finsternis
+befehl time add 960
 warte 30
-foto umhang_vorn
-kamera 2051 66.6 2056 nach 2049.5 65.9 2053
-foto umhang_hinten
+blick sonne 0 24
+foto 7_finsternis
+sicht 65
+welt weisse_ebene
+kamera 2048 69 2048 nach 2048 64.5 2060
+warte 20
+spur
+befehl riftverse weiss wuerfel
+warte 40
+spur
+warte 5
+foto 8_weisse_ebene
