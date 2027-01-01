@@ -37,7 +37,7 @@ zeichen|steht|hinter|kampf|ruhe|vergessen`, `/riftverse minen steiger streich <n
 | P-02 | Steigerhacke | ja, aber der Steiger hört sie immer |
 | P-03 | Bohrloch offen lassen oder verschließen | später |
 | K-01 bis K-10 | Jagd, Musik, Streiche, Blickduell, Griff, Kampf, Augen, Lampe, Pfeile, 300 Leben | ja |
-| K-02 | Musik | ja, und wenn man ihn schlägt, wird sie intensiv |
+| K-02 | Musik | ja, und wenn man ihn schlägt, wird sie intensiv: wie im Horrorfilm, die liebe Melodie wird verbogen, dazu Schläge ohne Takt und ein Abriss in die Stille |
 | K-11 | Gebautes und Kisten bleiben heil | ja. Die Grubenlampe als sicherer Ort war zu einfach und kauft jetzt nur Zeit |
 | K-12 | Wo er jagt | nur in den Verlassenen Minen |
 

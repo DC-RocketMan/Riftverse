@@ -48,8 +48,8 @@ public final class SteigerMusik {
             mc.getSoundManager().play(s);
         }
         s.soll = soll;
-        // Kampfmusik setzt schnell ein, die Spieluhr schleicht sich an, und Stille kommt plötzlich
-        s.tempo = soll > 0 ? art == MusikPayload.KAMPF ? 0.06f : 0.008f : m.art() == MusikPayload.STILLE ? 0.12f : 0.05f;
+        // Die Kampfmusik beginnt mit einem Schlag und ist sofort da, die Spieluhr schleicht sich an, und Stille kommt plötzlich
+        s.tempo = soll > 0 ? art == MusikPayload.KAMPF ? 1f : 0.008f : m.art() == MusikPayload.STILLE ? 0.12f : 0.05f;
         return s;
     }
 
