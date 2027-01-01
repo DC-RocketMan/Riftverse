@@ -502,7 +502,13 @@ public final class MinenGelaende implements Gelaende {
 
     /** Höhe der Abraumhalde an dieser Stelle (0 dazwischen). */
     public double halde(int x, int z) {
+        return haldeMitFarbe(x, z)[0];
+    }
+
+    /** Höhe und Farbe (0 bis 1). Die Farbe gehört zur Halde, nicht zum Raster: Jeder Hügel besteht ganz aus einem Material. */
+    private double[] haldeMitFarbe(int x, int z) {
         final int zelle = 118;
+        double farbe = 0, vorn = -1e9;
         int gx = Math.floorDiv(x, zelle), gz = Math.floorDiv(z, zelle);
         double best = 0;
         for (int dx = -1; dx <= 1; dx++) {
@@ -517,14 +523,15 @@ public final class MinenGelaende implements Gelaende {
                 double d = Math.hypot(a / lang, b);
                 double k = Math.min(hoch * 0.86, hoch * (1 - d / rad) + 1.6 * detail.getValue(x / 14.0, z / 14.0));
                 best = Math.max(best, k);
+                // Ohne die Kappe oben vergleichen, sonst wäre der Rand zwischen zwei gleich hohen Hügeln zufällig
+                double vergleich = hoch * (1 - d / rad) + 2.5 * detail.getValue(x / 14.0, z / 14.0 + 40 * einheit(h, 24));
+                if (vergleich > vorn) {
+                    vorn = vergleich;
+                    farbe = einheit(hash(gx + dx, gz + dz, 0x46415242L), 0);
+                }
             }
         }
-        return best;
-    }
-
-    /** Welche Halde (für ihre Farbe): eine Zahl 0 bis 1 je Rasterzelle. */
-    private double haldenFarbe(int x, int z) {
-        return einheit(hash(Math.floorDiv(x + (int) (14 * warp.getValue(x / 60.0, z / 60.0)), 118), Math.floorDiv(z, 118), 0x46415242L), 0);
+        return new double[]{best, farbe};
     }
 
     private double oberflaeche(int x, int z) {
@@ -658,6 +665,19 @@ public final class MinenGelaende implements Gelaende {
     private static final BlockState[] BAND_TIEF = {TUFF, SCHIEFER, ZYAN, SCHIEFER, BASALT, TUFF, SCHIEFER, SCHIEFER};
     private static final BlockState[] BAND_SCHLUND = {SCHIEFER, BASALT, SCHIEFER, SCHWARZ, BASALT, BRUCH};
 
+    /**
+     * Offene Adern im Schlund: Hier liegt das Erz in Boden, Decke und Wänden frei, in Nestern, die man im Licht des Helms
+     * sieht. Dafür lohnt sich der Weg nach unten. Die Wände übernimmt {@code MinenBau.schlund}.
+     */
+    @org.jetbrains.annotations.Nullable
+    BlockState ader(int x, int y, int z) {
+        double n = fels.noise(x / 6.5 + 400, y / 5.0, z / 6.5 - 400);
+        if (n < 0.46) return null;
+        double w = einheit(hash(Math.floorDiv(x + 3, 13) * 31L + Math.floorDiv(y, 12), Math.floorDiv(z + 5, 13), 0x41444552L), 0);
+        return w < 0.50 ? ModMinen.TIEFENERZ.get().defaultBlockState() : w < 0.68 ? s(Blocks.DEEPSLATE_GOLD_ORE) : w < 0.82 ? s(Blocks.DEEPSLATE_REDSTONE_ORE)
+                : w < 0.90 ? s(Blocks.DEEPSLATE_LAPIS_ORE) : s(Blocks.DEEPSLATE_DIAMOND_ORE);
+    }
+
     /** Gesteinsschicht in dieser Höhe: waagrechte Bänder, die sich über die ganze Welt leicht wellen. */
     public BlockState schicht(int x, int y, int z) {
         double yy = y + 5 * warp.getValue(x / 260.0, z / 260.0) + 1.3 * detail.getValue(x / 40.0, z / 40.0);
@@ -681,13 +701,14 @@ public final class MinenGelaende implements Gelaende {
         // Flecken statt Einzelpunkte: ein mittelfeines Rauschen mit nur wenig Streuung, sonst wirkt der Boden gesprenkelt
         final double w = Mth.clamp(0.5 + 0.55 * detail.getValue(x / 8.5 + 90, z / 8.5) + 0.16 * (einheit(zuf, 0) - 0.5), 0, 1);
         final Region reg = drin ? Region.TERRASSEN : region(x, 120, z);
-        final double hoch = reg == Region.HALDEN ? halde(x, z) : 0;
-        final double hf = hoch > 1 ? haldenFarbe(x, z) : 0;
+        final double[] hh = reg == Region.HALDEN ? haldeMitFarbe(x, z) : new double[]{0, 0};
+        final double hoch = hh[0], hf = hoch > 1 ? hh[1] : 0;
         final BlockState rost = ModMinen.ROSTSCHOTTER.get().defaultBlockState();
         final int nass = wasser(x, z);
         return new Bloecke() {
             @Override
             public BlockState oberflaeche(int y) {
+                if (y < SCHLUND_Y && ader(x, y, z) instanceof BlockState erz) return erz;
                 if (y < SCHLUND_Y) return fl > 0.45 ? KIES : fein > 0.3 ? BRUCH : schicht(x, y, z);
                 if (y < nass) return drin ? (fein > 0.2 ? KIES : y < 0 ? BRUCH : ROTSAND) : fein > 0.35 ? KIES : fl > 0 ? ROTSAND : SCHLAMM;
                 if (drin) {
@@ -710,6 +731,7 @@ public final class MinenGelaende implements Gelaende {
 
             @Override
             public BlockState unterschicht(int y) {
+                if (y < SCHLUND_Y && ader(x, y, z) instanceof BlockState erz) return erz;
                 if (y < SCHLUND_Y || drin) return schicht(x, y, z);
                 if (hoch > 6) return hf < 0.3 ? KIES : hf < 0.6 ? rost : hf < 0.82 ? s(Blocks.RED_SANDSTONE) : BASALT;
                 return y > 92 && w < 0.5 ? GROB : LEHM;
@@ -717,6 +739,7 @@ public final class MinenGelaende implements Gelaende {
 
             @Override
             public BlockState unterseite(int y) {
+                if (y < SCHLUND_Y && ader(x, y, z) instanceof BlockState erz) return erz;
                 return schicht(x, y, z);
             }
 

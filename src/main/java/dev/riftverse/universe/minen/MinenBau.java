@@ -394,6 +394,16 @@ public final class MinenBau {
                 else if (d < 0.22) q.set(x, 1, 2, Blocks.GRAVEL);
                 else if (d < 0.27) q.set(x, 1, -2, ModMinen.TIEFENERZ.get());
             }
+            // Angeschnittene Adern in den Wänden: Deshalb wurde hier gegraben
+            for (int seite = -1; seite <= 1; seite += 2) {
+                double a = zuf(q, x / 4, seite, 14);
+                if (x % 5 == 0 || a > 0.17) continue;
+                for (int y = 1; y <= 3; y++) {
+                    if (zuf(q, x, y * 5 + seite, 15) > 0.62) continue;
+                    int z = seite * (q.hole(x, y, seite * 3).isAir() ? 4 : 3);
+                    if (!q.hole(x, y, z).isAir()) q.set(x, y, z, stollenErz(s.y(), a / 0.17));
+                }
+            }
             // Einsturz
             if (Math.abs(x - bruch) <= 3) for (int z = -2; z <= 2; z++) for (int y = 1; y <= 4; y++) {
                 if (zuf(q, x, y * 7 + z, 9) < 1.15 - Math.abs(x - bruch) * 0.2 - y * 0.06) q.set(x, y, z, zuf(q, x, y + z * 3, 10) < 0.6 ? Blocks.GRAVEL : Blocks.COBBLED_DEEPSLATE);
@@ -412,6 +422,15 @@ public final class MinenBau {
         }
         // Bunker: Ende eines Nebenstollens auf der mittleren Sohle
         if (hatBunker(s)) bunker(q, lang);
+    }
+
+    /** Je tiefer die Sohle, desto wertvoller. */
+    private static BlockState stollenErz(int y, double w) {
+        Block b = y > 40 ? w < 0.3 ? Blocks.COAL_ORE : w < 0.6 ? Blocks.IRON_ORE : w < 0.85 ? Blocks.COPPER_ORE : ModMinen.TIEFENERZ.get()
+                : y > 0 ? w < 0.3 ? Blocks.IRON_ORE : w < 0.6 ? ModMinen.TIEFENERZ.get() : w < 0.8 ? Blocks.REDSTONE_ORE : Blocks.GOLD_ORE
+                : w < 0.45 ? ModMinen.TIEFENERZ.get() : w < 0.65 ? Blocks.DEEPSLATE_GOLD_ORE : w < 0.82 ? Blocks.DEEPSLATE_REDSTONE_ORE
+                : w < 0.92 ? Blocks.DEEPSLATE_LAPIS_ORE : Blocks.DEEPSLATE_DIAMOND_ORE;
+        return b.defaultBlockState();
     }
 
     private static long zahl(MinenGelaende.Stollen s) {
@@ -485,6 +504,14 @@ public final class MinenBau {
                     else if (w < 0.0142) c.setBlockState(pos.set(x, y + 1, z), Blocks.BONE_BLOCK.defaultBlockState(), false);
                     else if (w > 0.80 && g.klumpen(4, x, z) > 0.52 || w > 0.9985) c.setBlockState(pos.set(x, y + 1, z), ModMinen.BLINDSCHIRM.get().defaultBlockState(), false);
                     else if (w < 0.0155) c.setBlockState(pos.set(x, y + 1, z), ModMinen.TIEFENERZ.get().defaultBlockState(), false);
+                }
+                // Wände: Adern nur dort, wo der Fels offen liegt
+                if (!luft && (lx > 0 && c.getBlockState(pos.set(x - 1, y, z)).isAir() || lx < 15 && c.getBlockState(pos.set(x + 1, y, z)).isAir()
+                        || lz > 0 && c.getBlockState(pos.set(x, y, z - 1)).isAir() || lz < 15 && c.getBlockState(pos.set(x, y, z + 1)).isAir())
+                        && c.getBlockState(pos.set(x, y, z)).is(Blocks.DEEPSLATE) | c.getBlockState(pos).is(Blocks.SMOOTH_BASALT)
+                        | c.getBlockState(pos).is(Blocks.BLACKSTONE) | c.getBlockState(pos).is(Blocks.COBBLED_DEEPSLATE)) {
+                    BlockState erz = g.ader(x, y, z);
+                    if (erz != null) c.setBlockState(pos, erz, false);
                 }
                 festDrueber = !luft;
             }

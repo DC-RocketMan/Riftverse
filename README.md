@@ -21,6 +21,7 @@ die Welt und den Strom; der Gräber, die Tiere und ihre Gegenstände kommen in 1
 | **Strom** | Jede große Grube hat ein Kraftwerk. Mit 4 Eisenplatten, 8 Kupferdraht, 1 Keilriemen und 16 Kohle läuft der Generator wieder. Der Strom rollt als Welle durch die Grube, gilt für alle Spieler und bleibt für immer |
 | **Was dann geht** | Grubenlampen, Flutlichter mit sichtbaren Kegeln bei Nacht, Förderkörbe, Förderbänder, Grubengleise, Brecher, Bunkertüren und das 21 Blöcke große Schaufelrad. Außerhalb der Minen schaltet Redstone diese Blöcke |
 | **Spuren** | zwölf Notizen in Kisten und auf Pulten, Dienstpläne, Zettel, Uhren auf 3:17, Bunker voller Strichlisten und Kratzspuren, ein Gerippe in der größten Halle |
+| **Erz in den Wänden** | In den Stollen sind Adern angeschnitten, je tiefer, desto wertvoller. Im Schlund liegen Tiefenerz, Gold, Redstone, Lapis und Diamanten offen in Boden, Decke und Wänden (rund 16 Blöcke je Chunk in der großen Halle) |
 | **Tiefenerz** | gibt in der Erzmühle Eisen-, Kupfer- und Zinnstaub auf einmal. Schon in 13a, weil die Welt nur einmal erzeugt wird |
 
 Technik: `universe/minen/MinenGelaende` (Karte und 3D-Dichte), `MinenBau` (Bauwerke planen, Stollen, Schlund), `Bauwerke`
