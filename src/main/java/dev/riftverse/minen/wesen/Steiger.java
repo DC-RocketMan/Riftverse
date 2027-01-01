@@ -20,6 +20,12 @@ public class Steiger extends LumoraWesen {
         return PathfinderMob.createMobAttributes().add(Attributes.MAX_HEALTH, 100).add(Attributes.MOVEMENT_SPEED, 0.2);
     }
 
+    /** Waffen gehen durch ihn durch (S-12), und im Fels erstickt er nicht. */
+    @Override
+    public boolean isInvulnerableTo(net.minecraft.world.damagesource.DamageSource s) {
+        return !s.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY);
+    }
+
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         TierAnim.eintragen(this, controllers, 5, t -> "stehen", new String[]{"stehen"}, new String[]{});
