@@ -211,6 +211,8 @@ public final class Fotograf {
                 for (Entity e : level(srv).getAllEntities()) if (e instanceof GeoEntity) n.merge(e.getType().toShortString(), 1, Integer::sum);
                 Riftverse.LOGGER.info("RIFTVERSE-FOTOS: Tiere bei {}: {}", rest.strip(), n);
             });
+            // spur: fremde Fußspur quer vor die Kamera (Weiße Ebene)
+            case "spur" -> dev.riftverse.client.weiss.Fussspuren.fremd(mc.player.position(), Vec3.directionFromRotation(0, mc.player.getYRot()), mc.level.getGameTime());
             case "sicht" -> mc.options.fov().set(Integer.parseInt(rest.strip()));
             case "warte" -> warten = Integer.parseInt(rest.strip());
             case "anim" -> auf(srv, () -> {

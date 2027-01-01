@@ -13,13 +13,15 @@ item_ids:
 Jedes Universum hat eine abgewandelte Physik, einen Rohstoff, den es nur dort gibt, und eine Gefahr – aber keinen Boss,
 der beim Betreten auf dich wartet.
 
-Wie das Gelände aussieht, würfelt jedes Universum mit seinem [Genom](genom.md) aus 15 Merkmalen.
+Wie das Gelände aussieht, würfelt jedes Universum mit seinem [Genom](genom.md) aus 15 Merkmalen. Auch der [Himmel](himmel.md) ist
+überall ein anderer.
 
 | Universum | Physik | Rohstoff | Gefahr | Fluid |
 |---|---|---|---|---|
 | Schrottwelt | Nebel, Müllberge | Alien-Schrott, Xenit | Schrott-Golems | roh |
 | Kristallwelt | immer hell, Kristalle wachsen nach | Fluxkristall | Lärm lässt Kristalle explodieren | roh |
 | Toxische Welt | giftige Luft | Säuregel | Säureregen frisst Rüstung | roh |
+| [Weiße Ebene](weisse_ebene.md) | weiß, still, ohne Schatten | Leerfaser | keine | roh, selten |
 | Niedriggravitation | 0,3 g, hohe Sprünge | Schwebstein | Stürze ins Nichts | stabil |
 | Zeitdilatation | Pflanzen und Zufallsticks 4× schneller | Chronoglas-Sand | Zeitverzerrungen | stabil |
 | Organische Welt | Boden atmet und wächst nach | Biomasse | Fressende Flora | stabil |

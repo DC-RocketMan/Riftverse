@@ -96,7 +96,8 @@ public final class Config {
                 .comment("Gewichte der Universumstypen bei Zufallssprüngen, z. B. [\"schrottwelt=8\", \"leere_welt=1\"].",
                         "Die Chance auf einen Typ ist sein Gewicht geteilt durch die Summe aller Typen, die die Kanone erreicht.",
                         "0 = nie ein Zufallsziel. Leer = Standardwerte: schrottwelt, kristallwelt, toxische_welt je 8;",
-                        "niedriggravitation, zeitdilatation, organische_welt je 6; hochgravitation, spiegelwelt je 5; leere_welt 3.")
+                        "niedriggravitation, zeitdilatation, organische_welt je 6; hochgravitation, spiegelwelt je 5; leere_welt 3;",
+                        "magisches_dorf, lumora, verlassene_minen je 4; weisse_ebene 2.")
                 .defineListAllowEmpty("gewichte", List.of(), () -> "schrottwelt=8",
                         o -> o instanceof String s && s.matches("[a-z0-9_]+\\s*=\\s*\\d+"));
         ANFAENGERSCHUTZ = b

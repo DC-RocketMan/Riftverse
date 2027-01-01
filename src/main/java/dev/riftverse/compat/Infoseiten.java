@@ -41,7 +41,7 @@ public final class Infoseiten {
     public static final List<String> EINZELN = List.of(
             // Erze und Fundorte
             "xenit_ore", "tin_ore", "fluxkristall_ore", "schrott_haufen", "meteoritenkern", "gravitit_ore", "nullmaterie_erz",
-            "meteoritenpeiler", "saeuregel",
+            "meteoritenpeiler", "saeuregel", "leerfaser",
             // T0/T1 Strom
             "kurbel_dynamo", "handkurbel", "garagen_akku", "tonnenreaktor", "xenit_zelle", "einspeiser", "ausspeiser", "kupferkabel",
             // T2

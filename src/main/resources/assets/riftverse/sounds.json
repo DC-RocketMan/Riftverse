@@ -32,5 +32,14 @@
       }
     ],
     "subtitle": "untertitel.riftverse.steiger.schrei"
+  },
+  "weiss.herz": {
+    "sounds": [
+      "minecraft:mob/warden/heartbeat_1",
+      "minecraft:mob/warden/heartbeat_2",
+      "minecraft:mob/warden/heartbeat_3",
+      "minecraft:mob/warden/heartbeat_4"
+    ],
+    "subtitle": "untertitel.riftverse.weiss.herz"
   }
 }

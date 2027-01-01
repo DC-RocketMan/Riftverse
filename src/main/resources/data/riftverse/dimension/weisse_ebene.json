@@ -1,0 +1,14 @@
+{
+  "type": "riftverse:weisse_ebene",
+  "generator": {
+    "type": "riftverse:multiverse",
+    "universe": "weisse_ebene",
+    "biome_source": {
+      "type": "riftverse:universe",
+      "universe": "weisse_ebene",
+      "biomes": [
+        "riftverse:weisses_nichts"
+      ]
+    }
+  }
+}

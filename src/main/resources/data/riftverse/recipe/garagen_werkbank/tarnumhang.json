@@ -1,0 +1,19 @@
+{
+  "type": "riftverse:werkbank_shaped",
+  "pattern": [
+    "F F",
+    "FLF",
+    "FFF"
+  ],
+  "key": {
+    "F": {
+      "item": "riftverse:leerfaser"
+    },
+    "L": {
+      "item": "minecraft:leather_chestplate"
+    }
+  },
+  "result": {
+    "id": "riftverse:tarnumhang"
+  }
+}

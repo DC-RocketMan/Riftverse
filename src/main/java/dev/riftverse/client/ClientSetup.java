@@ -18,9 +18,7 @@ import dev.riftverse.registry.ModEntities;
 import dev.riftverse.registry.ModFluids;
 import dev.riftverse.registry.ModItems;
 import dev.riftverse.registry.ModMenus;
-import dev.riftverse.universe.SpiegelZeit;
 import net.minecraft.client.KeyMapping;
-import net.minecraft.client.renderer.DimensionSpecialEffects;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.item.CompassItemPropertyFunction;
@@ -33,7 +31,6 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
-import net.neoforged.neoforge.client.event.RegisterDimensionSpecialEffectsEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
@@ -126,14 +123,6 @@ public final class ClientSetup {
         event.registerFluidType(fluid("roh_portalfluid"), ModFluids.ROH_PORTALFLUID_TYPE.get());
         event.registerFluidType(fluid("portalfluid"), ModFluids.PORTALFLUID_TYPE.get());
         event.registerFluidType(fluid("portalfluid_konzentrat"), ModFluids.PORTALFLUID_KONZENTRAT_TYPE.get());
-    }
-
-    /** Spiegelwelt: eigener Himmelseffekt-Schlüssel (daran erkennt der Mixin die vertauschte Tageszeit), sonst wie die Overworld. */
-    @SubscribeEvent
-    public static void registerDimensionEffects(RegisterDimensionSpecialEffectsEvent event) {
-        event.register(SpiegelZeit.EFFECTS, new DimensionSpecialEffects.OverworldEffects());
-        // Lumora: Himmel wie die Oberwelt, der Gasriese kommt aus LumoraHimmel
-        event.register(Riftverse.id("lumora"), new DimensionSpecialEffects.OverworldEffects());
     }
 
     /** Portalfluid-Konzentrat durchscheinend rendern. */

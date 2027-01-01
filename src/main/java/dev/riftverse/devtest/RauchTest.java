@@ -171,6 +171,7 @@ public final class RauchTest {
         RauchTestM13a.aufbauen(server);
         RauchTestM13b.aufbauen(server);
         RauchTestM13c.aufbauen(server);
+        RauchTestM14a.aufbauen(server);
         ticks = 0;
     }
 
@@ -237,8 +238,8 @@ public final class RauchTest {
             UniverseProfile p = UniverseProfile.get(new UniverseId(type, 0, 0));
             check(top > u.getMinBuildHeight() + 8, type.id() + ": Gelände erzeugt (Oberfläche bei Y " + top + ", "
                     + p.terrain.label + ", " + p.modifiers + ")");
-            if (type.einzigartig()) {
-                check(p.modifiers.isEmpty(), type.id() + ": einzigartig, keine Modifikatoren");
+            if (type.einzigartig() || type == UniverseType.WEISSE_EBENE) {
+                check(p.modifiers.isEmpty(), type.id() + ": einzigartig oder leer, keine Modifikatoren");
             } else {
                 check(!p.modifiers.isEmpty() && p.modifiers.size() <= 3, type.id() + ": 1–3 Modifikatoren");
             }

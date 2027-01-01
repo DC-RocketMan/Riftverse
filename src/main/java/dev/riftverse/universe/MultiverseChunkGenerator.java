@@ -87,6 +87,12 @@ public class MultiverseChunkGenerator extends ChunkGenerator {
         UniverseProfile p = profileAt(baseX, baseZ);
         int minY = chunk.getMinBuildHeight();
 
+        // Meilenstein 14a: In der Weißen Ebene ist nichts
+        if (p.terrain == UniverseProfile.Terrain.EBENE) {
+            dev.riftverse.weiss.WeisseEbene.fuellen(chunk, p.id);
+            return CompletableFuture.completedFuture(chunk);
+        }
+
         // Meilenstein 11: Gelände mit 3D-Dichte (Überhänge, Bögen, schwebende Berge)
         if (p.gelaende != null) {
             int[][] tops = p.dichtefeld().fuellen(chunk, p);
@@ -196,7 +202,7 @@ public class MultiverseChunkGenerator extends ChunkGenerator {
             case TEST_DICHTE -> decorateDichteTest(chunk, p, tops, pos);
             case LUMORA -> dev.riftverse.universe.lumora.LumoraBau.gestalten(chunk, p, tops, pos);
             case VERLASSENE_MINEN -> dev.riftverse.universe.minen.MinenBau.gestalten(chunk, p, tops, pos);
-            case GEZUECHTET, TEST_EINZIGARTIG -> { }
+            case GEZUECHTET, TEST_EINZIGARTIG, WEISSE_EBENE -> { }
         }
     }
 

@@ -62,6 +62,10 @@ public class UniversumsDestillatorBlockEntity extends IndustrieBlockEntity imple
                 if (random == null || random.nextFloat() < 0.3f) out.add(new ItemStack(net.minecraft.world.item.Items.OBSIDIAN));
             }
             case GEZUECHTET -> { }
+            case WEISSE_EBENE -> {
+                // Aus dem Nichts kommt fast nichts
+                if (random == null || random.nextFloat() < 0.1f) out.add(new ItemStack(dev.riftverse.registry.ModHimmel.LEERFASER.get()));
+            }
             case VERLASSENE_MINEN -> out.add(new ItemStack(dev.riftverse.registry.ModMinen.ROHES_TIEFENERZ.get(), 2));
             case MAGISCHES_DORF -> out.add(new ItemStack(dev.riftverse.registry.ModDorf.STERNENSTAUB.get()));
         }

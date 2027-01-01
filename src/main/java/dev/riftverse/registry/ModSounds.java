@@ -17,6 +17,9 @@ public final class ModSounds {
     /** Der Schrei, wenn er zupackt. */
     public static final DeferredHolder<SoundEvent, SoundEvent> STEIGER_SCHREI = klang("steiger.schrei");
 
+    /** Der eigene Herzschlag in der Weißen Ebene (M14-10); nutzt die Herzschläge des Wärters. */
+    public static final DeferredHolder<SoundEvent, SoundEvent> WEISS_HERZ = klang("weiss.herz");
+
     private ModSounds() {
     }
 

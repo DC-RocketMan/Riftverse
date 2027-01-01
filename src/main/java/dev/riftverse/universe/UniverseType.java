@@ -86,7 +86,14 @@ public enum UniverseType implements StringRepresentable {
      * Verlassene Minen (Meilenstein 13): fünf riesige Tagebaugruben, verrostete Maschinen, darunter der Schlund.
      * Einzigartig, ab Kanone Mk I, Gewicht 4 (M13-07), von Y −192 bis 255.
      */
-    VERLASSENE_MINEN("verlassene_minen", 1, 1.0, 4, true, false, -192, 448);
+    VERLASSENE_MINEN("verlassene_minen", 1, 1.0, 4, true, false, -192, 448),
+
+    // --- Ruhige Welten (Meilenstein 14) ---------------------------------------------------------------
+    /**
+     * Weiße Ebene (Meilenstein 14a): eine endlose weiße Fläche ohne Horizont, Schatten und Geräusche. Selten (Gewicht 2,
+     * M14-02), ohne Gefahr und ohne Modifikatoren. Irgendwo liegen schwarze Würfel aus Leerfaser.
+     */
+    WEISSE_EBENE("weisse_ebene", 1, 1.0, 2);
 
     /** Mehr Höhe kostet zu viel Arbeitsspeicher (Entscheidung M11-08). */
     public static final int MAX_HOEHE = 1024;

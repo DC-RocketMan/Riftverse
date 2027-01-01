@@ -92,7 +92,7 @@ final class RauchTestM11b {
         for (UniverseType t : UniverseType.values()) {
             if (t.einzigartig() || t == UniverseType.GEZUECHTET) continue;
             UniverseProfile p = UniverseProfile.get(new UniverseId(t, 3, -2));
-            boolean ok = p.genom != null && (t == UniverseType.LEERE ? p.gelaende == null : p.gelaende instanceof GenomGelaende);
+            boolean ok = p.genom != null && (t == UniverseType.LEERE || t == UniverseType.WEISSE_EBENE ? p.gelaende == null : p.gelaende instanceof GenomGelaende);
             if (!ok) ohne.append(' ').append(t.id());
         }
         check(ohne.isEmpty(), "Alle Zufallstypen nutzen das Genom-Gelände" + ohne);

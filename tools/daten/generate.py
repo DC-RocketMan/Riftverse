@@ -2992,4 +2992,6 @@ if __name__ == '__main__':
     lumora.alles()
     import minen   # Meilenstein 13: Verlassene Minen
     minen.alles()
+    import himmel   # Meilenstein 14a: Himmel und Weiße Ebene
+    himmel.alles()
     print('fertig')

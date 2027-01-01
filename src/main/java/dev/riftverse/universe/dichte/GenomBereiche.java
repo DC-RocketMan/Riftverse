@@ -71,7 +71,8 @@ public final class GenomBereiche {
             UniverseType.ORGANISCH, "Organische Welt",
             UniverseType.HOCHGRAVITATION, "Hochgravitation",
             UniverseType.SPIEGEL, "Spiegelwelt",
-            UniverseType.LEERE, "Leere Welt"));
+            UniverseType.LEERE, "Leere Welt",
+            UniverseType.WEISSE_EBENE, "Weiße Ebene"));
 
     private static void zeile(String welt, String... werte) {
         if (werte.length != Merkmal.ALLE.length) throw new IllegalStateException(welt + ": " + werte.length + " Merkmale");
