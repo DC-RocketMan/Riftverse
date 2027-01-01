@@ -1,53 +1,49 @@
-# Der Steiger (13c): drei Gesichter zur Auswahl
+# Der Steiger (13c), Runde 2: Augenhöhe, Helmlicht, Dunkelheit, Porträt
 welt verlassene_minen
 befehl time set 5000
 befehl weather clear
 befehl gamerule doMobSpawning false
-sicht 70
-kamera 1717.5 133.2 1849 nach 1717.5 133.2 1842
-befehl summon riftverse:steiger_maske 1714.7 131 1842.5 {NoAI:1b}
-befehl summon riftverse:steiger_klage 1717.5 131 1842.5 {NoAI:1b}
-befehl summon riftverse:steiger_verkehrt 1720.3 131 1842.5 {NoAI:1b}
-warte 40
-foto a_tag_alle
+sicht 45
+kamera 1717.5 134.1 1845.6 nach 1717.5 134.0 1842
+befehl summon riftverse:steiger_maske 1717.5 131 1842.5 {NoAI:1b,Rotation:[0f,0f]}
+warte 10
+foto a_portraet_maske
+befehl kill @e[type=!player]
+kamera 1717.5 134.1 1845.6 nach 1717.5 134.0 1842
+befehl summon riftverse:steiger_klage 1717.5 131 1842.5 {NoAI:1b,Rotation:[0f,0f]}
+warte 10
+foto a_portraet_klage
+befehl kill @e[type=!player]
+kamera 1717.5 134.1 1845.6 nach 1717.5 134.0 1842
+befehl summon riftverse:steiger_verkehrt 1717.5 131 1842.5 {NoAI:1b,Rotation:[0f,0f]}
+warte 10
+foto a_portraet_verkehrt
 befehl kill @e[type=!player]
 befehl item replace entity @s armor.head with riftverse:grubenhelm
-kamera 2168.5 65.2 2424 nach 2168.5 65.9 2440
-befehl summon riftverse:steiger_maske 2168.5 65 2436 {NoAI:1b,Rotation:[180f,0f]}
-warte 40
-foto b_gang_maske
-kamera 2168.5 66.2 2432.6 nach 2168.5 66.9 2436
-warte 20
-foto c_nah_maske
+kamera 2167.5 66.6 2425.5 nach 2168.5 67.0 2434
+befehl summon riftverse:steiger_maske 2168.5 65 2433 {NoAI:1b,Rotation:[180f,0f]}
+warte 15
+foto b_licht_maske
 befehl item replace entity @s armor.head with minecraft:air
-kamera 2168.5 65.2 2424 nach 2168.5 65.9 2440
-warte 40
-foto d_dunkel_maske
+warte 25
+foto c_dunkel_maske
 befehl item replace entity @s armor.head with riftverse:grubenhelm
 befehl kill @e[type=!player]
-kamera 2168.5 65.2 2424 nach 2168.5 65.9 2440
-befehl summon riftverse:steiger_klage 2168.5 65 2436 {NoAI:1b,Rotation:[180f,0f]}
-warte 40
-foto b_gang_klage
-kamera 2168.5 66.2 2432.6 nach 2168.5 66.9 2436
-warte 20
-foto c_nah_klage
+kamera 2167.5 66.6 2425.5 nach 2168.5 67.0 2434
+befehl summon riftverse:steiger_klage 2168.5 65 2433 {NoAI:1b,Rotation:[180f,0f]}
+warte 15
+foto b_licht_klage
 befehl item replace entity @s armor.head with minecraft:air
-kamera 2168.5 65.2 2424 nach 2168.5 65.9 2440
-warte 40
-foto d_dunkel_klage
+warte 25
+foto c_dunkel_klage
 befehl item replace entity @s armor.head with riftverse:grubenhelm
 befehl kill @e[type=!player]
-kamera 2168.5 65.2 2424 nach 2168.5 65.9 2440
-befehl summon riftverse:steiger_verkehrt 2168.5 65 2436 {NoAI:1b,Rotation:[180f,0f]}
-warte 40
-foto b_gang_verkehrt
-kamera 2168.5 66.2 2432.6 nach 2168.5 66.9 2436
-warte 20
-foto c_nah_verkehrt
+kamera 2167.5 66.6 2425.5 nach 2168.5 67.0 2434
+befehl summon riftverse:steiger_verkehrt 2168.5 65 2433 {NoAI:1b,Rotation:[180f,0f]}
+warte 15
+foto b_licht_verkehrt
 befehl item replace entity @s armor.head with minecraft:air
-kamera 2168.5 65.2 2424 nach 2168.5 65.9 2440
-warte 40
-foto d_dunkel_verkehrt
+warte 25
+foto c_dunkel_verkehrt
 befehl item replace entity @s armor.head with riftverse:grubenhelm
 befehl kill @e[type=!player]

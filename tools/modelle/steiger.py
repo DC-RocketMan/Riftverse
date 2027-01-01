@@ -13,7 +13,7 @@ NICHTS, RUSS = rgb('#070608'), rgb('#1d1a1d')
 JACKE, JACKE_D, JACKE_H = rgb('#35302d'), rgb('#1b1819'), rgb('#564b40')
 STAUB, KNOCHEN, BLUT = rgb('#8a7c6a'), rgb('#d9cfb8'), rgb('#4a1a1c')
 MESSING, MESSING_D = rgb('#d6a640'), rgb('#6a4a18')
-SCHIMMER = 0.13
+SCHIMMER = 0.26
 
 
 def blass(p, salz=0):
