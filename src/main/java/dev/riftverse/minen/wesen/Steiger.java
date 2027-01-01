@@ -499,6 +499,13 @@ public class Steiger extends LumoraWesen {
         return 0.45f;
     }
 
+    /** Steckt er halb im Fels, zählt das Licht vor ihm, sonst wären seine Hände schwarz. */
+    @Override
+    public Vec3 getLightProbePosition(float partial) {
+        Vec3 vor = Vec3.directionFromRotation(0, getYRot());
+        return getPosition(partial).add(vor.scale(zustand() == HAENDE ? 1.9 : 0.6)).add(0, zustand() == HAENDE ? 1.9 : 1.1, 0);
+    }
+
     /** Ohne Licht schwebt nur das Gesicht im Gang; im Kampf ist er ein wenig besser zu sehen. */
     @Override
     public float leuchtkraft(float partial) {

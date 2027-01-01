@@ -130,9 +130,9 @@ public final class ModMinen {
             .requiresCorrectToolForDrops().strength(9f, 1200f).sound(SoundType.POLISHED_DEEPSLATE)));
     public static final DeferredBlock<DropExperienceBlock> KERNSTEIN_ADER = baustein("kernstein_ader",
             () -> new DropExperienceBlock(UniformInt.of(4, 9), BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED)
-                    .requiresCorrectToolForDrops().strength(8f, 1200f).sound(SoundType.AMETHYST).lightLevel(s -> 7)));
+                    .requiresCorrectToolForDrops().strength(8f, 1200f).sound(SoundType.AMETHYST).lightLevel(s -> 9)));
     /** Was am Ende des Gestänges steckt. */
-    public static final DeferredBlock<Block> KERNHERZ = fest("kernherz", () -> new Block(unzerstoerbar().mapColor(MapColor.COLOR_RED).sound(SoundType.SCULK).lightLevel(s -> 10)));
+    public static final DeferredBlock<Block> KERNHERZ = fest("kernherz", () -> new Block(unzerstoerbar().mapColor(MapColor.COLOR_RED).sound(SoundType.SCULK).lightLevel(s -> 14)));
     /** Tresor des Steigers (P-04): zwölf Marken öffnen ihn. */
     public static final DeferredBlock<dev.riftverse.minen.Tresor> TRESOR = fest("tresor", () -> new dev.riftverse.minen.Tresor(unzerstoerbar()));
     public static final DeferredItem<Item> KERNSTEIN = ModItems.ITEMS.register("kernstein", () -> new Item(new Item.Properties().rarity(net.minecraft.world.item.Rarity.RARE)));

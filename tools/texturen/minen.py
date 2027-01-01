@@ -450,7 +450,7 @@ def klopfstein():
 
 
 # ------------------------------------------------------------------ Meilenstein 13c: der Steiger
-SCHWARZ = [H('#07070a'), H('#0c0c11'), H('#121219'), H('#1b1b25'), H('#2b2b3a')]
+SCHWARZ = [H('#101016'), H('#181820'), H('#22222d'), H('#31313f'), H('#454558')]
 GLUT = [H('#2a0508'), H('#5a0c10'), H('#96201a'), H('#d8502a'), H('#ffa04a'), H('#ffe0a0')]
 
 
@@ -461,10 +461,8 @@ def hohlstein():
     for y in range(16):
         for x in range(16):
             k = ((x + y * 0.6) % 16) / 16
-            c = mix(SCHWARZ[1], SCHWARZ[3], max(0, 1 - abs(k - 0.35) * 5) * 0.55)
+            c = mix(SCHWARZ[1], SCHWARZ[3], max(0, 1 - abs(k - 0.35) * 4) * 0.8)
             t.p(x, y, c if rnd.random() > 0.05 else SCHWARZ[0])
-    for x, y in ((3, 11), (4, 11), (11, 4), (12, 3)):
-        t.p(x, y, SCHWARZ[4])
     return t
 
 

@@ -6,6 +6,41 @@ Ein Minecraft-Modpack im Stil von Feed The Beast, inspiriert von Rick and Mortys
 Dieses Repo enthält den Riftverse-Mod für **NeoForge 1.21.1**. Die Anleitung für alles Weitere steht im
 Design-Dokument („Riftverse – Design-Dokument“), gebaut wird Meilenstein für Meilenstein.
 
+## Meilenstein 13c – Der Steiger
+
+In Grube Irmgard haben sie etwas angebohrt, das sie nicht hätten anbohren sollen. Seitdem zählt der zwölfte Mann der
+Nachtschicht weiter: 3,5 Blöcke groß, dürr, kreideweißes Gesicht, Hände bis unter die Knie.
+
+| Teil | Neu |
+|---|---|
+| **Bohrloch** | am Ende der tiefsten Sohle von Irmgard: Bohrkammer, Büro mit Tresor, 90 Blöcke Schacht mit Leiter, unten eine glatte schwarze Kugelhöhle aus Hohlstein, in der das Gestänge in etwas Pulsierendem steckt |
+| **Die Jagd** | Wer ihn am Bohrloch zum ersten Mal sieht, wird danach überall unter Tage heimgesucht, auch im eigenen Tunnel. Etwa alle 10 bis 20 Minuten, Erz und die Steigerhacke locken ihn früher an, fünf Minuten Ruhe sind sicher. Nur in den Minen, nie an der Oberfläche |
+| **Ablauf** | leise verstimmte Spieluhr und Streiche → er steht am Ende des Gangs → die Musik bricht ab und er steht hinter einem → angesehen steht er still, doch bei jedem Flackern der Lampe kommt er näher → er packt zu (Gesicht B, sieben Herzen) und gräbt einen ein. Die ersten zwei Male schaut er nur |
+| **Streiche** | Fackeln gehen aus (und später wieder an), Echo, Schritte, Atem, Hände aus der Wand, gegrabene Löcher, ein zugemauerter Gang. Nichts Gebautes geht verloren |
+| **Kampf** | 300 Leben, 4,5 Blöcke Reichweite, acht Schaden. Mit schwarzen Augen geht alles durch ihn hindurch und er trifft zuerst. Glimmt ein Punkt in den Augen, ist er verwundbar: nach jedem Hieb und drei Sekunden lang, wenn man eine Grubenlampe neben ihn setzt. Nach Pfeilen gräbt er sich weg und kommt hinter dem Schützen wieder. Dann spielt Kampfmusik |
+| **Grubenlampen** | kaufen nur Zeit: Er bleibt im Licht stehen und löscht eine nach der anderen |
+| **Gänge mit zwei Blöcken Höhe** | dort geht er gebückt |
+| **Belohnung** | Kernstein (nur dort), Steigerhacke (schneller als Netherit, lautlos für Gräber und Klopfer, aber der Steiger hört sie immer), zwölf Messingmarken für den Tresor, Kisten werden mit der Tiefe besser |
+
+Technik: `minen/steiger/Heimsuchung` führt die Jagd (eine auf einmal, der Gräber hat Vorrang), `minen/steiger/Streich` die
+Streiche, `minen/wesen/Steiger` Bewegung, Griff und Kampf, `minen/steiger/SteigerStand` speichert, wen er kennt, sein Leben und
+die Marken. `universe/minen/Bohrloch` baut die Kammer. Die Musik berechnet `tools/klang/steiger.py`, das Modell
+`tools/modelle/steiger.py`. Zum Ausprobieren im Überlebensmodus unter Tage: `/riftverse minen steiger
+zeichen|steht|hinter|kampf|ruhe|vergessen`, `/riftverse minen steiger streich <name>` und `/riftverse minen marke <1..12>`.
+
+| Nr. | Vorschlag | Entscheidung |
+|---|---|---|
+| S-01 bis S-14 | Aussehen, Bohrloch, Spuren, Blickduell, Eingraben, Pausen, Notizen und Marken | ja |
+| S-02 | Gesicht | A, beim Packen B. Das erste feine Modell war zu high poly, jetzt gröber |
+| S-15 | Gefahr auch in Höhlen und eigenen Tunneln | ja, nicht immer, aber oft |
+| P-01, P-04, P-05 | Kernstein, Marken mit Tresor, bessere Kisten in der Tiefe | ja |
+| P-02 | Steigerhacke | ja, aber der Steiger hört sie immer |
+| P-03 | Bohrloch offen lassen oder verschließen | später |
+| K-01 bis K-10 | Jagd, Musik, Streiche, Blickduell, Griff, Kampf, Augen, Lampe, Pfeile, 300 Leben | ja |
+| K-02 | Musik | ja, und wenn man ihn schlägt, wird sie intensiv |
+| K-11 | Gebautes und Kisten bleiben heil | ja. Die Grubenlampe als sicherer Ort war zu einfach und kauft jetzt nur Zeit |
+| K-12 | Wo er jagt | nur in den Verlassenen Minen |
+
 ## Meilenstein 13b – Verlassene Minen, das Leben
 
 In den Minen lebt jetzt etwas. Unten im Schlund ist es der **Gräber**: riesig, bleich, blind. Er hört alles.

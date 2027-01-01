@@ -31,7 +31,7 @@ Erst kommt die Technik, die alle neuen Welten brauchen. Dann die Story-Welten, w
 | 11 | **Tiefe Fundamente** | Neuer Weltengenerator mit Überhängen, Bögen und schwebenden Bergen | ✅ fertig |
 | 11b | **Das Universums-Genom** | Kein Universum gleicht mehr dem anderen | ✅ fertig |
 | 12 | **Lichter von Lumora** | Story-Welt mit schwebenden Lichtbergen | ✅ fertig |
-| 13 | **Was in der Tiefe schläft** | Story-Welt „Verlassene Minen“ mit dem Gräber | ✅ fertig |
+| 13 | **Was in der Tiefe schläft** | Story-Welt „Verlassene Minen“ mit dem Gräber und dem Steiger | ✅ fertig |
 | 14 | **Fremde Himmel** | Planeten und zwei Sonnen am Himmel, vier ruhige Welten | ⏳ geplant |
 | 15 | **Fels, Eis und Echo** | Gipfelwelt, Eiswelt, Höhlenwelt und Spiegeltürme | ⏳ geplant |
 | 16 | **Versunkene Schätze** | Maya-Dschungel und Tiefsee | ⏳ geplant |
@@ -95,6 +95,8 @@ und Förderbänder. Die Arbeiter haben zu tief gegraben und etwas geweckt.
 - Notizen, abgebrochene Dienstpläne und Kratzspuren erzählen nach und nach, was passiert ist
 - Ganz unten lebt der **Gräber**, der von Geräuschen angelockt wird. Wer laut abbaut, ruft ihn
 - Fair für Anfänger: Die oberen Ebenen sind sicher, der Gräber warnt vorher und lässt sich durch Flucht abhängen
+- In Grube Irmgard wartet der **Steiger** am Bohrloch. Wer ihn einmal gesehen hat, den findet er unter Tage überall
+- Später vielleicht: Das Bohrloch lässt sich verschließen. Dann ist Ruhe, aber es wächst kein Kernstein mehr nach
 - Neuer Rohstoff **Tiefenerz**, ein Mischerz für Eisen, Kupfer und Zinn zugleich, eine echte Abkürzung für Mutige
 
 ## Akt III – Neue Horizonte

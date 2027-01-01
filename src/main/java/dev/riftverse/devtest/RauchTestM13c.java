@@ -359,7 +359,7 @@ final class RauchTestM13c {
         }
         check(adern >= 40 && adern <= 220 && herz > 15 && hohl > 2000, "13c: Kugelhöhle mit Kernstein (" + adern + " Adern, " + herz + " Herz, " + hohl + " Hohlstein)");
         int leiter = 0, loecher = 0;
-        for (int y = b[3] - r + 9; y <= b[2]; y++) {
+        for (int y = b[3] - r + 7; y <= b[2]; y++) {
             boolean da = welt.getBlockState(new BlockPos(b[0], y, b[1] - 2)).is(Blocks.LADDER) || welt.getBlockState(new BlockPos(b[0], y, b[1] - 1)).is(Blocks.LADDER);
             if (da) leiter++;
             else loecher++;

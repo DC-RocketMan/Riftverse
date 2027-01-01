@@ -117,9 +117,9 @@ final class Bohrloch {
             if (podest && Math.floorMod(y, 24) == 0) q.set(2, y + 2, 0, q.an(ModMinen.GRUBENLAMPE.get(), 2));
         }
         // Gestänge: bis in den Kern, unten mit einer Leiter
-        for (int y = 9; y >= -tief - R + 7; y--) {
+        for (int y = 9; y >= -tief - R + 4; y--) {
             q.set(0, y, 0, q.saeule(ModMinen.STAHLTRAEGER.get(), 1));
-            if (y < -ende + 1) q.set(0, y, -1, q.leiter(3));
+            if (y < -ende + 1 && y > -tief - R + 5) q.set(0, y, -1, q.leiter(3));
         }
     }
 
@@ -134,15 +134,15 @@ final class Bohrloch {
                 boolean hohl = d < R - 0.4;
                 Block b = hohl ? Blocks.AIR : ModMinen.HOHLSTEIN.get();
                 // Kernstein sitzt in Nestern in der Haut der Kugel, unten mehr als oben
-                if (!hohl && d < R + 0.7 && nest(q, x, y - tief, z) > (y < 0 ? 0.955 : 0.985) && w(q, x, y - tief, z, 11) > 0.3) b = ModMinen.KERNSTEIN_ADER.get();
+                if (!hohl && d < R + 0.7 && nest(q, x, y - tief, z) > (y < 0 ? 0.972 : 0.990) && w(q, x, y - tief, z, 11) > 0.3) b = ModMinen.KERNSTEIN_ADER.get();
                 q.set(x, y - tief, z, b);
             }
         }
         // Der Kern: Was hier pulsiert, steckt am Ende des Gestänges
-        for (int x = -4; x <= 4; x++) for (int z = -4; z <= 4; z++) for (int y = 0; y <= 6; y++) {
-            double d = Math.sqrt(x * x + z * z + (y - 2.2) * (y - 2.2) * 1.3) + 0.7 * (w(q, x, y, z, 9) - 0.5);
-            if (d < 1.9) q.set(x, boden + y, z, ModMinen.KERNHERZ.get());
-            else if (d < 3.1) q.set(x, boden + y, z, w(q, x, y, z, 10) < 0.45 ? ModMinen.KERNSTEIN_ADER.get() : ModMinen.HOHLSTEIN.get());
+        for (int x = -5; x <= 5; x++) for (int z = -5; z <= 5; z++) for (int y = 0; y <= 7; y++) {
+            double d = Math.sqrt(x * x + z * z + (y - 2.6) * (y - 2.6) * 1.2) + 0.8 * (w(q, x, y, z, 9) - 0.5);
+            if (d < 3.1) q.set(x, boden + y, z, ModMinen.KERNHERZ.get());
+            else if (d < 4.1 && w(q, x, y, z, 12) < 0.62) q.set(x, boden + y, z, w(q, x, y, z, 10) < 0.3 ? ModMinen.KERNSTEIN_ADER.get() : ModMinen.HOHLSTEIN.get());
         }
         q.pult(6, -tief - standhoehe(6, 2), 2, 2, 15);
     }
