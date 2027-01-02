@@ -85,6 +85,14 @@ public final class DhGelaende implements IDhApiWorldGenerator {
         });
     }
 
+    /** Nur fürs Fotostudio: Auf einem Rechner ohne Grafikkarte kommt Distant Horizons sonst nicht zum Arbeiten. */
+    public static void fotostudio() {
+        var c = DhApi.Delayed.configs;
+        c.graphics().ambientOcclusion().enabled().setValue(false);
+        c.multiThreading().threadCount().setValue(4);
+        c.multiThreading().threadRuntimeRatio().setValue(1.0);
+    }
+
     @Override
     public EDhApiWorldGeneratorReturnType getReturnType() {
         return EDhApiWorldGeneratorReturnType.API_DATA_SOURCES;

@@ -1,4 +1,4 @@
-# Große Landschaften: Feinschliff
+# Messung: Steppe ohne andere Mods
 sicht 75
 welt steppe
 befehl time set 3500
@@ -7,20 +7,8 @@ warte 200
 f3
 warte 400
 f3
-foto 01_jurtenebene
-kamera 3028 {b:3028,2548,+8} 2548 nach 3700 {b:3028,2548,+30} 2900
-warte 60
-foto 05_felsgras
-kamera 1708 {b:1708,3508,+60} 3508 nach 2048 {b:2048,2048,+30} 2048
-warte 60
-foto 08_vom_gipfel
+warte 600
 f3
-welt doppelsonnen_wueste
-befehl time set 3500
-kamera 13096 {b:13096,1348,+14} 1348 nach 12700 {b:13096,1348,+20} 900
-warte 200
+warte 800
 f3
-foto 12_rote_ebene
-kamera 13844 {b:13844,2120,+5} 2120 nach 13928 {b:13844,2120,+24} 2035
-warte 100
-foto 11_schlucht
+sofort 01_jurtenebene

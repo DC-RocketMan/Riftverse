@@ -251,6 +251,9 @@ public final class Fotograf {
                     }
                 }
             }
+            case "dh" -> {
+                if (net.neoforged.fml.ModList.get().isLoaded("distanthorizons")) dev.riftverse.fern.DhGelaende.fotostudio();
+            }
             case "warte" -> warten = Integer.parseInt(rest.strip());
             case "anim" -> auf(srv, () -> {
                 for (Entity e : level(srv).getAllEntities()) if (e instanceof GeoEntity g) g.triggerAnim("aktion", rest.strip());

@@ -52,13 +52,36 @@ public final class WeiteClient {
         }, gras);
     }
 
+    /** Zuletzt gefragte Spalte je Zeichen-Thread: Ein Grasbüschel allein fragt achtmal nach derselben. */
+    private static final class Spalte {
+        int x = Integer.MIN_VALUE, z, zx = Integer.MIN_VALUE, zz;
+        net.minecraft.world.level.Level level;
+        dev.riftverse.universe.weite.Landschaft land;
+        float k = 1;
+    }
+
+    private static final ThreadLocal<Spalte> SPALTE = ThreadLocal.withInitial(Spalte::new);
+
     /** Licht- und Schattenseite von Hügeln und Dünen, siehe {@link dev.riftverse.universe.weite.Landschaft#relief}. */
     private static int mitLicht(int farbe, net.minecraft.core.BlockPos p) {
         var level = net.minecraft.client.Minecraft.getInstance().level;
-        var id = level == null ? null : dev.riftverse.universe.Multiverse.at(level, p);
-        if (id == null || !(dev.riftverse.universe.UniverseProfile.get(id).gelaende instanceof dev.riftverse.universe.dichte.GenomGelaende g) || g.plan() == null) return farbe;
-        float k = g.landschaft().relief(p.getX() + 0.5, p.getZ() + 0.5);
-        return (int) Math.min(255, (farbe >> 16 & 255) * k) << 16 | (int) Math.min(255, (farbe >> 8 & 255) * k) << 8 | (int) Math.min(255, (farbe & 255) * k);
+        if (level == null) return farbe;
+        Spalte c = SPALTE.get();
+        if (c.x != p.getX() || c.z != p.getZ() || c.level != level) {
+            int zx = dev.riftverse.universe.Multiverse.cellOf(p.getX()), zz = dev.riftverse.universe.Multiverse.cellOf(p.getZ());
+            if (c.zx != zx || c.zz != zz || c.level != level) {
+                var id = dev.riftverse.universe.Multiverse.at(level, p);
+                c.land = id != null && dev.riftverse.universe.UniverseProfile.get(id).gelaende instanceof dev.riftverse.universe.dichte.GenomGelaende g && g.plan() != null ? g.landschaft() : null;
+                c.zx = zx;
+                c.zz = zz;
+                c.level = level;
+            }
+            c.x = p.getX();
+            c.z = p.getZ();
+            c.k = c.land == null ? 1 : c.land.relief(c.x + 0.5, c.z + 0.5);
+        }
+        float k = c.k;
+        return k == 1 ? farbe : (int) Math.min(255, (farbe >> 16 & 255) * k) << 16 | (int) Math.min(255, (farbe >> 8 & 255) * k) << 8 | (int) Math.min(255, (farbe & 255) * k);
     }
 
     private static boolean inWueste() {
