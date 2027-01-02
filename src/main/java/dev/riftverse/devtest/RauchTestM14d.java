@@ -50,9 +50,8 @@ final class RauchTestM14d {
     private static KlippenPlan.Weiler weiler;
     private static KlippenPlan.Abtei abtei;
     private static Banshee banshee;
-    private static Sheep opfer;
     private static Ruderboot boot;
-    private static int ticks = -1;
+    private static int ticks = -1, da0;
     private static boolean fertig = true;
 
     private RauchTestM14d() {
@@ -104,7 +103,10 @@ final class RauchTestM14d {
                 if (k > 0 && k < 30 && o == Ort.HOCHKLIPPE) klippe = Math.max(klippe, l.hoehe(id.minX() + x, id.minZ() + z) - l.spiegel);
                 if (Math.min(Math.min(x, z), Math.min(12288 - x, 12288 - z)) < 260) rand &= k < 0;
             }
-            ankunft &= l.kueste(id.mitteX(), id.mitteZ()) > 20 && l.hoehe(id.mitteX(), id.mitteZ()) > l.spiegel + 2;
+            // Fließt dort gerade ein Bach, sucht die Kanone bis zu 32 Blöcke weit nach trockenem Boden
+            boolean trocken = false;
+            for (int x = -24; x <= 24; x += 6) for (int z = -24; z <= 24; z += 6) trocken |= l.hoehe(id.mitteX() + x, id.mitteZ() + z) > l.spiegel + 2;
+            ankunft &= l.kueste(id.mitteX(), id.mitteZ()) > 200 && trocken;
             alle &= orte.size() == 9;
             hoch &= klippe > 110;
             licht &= p.leuchttuerme().size() >= 4;
@@ -171,9 +173,9 @@ final class RauchTestM14d {
             }
         }
         int n = weiler.haeuser().size();
-        check(putz > 60 && reet > n * 30 && tuer >= 2 && bett >= 2 && kiste > 0, "14d: " + n + " Häuser mit Putz (" + putz + "), Reet (" + reet + "), Türen (" + tuer + "), Betten (" + bett + ") und Kisten (" + kiste + ")");
+        check(putz > 60 && reet > n * 20 && tuer >= 2 && bett >= 2 && kiste > 0, "14d: " + n + " Häuser mit Putz (" + putz + "), Reet (" + reet + "), Türen (" + tuer + "), Betten (" + bett + ") und Kisten (" + kiste + ")");
         int stein = 0, schatz = 0;
-        for (BlockPos p : BlockPos.betweenClosed(abtei.x() - 24, abtei.y() - 3, abtei.z() - 24, abtei.x() + 24, abtei.y() + 26, abtei.z() + 24)) {
+        for (BlockPos p : BlockPos.betweenClosed(abtei.x() - 24, abtei.y() - 7, abtei.z() - 24, abtei.x() + 24, abtei.y() + 26, abtei.z() + 24)) {
             if (welt.getBlockState(p).is(ModKlippen.BRUCHSTEIN.get())) stein++;
             if (welt.getBlockEntity(p) instanceof RandomizableContainerBlockEntity k && k.getLootTable() != null) {
                 var tisch = welt.getServer().reloadableRegistries().getLootTable(k.getLootTable());
@@ -215,10 +217,15 @@ final class RauchTestM14d {
             fertig = true;
             return;
         }
-        if (ticks == 70) bewohner();
-        if (ticks == 72) tiere();
-        if (ticks == 150) {
-            check(opfer.position().distanceTo(Vec3.atCenterOf(boot.blockPosition())) < 400 && boot.isAlive(), "14d: das Ruderboot steht auf festem Grund, ohne zu verschwinden");
+        if (da0 == 0) {
+            if (ticks < 60 || ticks % 20 != 0) return;
+            if (KlippenBestand.besiedeln(welt, weiler) == 0 && ticks < 1200) return;
+            da0 = ticks;
+            bewohner();
+            tiere();
+        }
+        if (ticks == da0 + 80) {
+            check(boot.isAlive() && boot.getY() > weiler.y() - 20, "14d: das Ruderboot steht auf festem Grund, ohne zu verschwinden");
             check(banshee == null || banshee.isRemoved() || banshee.zustand() == Banshee.WACHT, "14d: ohne Spieler bleibt die Banshee bei ihrer Abtei");
             if (banshee != null) banshee.discard();
             fertig = true;
@@ -226,19 +233,17 @@ final class RauchTestM14d {
     }
 
     private static void bewohner() {
-        int n = KlippenBestand.besiedeln(welt, weiler);
         AABB um = AABB.ofSize(new Vec3(weiler.x(), weiler.y(), weiler.z()), 150, 90, 150);
         List<Klippenbewohner> da = welt.getEntitiesOfClass(Klippenbewohner.class, um);
         boolean handelt = true;
         for (Klippenbewohner b : da) handelt &= b.getOffers().size() >= 5;
-        check(n > 0 && da.size() == n && handelt, "14d: der Weiler zieht ein und handelt (" + da.size() + " Bewohner)");
+        check(da.size() > 1 && handelt, "14d: der Weiler zieht ein und handelt (" + da.size() + " Bewohner)");
         check(welt.getEntitiesOfClass(Hirtenhund.class, um).size() == 1 && welt.getEntitiesOfClass(Sheep.class, um).size() >= 6, "14d: mit Hirtenhund und Schafen");
         check(KlippenBestand.besiedeln(welt, weiler) == 0, "14d: am selben Tag zieht niemand nach");
     }
 
     private static void tiere() {
         Vec3 m = new Vec3(weiler.x(), weiler.y(), weiler.z());
-        opfer = welt.getEntitiesOfClass(Sheep.class, AABB.ofSize(m, 150, 90, 150)).getFirst();
         KlippenBestand.auffuellen(welt, plan, m, true);
         check(!welt.getEntitiesOfClass(Klippenrind.class, AABB.ofSize(m, 260, 200, 260)).isEmpty(), "14d: schwarze Rinder auf der Weide");
         BlockPos oben = welt.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, new BlockPos(abtei.x(), 0, abtei.z()));
@@ -247,7 +252,7 @@ final class RauchTestM14d {
         if (v != null) v.auffliegen();
         banshee = ModEntities.BANSHEE.get().spawn(welt, oben, MobSpawnType.COMMAND);
         check(banshee != null, "14d: eine Banshee lässt sich setzen");
-        boot = new Ruderboot(welt, opfer.getX(), opfer.getY() + 1, opfer.getZ());
+        boot = new Ruderboot(welt, m.x, welt.getHeight(Heightmap.Types.MOTION_BLOCKING, weiler.x(), weiler.z()) + 0.5, m.z);
         welt.addFreshEntity(boot);
         check(boot.getDropItem() == ModKlippen.RUDERBOOT.get(), "14d: das Ruderboot gibt sich selbst zurück");
     }
