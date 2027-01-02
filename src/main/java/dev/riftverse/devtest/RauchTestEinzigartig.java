@@ -74,8 +74,8 @@ final class RauchTestEinzigartig {
             check(Math.abs(summe - 1) < 1e-9 && abweichung < 0.01, "Mk " + stufe + ": " + SPRUENGE
                     + " Sprünge folgen den Gewichten (größte Abweichung " + String.format("%.4f", abweichung) + ")");
         }
-        check(Math.abs(Multiverse.chance(UniverseType.LEERE, UniverseType.randomWith(4)) - 3.0 / 84) < 1e-9,
-                "Mk IV: Leere Welt 3 von 84 (3,6 %)");
+        check(Math.abs(Multiverse.chance(UniverseType.LEERE, UniverseType.randomWith(4)) - 3.0 / 91) < 1e-9,
+                "Mk IV: Leere Welt 3 von 91 (3,3 %)");
 
         // Config überschreibt Gewichte, 0 = nie Zufallsziel
         List<? extends String> vorher = Config.GEWICHTE.get();
