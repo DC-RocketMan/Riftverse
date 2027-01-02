@@ -1,0 +1,20 @@
+{
+  "type": "riftverse:werkbank_shaped",
+  "pattern": [
+    "PPP",
+    "PXP",
+    "PPP"
+  ],
+  "key": {
+    "P": {
+      "item": "riftverse:solarverbund_2"
+    },
+    "X": {
+      "item": "riftverse:quanten_schaltkreis"
+    }
+  },
+  "result": {
+    "id": "riftverse:solarverbund_3"
+  },
+  "loetzinn": 3
+}

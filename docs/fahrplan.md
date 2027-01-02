@@ -32,7 +32,7 @@ Erst kommt die Technik, die alle neuen Welten brauchen. Dann die Story-Welten, w
 | 11b | **Das Universums-Genom** | Kein Universum gleicht mehr dem anderen | ✅ fertig |
 | 12 | **Lichter von Lumora** | Story-Welt mit schwebenden Lichtbergen | ✅ fertig |
 | 13 | **Was in der Tiefe schläft** | Story-Welt „Verlassene Minen“ mit dem Gräber und dem Steiger | ✅ fertig |
-| 14 | **Fremde Himmel** | Planeten und zwei Sonnen am Himmel, vier ruhige Welten | 🔨 im Bau: Himmel und Weiße Ebene fertig, Steppe, Wüste und Fremde Heimat folgen |
+| 14 | **Fremde Himmel** | Planeten und zwei Sonnen am Himmel, vier ruhige Welten | 🔨 im Bau: Himmel, Weiße Ebene, Steppe und Wüste fertig, Fremde Heimat folgt |
 | 15 | **Fels, Eis und Echo** | Gipfelwelt, Eiswelt, Höhlenwelt und Spiegeltürme | ⏳ geplant |
 | 16 | **Versunkene Schätze** | Maya-Dschungel und Tiefsee | ⏳ geplant |
 | 17 | **Himmel und Hölle** | Himmelsreich mit Gewitterzone und der Abgrund | ⏳ geplant |

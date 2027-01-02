@@ -51,7 +51,7 @@ public final class Laerm {
     @SubscribeEvent
     public static void beiGeraeusch(VanillaGameEvent e) {
         if (!(e.getLevel() instanceof ServerLevel level)) return;
-        if (!MinenStrom.istMine(level) && Graeber.keiner()) return;
+        if (!MinenStrom.istMine(level) && Graeber.keiner() && !dev.riftverse.wueste.Sandsturm.wueste(level)) return;
         Entity quelle = e.getContext() == null ? null : e.getContext().sourceEntity();
         Art a = art(e.getVanillaEvent(), quelle);
         if (a != null) machen(level, e.getEventPosition(), a, quelle);
@@ -78,6 +78,8 @@ public final class Laerm {
     public static void machen(ServerLevel level, Vec3 ort, Art art, @Nullable Entity quelle) {
         double f = art.fuesse() && filz(quelle) ? FILZ : 1;
         Entity wer = quelle instanceof Projectile p && p.getOwner() != null ? p.getOwner() : quelle;
+        // In der Doppelsonnen-Wüste hört der Sandwurm zu (M14-27)
+        if (dev.riftverse.wueste.Sandsturm.wueste(level)) dev.riftverse.wueste.Wurmjagd.hoeren(level, ort, art, f, wer);
         GraeberTakt.hoeren(level, ort, art, f, wer);
         Graeber.alle(level, g -> g.hoeren(ort, art, f, wer));
         double r = art.klopfer * f;

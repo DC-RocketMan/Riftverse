@@ -1,0 +1,29 @@
+{
+  "type": "riftverse:werkbank_shaped",
+  "pattern": [
+    "GGG",
+    "XPX",
+    "SBS"
+  ],
+  "key": {
+    "G": {
+      "item": "riftverse:sonnenglas"
+    },
+    "X": {
+      "tag": "c:plates/xenit"
+    },
+    "P": {
+      "item": "riftverse:solarpanel"
+    },
+    "S": {
+      "item": "riftverse:xenit_spule"
+    },
+    "B": {
+      "item": "riftverse:basis_schaltkreis"
+    }
+  },
+  "result": {
+    "id": "riftverse:sonnenglas_panel"
+  },
+  "loetzinn": 1
+}

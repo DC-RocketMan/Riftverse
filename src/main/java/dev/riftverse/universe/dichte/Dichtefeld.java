@@ -232,17 +232,18 @@ public final class Dichtefeld {
         boolean[] hoehle = new boolean[fest.length];
         boolean[] rest = fest.clone();
         boolean irgendwo = false;
+        GenomGelaende wurm = p.gelaende instanceof GenomGelaende g && g.plan() != null ? g : null;
         for (int bx = -1; bx <= 16; bx++) {
             for (int bz = -1; bz <= 16; bz++) {
                 int base = index(bx, bz, 0), x = x0 + bx, z = z0 + bz;
-                int tiefe = -1;
+                int tiefe = -1, decke = wurm != null && wurm.wurmloch(x, z) ? 0 : 6;
                 for (int ly = height - 1; ly > 2; ly--) {
                     if (!fest[base + ly]) {
                         tiefe = -1;
                         continue;
                     }
                     tiefe++;
-                    if (tiefe >= 6 && p.isCave(x, minY + ly, z)) {
+                    if (tiefe >= decke && p.isCave(x, minY + ly, z)) {
                         hoehle[base + ly] = true;
                         rest[base + ly] = false;
                         irgendwo = true;

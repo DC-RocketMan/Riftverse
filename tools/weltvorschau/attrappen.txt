@@ -453,3 +453,7 @@ public class MinenLeben { public static void beleben(net.minecraft.server.level.
 //// dev/riftverse/minen/Seilrolle.java
 package dev.riftverse.minen;
 public class Seilrolle { public static void spannen(net.minecraft.world.level.chunk.ChunkAccess c, net.minecraft.core.BlockPos p, int dx, int dy, int dz, float h) {} }
+//// dev/riftverse/steppe/Windgras.java
+package dev.riftverse.steppe;
+import net.minecraft.world.level.block.state.BlockState;
+public class Windgras { public static BlockState an(int x, int z) { return dev.riftverse.registry.ModWeite.WINDGRAS.get().defaultBlockState(); } }

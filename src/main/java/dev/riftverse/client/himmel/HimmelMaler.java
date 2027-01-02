@@ -44,6 +44,7 @@ final class HimmelMaler {
             BRUCH = bild("mond_zerbrochen"), TRUEMMER = bild("truemmer");
     private static final ResourceLocation[] MONDE = {bild("mond_0"), bild("mond_1"), bild("mond_2"), bild("mond_3")};
     private static final ResourceLocation[] PLANETEN = {bild("planet_0"), bild("planet_1"), bild("planet_2"), bild("planet_3"), bild("planet_4")};
+    private static final ResourceLocation[] BERGE = {bild("berge_0"), bild("berge_1")};
     private static final ResourceLocation[] RINGE = {bild("ring_0"), bild("ring_1")};
     /** Halbe Kantenlänge des Sonnenbilds und Radius ihres Kerns darin. */
     private static final float SONNE_GROSS = 22, SONNE_KERN = SONNE_GROSS * 11.4f / 32;
@@ -67,7 +68,8 @@ final class HimmelMaler {
         double zeit = Himmelsereignis.zeit(level) + (level.getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_DAYLIGHT) ? teil : 0);
         double uhr = (level.getGameTime() % 1_728_000L + teil) / 1200.0;   // Minuten, für alles, was sich ohne Sonne bewegt
         float dunkel = Himmelsereignis.dunkel(h.id(), zeit);
-        float regen = 1 - level.getRainLevel(teil);
+        // Im Sandsturm sieht man von Sonnen und Sternen nichts mehr
+        float regen = (1 - level.getRainLevel(teil)) * (1 - dev.riftverse.wueste.Sandsturm.staerke(level, kamera.getPosition().x, kamera.getPosition().z));
         float tageszeit = level.getTimeOfDay(teil), sonnenwinkel = tageszeit * 360;
         // Bei einer Finsternis bleibt „tag“, sonst stünden die Nachtseiten der Monde als schwarze Löcher im Himmel
         float tag = Mth.clamp((level.getSkyDarken(teil) - 0.2f) / 0.8f, 0, 1);
@@ -99,7 +101,7 @@ final class HimmelMaler {
 
         RenderSystem.enableBlend();
         RenderSystem.disableCull();
-        if (h.sonne() != null) daemmerung(level, teil, ps, tageszeit, h.daemmerung());
+        if (h.sonne() != null) daemmerung(level, teil, ps, tageszeit, daemmerFarbe(h, sonnenwinkel));
 
         Quaternionf drehung = new Quaternionf().rotateY(-Mth.HALF_PI).rotateX((float) Math.toRadians(h.sonne() == null ? uhr * 1.5 : sonnenwinkel));
         if (nacht > 0.02f) {
@@ -109,7 +111,7 @@ final class HimmelMaler {
             sterne(ps, projektion, drehung, h, Math.min(1, nacht));
             nebel.run();
         }
-        Vector3f sonne = bahn(0, 0, sonnenwinkel);
+        Vector3f sonne = bahn(0, 0, h.sonnenWinkel(sonnenwinkel));
         if (h.galaxie() != null) {
             licht();
             Lage l = Lage.von(Kugel.richtung(h.galaxie().richtung(), h.galaxie().hoehe()), (float) (h.galaxie().kippen() - uhr * 1.2), 0);
@@ -121,6 +123,12 @@ final class HimmelMaler {
             Kugel.schild(m, new Lage(l.mitte(), b, a, schief.achse()), h.galaxie().radius(), GALAXIE, 0, 0, 1, 1, 1, 1, 1, 1);
         }
         List<Mond> monde = h.monde();
+        if (h.zweite() != null) {
+            licht();
+            Himmelsbild.Sonne z = h.zweite().sonne();
+            Kugel.schild(m, lageAufBahn(zweiteSonne(h, sonnenwinkel)), SONNE_GROSS * z.groesse(), SONNE, 0, 0, 1, 1, (z.farbe() >> 16 & 255) / 255f * regen,
+                    (z.farbe() >> 8 & 255) / 255f * regen, (z.farbe() & 255) / 255f * regen, 1);
+        }
         if (h.sonne() != null) sonne(m, h, sonne, zeit, dunkel, regen, farbe);
         deckend();
         for (Planet p : h.planeten()) planet(m, p, sonne, tag, regen, uhr);
@@ -138,6 +146,8 @@ final class HimmelMaler {
         licht();
         Sternschnuppen.zeichnen(m, teil, nacht);
         if (h.polarlicht() != null) polarlicht(m, h.polarlicht(), tag, nacht, regen, uhr);
+        deckend();
+        if (h.berge() != null) berge(level, teil, m, h.berge(), tageszeit, tag, nacht, regen, h.daemmerung());
         nebel.run();
         deckend();
         RenderSystem.disableBlend();
@@ -167,8 +177,46 @@ final class HimmelMaler {
             case "galaxie" -> h.galaxie() == null ? null : Kugel.richtung(h.galaxie().richtung(), h.galaxie().hoehe());
             case "mond" -> h.monde().isEmpty() ? null
                     : bahn(h.monde().getFirst().drehung(), h.monde().getFirst().neigung(), Himmelsbild.winkel(h.monde().getFirst(), w, Himmelsereignis.zeit(level)));
-            default -> bahn(0, 0, w);
+            case "sonne2" -> h.zweite() == null ? null : zweiteSonne(h, w);
+            default -> bahn(0, 0, h.sonnenWinkel(w));
         };
+    }
+
+    static Vector3f zweiteSonne(Himmelsbild h, double uhr) {
+        return bahn(0, h.zweite().neigung(), uhr - h.zweite().nach());
+    }
+
+    /** Mit zwei Sonnen dämmert es erst in der Farbe der großen, dann in der der kleinen (M14-23). */
+    private static int daemmerFarbe(Himmelsbild h, float sonnenwinkel) {
+        if (h.zweite() == null) return h.daemmerung();
+        // am Abend liegt der Übergang, wenn die große Sonne weg ist und die kleine noch steht; morgens geht auch die große voraus
+        float w = sonnenwinkel > 180 ? sonnenwinkel - 360 : sonnenwinkel;
+        float k = Mth.clamp(w > 0 ? (w - 77) / 13f : (106 + w) / 10f, 0, 1);
+        return net.minecraft.util.FastColor.ARGB32.lerp(k, 0xFF000000 | h.daemmerung(), 0xFF000000 | h.zweite().daemmerung());
+    }
+
+    /** Schneeberge in weiter Ferne: ein Rundbild, das am Fuß im Dunst verschwindet und mit dem Tageslicht die Farbe wechselt. */
+    private static void berge(ClientLevel level, float teil, Matrix4f m, Himmelsbild.Berge b, float tageszeit, float tag, float nacht, float regen, int daemmerung) {
+        float[] f = level.effects().getSunriseColor(tageszeit, teil);
+        float hell = 0.13f + 0.87f * tag, rot = f == null ? 0 : f[3] * regen * Math.min(1, 0.15f + 1.3f * tag);
+        // nachts fast nur ein Umriss, im Abendlicht glühen die Gipfel
+        float r = Mth.lerp(rot * 0.55f, hell * 0.97f, (daemmerung >> 16 & 255) / 255f), g = Mth.lerp(rot * 0.55f, hell, (daemmerung >> 8 & 255) / 255f * 0.85f),
+                bl = Mth.lerp(rot * 0.5f, Math.min(1, hell * 1.05f + 0.05f), (daemmerung & 255) / 255f * 0.9f);
+        float a = 0.35f + 0.65f * regen;
+        RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
+        RenderSystem.setShaderTexture(0, BERGE[b.bild()]);
+        BufferBuilder buf = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
+        int teile = 48;
+        float unten = -7, oben = 25 * b.hoehe(), dreh = (float) Math.toRadians(b.drehung());
+        for (int i = 0; i < teile; i++) {
+            float w0 = i * Mth.TWO_PI / teile + dreh, w1 = (i + 1) * Mth.TWO_PI / teile + dreh, u0 = (float) i / teile, u1 = (float) (i + 1) / teile;
+            float x0 = Mth.cos(w0) * 100, z0 = Mth.sin(w0) * 100, x1 = Mth.cos(w1) * 100, z1 = Mth.sin(w1) * 100;
+            buf.addVertex(m, x0, oben, z0).setUv(u0, 0).setColor(r, g, bl, a);
+            buf.addVertex(m, x0, unten, z0).setUv(u0, 1).setColor(r, g, bl, a);
+            buf.addVertex(m, x1, unten, z1).setUv(u1, 1).setColor(r, g, bl, a);
+            buf.addVertex(m, x1, oben, z1).setUv(u1, 0).setColor(r, g, bl, a);
+        }
+        Kugel.zeichne(buf);
     }
 
     private static boolean blind(Camera k) {
@@ -394,7 +442,8 @@ final class HimmelMaler {
 
     private static Lage lageAufBahn(Vector3f ort) {
         // Die Sonne läuft in der Ost-West-Ebene: „rechts“ zeigt nach Norden, „achse“ die Bahn entlang
-        Vector3f rechts = new Vector3f(0, 0, -1), achse = new Vector3f(rechts).cross(ort).normalize();
+        // (bei der kleinen Sonne der Wüste ist die Bahn geneigt, dann wird „rechts“ nachgestellt)
+        Vector3f achse = new Vector3f(0, 0, -1).cross(ort).normalize(), rechts = new Vector3f(ort).cross(achse).normalize();
         return new Lage(new Vector3f(ort).mul(Kugel.WEIT), achse, rechts, new Vector3f(ort).negate());
     }
 

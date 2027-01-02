@@ -201,6 +201,8 @@ public final class UniverseEffects {
         if (event.getLevel().isClientSide() || !(event.getEntity() instanceof LivingEntity living) || living instanceof Player) return;
         UniverseProfile p = Multiverse.profileAt(event.getLevel(), living.blockPosition());
         if (p == null) return;
+        // Der Sandwurm ist schon groß genug, und die Steppenbewohner müssen durch ihre Türen passen
+        if (living instanceof dev.riftverse.wueste.Sandwurm || living instanceof dev.riftverse.steppe.Steppenbewohner) return;
         applyGravity(living, p);
         double scale = p.has(UniverseModifier.RIESEN_MOBS) ? 1.6 : p.has(UniverseModifier.MINI_MOBS) ? 0.5 : 1.0;
         set(living, Attributes.SCALE, SCALE, scale - 1.0);

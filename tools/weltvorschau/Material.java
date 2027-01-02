@@ -21,12 +21,12 @@ final class Material {
     private static final Map<String, Integer> FARBE = new HashMap<>();
     private static final Set<String> KREUZE = Set.of("short_grass", "fern", "tall_grass", "dead_bush", "poppy", "red_tulip", "orange_tulip",
             "white_tulip", "pink_tulip", "dandelion", "cornflower", "azure_bluet", "allium", "lily_of_the_valley", "oxeye_daisy", "rose_bush",
-            "peony", "lilac", "brown_mushroom", "red_mushroom", "crimson_roots", "sweet_berry_bush", "amethyst_cluster", "potted_fern", "potted_red_mushroom");
+            "peony", "lilac", "brown_mushroom", "red_mushroom", "crimson_roots", "sweet_berry_bush", "amethyst_cluster", "sugar_cane", "potted_fern", "potted_red_mushroom");
     /** Licht der Mod-Blöcke (aus ModBlocks/ModDorf) und der benutzten Vanilla-Blöcke. */
     private static final Map<String, Integer> LICHT = new HashMap<>();
 
     static {
-        f("bedrock 555555 stone 7f7f7f deepslate 4f4f54 cobbled_deepslate 4d4d52 deepslate_bricks 464649 cracked_deepslate_bricks 404043 polished_deepslate 48484a andesite 888888 diorite bdbdbe tuff 6c6d66 "
+        f("dirt_path 94793f loom 8e7452 orange_bed e06101 orange_carpet e06101 red_bed a02722 red_carpet a02722 blue_carpet 35399d cyan_carpet 158991 white_carpet e9ecec spruce_fence_gate 725430 spruce_door 6a5030 sugar_cane 94c065 bedrock 555555 stone 7f7f7f deepslate 4f4f54 cobbled_deepslate 4d4d52 deepslate_bricks 464649 cracked_deepslate_bricks 404043 polished_deepslate 48484a andesite 888888 diorite bdbdbe tuff 6c6d66 "
                 + "calcite dfe0dc dirt 866043 coarse_dirt 77553b rooted_dirt 90684c grass_block 7fb238 podzol 5b3f18 mycelium 6f6265 moss_block 596d2d moss_carpet 596d2d "
                 + "mud 3c3a3d packed_mud 8e6b50 mud_bricks 89684f clay a0a6b3 gravel 837f7e sand dbcfa3 sandstone d8cb9b red_sand be6621 red_sandstone b5611f "
                 + "terracotta 985e43 smooth_basalt 48484e basalt 505156 blackstone 2a242a dripstone_block 866b5c nether_wart_block 730302 bone_block e5e1cf "
@@ -106,6 +106,18 @@ final class Material {
     }
 
     private void mod(String n, boolean nacht) {
+        if (n.equals("windgras")) {
+            // im Spiel acht animierte Graubilder in der Grasfarbe
+            int[] roh = lade("windgras_3");
+            seite = new int[256];
+            for (int i = 0; i < 256; i++) {
+                int a = roh[i] >>> 24, h = roh[i] & 255;
+                seite[i] = a << 24 | (gras >> 16 & 255) * h / 255 << 16 | (gras >> 8 & 255) * h / 255 << 8 | (gras & 255) * h / 255;
+            }
+            oben = unten = seite;
+            art = Art.KREUZ;
+            return;
+        }
         String t = n.replaceAll("_(treppe|stufe)$", "").replaceAll("^(flutlicht|brecher|dienstplan|zettel|warnplakat|schaufelrad|bunkertuer|grubengenerator|seilrolle)$", "@$1");
         if (t.startsWith("@")) t = Map.of("@flutlicht", "flutlicht_front", "@brecher", "brecher_front", "@dienstplan", "aushang_0", "@zettel", "aushang_1",
                 "@warnplakat", "aushang_2", "@schaufelrad", "stahlblech", "@bunkertuer", "bunkertuer_oben", "@grubengenerator", "grubengenerator_front_0", "@seilrolle", "stahlblech").get(t);
@@ -118,7 +130,7 @@ final class Material {
         if (oben == null) oben = seite;
         unten = oben;
         if (n.equals("saeure")) art = Art.FLUESSIG;
-        else if (n.matches("chronoglas|sternglas")) art = Art.GLAS;
+        else if (n.matches("chronoglas|sternglas|sonnenglas")) art = Art.GLAS;
         else if (n.equals("funkellaub") || n.matches("lumenlaub|schirmlaub.*|traenenlaub|palmwedel|hoehenbirke_laub|farnwedel")) art = Art.LAUB;
         else if (n.equals("fallwasser")) art = Art.GLAS;
         else if (n.matches("(glockenbusch|dornenlicht|federbusch|sternenklee|kugelpilz|wirbelbluete|kristallrose|tauglocke|schwebsamen|fangkelch"

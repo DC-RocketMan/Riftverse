@@ -22,6 +22,8 @@ Wie das Gelände aussieht, würfelt jedes Universum mit seinem [Genom](genom.md)
 | Kristallwelt | immer hell, Kristalle wachsen nach | Fluxkristall | Lärm lässt Kristalle explodieren | roh |
 | Toxische Welt | giftige Luft | Säuregel | Säureregen frisst Rüstung | roh |
 | [Weiße Ebene](weisse_ebene.md) | weiß, still, ohne Schatten | Leerfaser | keine | roh, selten |
+| [Steppe](steppe.md) | Wind im Gras, riesige Herden | Windgras | Stampeden, nachts Wölfe | roh |
+| [Doppelsonnen-Wüste](doppelsonnen_wueste.md) | zwei Sonnen, langer Tag | Sonnenglas | Sandwurm, Hitze, Sandsturm | roh |
 | Niedriggravitation | 0,3 g, hohe Sprünge | Schwebstein | Stürze ins Nichts | stabil |
 | Zeitdilatation | Pflanzen und Zufallsticks 4× schneller | Chronoglas-Sand | Zeitverzerrungen | stabil |
 | Organische Welt | Boden atmet und wächst nach | Biomasse | Fressende Flora | stabil |

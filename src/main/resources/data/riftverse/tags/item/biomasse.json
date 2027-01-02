@@ -17,6 +17,8 @@
     "minecraft:pumpkin",
     "minecraft:cactus",
     "minecraft:bamboo",
-    "minecraft:sweet_berries"
+    "minecraft:sweet_berries",
+    "riftverse:windgras",
+    "riftverse:windgrasballen"
   ]
 }

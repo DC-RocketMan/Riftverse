@@ -106,6 +106,10 @@ public final class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ZeitschleifenSolarBlockEntity>> ZEITSCHLEIFEN_SOLAR =
             BLOCK_ENTITIES.register("zeitschleifen_solar", () -> BlockEntityType.Builder.of(ZeitschleifenSolarBlockEntity::new,
                     ModBlocks.ZEITSCHLEIFEN_SOLAR.get()).build(null));
+    /** Alle Solarpanels aus Meilenstein 14b teilen sich einen Typ. */
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<dev.riftverse.tech.SolarpanelBlockEntity>> SOLARPANEL =
+            BLOCK_ENTITIES.register("solarpanel", () -> BlockEntityType.Builder.of(dev.riftverse.tech.SolarpanelBlockEntity::new,
+                    ModWeite.SOLAR.values().stream().map(b -> (net.minecraft.world.level.block.Block) b.get()).toArray(net.minecraft.world.level.block.Block[]::new)).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FluxkristallResonatorBlockEntity>> FLUXKRISTALL_RESONATOR =
             BLOCK_ENTITIES.register("fluxkristall_resonator", () -> BlockEntityType.Builder.of(FluxkristallResonatorBlockEntity::new,
                     ModBlocks.FLUXKRISTALL_RESONATOR.get()).build(null));
@@ -184,6 +188,7 @@ public final class ModBlockEntities {
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, RAFFINERIE.get(), (r, side) -> r.energy().readOnly());
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, BIOMASSE_KESSEL.get(), (k, side) -> k.automationHandler());
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, BIOMASSE_KESSEL.get(), (k, side) -> k.energy().readOnly());
+        event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, SOLARPANEL.get(), (s, side) -> s.energy().readOnly());
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, ZEITSCHLEIFEN_SOLAR.get(), (s, side) -> s.energy().readOnly());
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, FLUXKRISTALL_RESONATOR.get(), (r, side) -> r.automationHandler());
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, FLUXKRISTALL_RESONATOR.get(), (r, side) -> r.fluidHandler());

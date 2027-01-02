@@ -1,0 +1,16 @@
+{
+  "type": "riftverse:steppe",
+  "generator": {
+    "type": "riftverse:multiverse",
+    "universe": "steppe",
+    "biome_source": {
+      "type": "riftverse:universe",
+      "universe": "steppe",
+      "biomes": [
+        "riftverse:steppe_gold",
+        "riftverse:steppe_gruen",
+        "riftverse:steppe_silber"
+      ]
+    }
+  }
+}

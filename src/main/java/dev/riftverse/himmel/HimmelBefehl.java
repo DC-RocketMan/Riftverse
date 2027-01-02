@@ -80,8 +80,7 @@ public final class HimmelBefehl {
         long zeit = Himmelsereignis.zeit(l), ziel = e.naechstes(id, zeit);
         if (ziel < 0) return fehler(c, "kein_himmel");
         ServerLevel oben = l.getServer().overworld();
-        long verschoben = SpiegelZeit.verschieben(l.dimensionType().effectsLocation(), 0);
-        oben.setDayTime(ziel - verschoben - 60);
+        oben.setDayTime(SpiegelZeit.zurueck(l.dimensionType().effectsLocation(), ziel) - 60);
         c.getSource().sendSuccess(() -> Component.translatable("meldung.riftverse.himmel." + e.name().toLowerCase(java.util.Locale.ROOT) + ".bald")
                 .withStyle(ChatFormatting.LIGHT_PURPLE), true);
         return 1;

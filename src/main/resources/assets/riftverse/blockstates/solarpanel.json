@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "active=false,facing=north": {
+      "model": "riftverse:block/solarpanel"
+    },
+    "active=true,facing=north": {
+      "model": "riftverse:block/solarpanel"
+    },
+    "active=false,facing=east": {
+      "model": "riftverse:block/solarpanel"
+    },
+    "active=true,facing=east": {
+      "model": "riftverse:block/solarpanel"
+    },
+    "active=false,facing=south": {
+      "model": "riftverse:block/solarpanel"
+    },
+    "active=true,facing=south": {
+      "model": "riftverse:block/solarpanel"
+    },
+    "active=false,facing=west": {
+      "model": "riftverse:block/solarpanel"
+    },
+    "active=true,facing=west": {
+      "model": "riftverse:block/solarpanel"
+    }
+  }
+}

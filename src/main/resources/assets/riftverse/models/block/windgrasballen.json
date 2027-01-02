@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "riftverse:block/windgrasballen_top",
+    "side": "riftverse:block/windgrasballen_side"
+  }
+}

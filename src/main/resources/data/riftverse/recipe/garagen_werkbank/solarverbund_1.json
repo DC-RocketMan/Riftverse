@@ -1,0 +1,20 @@
+{
+  "type": "riftverse:werkbank_shaped",
+  "pattern": [
+    "PPP",
+    "PXP",
+    "PPP"
+  ],
+  "key": {
+    "P": {
+      "item": "riftverse:solarpanel"
+    },
+    "X": {
+      "item": "riftverse:xenit_gehaeuse"
+    }
+  },
+  "result": {
+    "id": "riftverse:solarverbund_1"
+  },
+  "loetzinn": 1
+}

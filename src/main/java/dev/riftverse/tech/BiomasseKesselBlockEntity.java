@@ -19,7 +19,7 @@ public class BiomasseKesselBlockEntity extends GeneratorBlockEntity implements B
     public static final int OUTPUT = 80;
     /** Brenndauer von Biomasse-Pulpe; Pflanzen brennen ein Viertel so lange. */
     public static final int PULPE_BURN = 400;
-    public static final int PFLANZE_BURN = 100;
+    public static final int PFLANZE_BURN = 100, WINDGRAS_BURN = 200;
     /** Chance auf Nährserum pro verbrannter Pulpe (1 zu n). */
     public static final int SERUM_CHANCE = 4;
 
@@ -69,6 +69,9 @@ public class BiomasseKesselBlockEntity extends GeneratorBlockEntity implements B
     public static int burnDuration(ItemStack stack) {
         if (stack.isEmpty()) return 0;
         if (stack.is(ModItems.BIOMASSE_PULPE.get())) return PULPE_BURN;
+        // Windgras (M14-20): trockene Halme brennen länger als frische Pflanzen, gepresst am längsten
+        if (stack.is(dev.riftverse.registry.ModWeite.WINDGRAS.get().asItem())) return WINDGRAS_BURN;
+        if (stack.is(dev.riftverse.registry.ModWeite.WINDGRASBALLEN.get().asItem())) return WINDGRAS_BURN * 9;
         return stack.is(ModTags.Items.BIOMASSE) ? PFLANZE_BURN : 0;
     }
 

@@ -27,6 +27,8 @@ Milchstraße, eine eigene Sonne und eigene Monde. Kommst du zurück, erkennst du
 | Zeitdilatation | Monde, die in ein paar Minuten über den Himmel rasen |
 | Hochgravitation | Der Nachbar, der alles so schwer macht, füllt den halben Horizont |
 | Spiegelwelt | Alles steht zweimal da |
+| Steppe | Schneeberge rund um den Horizont, sehr viele Sterne |
+| Doppelsonnen-Wüste | zwei Sonnen und zwei Sonnenuntergänge |
 | Leere Welt | keine Sonne, kein Mond, nur eine Galaxie |
 | [Lumora](lumora.md) | der Gasriese mit seinem Ring und zwei kleinen Monden |
 

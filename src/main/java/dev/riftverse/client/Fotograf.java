@@ -279,7 +279,7 @@ public final class Fotograf {
     private static void bild(Minecraft mc, String name) {
         Screenshot.grab(mc.gameDirectory, name + ".png", mc.getMainRenderTarget(), c -> {
         });
-        Riftverse.LOGGER.info("RIFTVERSE-FOTOS: Bild {} ({} s)", name, (System.currentTimeMillis() - beginn) / 1000);
+        Riftverse.LOGGER.info("RIFTVERSE-FOTOS: Bild {} ({} s, {} Bilder/s)", name, (System.currentTimeMillis() - beginn) / 1000, mc.getFps());
     }
 
     private static void auf(IntegratedServer srv, Runnable r) {

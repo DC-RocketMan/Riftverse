@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "riftverse:block/jurtenfilz_stufe"
+    },
+    "type=top": {
+      "model": "riftverse:block/jurtenfilz_stufe_oben"
+    },
+    "type=double": {
+      "model": "riftverse:block/jurtenfilz"
+    }
+  }
+}

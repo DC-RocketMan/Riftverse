@@ -42,6 +42,7 @@ public class Riftverse {
         dev.riftverse.registry.ModLumora.init();   // Lumora (Meilenstein 12a)
         dev.riftverse.registry.ModMinen.init();    // Verlassene Minen (Meilenstein 13a)
         dev.riftverse.registry.ModHimmel.init();   // Himmel und Weiße Ebene (Meilenstein 14a)
+        dev.riftverse.registry.ModWeite.init();   // Steppe und Doppelsonnen-Wüste (Meilenstein 14b)
         ModFluids.FLUID_TYPES.register(modBus);
         ModFluids.FLUIDS.register(modBus);
         ModBlocks.BLOCKS.register(modBus);
@@ -75,6 +76,7 @@ public class Riftverse {
         modBus.addListener(dev.riftverse.dorf.Huhn::register);
         modBus.addListener(dev.riftverse.network.RuestungPayload::register);
         modBus.addListener(dev.riftverse.minen.BebenPayload::register);
+        modBus.addListener(dev.riftverse.wueste.HitzePayload::register);
         modBus.addListener(dev.riftverse.minen.steiger.MusikPayload::register);
         modBus.addListener(ModBlockEntities::registerCapabilities);
 

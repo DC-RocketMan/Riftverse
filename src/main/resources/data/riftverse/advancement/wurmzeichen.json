@@ -1,0 +1,23 @@
+{
+  "parent": "riftverse:etwas_zieht_dich",
+  "display": {
+    "icon": {
+      "id": "minecraft:sand"
+    },
+    "title": {
+      "translate": "advancements.riftverse.wurmzeichen.title"
+    },
+    "description": {
+      "translate": "advancements.riftverse.wurmzeichen.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "gesehen": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}
