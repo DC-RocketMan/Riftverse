@@ -106,6 +106,12 @@ public final class Wurmjagd {
                 s.pause = PAUSE;
                 s.unruhe = 0;
             }
+            if (s.wurm != null && !level.isPositionEntityTicking(s.wurm.blockPosition())) {
+                // aus der lebendigen Gegend hinausgeraten: Dort bliebe er stehen und hielte die Jagd auf
+                s.leben = s.wurm.getHealth();
+                s.wurm.discard();
+                s.wurm = null;
+            }
             if (s.stille > 60) s.unruhe = Math.max(0, s.unruhe - 0.05);
             if (s.wurm == null && s.leben < Sandwurm.LEBEN && t % 100 == 0) s.leben++;
             if (s.ziel == null || s.unruhe < GROLLEN) continue;
@@ -127,10 +133,11 @@ public final class Wurmjagd {
     @Nullable
     public static Sandwurm kommen(ServerLevel level, Stand s, Vec3 ziel) {
         RandomSource r = level.random;
-        for (int i = 0; i < 40; i++) {
+        for (int i = 0; i < 60; i++) {
             double w = r.nextDouble() * Math.PI * 2, l = 92 - i;
             double x = ziel.x + Math.cos(w) * l, z = ziel.z + Math.sin(w) * l;
-            if (!Sand.tief(level, x, z)) continue;
+            // Am Rand der Simulationsdistanz stünde er still und käme nie an
+            if (!level.isPositionEntityTicking(net.minecraft.core.BlockPos.containing(x, 64, z)) || !Sand.tief(level, x, z)) continue;
             return setzen(level, s, new Vec3(x, Sand.oben(level, x, z) - Sandwurm.TIEFE, z), ziel);
         }
         return null;

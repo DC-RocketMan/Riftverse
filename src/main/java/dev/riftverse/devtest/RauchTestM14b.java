@@ -245,7 +245,7 @@ final class RauchTestM14b {
                 // Das Schwein bleibt stehen, wo es ist
                 if (schwein.isAlive()) Wurmjagd.hoeren(wueste, schwein.position(), Laerm.Art.SCHRITT, 1, schwein);
                 if (schwein.isAlive() && ticks - seit < 1200) return;
-                check(gesprungen && !schwein.isAlive(), "14b: der Sandwurm kommt, springt und frisst das Schwein (nach " + (ticks - seit) + " Ticks)");
+                check(gesprungen && !schwein.isAlive(), "14b: der Sandwurm kommt, springt und frisst das Schwein (nach " + (ticks - seit) + " Ticks" + (schwein.isAlive() ? ", Unruhe " + (int) s.unruhe() + ", Wurm " + (s.wurm() == null ? "keiner" : s.wurm().zustand() + " bei " + s.wurm().blockPosition() + ", Ziel " + sand) : "") + ")");
                 check(Sand.oben(wueste, sand.getX(), sand.getZ()) < sand.getY() || Sand.oben(wueste, schwein.getX(), schwein.getZ()) < sand.getY(), "14b: er hinterlässt einen Trichter im Sand");
                 if (s.wurm() != null) s.wurm().discard();
                 fertig = true;
