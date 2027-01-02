@@ -16,6 +16,7 @@ ab, was du gerade im Überfluss hast.
 | <ItemLink id="kurbel_dynamo" /> | I | 8 FE/t | deine Arme | Starthilfe, mehr nicht |
 | <ItemLink id="solarpanel" /> | I | 4 FE/t, im Verbund bis 2.048 | freien Himmel | nachts nichts, bei Regen wenig |
 | <ItemLink id="sonnenglas_panel" /> | I | 16 FE/t, mit zwei Sonnen 32 | freien Himmel | Sonnenglas gibt es nur in der Wüste |
+| <ItemLink id="windrad" /> | I | bis 36 FE/t | Höhe und freien Platz | bei Flaute nur ein Drittel |
 | <ItemLink id="tonnenreaktor" /> | I | 40 FE/t | irgendein Item | wirft manchmal Kleinteile aus |
 | <ItemLink id="biomasse_kessel" /> | I | 80 FE/t | Pflanzen oder Biomasse | Nachschub muss laufen |
 | <ItemLink id="zeitschleifen_solar" /> | II | 120 FE/t | freien Himmel | nachts geliehenes Licht, tagsüber halbe Leistung |

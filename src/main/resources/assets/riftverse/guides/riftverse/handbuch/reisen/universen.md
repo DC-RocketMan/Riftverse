@@ -24,6 +24,7 @@ Wie das Gelände aussieht, würfelt jedes Universum mit seinem [Genom](genom.md)
 | [Weiße Ebene](weisse_ebene.md) | weiß, still, ohne Schatten | Leerfaser | keine | roh, selten |
 | [Steppe](steppe.md) | Wind im Gras, riesige Herden | Windgras | Stampeden, nachts Wölfe | roh |
 | [Doppelsonnen-Wüste](doppelsonnen_wueste.md) | zwei Sonnen, langer Tag | Sonnenglas | Sandwurm, Hitze, Sandsturm | roh |
+| [Irische Klippenwelt](klippenwelt.md) | Inseln, Wetter schlägt ständig um | Torf | Böen an der Kante, nachts Banshees | roh |
 | Niedriggravitation | 0,3 g, hohe Sprünge | Schwebstein | Stürze ins Nichts | stabil |
 | Zeitdilatation | Pflanzen und Zufallsticks 4× schneller | Chronoglas-Sand | Zeitverzerrungen | stabil |
 | Organische Welt | Boden atmet und wächst nach | Biomasse | Fressende Flora | stabil |
@@ -34,7 +35,7 @@ Wie das Gelände aussieht, würfelt jedes Universum mit seinem [Genom](genom.md)
 
 ## Weit sehen
 
-In der Steppe und in der Wüste siehst du bis ans andere Ende des Universums, auch dorthin, wo noch nichts geladen ist. Läuft
+In der Steppe, in der Wüste und in der Klippenwelt siehst du bis ans andere Ende des Universums, auch dorthin, wo noch nichts geladen ist. Läuft
 das Spiel dabei zu langsam, stell die **Fernsicht** unter *Mods → Riftverse → Konfigurieren* niedriger oder ganz ab.
 
 Spielst du mit **Distant Horizons**, übernimmt es die Fernsicht.
