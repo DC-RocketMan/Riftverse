@@ -7,6 +7,11 @@ navigation:
 item_ids:
   - riftverse:windgras
   - riftverse:windgrasballen
+  - riftverse:grasnarbe
+  - riftverse:kurzgras
+  - riftverse:horstgras
+  - riftverse:salbei
+  - riftverse:flechtenfels
   - riftverse:jurtenfilz
   - riftverse:jurtenfilz_stufe
   - riftverse:jurtenborte
@@ -21,10 +26,32 @@ item_ids:
 
 # Steppe
 
-Goldgrünes Gras bis zum Horizont, darüber ein hoher Himmel, ganz hinten Schneeberge. Die Berge kommen nie näher. Alles
-andere schon: Hier leben mehr Tiere als in jeder anderen Welt, die du mit der Kanone Mk I erreichst.
+Gras bis zum Horizont, darüber ein hoher Himmel, ganz hinten Schneeberge. **Die Berge sind echt.** Lauf gut 1.200 Blöcke
+in irgendeine Richtung, und du stehst davor. Unterwegs leben mehr Tiere als in jeder anderen Welt, die du mit der Kanone
+Mk I erreichst.
 
 Tagsüber ist die Steppe friedlich. Nachts kommen die Wölfe.
+
+## Landschaften
+
+Du kommst immer im **Tiefland** an. Nach außen steigt das Land an.
+
+| Tiefland | |
+|---|---|
+| Jurtenebene | flach und grün, mit braunen Streifen, viele Lager |
+| Goldene Ebene | hohes, goldenes Gras |
+| Grasmeer | nichts als Windgras |
+| Goldhügel | runde Hügel mit Salbeibüschen |
+
+| Hochland | |
+|---|---|
+| Kiestal | rostbraune Hänge mit Schneeresten, ein Fluss auf breitem Kies |
+| Felsgrasland | Büschel aus **Horstgras** zwischen dunklem **Flechtenfels** |
+| Bergwiesen | weiche, grüne Kuppen |
+| Steppengebirge | Grate, Schutthänge und Schnee, bis 300 Blöcke über der Ebene |
+
+Der Boden endet hier nicht in ganzen Blöcken: Die **Grasnarbe** liegt in dünnen Schichten, deshalb laufen Hügel weich aus.
+Setz einfach einen Block hinein, er ersetzt sie.
 
 ## Windgras
 

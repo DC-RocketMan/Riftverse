@@ -34,6 +34,8 @@ public final class GenomGelaende implements Gelaende {
 
     /** Über dieser Höhe wächst kein Gelände, damit 384 Blöcke hohe Welten Luft zum Himmel behalten (M11b-06). */
     private static final int DECKE = 300;
+    /** Die Steppe ist höher als andere Welten, damit an ihrem Rand echte Berge stehen. */
+    private static final int DECKE_STEPPE = 440;
     /** Halbe Breite des Übergangs zwischen zwei Regionsformen. */
     private static final double UEBERGANG = 36;
     /** Radius der Heimatinsel in der Niedriggravitation (dort landen die Rifts). */
@@ -112,7 +114,8 @@ public final class GenomGelaende implements Gelaende {
         this.grate = genom.w(Merkmal.GRATE);
         this.schweb = genom.w(Merkmal.SCHWEBENDES);
         this.schlucht = genom.w(Merkmal.SCHLUCHTEN);
-        this.wunder = genom.w(Merkmal.WUNDER);
+        // Riesennadeln passen nicht in die Steppe, dort stehen echte Berge
+        this.wunder = look == UniverseType.STEPPE ? 0 : genom.w(Merkmal.WUNDER);
         this.schichten = genom.w(Merkmal.SCHICHTEN);
         this.stufe = 6 + 10 * (1 - steil);
         this.nadelZelle = 24 + 30 * w;
@@ -158,31 +161,34 @@ public final class GenomGelaende implements Gelaende {
         return (int) grund - 4;
     }
 
-    private double flussWert(double x, double z) {
-        double wx = x + 70 * n2.getValue(x / 260.0, z / 260.0), wz = z + 70 * n2.getValue(z / 260.0 + 9.3, x / 260.0);
-        return nSchlucht.getValue(wx / 950.0, wz / 950.0);
+    private volatile java.lang.ref.SoftReference<dev.riftverse.universe.weite.Landschaft> landschaft = new java.lang.ref.SoftReference<>(null);
+
+    /** Die Höhenkarte der Steppe oder der Wüste. Wird beim ersten Zugriff berechnet und bei Speichermangel wieder vergessen. */
+    public dev.riftverse.universe.weite.Landschaft landschaft() {
+        dev.riftverse.universe.weite.Landschaft l = landschaft.get();
+        if (l != null) return l;
+        synchronized (this) {
+            l = landschaft.get();
+            if (l == null) {
+                l = new dev.riftverse.universe.weite.Landschaft(look, seed, mitteX, mitteZ, grund, wind(), genom.w(Merkmal.WEITE), genom.w(Merkmal.BERGHOEHE));
+                landschaft = new java.lang.ref.SoftReference<>(l);
+            }
+            return l;
+        }
     }
 
-    /** Ungefährer Abstand zur Flussmitte in Blöcken. */
+    /** Ungefährer Abstand zur Flussmitte in Blöcken (in der Wüste: zum Trockental). */
     public double flussAbstand(double x, double z) {
-        double v = flussWert(x, z), e = 6;
-        double gx = (flussWert(x + e, z) - v) / e, gz = (flussWert(x, z + e) - v) / e;
-        return Math.abs(v) / (Math.sqrt(gx * gx + gz * gz) + 0.0004);
+        return landschaft().bettAbstand(x, z);
     }
 
     public double flussBreite() {
-        return 3.5 + 9 * genom.w(Merkmal.WASSER);
+        return 12;
     }
 
-    /** Die Steppe ohne Plätze: lange, flache Wellen und ab und zu ein Fluss in einem breiten Tal (M14-13). */
+    /** Die Steppe ohne Plätze. */
     public double grasland(double x, double z) {
-        double s = flussSpiegel(), lang = 300 + 200 * genom.w(Merkmal.WEITE);
-        double h = grund + 5 + amplitude * 0.62 * fbm(n1, x / lang, z / lang, 3) + 0.9 * fbm(nDetail, x / 38.0, z / 38.0, 2);
-        h = Math.max(h, s + 2.6 + 0.5 * nDetail.getValue(x / 50.0, z / 50.0));
-        double d = flussAbstand(x, z), w = flussBreite();
-        if (d < w) return s - 0.6 - 2.6 * (1 - (d / w) * (d / w));
-        double k = glatt((d - w) / 75);
-        return s + 0.4 + Math.min(1.2, (d - w) * 0.35) + (h - s - 1.6) * k;
+        return landschaft().hoehe(x, z);
     }
 
     /** Richtung, aus der in der Wüste der Wind weht (Bogenmaß); die Dünenkämme stehen quer dazu. */
@@ -190,20 +196,9 @@ public final class GenomGelaende implements Gelaende {
         return einheit(hash(7, 7, 0x57494E44L), 0) * Math.PI * 2;
     }
 
-    /** Das Dünenmeer ohne Felsen: flache Rücken auf der Windseite, steile Hänge im Windschatten (M14-22). */
+    /** Die Wüste ohne Felsinseln. */
     public double duenen(double x, double z) {
-        double wi = wind(), c = Math.cos(wi), s = Math.sin(wi), u = x * c + z * s, v = -x * s + z * c;
-        double weite = genom.w(Merkmal.WEITE), lang = 46 + 34 * weite;
-        double q = (u + 26 * nInsel.getValue(u / 330.0, v / 150.0) + 7 * nTafel.getValue(u / 160.0 + 5.1, v / 48.0)) / lang;
-        double i = Math.floor(q), f = q - i;
-        double profil = f < 0.72 ? Math.pow(glatt(f / 0.72), 0.9) : 1 - glatt((f - 0.72) / 0.28);
-        double hoch = 9 + 17 * genom.w(Merkmal.BERGHOEHE);
-        double gross = glatt(0.55 + 0.8 * nHalde.getValue(u / 420.0, v / 300.0));
-        double kamm = 0.74 + 0.36 * nZacken.getValue(v / 110.0, i * 3.71);
-        // kleine Querdünen auf den großen
-        double q2 = (u * 0.86 + v * 0.5 + 5 * nDetail.getValue(u / 60.0, v / 60.0)) / 19, f2 = q2 - Math.floor(q2);
-        double klein = f2 < 0.7 ? f2 / 0.7 : (1 - f2) / 0.3;
-        return grund + 1 + 9 * fbm(n1, x / 520.0, z / 520.0, 2) + profil * hoch * (0.4 + 0.8 * gross) * kamm + 1.3 * klein;
+        return landschaft().hoehe(x, z);
     }
 
     /**
@@ -227,7 +222,7 @@ public final class GenomGelaende implements Gelaende {
             Blocks.WHITE_TERRACOTTA, Blocks.TERRACOTTA, Blocks.ORANGE_TERRACOTTA, Blocks.RED_TERRACOTTA, Blocks.BROWN_TERRACOTTA, Blocks.LIGHT_GRAY_TERRACOTTA};
 
     /** Streifen der Tafelberge: Die Schichten laufen auf gleicher Höhe durch die ganze Wüste, kaum gewellt. */
-    private Block streifen(int y, double versatz) {
+    public Block streifen(int y, double versatz) {
         int k = (int) Math.floor(y + versatz);
         long h = hash(Math.floorDiv(k, 2), 0, 0x53545249L);
         // dicke Lagen aus Orange und Ziegel, dazwischen dünne helle und dunkle
@@ -372,6 +367,12 @@ public final class GenomGelaende implements Gelaende {
         return h;
     }
 
+    /** Dünenkämme und Felswände brauchen in der Wüste ein feineres Raster. */
+    @Override
+    public int rasterXZ() {
+        return look == UniverseType.DOPPELSONNEN_WUESTE ? 2 : 4;
+    }
+
     private static double uebergang(Regionskarte.Region reg) {
         return reg.nachbar() == reg.art() ? 0 : 0.5 * (1 - glatt(reg.abstand() / UEBERGANG));
     }
@@ -410,7 +411,7 @@ public final class GenomGelaende implements Gelaende {
                 return plan.ebnen(x, z, grasland(x, z));
             }
             case DUENEN -> {
-                double fels = plan.felsOben(x, z), sand = duenen(x, z);
+                double fels = plan.felsOben(x, z), sand = plan.sand(x, z);
                 return fels > sand ? fels : sand;
             }
             default -> h = grund + 2 + amplitude * relief;
@@ -652,8 +653,9 @@ public final class GenomGelaende implements Gelaende {
         // Spiegelnaht (M11c-14): eine Kluft genau auf der Spiegelachse, nicht an der Ankunft
         double naht = look == UniverseType.SPIEGEL && Math.abs(z - mitteZ) > NAHT_FREI ? Math.abs(xEcht - mitteX) : Double.MAX_VALUE;
 
+        final int decke = look == UniverseType.STEPPE ? DECKE_STEPPE : DECKE;
         return y -> {
-            if (y > DECKE + 8) return -1;
+            if (y > decke + 8) return -1;
             double d = a.dichte(y);
             if (b != null) d += (b.dichte(y) - d) * wb;
             if (inseln != null) d = Math.max(d, inseln.dichte(y));
@@ -664,7 +666,7 @@ public final class GenomGelaende implements Gelaende {
                 double breite = 1.5 + 6 * glatt((y - (grund - 28)) / 40.0);
                 if (naht < breite) d = Math.min(d, -(breite - naht) / 1.5 - 0.2);
             }
-            if (y > DECKE) d = Math.min(d, (DECKE - y) / 2.0);
+            if (y > decke) d = Math.min(d, (decke - y) / 2.0);
             return d;
         };
     }
@@ -681,7 +683,14 @@ public final class GenomGelaende implements Gelaende {
         // Schleimgrotten (M11c-22): überall Überhänge und Felsfenster, unter denen der Schleim hängt
         double uebLokal = unterarten[art] == Unterart.SCHLEIMGROTTEN ? Math.max(ueber, 0.8) : ueber;
         boolean weich = form == Terrain.GRASLAND || form == Terrain.DUENEN;
-        if (weich) return y -> (h - y) / 8;
+        if (weich) {
+            if (plan == null) return y -> (h - y) / 8;
+            // Steile Felsen sind rau: Leisten, kleine Überhänge und Nischen
+            double rau = landschaft().fels(x, z) > 0.2 ? glatt((landschaft().steil(x, z) - 0.55) / 0.7) : 0;
+            if (rau < 0.02) return y -> (h - y) / 8;
+            return y -> Math.abs(h - y) > 24 ? (h - y) / 8
+                    : (h - y) / 8 + rau * (1 - Math.abs(h - y) / 24.0) * (0.85 * r3Wand.noise(x / 15.0, y / 5.0, z / 15.0) + 0.8 * r3Ueber.noise(x / 33.0, y / 21.0, z / 33.0));
+        }
         double ueberhang = form == Terrain.PLATTGEDRUECKT ? 0 : uebLokal * 1.25;
         boolean fenster = uebLokal > 0.4 && form != Terrain.PLATTGEDRUECKT;
         double fensterBreite = 0.02 + 0.07 * (uebLokal - 0.4) / 0.6;
@@ -1152,7 +1161,7 @@ public final class GenomGelaende implements Gelaende {
         BlockState schrott = ModBlocks.SCHROTT_HAUFEN.get().defaultBlockState(), kies = Blocks.GRAVEL.defaultBlockState();
         double bandVersatz = 6 * nBand.getValue(x / 90.0, z / 90.0);
         double bandDicke = 3 + 3 * (1 - schichten);
-        if (look == UniverseType.DOPPELSONNEN_WUESTE) return wuestenBloecke(x, z, reg, pal);
+        if (plan != null) return new dev.riftverse.universe.weite.WeiteBoden(this, x, z);
         return new Bloecke() {
             @Override
             public BlockState oberflaeche(int y) {
@@ -1227,55 +1236,6 @@ public final class GenomGelaende implements Gelaende {
                 }
                 if (stein == Blocks.STONE && y < 0) return Blocks.DEEPSLATE.defaultBlockState();
                 return stein.defaultBlockState();
-            }
-        };
-    }
-
-    /** Wüste: tiefer Sand in den Dünen, gestreifter Fels in Tafelbergen, Canyons und Felsinseln, glatte Wände in den Gängen. */
-    private Bloecke wuestenBloecke(int x, int z, Regionskarte.Region reg, Palette pal) {
-        boolean duenen = formen[reg.art()] == Terrain.DUENEN;
-        double fels = duenen ? plan.felsOben(x, z) : 0, sandHoehe = duenen ? duenen(x, z) : grund + 1.5 + 2.5 * nDetail.getValue(x / 31.0, z / 31.0);
-        boolean stein = duenen && fels > sandHoehe - 1;
-        double versatz = 2.2 * nBand.getValue(x / 140.0, z / 140.0), oben = duenen ? Math.max(sandHoehe, stein ? fels : sandHoehe) : hoehe(formen[reg.art()], x, z);
-        boolean loch = wurmloch(x, z);
-        BlockState sand = pal.surface().defaultBlockState(), sandstein = pal.stone().defaultBlockState();
-        BlockState wand = dev.riftverse.registry.ModWeite.WURMSTEIN.get().defaultBlockState();
-        return new Bloecke() {
-            private boolean sandig(int y) {
-                return !stein && (duenen ? y > sandHoehe - 40 && y < sandHoehe + 3 : y <= sandHoehe);
-            }
-
-            @Override
-            public BlockState oberflaeche(int y) {
-                return sandig(y) ? sand : streifen(y, versatz).defaultBlockState();
-            }
-
-            @Override
-            public BlockState unterschicht(int y) {
-                return oberflaeche(y);
-            }
-
-            @Override
-            public BlockState unterseite(int y) {
-                // Sand ohne etwas darunter fiele beim ersten Anstoß herunter
-                return sandig(y) ? sandstein : streifen(y, versatz).defaultBlockState();
-            }
-
-            @Override
-            public BlockState gestein(int y, int tiefe) {
-                if (sandig(y) && duenen && tiefe < 13) return sand;
-                if (y < 0) return Blocks.DEEPSLATE.defaultBlockState();
-                // Pfeiler und Felsbrücken stehen über dem Sand und sind gestreift wie die Tafelberge
-                if (duenen && !stein && y < sandHoehe + 3) return sandstein;
-                return y > grund - 22 ? streifen(y, versatz).defaultBlockState() : sandstein;
-            }
-
-            @Nullable
-            @Override
-            public BlockState vorrang(int y) {
-                // knapp unter der Oberfläche nur dort, wo ein Gang ins Freie bricht
-                if (y > grund + 26 || y < -40 || y > oben - 6 && !loch) return null;
-                return wurmgang(x, y, z) < 1.3 ? wand : null;
             }
         };
     }

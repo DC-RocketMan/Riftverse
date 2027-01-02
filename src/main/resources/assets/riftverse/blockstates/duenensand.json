@@ -1,0 +1,52 @@
+{
+  "variants": {
+    "teil=0": {
+      "model": "riftverse:block/duenensand_0"
+    },
+    "teil=1": {
+      "model": "riftverse:block/duenensand_1"
+    },
+    "teil=2": {
+      "model": "riftverse:block/duenensand_2"
+    },
+    "teil=3": {
+      "model": "riftverse:block/duenensand_3"
+    },
+    "teil=4": {
+      "model": "riftverse:block/duenensand_4"
+    },
+    "teil=5": {
+      "model": "riftverse:block/duenensand_5"
+    },
+    "teil=6": {
+      "model": "riftverse:block/duenensand_6"
+    },
+    "teil=7": {
+      "model": "riftverse:block/duenensand_7"
+    },
+    "teil=8": {
+      "model": "riftverse:block/duenensand_8"
+    },
+    "teil=9": {
+      "model": "riftverse:block/duenensand_9"
+    },
+    "teil=10": {
+      "model": "riftverse:block/duenensand_10"
+    },
+    "teil=11": {
+      "model": "riftverse:block/duenensand_11"
+    },
+    "teil=12": {
+      "model": "riftverse:block/duenensand_12"
+    },
+    "teil=13": {
+      "model": "riftverse:block/duenensand_13"
+    },
+    "teil=14": {
+      "model": "riftverse:block/duenensand_14"
+    },
+    "teil=15": {
+      "model": "riftverse:block/duenensand_15"
+    }
+  }
+}

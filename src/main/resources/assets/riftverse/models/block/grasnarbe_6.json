@@ -1,0 +1,78 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "oben": "minecraft:block/grass_block_top",
+    "seite": "minecraft:block/grass_block_top",
+    "unten": "minecraft:block/dirt",
+    "particle": "minecraft:block/dirt"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        12,
+        16
+      ],
+      "faces": {
+        "up": {
+          "texture": "#oben",
+          "tintindex": 0
+        },
+        "down": {
+          "texture": "#unten",
+          "cullface": "down",
+          "tintindex": 0
+        },
+        "north": {
+          "texture": "#seite",
+          "uv": [
+            0,
+            4,
+            16,
+            16
+          ],
+          "tintindex": 0,
+          "cullface": "north"
+        },
+        "south": {
+          "texture": "#seite",
+          "uv": [
+            0,
+            4,
+            16,
+            16
+          ],
+          "tintindex": 0,
+          "cullface": "south"
+        },
+        "east": {
+          "texture": "#seite",
+          "uv": [
+            0,
+            4,
+            16,
+            16
+          ],
+          "tintindex": 0,
+          "cullface": "east"
+        },
+        "west": {
+          "texture": "#seite",
+          "uv": [
+            0,
+            4,
+            16,
+            16
+          ],
+          "tintindex": 0,
+          "cullface": "west"
+        }
+      }
+    }
+  ]
+}

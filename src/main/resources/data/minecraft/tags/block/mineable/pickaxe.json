@@ -111,6 +111,11 @@
     "riftverse:solarverbund_1",
     "riftverse:solarverbund_2",
     "riftverse:solarverbund_3",
-    "riftverse:sonnenglas_panel"
+    "riftverse:sonnenglas_panel",
+    "riftverse:canyonfels",
+    "riftverse:canyonfels_hell",
+    "riftverse:canyonfels_dunkel",
+    "riftverse:rotfels",
+    "riftverse:flechtenfels"
   ]
 }

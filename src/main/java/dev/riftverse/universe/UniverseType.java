@@ -98,7 +98,7 @@ public enum UniverseType implements StringRepresentable {
      * Steppe (Meilenstein 14b): goldgrünes Gras bis zum Horizont, durch das der Wind läuft, Wildpferde, Bisons und Lager der
      * Steppenbewohner. Häufig (Gewicht 8, M14-02); gefährlich sind nur die Stampede und nachts die Wölfe.
      */
-    STEPPE("steppe", 1, 1.0, 8),
+    STEPPE("steppe", 1, 1.0, 8, false, false, -64, 528),
     /**
      * Doppelsonnen-Wüste (Meilenstein 14b): Dünen, gestreifte Tafelberge und zwei Sonnen. Unter dem Sand hört der Sandwurm
      * auf jeden Schritt; mittags ist die Hitze gefährlich, und manchmal kommt ein Sandsturm. Gewicht 7.

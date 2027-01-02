@@ -29,12 +29,12 @@ def biom(name, farben, regen, warm, wasser=(), klang=None):
         'spawners': spawner, 'spawn_costs': {}, 'carvers': {'air': [], 'liquid': []}, 'features': []})
 
 
-def welt(name, biome, licht=0.0, effekte='himmel'):
+def welt(name, biome, licht=0.0, effekte='himmel', hoehe=384):
     write(os.path.join(DATA, NS, 'dimension_type', name + '.json'), {
         'ultrawarm': False, 'natural': True, 'piglin_safe': False, 'respawn_anchor_works': False, 'bed_works': True,
         'has_raids': False, 'has_skylight': True, 'has_ceiling': False, 'coordinate_scale': 1.0, 'ambient_light': licht,
-        'logical_height': 384, 'effects': rl(effekte), 'infiniburn': '#minecraft:infiniburn_overworld',
-        'min_y': -64, 'height': 384, 'monster_spawn_light_level': 7, 'monster_spawn_block_light_limit': 0})
+        'logical_height': hoehe, 'effects': rl(effekte), 'infiniburn': '#minecraft:infiniburn_overworld',
+        'min_y': -64, 'height': hoehe, 'monster_spawn_light_level': 7, 'monster_spawn_block_light_limit': 0})
     write(os.path.join(DATA, NS, 'dimension', name + '.json'), {
         'type': rl(name), 'generator': {'type': rl('multiverse'), 'universe': name,
                                         'biome_source': {'type': rl('universe'), 'universe': name, 'biomes': [rl(b) for b in biome]}}})
@@ -49,15 +49,32 @@ def welten():
     wueste = {'water_color': 0x3FB0C0, 'water_fog_color': 0x12505A, 'grass_color': 0xB8A050, 'foliage_color': 0xA89848}
     biom('wueste_gold', {'sky_color': 0x6FB4E8, 'fog_color': 0xF2DDB4, **wueste}, False, 2.0)
     biom('wueste_kupfer', {'sky_color': 0x86B4DC, 'fog_color': 0xF0CDA0, **wueste}, False, 2.0)
-    welt('steppe', ['steppe_gold', 'steppe_gruen', 'steppe_silber'], effekte='weite')
-    welt('doppelsonnen_wueste', ['wueste_gold', 'wueste_kupfer'], effekte='doppelsonne')
+    # Unterbiome: Steppe mit Tiefland und Hochland, Wüste mit fünf Landschaften. In der Wüste färbt die Grasfarbe den Sand.
+    def steppe(name, gras, laub, himmel_=0x66ACF0, dunst=0xD8E6F0, warm=0.7):
+        biom('steppe_' + name, {'sky_color': himmel_, 'fog_color': dunst, **himmel, 'grass_color': gras, 'foliage_color': laub}, True, warm, fische)
+    steppe('jurtenebene', 0xB9BC5E, 0x9CA850, 0x6AA6F4, 0xDCE8F4)
+    steppe('goldsteppe', 0xF0BC50, 0xC4A84A, 0x5C9CE0, 0xE6E2D6)
+    steppe('grasmeer', 0xB4BE5A, 0x98AC4C, 0x6CA8EE, 0xE2E2E0)
+    steppe('goldhuegel', 0xF2BE5E, 0xA8A85A, 0x5E9CDC, 0xDCE4EC)
+    steppe('kiestal', 0xC2793A, 0x9A7A3E, 0x93AEC8, 0xCFD6DC, 0.3)
+    steppe('felsgras', 0xDDB05E, 0xA89A58, 0x86AACC, 0xD6DCE0, 0.45)
+    steppe('bergwiese', 0x8DAE4C, 0x7EA844, 0x72ACE8, 0xCFE0E8, 0.55)
+    steppe('gebirge', 0x93A85C, 0x7E9650, 0x7CB0E8, 0xD2DEE8, 0.25)
+
+    def duene(name, sand, laub, himmel_, dunst):
+        biom('wueste_' + name, {'sky_color': himmel_, 'fog_color': dunst, 'water_color': 0x3FA8A8, 'water_fog_color': 0x12505A, 'grass_color': sand, 'foliage_color': laub}, False, 2.0)
+    duene('duenenmeer', 0xF0A45C, 0xA89848, 0x8FB2D2, 0xEBC7A0)
+    duene('rippelsand', 0xE39A4E, 0xA89848, 0x8AB0D4, 0xEEC898)
+    duene('schlucht', 0xD08A52, 0x98904A, 0x94B0C8, 0xE2B07A)
+    duene('rote_ebene', 0xE29474, 0xA08C50, 0xA4C2D6, 0xE8C6BC)
+    duene('wadi', 0xEFCDA2, 0x98A656, 0x86BCDC, 0xEFE0C8)
+    duene('oase', 0xB4C25C, 0x86A848, 0x86BCDC, 0xEFE0C8)
+    welt('steppe', ['steppe_' + n for n in ('goldsteppe', 'jurtenebene', 'grasmeer', 'goldhuegel', 'kiestal', 'felsgras', 'bergwiese', 'gebirge', 'gold', 'gruen', 'silber')], effekte='weite', hoehe=528)
+    welt('doppelsonnen_wueste', ['wueste_' + n for n in ('duenenmeer', 'rippelsand', 'schlucht', 'rote_ebene', 'wadi', 'oase', 'gold', 'kupfer')], effekte='doppelsonne')
 
 
 # ------------------------------------------------------------------ Blöcke
 def bloecke():
-    for p in range(8):
-        block_model(f'windgras_{p}', 'minecraft:block/tinted_cross', {'cross': tex(f'windgras_{p}')}, render_type='minecraft:cutout')
-    blockstate('windgras', {f'phase={p}': variant(f'windgras_{p}') for p in range(8)})
     item_generated('windgras')
     # Mit der Schere bekommt man immer den Halm, mit der Hand jeden vierten
     write(os.path.join(DATA, NS, 'loot_table', 'blocks', 'windgras.json'), {
@@ -98,6 +115,97 @@ def bloecke():
     tag('item', f'{NS}:biomasse', ['windgras', 'windgrasballen'])
 
 
+PFLANZEN = ('agave', 'silberstrauch', 'salbei', 'horstgras', 'kurzgras')
+FELSEN = ('canyonfels', 'canyonfels_hell', 'canyonfels_dunkel', 'rotfels', 'flechtenfels')
+
+
+def kreuz(name, textur, getoent):
+    """Gekreuzte Pflanze in acht Höhen: Auf dünnen Schichten steht sie bis zu sieben Achtel tiefer."""
+    for t in range(8):
+        y = -2 * t
+        fl = {'texture': '#cross', 'uv': [0, 0, 16, 16], **({'tintindex': 0} if getoent else {})}
+        dreh = {'origin': [8, 8, 8], 'axis': 'y', 'angle': 45, 'rescale': True}
+        block_model(f'{name}_tief_{t}', 'minecraft:block/block', {'particle': textur, 'cross': textur}, render_type='minecraft:cutout', ambientocclusion=False, elements=[
+            {'from': [0.8, y, 8], 'to': [15.2, 16 + y, 8], 'rotation': dreh, 'shade': False, 'faces': {'north': fl, 'south': fl}},
+            {'from': [8, y, 0.8], 'to': [8, 16 + y, 15.2], 'rotation': dreh, 'shade': False, 'faces': {'west': fl, 'east': fl}}])
+
+
+def land():
+    """Blöcke der großen Landschaften (tools/texturen/land.py)."""
+    # Windgras und Landpflanzen in acht Höhen
+    for p in range(8):
+        kreuz(f'windgras_{p}', tex(f'windgras_{p}'), True)
+    blockstate('windgras', {f'phase={p},tief={t}': variant(f'windgras_{p}_tief_{t}') for p in range(8) for t in range(8)})
+    for n in PFLANZEN:
+        kreuz(n, 'minecraft:block/short_grass' if n == 'kurzgras' else tex(n), n in ('horstgras', 'kurzgras'))
+        blockstate(n, {f'tief={t}': variant(f'{n}_tief_{t}') for t in range(8)})
+        write(os.path.join(ASSETS, 'models', 'item', n + '.json'), {'parent': 'minecraft:item/generated', 'textures': {'layer0': 'minecraft:block/short_grass' if n == 'kurzgras' else tex(n)}})
+        write(os.path.join(DATA, NS, 'loot_table', 'blocks', n + '.json'), {'type': 'minecraft:block', 'pools': [{'rolls': 1, 'bonus_rolls': 0, 'entries': [
+            {'type': 'minecraft:item', 'name': rl(n), 'conditions': [{'condition': 'minecraft:any_of', 'terms': [
+                {'condition': 'minecraft:match_tool', 'predicate': {'items': 'minecraft:shears'}}, {'condition': 'minecraft:random_chance', 'chance': 0.25}]}]}]}],
+            'random_sequence': f'{NS}:blocks/{n}'})
+
+    def quader(name, hoch, oben, seite, unten, partikel):
+        t = {'tintindex': 0}
+        seiten = {f: {'texture': '#seite', 'uv': [0, 16 - hoch, 16, 16], **t, **({'cullface': f} if True else {})} for f in ('north', 'south', 'east', 'west')}
+        block_model(name, 'minecraft:block/block', {'oben': oben, 'seite': seite, 'unten': unten, 'particle': partikel}, elements=[
+            {'from': [0, 0, 0], 'to': [16, hoch, 16], 'faces': {'up': {'texture': '#oben', **t, **({'cullface': 'up'} if hoch == 16 else {})},
+                                                                'down': {'texture': '#unten', 'cullface': 'down', **t}, **seiten}}])
+    s = tex('duenensand_seite')
+    for i in range(16):
+        quader(f'duenensand_{i}', 16, tex(f'duenensand_{i}'), s, s, s)
+        for h in range(1, 8):
+            quader(f'sandwehe_{h}_{i}', h * 2, tex(f'duenensand_{i}'), s, s, s)
+    blockstate('duenensand', {f'teil={i}': variant(f'duenensand_{i}') for i in range(16)})
+    blockstate('sandwehe', {f'schicht={h},teil={i}': variant(f'sandwehe_{h}_{i}') for h in range(1, 8) for i in range(16)})
+    g = 'minecraft:block/grass_block_top'
+    for h in range(1, 8):
+        # Auch die Seiten sind Gras: Aus der Nähe sieht man eine dicke Narbe, aus der Ferne einen glatten Hang
+        quader(f'grasnarbe_{h}', h * 2, g, g, 'minecraft:block/dirt', 'minecraft:block/dirt')
+    blockstate('grasnarbe', {f'schicht={h}': [variant(f'grasnarbe_{h}', y=d) for d in (0, 90, 180, 270)] for h in range(1, 8)})
+    item_from_block('duenensand', 'duenensand_0')
+    item_from_block('sandwehe', 'sandwehe_2_0')
+    item_from_block('grasnarbe', 'grasnarbe_2')
+    loot_self('duenensand')
+    for n, voll in (('sandwehe', 'duenensand'), ('grasnarbe', 'minecraft:dirt')):
+        write(os.path.join(DATA, NS, 'loot_table', 'blocks', n + '.json'), {'type': 'minecraft:block', 'pools': [{'rolls': 1, 'bonus_rolls': 0, 'entries': [
+            {'type': 'minecraft:alternatives', 'children': [
+                {'type': 'minecraft:item', 'name': rl(n), 'conditions': [{'condition': 'minecraft:match_tool', 'predicate': {'predicates': {'minecraft:enchantments': [{'enchantments': 'minecraft:silk_touch', 'levels': {'min': 1}}]}}}]},
+                {'type': 'minecraft:item', 'name': rl(voll), 'conditions': [{'condition': 'minecraft:any_of', 'terms': [
+                    {'condition': 'minecraft:block_state_property', 'block': rl(n), 'properties': {'schicht': {'min': '5', 'max': '7'}}}]}]}]}]}],
+            'random_sequence': f'{NS}:blocks/{n}'})
+    for n in FELSEN:
+        cube_all(n)
+        loot_self(n)
+    for suffix, art in (('', 'cube_column'), ('_liegend', 'cube_column_horizontal')):
+        block_model('dattelstamm' + suffix, 'minecraft:block/' + art, {'end': tex('dattelstamm_top'), 'side': tex('dattelstamm')})
+    blockstate('dattelstamm', {'axis=y': variant('dattelstamm'), 'axis=z': variant('dattelstamm_liegend', x=90), 'axis=x': variant('dattelstamm_liegend', x=90, y=90)})
+    item_from_block('dattelstamm')
+    loot_self('dattelstamm')
+    block_model('dattellaub', 'minecraft:block/cube_all', {'all': tex('dattellaub')}, render_type='minecraft:cutout_mipped')
+    blockstate('dattellaub', {'': variant('dattellaub')})
+    item_from_block('dattellaub')
+    write(os.path.join(DATA, NS, 'loot_table', 'blocks', 'dattellaub.json'), {'type': 'minecraft:block', 'pools': [{'rolls': 1, 'bonus_rolls': 0, 'entries': [
+        {'type': 'minecraft:item', 'name': rl('dattellaub'), 'conditions': [{'condition': 'minecraft:match_tool', 'predicate': {'items': 'minecraft:shears'}}]}]},
+        {'rolls': 1, 'bonus_rolls': 0, 'entries': [{'type': 'minecraft:item', 'name': 'minecraft:stick', 'conditions': [{'condition': 'minecraft:random_chance', 'chance': 0.05}]}]}],
+        'random_sequence': f'{NS}:blocks/dattellaub'})
+    tag('block', 'minecraft:sand', ['duenensand', 'sandwehe'])
+    tag('item', 'minecraft:sand', ['duenensand'])
+    tag('item', 'minecraft:smelts_to_glass', ['duenensand'])
+    tag('item', 'c:sands', ['duenensand'])
+    tag('block', 'minecraft:dirt', ['grasnarbe'])
+    tag('block', 'minecraft:mineable/shovel', ['duenensand', 'sandwehe', 'grasnarbe'])
+    tag('block', 'minecraft:mineable/pickaxe', list(FELSEN))
+    tag('block', 'minecraft:mineable/axe', ['dattelstamm'])
+    tag('block', 'minecraft:mineable/hoe', ['dattellaub'])
+    tag('block', 'minecraft:logs_that_burn', ['dattelstamm'])
+    tag('item', 'minecraft:logs_that_burn', ['dattelstamm'])
+    tag('block', 'minecraft:leaves', ['dattellaub'])
+    tag('block', 'minecraft:replaceable_by_trees', list(PFLANZEN))
+    tag('block', 'minecraft:sword_efficient', list(PFLANZEN))
+    tag('block', 'minecraft:animals_spawnable_on', ['grasnarbe'])
+
+
 def mehr_bloecke():
     for n in SOLAR:
         block_model(n, 'minecraft:block/cube_bottom_top', {'top': tex(n + '_top'), 'bottom': tex('casing_t1_top'), 'side': tex(n + '_side')})
@@ -135,6 +243,8 @@ def rezepte():
     werkbank_shaped('solarverbund_2', ['PPP', 'PXP', 'PPP'], {'P': 'solarverbund_1', 'X': 'umspanner'}, 'solarverbund_2', loetzinn=2)
     werkbank_shaped('solarverbund_3', ['PPP', 'PXP', 'PPP'], {'P': 'solarverbund_2', 'X': 'quanten_schaltkreis'}, 'solarverbund_3', loetzinn=3)
     werkbank_shaped('sonnenglas_panel', ['GGG', 'XPX', 'SBS'], {'G': 'sonnenglas', 'X': '#c:plates/xenit', 'P': 'solarpanel', 'S': 'xenit_spule', 'B': 'basis_schaltkreis'}, 'sonnenglas_panel', loetzinn=1)
+    shapeless_vanilla('sand_aus_duenensand', ['duenensand'], 'minecraft:sand', 1)
+    shapeless_vanilla('bretter_aus_dattelstamm', ['dattelstamm'], 'minecraft:jungle_planks', 4)
     shaped_vanilla('windgrasballen', ['WWW', 'WWW', 'WWW'], {'W': 'windgras'}, 'windgrasballen')
     shapeless_vanilla('windgras_aus_ballen', ['windgrasballen'], 'windgras', 9)
     shaped_vanilla('jurtenfilz', ['WGW', 'GWG', 'WGW'], {'W': '#minecraft:wool', 'G': 'windgras'}, 'jurtenfilz', 8)
@@ -198,6 +308,16 @@ TEXTE = {
     'universe.riftverse.steppe': ('Steppe', 'Steppe'), 'dimension.riftverse.steppe': ('Steppe', 'Steppe'),
     'universe.riftverse.doppelsonnen_wueste': ('Doppelsonnen-Wüste', 'Twin Sun Desert'), 'dimension.riftverse.doppelsonnen_wueste': ('Doppelsonnen-Wüste', 'Twin Sun Desert'),
     'biome.riftverse.steppe_gold': ('Goldene Steppe', 'Golden Steppe'), 'biome.riftverse.steppe_gruen': ('Grüne Steppe', 'Green Steppe'), 'biome.riftverse.steppe_silber': ('Silbergrassteppe', 'Silvergrass Steppe'),
+    **{f'biome.riftverse.{k}': v for k, v in {
+        'steppe_jurtenebene': ('Jurtenebene', 'Yurt Plains'), 'steppe_goldsteppe': ('Goldene Ebene', 'Golden Plains'), 'steppe_grasmeer': ('Grasmeer', 'Sea of Grass'), 'steppe_goldhuegel': ('Goldhügel', 'Golden Hills'),
+        'steppe_kiestal': ('Kiestal', 'Gravel Valley'), 'steppe_felsgras': ('Felsgrasland', 'Rocky Tussock'), 'steppe_bergwiese': ('Bergwiesen', 'High Meadows'), 'steppe_gebirge': ('Steppengebirge', 'Steppe Mountains'),
+        'wueste_duenenmeer': ('Dünenmeer', 'Dune Sea'), 'wueste_rippelsand': ('Rippelsand', 'Rippled Sands'), 'wueste_schlucht': ('Canyonland', 'Canyonlands'), 'wueste_rote_ebene': ('Rote Ebene', 'Red Plain'),
+        'wueste_wadi': ('Trockental', 'Dry Valley'), 'wueste_oase': ('Oase', 'Oasis')}.items()},
+    **{f'block.riftverse.{k}': v for k, v in {
+        'duenensand': ('Dünensand', 'Dune Sand'), 'sandwehe': ('Sandwehe', 'Sand Drift'), 'grasnarbe': ('Grasnarbe', 'Turf'), 'canyonfels': ('Canyonfels', 'Canyon Rock'),
+        'canyonfels_hell': ('Heller Canyonfels', 'Light Canyon Rock'), 'canyonfels_dunkel': ('Dunkler Canyonfels', 'Dark Canyon Rock'), 'rotfels': ('Rotfels', 'Red Rock'), 'flechtenfels': ('Flechtenfels', 'Lichen Rock'),
+        'dattelstamm': ('Dattelpalmenstamm', 'Date Palm Log'), 'dattellaub': ('Dattelpalmenwedel', 'Date Palm Fronds'), 'agave': ('Agave', 'Agave'), 'silberstrauch': ('Silberstrauch', 'Silver Shrub'),
+        'salbei': ('Salbeibusch', 'Sagebrush'), 'horstgras': ('Horstgras', 'Tussock Grass'), 'kurzgras': ('Kurzes Steppengras', 'Short Steppe Grass')}.items()},
     'biome.riftverse.wueste_gold': ('Goldenes Sandmeer', 'Golden Sand Sea'), 'biome.riftverse.wueste_kupfer': ('Kupfernes Sandmeer', 'Copper Sand Sea'),
     'halsband.riftverse.welt.steppe': ('So viel Platz. Renn. Worauf wartest du?', 'So much room. Run. What are you waiting for?'),
     'halsband.riftverse.welt.doppelsonnen_wueste': ('Geh leise. Nein, leiser. Noch leiser.', 'Walk softly. No, softer. Softer still.'),
@@ -253,6 +373,7 @@ def texte():
 def alles():
     welten()
     bloecke()
+    land()
     mehr_bloecke()
     rezepte()
     beute()

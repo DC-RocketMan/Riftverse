@@ -17,6 +17,27 @@ final class Welt {
     Material[] mat;
     byte[] licht;
     double msProChunk;
+    /** Gras- und Laubfarbe je Spalte, nur in Steppe und Wüste mit ihren Unterbiomen. */
+    int[] gras, laub;
+
+    void farben(dev.riftverse.universe.weite.Landschaft l, java.util.function.Function<String, int[]> biom) {
+        var orte = dev.riftverse.universe.weite.Landschaft.Ort.values();
+        int[][] f = new int[orte.length][];
+        for (var o : orte) f[o.ordinal()] = biom.apply(o.biom);
+        gras = new int[sx * sz];
+        laub = new int[sx * sz];
+        IntStream.range(0, sz).parallel().forEach(z -> {
+            for (int x = 0; x < sx; x++) {
+                int[] s = new int[6];
+                for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
+                    int[] q = f[l.ort(x0 + x + dx * 4, z0 + z + dz * 4).ordinal()];
+                    for (int k = 0; k < 2; k++) for (int c = 0; c < 3; c++) s[k * 3 + c] += q[2 + k] >> 16 - 8 * c & 255;
+                }
+                gras[z * sx + x] = s[0] / 9 << 16 | s[1] / 9 << 8 | s[2] / 9;
+                laub[z * sx + x] = s[3] / 9 << 16 | s[4] / 9 << 8 | s[5] / 9;
+            }
+        });
+    }
 
     Welt(UniverseType typ, int mx, int mz, int radius) {
         int c0 = Math.floorDiv(mx - radius, 16), c1 = Math.floorDiv(mx + radius - 1, 16);

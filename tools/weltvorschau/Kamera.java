@@ -256,17 +256,21 @@ final class Kamera {
                     if (Math.abs(nen) < 1e-9) continue;
                     double q = k == 0 ? (lz - lx) / nen : (1 - lx - lz) / nen;
                     if (q < t - 1e-6 || q > next + 1e-6 || q < 0 || q >= best) continue;
-                    double u = lx + dx * q, v = ly + dy * q;
+                    double u = lx + dx * q, v = ly + dy * q + m.tief;
+                    if (v >= 1) continue;
                     int tx = kl(u * 16, 16), ty = kl((1 - v) * 16, 16);
                     int c = m.seite[ty * 16 + tx];
                     if ((c >>> 24) < 100) continue;
-                    best = q; r.farbe = c;
+                    best = q; r.farbe = toenen(c, r.x, r.z);
                 }
                 if (best > 1e17) return false;
                 r.t = best; r.ende = next; r.nx = 0; r.ny = 1; r.nz = 0;
                 return true;
             }
             default -> {
+                // Pflanze, die vom Block darüber in diese dünne Schicht herabreicht
+                Material pfl = m.schicht ? w.m(r.x, r.y + 1, r.z) : null;
+                if (pfl != null && pfl.tief > 0 && !schatten && pflanze(ox, oy, oz, dx, dy, dz, t, next, pfl, m.kisten[0][4], r)) return true;
                 double best = 1e18;
                 int bn = 0;
                 double[] o = {ox - r.x, oy - r.y, oz - r.z}, d = {dx, dy, dz};
@@ -299,12 +303,39 @@ final class Kamera {
         return Math.max(g, (c + (d > 0 ? 1 : 0) - o) / d);
     }
 
-    private static void farbe(double ox, double oy, double oz, double dx, double dy, double dz, Material m, Treffer r) {
+    private void farbe(double ox, double oy, double oz, double dx, double dy, double dz, Material m, Treffer r) {
         double px = ox + dx * r.t - r.x, py = oy + dy * r.t - r.y, pz = oz + dz * r.t - r.z, u, v;
         int[] tex;
         if (r.ny != 0) { u = px; v = pz; tex = r.ny > 0 ? m.oben : m.unten; }
         else if (r.nx != 0) { u = pz; v = 1 - py; tex = m.seite; }
         else { u = px; v = 1 - py; tex = m.seite; }
-        r.farbe = tex[kl(v * 16, 16) * 16 + kl(u * 16, 16)];
+        r.farbe = toenen(tex[kl(v * 16, 16) * 16 + kl(u * 16, 16)], r.x, r.z);
+    }
+
+    /** Gras-, Laub- und Sandfarbe des Bioms an dieser Spalte. */
+    private int toenen(int c, int x, int z) {
+        int a = c >>> 24;
+        if (w.gras == null || a != 254 && a != 253) return c;
+        int t = (a == 254 ? w.gras : w.laub)[Math.max(0, Math.min(w.sz - 1, z)) * w.sx + Math.max(0, Math.min(w.sx - 1, x))];
+        return 0xFF000000 | (c >> 16 & 255) * (t >> 16 & 255) / 255 << 16 | (c >> 8 & 255) * (t >> 8 & 255) / 255 << 8 | (c & 255) * (t & 255) / 255;
+    }
+
+    private boolean pflanze(double ox, double oy, double oz, double dx, double dy, double dz, double t, double next, Material p, double boden, Treffer r) {
+        double lx = ox - r.x, ly = oy - r.y, lz = oz - r.z, best = 1e18;
+        for (int k = 0; k < 2; k++) {
+            double nen = k == 0 ? dx - dz : dx + dz;
+            if (Math.abs(nen) < 1e-9) continue;
+            double q = k == 0 ? (lz - lx) / nen : (1 - lx - lz) / nen;
+            if (q < t - 1e-6 || q > next + 1e-6 || q < 0 || q >= best) continue;
+            double u = lx + dx * q, h = ly + dy * q, v = h - 1 + p.tief;
+            if (h < boden || v < 0 || v >= 1) continue;
+            int c = p.seite[kl((1 - v) * 16, 16) * 16 + kl(u * 16, 16)];
+            if ((c >>> 24) < 100) continue;
+            best = q;
+            r.farbe = toenen(c, r.x, r.z);
+        }
+        if (best > 1e17) return false;
+        r.t = best; r.ende = next; r.nx = 0; r.ny = 1; r.nz = 0; r.m = p;
+        return true;
     }
 }

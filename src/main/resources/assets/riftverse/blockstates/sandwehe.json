@@ -1,0 +1,340 @@
+{
+  "variants": {
+    "schicht=1,teil=0": {
+      "model": "riftverse:block/sandwehe_1_0"
+    },
+    "schicht=1,teil=1": {
+      "model": "riftverse:block/sandwehe_1_1"
+    },
+    "schicht=1,teil=2": {
+      "model": "riftverse:block/sandwehe_1_2"
+    },
+    "schicht=1,teil=3": {
+      "model": "riftverse:block/sandwehe_1_3"
+    },
+    "schicht=1,teil=4": {
+      "model": "riftverse:block/sandwehe_1_4"
+    },
+    "schicht=1,teil=5": {
+      "model": "riftverse:block/sandwehe_1_5"
+    },
+    "schicht=1,teil=6": {
+      "model": "riftverse:block/sandwehe_1_6"
+    },
+    "schicht=1,teil=7": {
+      "model": "riftverse:block/sandwehe_1_7"
+    },
+    "schicht=1,teil=8": {
+      "model": "riftverse:block/sandwehe_1_8"
+    },
+    "schicht=1,teil=9": {
+      "model": "riftverse:block/sandwehe_1_9"
+    },
+    "schicht=1,teil=10": {
+      "model": "riftverse:block/sandwehe_1_10"
+    },
+    "schicht=1,teil=11": {
+      "model": "riftverse:block/sandwehe_1_11"
+    },
+    "schicht=1,teil=12": {
+      "model": "riftverse:block/sandwehe_1_12"
+    },
+    "schicht=1,teil=13": {
+      "model": "riftverse:block/sandwehe_1_13"
+    },
+    "schicht=1,teil=14": {
+      "model": "riftverse:block/sandwehe_1_14"
+    },
+    "schicht=1,teil=15": {
+      "model": "riftverse:block/sandwehe_1_15"
+    },
+    "schicht=2,teil=0": {
+      "model": "riftverse:block/sandwehe_2_0"
+    },
+    "schicht=2,teil=1": {
+      "model": "riftverse:block/sandwehe_2_1"
+    },
+    "schicht=2,teil=2": {
+      "model": "riftverse:block/sandwehe_2_2"
+    },
+    "schicht=2,teil=3": {
+      "model": "riftverse:block/sandwehe_2_3"
+    },
+    "schicht=2,teil=4": {
+      "model": "riftverse:block/sandwehe_2_4"
+    },
+    "schicht=2,teil=5": {
+      "model": "riftverse:block/sandwehe_2_5"
+    },
+    "schicht=2,teil=6": {
+      "model": "riftverse:block/sandwehe_2_6"
+    },
+    "schicht=2,teil=7": {
+      "model": "riftverse:block/sandwehe_2_7"
+    },
+    "schicht=2,teil=8": {
+      "model": "riftverse:block/sandwehe_2_8"
+    },
+    "schicht=2,teil=9": {
+      "model": "riftverse:block/sandwehe_2_9"
+    },
+    "schicht=2,teil=10": {
+      "model": "riftverse:block/sandwehe_2_10"
+    },
+    "schicht=2,teil=11": {
+      "model": "riftverse:block/sandwehe_2_11"
+    },
+    "schicht=2,teil=12": {
+      "model": "riftverse:block/sandwehe_2_12"
+    },
+    "schicht=2,teil=13": {
+      "model": "riftverse:block/sandwehe_2_13"
+    },
+    "schicht=2,teil=14": {
+      "model": "riftverse:block/sandwehe_2_14"
+    },
+    "schicht=2,teil=15": {
+      "model": "riftverse:block/sandwehe_2_15"
+    },
+    "schicht=3,teil=0": {
+      "model": "riftverse:block/sandwehe_3_0"
+    },
+    "schicht=3,teil=1": {
+      "model": "riftverse:block/sandwehe_3_1"
+    },
+    "schicht=3,teil=2": {
+      "model": "riftverse:block/sandwehe_3_2"
+    },
+    "schicht=3,teil=3": {
+      "model": "riftverse:block/sandwehe_3_3"
+    },
+    "schicht=3,teil=4": {
+      "model": "riftverse:block/sandwehe_3_4"
+    },
+    "schicht=3,teil=5": {
+      "model": "riftverse:block/sandwehe_3_5"
+    },
+    "schicht=3,teil=6": {
+      "model": "riftverse:block/sandwehe_3_6"
+    },
+    "schicht=3,teil=7": {
+      "model": "riftverse:block/sandwehe_3_7"
+    },
+    "schicht=3,teil=8": {
+      "model": "riftverse:block/sandwehe_3_8"
+    },
+    "schicht=3,teil=9": {
+      "model": "riftverse:block/sandwehe_3_9"
+    },
+    "schicht=3,teil=10": {
+      "model": "riftverse:block/sandwehe_3_10"
+    },
+    "schicht=3,teil=11": {
+      "model": "riftverse:block/sandwehe_3_11"
+    },
+    "schicht=3,teil=12": {
+      "model": "riftverse:block/sandwehe_3_12"
+    },
+    "schicht=3,teil=13": {
+      "model": "riftverse:block/sandwehe_3_13"
+    },
+    "schicht=3,teil=14": {
+      "model": "riftverse:block/sandwehe_3_14"
+    },
+    "schicht=3,teil=15": {
+      "model": "riftverse:block/sandwehe_3_15"
+    },
+    "schicht=4,teil=0": {
+      "model": "riftverse:block/sandwehe_4_0"
+    },
+    "schicht=4,teil=1": {
+      "model": "riftverse:block/sandwehe_4_1"
+    },
+    "schicht=4,teil=2": {
+      "model": "riftverse:block/sandwehe_4_2"
+    },
+    "schicht=4,teil=3": {
+      "model": "riftverse:block/sandwehe_4_3"
+    },
+    "schicht=4,teil=4": {
+      "model": "riftverse:block/sandwehe_4_4"
+    },
+    "schicht=4,teil=5": {
+      "model": "riftverse:block/sandwehe_4_5"
+    },
+    "schicht=4,teil=6": {
+      "model": "riftverse:block/sandwehe_4_6"
+    },
+    "schicht=4,teil=7": {
+      "model": "riftverse:block/sandwehe_4_7"
+    },
+    "schicht=4,teil=8": {
+      "model": "riftverse:block/sandwehe_4_8"
+    },
+    "schicht=4,teil=9": {
+      "model": "riftverse:block/sandwehe_4_9"
+    },
+    "schicht=4,teil=10": {
+      "model": "riftverse:block/sandwehe_4_10"
+    },
+    "schicht=4,teil=11": {
+      "model": "riftverse:block/sandwehe_4_11"
+    },
+    "schicht=4,teil=12": {
+      "model": "riftverse:block/sandwehe_4_12"
+    },
+    "schicht=4,teil=13": {
+      "model": "riftverse:block/sandwehe_4_13"
+    },
+    "schicht=4,teil=14": {
+      "model": "riftverse:block/sandwehe_4_14"
+    },
+    "schicht=4,teil=15": {
+      "model": "riftverse:block/sandwehe_4_15"
+    },
+    "schicht=5,teil=0": {
+      "model": "riftverse:block/sandwehe_5_0"
+    },
+    "schicht=5,teil=1": {
+      "model": "riftverse:block/sandwehe_5_1"
+    },
+    "schicht=5,teil=2": {
+      "model": "riftverse:block/sandwehe_5_2"
+    },
+    "schicht=5,teil=3": {
+      "model": "riftverse:block/sandwehe_5_3"
+    },
+    "schicht=5,teil=4": {
+      "model": "riftverse:block/sandwehe_5_4"
+    },
+    "schicht=5,teil=5": {
+      "model": "riftverse:block/sandwehe_5_5"
+    },
+    "schicht=5,teil=6": {
+      "model": "riftverse:block/sandwehe_5_6"
+    },
+    "schicht=5,teil=7": {
+      "model": "riftverse:block/sandwehe_5_7"
+    },
+    "schicht=5,teil=8": {
+      "model": "riftverse:block/sandwehe_5_8"
+    },
+    "schicht=5,teil=9": {
+      "model": "riftverse:block/sandwehe_5_9"
+    },
+    "schicht=5,teil=10": {
+      "model": "riftverse:block/sandwehe_5_10"
+    },
+    "schicht=5,teil=11": {
+      "model": "riftverse:block/sandwehe_5_11"
+    },
+    "schicht=5,teil=12": {
+      "model": "riftverse:block/sandwehe_5_12"
+    },
+    "schicht=5,teil=13": {
+      "model": "riftverse:block/sandwehe_5_13"
+    },
+    "schicht=5,teil=14": {
+      "model": "riftverse:block/sandwehe_5_14"
+    },
+    "schicht=5,teil=15": {
+      "model": "riftverse:block/sandwehe_5_15"
+    },
+    "schicht=6,teil=0": {
+      "model": "riftverse:block/sandwehe_6_0"
+    },
+    "schicht=6,teil=1": {
+      "model": "riftverse:block/sandwehe_6_1"
+    },
+    "schicht=6,teil=2": {
+      "model": "riftverse:block/sandwehe_6_2"
+    },
+    "schicht=6,teil=3": {
+      "model": "riftverse:block/sandwehe_6_3"
+    },
+    "schicht=6,teil=4": {
+      "model": "riftverse:block/sandwehe_6_4"
+    },
+    "schicht=6,teil=5": {
+      "model": "riftverse:block/sandwehe_6_5"
+    },
+    "schicht=6,teil=6": {
+      "model": "riftverse:block/sandwehe_6_6"
+    },
+    "schicht=6,teil=7": {
+      "model": "riftverse:block/sandwehe_6_7"
+    },
+    "schicht=6,teil=8": {
+      "model": "riftverse:block/sandwehe_6_8"
+    },
+    "schicht=6,teil=9": {
+      "model": "riftverse:block/sandwehe_6_9"
+    },
+    "schicht=6,teil=10": {
+      "model": "riftverse:block/sandwehe_6_10"
+    },
+    "schicht=6,teil=11": {
+      "model": "riftverse:block/sandwehe_6_11"
+    },
+    "schicht=6,teil=12": {
+      "model": "riftverse:block/sandwehe_6_12"
+    },
+    "schicht=6,teil=13": {
+      "model": "riftverse:block/sandwehe_6_13"
+    },
+    "schicht=6,teil=14": {
+      "model": "riftverse:block/sandwehe_6_14"
+    },
+    "schicht=6,teil=15": {
+      "model": "riftverse:block/sandwehe_6_15"
+    },
+    "schicht=7,teil=0": {
+      "model": "riftverse:block/sandwehe_7_0"
+    },
+    "schicht=7,teil=1": {
+      "model": "riftverse:block/sandwehe_7_1"
+    },
+    "schicht=7,teil=2": {
+      "model": "riftverse:block/sandwehe_7_2"
+    },
+    "schicht=7,teil=3": {
+      "model": "riftverse:block/sandwehe_7_3"
+    },
+    "schicht=7,teil=4": {
+      "model": "riftverse:block/sandwehe_7_4"
+    },
+    "schicht=7,teil=5": {
+      "model": "riftverse:block/sandwehe_7_5"
+    },
+    "schicht=7,teil=6": {
+      "model": "riftverse:block/sandwehe_7_6"
+    },
+    "schicht=7,teil=7": {
+      "model": "riftverse:block/sandwehe_7_7"
+    },
+    "schicht=7,teil=8": {
+      "model": "riftverse:block/sandwehe_7_8"
+    },
+    "schicht=7,teil=9": {
+      "model": "riftverse:block/sandwehe_7_9"
+    },
+    "schicht=7,teil=10": {
+      "model": "riftverse:block/sandwehe_7_10"
+    },
+    "schicht=7,teil=11": {
+      "model": "riftverse:block/sandwehe_7_11"
+    },
+    "schicht=7,teil=12": {
+      "model": "riftverse:block/sandwehe_7_12"
+    },
+    "schicht=7,teil=13": {
+      "model": "riftverse:block/sandwehe_7_13"
+    },
+    "schicht=7,teil=14": {
+      "model": "riftverse:block/sandwehe_7_14"
+    },
+    "schicht=7,teil=15": {
+      "model": "riftverse:block/sandwehe_7_15"
+    }
+  }
+}

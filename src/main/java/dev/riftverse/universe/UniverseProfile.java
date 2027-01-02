@@ -433,10 +433,7 @@ public final class UniverseProfile {
             case HOCHGRAVITATION -> weighted(r, Terrain.values(), 0, 0, 0, 0, 0, 30, 0, 0, 70);
             case SPIEGEL -> weighted(r, Terrain.values(), 35, 20, 20, 15, 10, 0, 0);
             case STEPPE -> Terrain.GRASLAND;
-            case DOPPELSONNEN_WUESTE -> {
-                int w = r.nextInt(100);
-                yield w < 25 ? Terrain.DUENEN : w < 68 ? Terrain.TERRACED : Terrain.CANYON;
-            }
+            case DOPPELSONNEN_WUESTE -> Terrain.DUENEN;
             default -> Terrain.ROLLING;
         };
     }

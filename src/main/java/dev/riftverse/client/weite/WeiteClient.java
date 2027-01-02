@@ -2,6 +2,7 @@ package dev.riftverse.client.weite;
 
 import dev.riftverse.Riftverse;
 import dev.riftverse.registry.ModEntities;
+import dev.riftverse.registry.ModLand;
 import dev.riftverse.registry.ModWeite;
 import net.minecraft.client.renderer.BiomeColors;
 import net.neoforged.api.distmarker.Dist;
@@ -27,9 +28,25 @@ public final class WeiteClient {
         e.registerEntityRenderer(ModEntities.SANDWURM.get(), SandwurmRenderer::new);
     }
 
-    /** Das Windgras nimmt die Farbe des Grasbodens an. */
+    private static final int GRAS = 0xC9B455, SAND = 0xF0A45C;
+
+    /** Gras, Halme und Sand nehmen die Farbe des Bioms an; in der Wüste ist die Grasfarbe die Farbe des Sandes. */
     @SubscribeEvent
     public static void farben(RegisterColorHandlersEvent.Block e) {
-        e.register((s, l, p, i) -> l == null || p == null ? 0xB9AE4A : BiomeColors.getAverageGrassColor(l, p), ModWeite.WINDGRAS.get());
+        e.register((s, l, p, i) -> l == null || p == null ? GRAS : BiomeColors.getAverageGrassColor(l, p),
+                ModWeite.WINDGRAS.get(), ModLand.GRASNARBE.get(), ModLand.KURZGRAS.get(), ModLand.HORSTGRAS.get());
+        // Anderswo verbauter Dünensand behält sein Gold, sonst würde er in der Oberwelt grün
+        e.register((s, l, p, i) -> l == null || p == null || !inWueste() ? SAND : BiomeColors.getAverageGrassColor(l, p), ModLand.DUENENSAND.get(), ModLand.SANDWEHE.get());
+    }
+
+    private static boolean inWueste() {
+        var level = net.minecraft.client.Minecraft.getInstance().level;
+        return level != null && level.dimension() == dev.riftverse.universe.UniverseType.DOPPELSONNEN_WUESTE.dimension();
+    }
+
+    @SubscribeEvent
+    public static void farbenItem(RegisterColorHandlersEvent.Item e) {
+        e.register((s, i) -> 0xFF000000 | GRAS, ModLand.GRASNARBE.get(), ModLand.KURZGRAS.get(), ModLand.HORSTGRAS.get());
+        e.register((s, i) -> 0xFF000000 | SAND, ModLand.DUENENSAND.get(), ModLand.SANDWEHE.get());
     }
 }

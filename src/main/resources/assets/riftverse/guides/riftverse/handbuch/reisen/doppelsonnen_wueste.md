@@ -7,6 +7,16 @@ navigation:
 item_ids:
   - riftverse:sonnenglas
   - riftverse:wurmstein
+  - riftverse:duenensand
+  - riftverse:sandwehe
+  - riftverse:canyonfels
+  - riftverse:canyonfels_hell
+  - riftverse:canyonfels_dunkel
+  - riftverse:rotfels
+  - riftverse:dattelstamm
+  - riftverse:dattellaub
+  - riftverse:agave
+  - riftverse:silberstrauch
 ---
 
 # Doppelsonnen-Wüste
@@ -14,7 +24,27 @@ item_ids:
 Dünen, gestreifte Tafelberge und trockene Canyons unter zwei Sonnen. Die große geht orange unter, die kleine danach violett.
 Der Tag ist länger als anderswo, die Nacht kürzer, und jeder hat **zwei Schatten**.
 
-Wasser gibt es keins. Nimm welches mit.
+Wasser gibt es fast nirgends. Nimm welches mit.
+
+## Landschaften
+
+| | |
+|---|---|
+| Dünenmeer | hohe Dünen mit scharfem Kamm. Hier kommst du an |
+| Rippelsand | flache Dünen, dazwischen gewaltige Felsklötze |
+| Canyonland | eine Hochebene, von tiefen Schluchten zerschnitten |
+| Rote Ebene | rosa Sand und runde Felsmassive im Dunst |
+| Trockental | ein trockenes Flussbett mit Dattelpalmen, Agaven und Silbersträuchern |
+| Oase | **selten**, in einem Trockental: ein Teich mit Palmen |
+
+Ganz außen steht rundherum ein Gebirge. **Dünensand** nimmt die Farbe der Landschaft an. Aus einem Block wird in der
+Werkbank gewöhnlicher Sand. Die dünnen **Sandwehen** kannst du einfach überbauen.
+
+<Row>
+  <BlockImage id="duenensand" scale="3" />
+  <BlockImage id="canyonfels" scale="3" />
+  <BlockImage id="rotfels" scale="3" />
+</Row>
 
 ## Der Sandwurm
 

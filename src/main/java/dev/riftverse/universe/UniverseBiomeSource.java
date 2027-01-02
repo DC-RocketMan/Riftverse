@@ -63,6 +63,12 @@ public class UniverseBiomeSource extends BiomeSource {
             Holder<Biome> h = nachName().get(m.region(x, QuartPos.toBlock(quartY), z).biom);
             if (h != null) return h;
         }
+        // Steppe und Wüste: ein Unterbiom je Ort der Landschaft
+        if (p.gelaende instanceof GenomGelaende w && w.plan() != null) {
+            boolean oase = w.plan().oaseBei(x + 2, z + 2, 9) != null;
+            Holder<Biome> h = nachName().get(oase ? dev.riftverse.universe.weite.Landschaft.Ort.OASE.biom : w.landschaft().ort(x + 2, z + 2).biom);
+            if (h != null) return h;
+        }
         if (p.gelaende instanceof GenomGelaende g) {
             art = g.artBei(x, z);
             // Meilenstein 11c: Sonderbiome (Inselarten, Toter Wald, Glasseen …) haben ein eigenes Biom
