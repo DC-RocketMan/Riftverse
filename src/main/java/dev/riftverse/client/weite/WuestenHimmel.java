@@ -205,17 +205,18 @@ public final class WuestenHimmel {
             double d = Math.min(fern, abstand + 3 + s * 13), gross = d / Math.max(1, abstand + 3 + s * 13);
             float hoch = (float) ((74 + s * 27) * gross), dunkel = h * (0.72f + 0.1f * s);
             double zug = zeit * (0.0004 + 0.0002 * s) * (s % 2 == 0 ? 1 : -1);
+            // ein weiter Bogen um den Betrachter, an den Seiten dünner und niedriger; jeder Vorhang endet woanders
+            double weit = 3.8 - s * 0.34, schief = (s % 2 - 0.5) * 0.18;
             for (int i = 0; i < teile; i++) {
-                // ein weiter Bogen um den Betrachter, an den Seiten dünner
-                double w0 = w + (i / (double) teile - 0.5) * 3.7, w1 = w + ((i + 1) / (double) teile - 0.5) * 3.7;
-                float a0 = rand(i / (float) teile) * deckung, a1 = rand((i + 1) / (float) teile) * deckung;
+                double w0 = w + schief + (i / (double) teile - 0.5) * weit, w1 = w + schief + ((i + 1) / (double) teile - 0.5) * weit;
+                float e0 = rand(i / (float) teile), e1 = rand((i + 1) / (float) teile), a0 = e0 * deckung, a1 = e1 * deckung;
                 float u0 = (float) (i * 0.085 + zug + s * 0.37), u1 = u0 + 0.085f;
                 float x0 = (float) (Math.cos(w0) * d), z0 = (float) (Math.sin(w0) * d), x1 = (float) (Math.cos(w1) * d), z1 = (float) (Math.sin(w1) * d), y0 = (float) (boden * gross);
                 float r = SAND[0] * dunkel, g = SAND[1] * dunkel, bl = SAND[2] * dunkel;
-                b.addVertex(x0, y0 + hoch + 40, z0).setUv(u0, 0).setColor(r, g, bl, a0);
+                b.addVertex(x0, y0 + (hoch + 40) * (0.5f + 0.5f * e0), z0).setUv(u0, 0).setColor(r, g, bl, a0);
                 b.addVertex(x0, y0, z0).setUv(u0, 1).setColor(r, g, bl, a0);
                 b.addVertex(x1, y0, z1).setUv(u1, 1).setColor(r, g, bl, a1);
-                b.addVertex(x1, y0 + hoch + 40, z1).setUv(u1, 0).setColor(r, g, bl, a1);
+                b.addVertex(x1, y0 + (hoch + 40) * (0.5f + 0.5f * e1), z1).setUv(u1, 0).setColor(r, g, bl, a1);
             }
         }
         MeshData netz = b.build();

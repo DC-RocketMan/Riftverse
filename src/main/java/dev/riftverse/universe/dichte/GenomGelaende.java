@@ -1265,7 +1265,8 @@ public final class GenomGelaende implements Gelaende {
             public BlockState gestein(int y, int tiefe) {
                 if (sandig(y) && duenen && tiefe < 13) return sand;
                 if (y < 0) return Blocks.DEEPSLATE.defaultBlockState();
-                if (duenen && !stein) return sandstein;
+                // Pfeiler und Felsbrücken stehen über dem Sand und sind gestreift wie die Tafelberge
+                if (duenen && !stein && y < sandHoehe + 3) return sandstein;
                 return y > grund - 22 ? streifen(y, versatz).defaultBlockState() : sandstein;
             }
 

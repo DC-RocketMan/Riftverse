@@ -43,9 +43,9 @@ def welt(name, biome, licht=0.0, effekte='himmel'):
 def welten():
     fische = [{'type': 'minecraft:salmon', 'weight': 6, 'minCount': 1, 'maxCount': 3}, {'type': 'minecraft:cod', 'weight': 3, 'minCount': 1, 'maxCount': 3}]
     himmel = {'water_color': 0x4FA6D8, 'water_fog_color': 0x15445E}
-    biom('steppe_gold', {'sky_color': 0x5FA8F2, 'fog_color': 0xD6E6F2, **himmel, 'grass_color': 0xB9AE4A, 'foliage_color': 0xB0B84C}, True, 0.7, fische)
-    biom('steppe_gruen', {'sky_color': 0x66ACF0, 'fog_color': 0xDCEBF2, **himmel, 'grass_color': 0xA0AC48, 'foliage_color': 0x98B44A}, True, 0.7, fische)
-    biom('steppe_silber', {'sky_color': 0x74B2EA, 'fog_color': 0xE4ECEF, **himmel, 'grass_color': 0xB3B578, 'foliage_color': 0xAEBA70}, True, 0.5, fische)
+    biom('steppe_gold', {'sky_color': 0x5FA8F2, 'fog_color': 0xD6E6F2, **himmel, 'grass_color': 0xD2C04A, 'foliage_color': 0xB0B84C}, True, 0.7, fische)
+    biom('steppe_gruen', {'sky_color': 0x66ACF0, 'fog_color': 0xDCEBF2, **himmel, 'grass_color': 0xB2C24A, 'foliage_color': 0x98B44A}, True, 0.7, fische)
+    biom('steppe_silber', {'sky_color': 0x74B2EA, 'fog_color': 0xE4ECEF, **himmel, 'grass_color': 0xC8CA84, 'foliage_color': 0xAEBA70}, True, 0.5, fische)
     wueste = {'water_color': 0x3FB0C0, 'water_fog_color': 0x12505A, 'grass_color': 0xB8A050, 'foliage_color': 0xA89848}
     biom('wueste_gold', {'sky_color': 0x6FB4E8, 'fog_color': 0xF2DDB4, **wueste}, False, 2.0)
     biom('wueste_kupfer', {'sky_color': 0x86B4DC, 'fog_color': 0xF0CDA0, **wueste}, False, 2.0)

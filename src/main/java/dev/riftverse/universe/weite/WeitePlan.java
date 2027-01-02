@@ -91,7 +91,11 @@ public final class WeitePlan {
     @Nullable
     public Platz platzIn(int gx, int gz, int art) {
         if (!steppe) return null;
-        return plaetze.computeIfAbsent(schluessel(gx, gz, art), k -> Optional.ofNullable(art == 0 ? lager(gx, gz) : kreis(gx, gz))).orElse(null);
+        // Kein computeIfAbsent: Ein Steinkreis fragt beim Berechnen nach den Lagern ringsum, also wieder in dieser Karte
+        long k = schluessel(gx, gz, art);
+        Optional<Platz> p = plaetze.get(k);
+        if (p == null) plaetze.put(k, p = Optional.ofNullable(art == 0 ? lager(gx, gz) : kreis(gx, gz)));
+        return p.orElse(null);
     }
 
     @Nullable
