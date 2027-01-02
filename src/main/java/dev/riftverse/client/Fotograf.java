@@ -251,6 +251,7 @@ public final class Fotograf {
                     }
                 }
             }
+            case "fern" -> dev.riftverse.client.fern.FernConfig.FERNSICHT.set(dev.riftverse.client.fern.FernConfig.Stufe.valueOf(rest.strip()));
             case "dh" -> {
                 if (net.neoforged.fml.ModList.get().isLoaded("distanthorizons")) dev.riftverse.fern.DhGelaende.fotostudio();
             }

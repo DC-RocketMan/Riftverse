@@ -1,18 +1,41 @@
-# Verträglichkeit mit Distant Horizons
-# mods: distanthorizons
-# option: renderDistance:4
-sicht 70
-dh
-welt steppe
-befehl time set 4000
-kamera 2048 {b:2048,2048,+30} 2048 nach 1708 {b:2048,2048,+40} 3508
-warte 3500
-warte 3000
-f3
-sofort 02_steppe
+# Verträglichkeit mit Sodium, Stufen der Fernsicht
+# mods: sodium
+sicht 75
 welt doppelsonnen_wueste
-befehl time set 4000
-kamera 14336 {b:14336,2048,+50} 2048 nach 15476 {b:14336,2048,+10} 2032
-warte 4000
-f3
-sofort 03_wueste
+befehl time set 3500
+kamera 15016 {b:15016,3208,+30} 3208 nach 14336 {b:15016,3208,+10} 2048
+warte 400
+fern AUS
+warte 200
+foto 01_fern_aus
+fern NIEDRIG
+warte 300
+foto 02_niedrig
+fern MITTEL
+warte 300
+foto 03_mittel
+fern HOCH
+warte 400
+foto 04_hoch
+befehl time set 15000
+warte 40
+foto 05_abend
+befehl time set 18500
+warte 40
+foto 06_nacht
+befehl time set 5000
+befehl riftverse wueste sturm
+warte 500
+foto 07_sturm
+welt steppe
+befehl time set 12300
+kamera 2048 {b:2048,2048,+20} 2048 nach 1708 {b:2048,2048,+30} 3508
+warte 500
+foto 08_steppe_abend
+befehl time set 18000
+warte 60
+foto 09_steppe_nacht
+befehl time set 5000
+befehl weather rain
+warte 200
+foto 10_steppe_regen

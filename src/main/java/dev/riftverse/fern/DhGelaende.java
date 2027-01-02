@@ -135,7 +135,7 @@ public final class DhGelaende implements IDhApiWorldGenerator {
             }
             fertig.accept(ziel);
             int k = ANFRAGEN.incrementAndGet();
-            if (k < 6 || k % 100 == 0) Riftverse.LOGGER.info("Distant Horizons: Anfrage {} bei {},{} Stufe {} Spalten {} in {} ms", k, chunkX, chunkZ, stufe, n, (System.nanoTime() - t0) / 1000000);
+            if (k % 500 == 1) Riftverse.LOGGER.debug("Distant Horizons: Anfrage {} bei {},{} Stufe {} Spalten {} in {} ms", k, chunkX, chunkZ, stufe, n, (System.nanoTime() - t0) / 1000000);
             } catch (Throwable e) {
                 if (FEHLER.getAndIncrement() < 5) Riftverse.LOGGER.error("Distant Horizons: Gelände bei {},{} Stufe {} misslungen", chunkX * 16, chunkZ * 16, stufe, e);
                 throw e;
