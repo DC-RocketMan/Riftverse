@@ -261,9 +261,9 @@ public final class Landschaft {
 
     private Ort steppenOrt(double x, double z) {
         double r = mitte(x, z) + 300 * fbm(d, x / 900, z / 900, 2);
-        if (r > 1290) return Ort.GEBIRGE;
+        if (r > 1170) return Ort.GEBIRGE;
         int q = kern(x, z, 540), dreh = (int) Math.floorMod(hash(1, 2, 0x4F5254L), 6L);
-        if (r > 760) return new Ort[]{Ort.KIESTAL, Ort.FELSGRAS, Ort.BERGWIESE}[Math.floorMod(q + dreh, 3)];
+        if (r > 700) return new Ort[]{Ort.KIESTAL, Ort.FELSGRAS, Ort.BERGWIESE}[Math.floorMod(q + dreh, 3)];
         // Die Ankunft liegt immer im Gras, in Sichtweite eines Lagers
         boolean gold = (seed & 1) == 0;
         Ort[] tief = {gold ? Ort.GOLDSTEPPE : Ort.JURTENEBENE, Ort.GRASMEER, gold ? Ort.JURTENEBENE : Ort.GOLDSTEPPE, Ort.GOLDHUEGEL};
@@ -406,7 +406,7 @@ public final class Landschaft {
         int[] ziel = new int[n], stapel = new int[n], kopf = new int[n], naechster = new int[n];
         float[] flaeche = new float[n];
         final int runden = steppe ? 64 : 34;
-        final double schub = steppe ? 11.5 : 3.3, graben = steppe ? 0.078 : 0.05, weit = R * 2;
+        final double schub = steppe ? 13 : 3.3, graben = steppe ? 0.078 : 0.05, weit = R * 2;
         final double[] dist = {weit * StrictMath.sqrt(2), weit, weit * StrictMath.sqrt(2), weit, weit, weit * StrictMath.sqrt(2), weit, weit * StrictMath.sqrt(2)};
         final int[] nb = {-E - 1, -E, -E + 1, -1, 1, E - 1, E, E + 1};
         for (int runde = 0; runde < runden; runde++) {

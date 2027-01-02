@@ -40,6 +40,12 @@ jobs:
         run: |
           mkdir -p run/fotos
           cp tools/fotos/options.txt run/fotos/options.txt
+          # Steht im Fotoskript „# mods: name name“, kommen diese Mods von Modrinth dazu (Verträglichkeit prüfen)
+          mkdir -p run/fotos/mods
+          for m in $(sed -n 's/^# mods: //p' tools/fotos/skript.txt); do
+            u=$(curl -sS "https://api.modrinth.com/v2/project/$m/version?loaders=%5B%22neoforge%22%5D&game_versions=%5B%221.21.1%22%5D" | python3 -c "import json,sys; v=json.load(sys.stdin)[0]; print([f['url'] for f in v['files'] if f['primary']][0])")
+            echo "RIFTVERSE-FOTOS: Mod $u"; curl -sSLo "run/fotos/mods/$m.jar" "$u"
+          done
           chmod +x ./gradlew
           export LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe
           timeout 2100 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runFotos --no-daemon 2>&1 | tee fotos.log || true
@@ -64,7 +70,7 @@ jobs:
         run: |
           rm -rf /tmp/bilder && mkdir -p /tmp/bilder && cd /tmp/bilder
           cp "$GITHUB_WORKSPACE"/run/fotos/screenshots/*.png . 2>/dev/null || true
-          grep -aE "RIFTVERSE-FOTOS|ERROR\]|Exception|error:|Caused by|at dev\.riftverse" "$GITHUB_WORKSPACE/fotos.log" > fotos.log || true
+          grep -aE "RIFTVERSE-FOTOS|istant ?Horizons|WARN\]|ERROR\]|Exception|error:|Caused by|at dev\.riftverse" "$GITHUB_WORKSPACE/fotos.log" > fotos.log || true
           echo "$GITHUB_SHA" > commit.txt
           git init -q -b fotos
           git add -A

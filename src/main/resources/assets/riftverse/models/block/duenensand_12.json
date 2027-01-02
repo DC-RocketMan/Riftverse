@@ -6,6 +6,7 @@
     "unten": "riftverse:block/duenensand_seite",
     "particle": "riftverse:block/duenensand_seite"
   },
+  "ambientocclusion": false,
   "elements": [
     {
       "shade": false,

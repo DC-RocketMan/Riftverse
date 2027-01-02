@@ -30,8 +30,8 @@ final class FernFarbe {
             gras[o.ordinal()] = b == null ? 0x9AA050 : b.getSpecialEffects().getGrassColorOverride().orElse(0x9AA050);
             wasser[o.ordinal()] = b == null ? 0x3F76E4 : b.getWaterColor();
         }
-        fels = Map.ofEntries(Map.entry(ModLand.CANYONFELS.get(), 0xB07040), Map.entry(ModLand.CANYONFELS_HELL.get(), 0xC48A56), Map.entry(ModLand.CANYONFELS_DUNKEL.get(), 0x905834),
-                Map.entry(ModLand.ROTFELS.get(), 0xAE6042), Map.entry(ModLand.FLECHTENFELS.get(), 0x5E605A), Map.entry(Blocks.STONE, 0x7D7D7D), Map.entry(Blocks.ANDESITE, 0x888888),
+        fels = Map.ofEntries(Map.entry(ModLand.CANYONFELS.get(), 0xAE7042), Map.entry(ModLand.CANYONFELS_HELL.get(), 0xBE8A58), Map.entry(ModLand.CANYONFELS_DUNKEL.get(), 0x946038),
+                Map.entry(ModLand.ROTFELS.get(), 0xAC6246), Map.entry(ModLand.FLECHTENFELS.get(), 0x5E605A), Map.entry(Blocks.STONE, 0x7D7D7D), Map.entry(Blocks.ANDESITE, 0x888888),
                 Map.entry(Blocks.TUFF, 0x6C6D66), Map.entry(Blocks.COBBLED_DEEPSLATE, 0x4D4D50), Map.entry(Blocks.RED_TERRACOTTA, 0x8F3D2E), Map.entry(Blocks.ORANGE_TERRACOTTA, 0xA25426));
     }
 

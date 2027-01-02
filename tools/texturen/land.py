@@ -200,10 +200,10 @@ def pflanzen():
 
 if __name__ == '__main__':
     sand()
-    fels('canyonfels', (176, 112, 64), 71)
-    fels('canyonfels_hell', (196, 138, 86), 72, risse=2)
-    fels('canyonfels_dunkel', (144, 88, 52), 73, risse=4)
-    fels('rotfels', (174, 96, 66), 74)
+    fels('canyonfels', (204, 132, 78), 71)
+    fels('canyonfels_hell', (222, 160, 102), 72, risse=2)
+    fels('canyonfels_dunkel', (172, 108, 66), 73, risse=4)
+    fels('rotfels', (202, 114, 80), 74)
     flechten()
     palme()
     pflanzen()

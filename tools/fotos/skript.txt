@@ -1,14 +1,15 @@
-# Große Landschaften, dritte Runde: jedes Biom
+# Verträglichkeit mit Distant Horizons
+# mods: distanthorizons
 sicht 75
 welt steppe
 befehl time set 4000
 kamera 2048 {b:2048,2048,+30} 2048 nach 1708 {b:2048,2048,+40} 3508
-warte 300
+warte 900
 foto 01_steppe
 welt doppelsonnen_wueste
 befehl time set 4000
 kamera 14336 {b:14336,2048,+30} 2048 nach 13816 {b:14336,2048,+30} 2068
-warte 300
+warte 900
 foto 02_wueste
 kamera 14336 {b:14336,2048,+50} 2048 nach 15476 {b:14336,2048,+10} 2032
 warte 30

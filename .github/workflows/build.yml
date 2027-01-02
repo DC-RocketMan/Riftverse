@@ -46,11 +46,6 @@ jobs:
       # Startet einen Server mit dem Mod, prüft Registrierung, Datapack-JSON, Rezepte, das Stromnetz
       # (Kreativ-Quelle -> Kupferkabel -> Erzmühle, Überspannung, Xenit-Zelle), die Maschinen aus
       # Meilenstein 2, die drei Universumstypen, einen Meteoritenkrater und die Portal-Kanone.
-      - name: DH-Schnittstelle (vorübergehend)
-        if: always()
-        run: |
-          J=$(find ~/.gradle -name "distanthorizonsapi*.jar" | head -1); echo "JAR $J"; unzip -l $J | grep -i "wrapper\|FullDataSource\|DhApi.class\|Delayed\|LevelLoadEvent\|WorldGeneratorOverride" | awk '{print "DHLIST " $4}'
-          mkdir -p /tmp/dh; cd /tmp/dh; unzip -qo $J; for f in $(find . -name IDhApiFullDataSource.java -o -name IDhApiWrapperFactory.java -o -name DhApiTerrainDataPoint.java -o -name IDhApiUnsafeWrapper.java -o -name IDependencyInjector.java -o -name IDhApiWorldGenerator.java -o -name EDhApiWorldGeneratorReturnType.java -o -name IDhApiOverrideable.java -o -name EDhApiLevelType.java); do echo "DHSRC === $f"; sed '/^ \* /d;s/^/DHSRC /' $f; done
       - name: Rauchtest
         run: |
           mkdir -p run
