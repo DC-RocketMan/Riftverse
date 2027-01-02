@@ -33,7 +33,8 @@ final class Welt {
                     int[] q = f[l.ort(x0 + x + dx * 4, z0 + z + dz * 4).ordinal()];
                     for (int k = 0; k < 2; k++) for (int c = 0; c < 3; c++) s[k * 3 + c] += q[2 + k] >> 16 - 8 * c & 255;
                 }
-                gras[z * sx + x] = s[0] / 9 << 16 | s[1] / 9 << 8 | s[2] / 9;
+                float q = l.relief(x0 + x + .5, z0 + z + .5) / 9;
+                gras[z * sx + x] = (int) Math.min(255, s[0] * q) << 16 | (int) Math.min(255, s[1] * q) << 8 | (int) Math.min(255, s[2] * q);
                 laub[z * sx + x] = s[3] / 9 << 16 | s[4] / 9 << 8 | s[5] / 9;
             }
         });

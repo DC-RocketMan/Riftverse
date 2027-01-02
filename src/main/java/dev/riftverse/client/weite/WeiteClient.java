@@ -33,10 +33,32 @@ public final class WeiteClient {
     /** Gras, Halme und Sand nehmen die Farbe des Bioms an; in der Wüste ist die Grasfarbe die Farbe des Sandes. */
     @SubscribeEvent
     public static void farben(RegisterColorHandlersEvent.Block e) {
-        e.register((s, l, p, i) -> l == null || p == null ? GRAS : BiomeColors.getAverageGrassColor(l, p),
+        e.register((s, l, p, i) -> l == null || p == null ? GRAS : mitLicht(BiomeColors.getAverageGrassColor(l, p), p),
                 ModWeite.WINDGRAS.get(), ModLand.GRASNARBE.get(), ModLand.KURZGRAS.get(), ModLand.HORSTGRAS.get());
         // Anderswo verbauter Dünensand behält sein Gold, sonst würde er in der Oberwelt grün
-        e.register((s, l, p, i) -> l == null || p == null || !inWueste() ? SAND : BiomeColors.getAverageGrassColor(l, p), ModLand.DUENENSAND.get(), ModLand.SANDWEHE.get());
+        e.register((s, l, p, i) -> l == null || p == null || !inWueste() ? SAND : mitLicht(BiomeColors.getAverageGrassColor(l, p), p), ModLand.DUENENSAND.get(), ModLand.SANDWEHE.get());
+    }
+
+    /** Auch der gewöhnliche Grasblock und das Schilf bekommen in der Steppe dieses Licht; überall sonst bleibt alles wie in Minecraft. */
+    @SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.LOWEST)
+    public static void grasblock(RegisterColorHandlersEvent.Block e) {
+        var gras = net.minecraft.world.level.block.Blocks.GRASS_BLOCK;
+        var alt = e.getBlockColors();
+        net.minecraft.client.color.block.BlockColor vorher = (s, l, p, i) -> l == null || p == null ? net.minecraft.world.level.GrassColor.getDefaultColor() : BiomeColors.getAverageGrassColor(l, p);
+        alt.register((s, l, p, i) -> {
+            int c = vorher.getColor(s, l, p, i);
+            var level = net.minecraft.client.Minecraft.getInstance().level;
+            return p != null && level != null && level.dimension() == dev.riftverse.universe.UniverseType.STEPPE.dimension() ? mitLicht(c, p) : c;
+        }, gras);
+    }
+
+    /** Licht- und Schattenseite von Hügeln und Dünen, siehe {@link dev.riftverse.universe.weite.Landschaft#relief}. */
+    private static int mitLicht(int farbe, net.minecraft.core.BlockPos p) {
+        var level = net.minecraft.client.Minecraft.getInstance().level;
+        var id = level == null ? null : dev.riftverse.universe.Multiverse.at(level, p);
+        if (id == null || !(dev.riftverse.universe.UniverseProfile.get(id).gelaende instanceof dev.riftverse.universe.dichte.GenomGelaende g) || g.plan() == null) return farbe;
+        float k = g.landschaft().relief(p.getX() + 0.5, p.getZ() + 0.5);
+        return (int) Math.min(255, (farbe >> 16 & 255) * k) << 16 | (int) Math.min(255, (farbe >> 8 & 255) * k) << 8 | (int) Math.min(255, (farbe & 255) * k);
     }
 
     private static boolean inWueste() {

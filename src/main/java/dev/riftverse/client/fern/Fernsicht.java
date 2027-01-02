@@ -171,6 +171,7 @@ public final class Fernsicht {
             if (netz != null) netz.schliessen();
             netz = new Netz(id, stufe, mc.level.registryAccess().registryOrThrow(Registries.BIOME), k);
         }
+        netz.bestellen(k);
         netz.hochladen();
         if (netz.fertig == 0) return;
         float teil = e.getPartialTick().getGameTimeDeltaPartialTick(false);
@@ -399,7 +400,6 @@ public final class Fernsicht {
         }
 
         void zeichnen(ShaderInstance s, Matrix4f sicht, Matrix4f projektion, Vec3 k) {
-            bestellen(k);
             org.joml.FrustumIntersection blick = new org.joml.FrustumIntersection(new Matrix4f(projektion).mul(sicht));
             s.setDefaultUniforms(VertexFormat.Mode.QUADS, sicht, projektion, Minecraft.getInstance().getWindow());
             s.apply();

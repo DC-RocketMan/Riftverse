@@ -540,6 +540,18 @@ public final class Landschaft {
     }
 
     /**
+     * Licht und Schatten der großen Formen, als Faktor auf die Farbe des Bodens (0,62 bis 1,14). Minecraft beleuchtet jede
+     * waagrechte Fläche gleich hell, eine Düne aus dünnen Schichten sähe ohne das flach aus. In der Wüste kommt das Licht von
+     * der Windseite, so liegt der steile Hang hinter dem Kamm im Schatten.
+     */
+    public float relief(double x, double z) {
+        double dx = (hoehe(x + 2.5, z) - hoehe(x - 2.5, z)) / 5, dz = (hoehe(x, z + 2.5) - hoehe(x, z - 2.5)) / 5;
+        double lx = steppe ? -0.62 : -windC * 0.8, lz = steppe ? 0.38 : -windS * 0.8, ly = 0.55;
+        double v = (ly - dx * lx - dz * lz) / Math.sqrt(1 + dx * dx + dz * dz) / ly, k = steppe ? 0.34 : 0.52;
+        return (float) Math.max(0.62, Math.min(1.14, 1 + k * (v - 1)));
+    }
+
+    /**
      * Dünen: lange Rücken quer zum Wind. Auf der Windseite steigen sie sanft und immer steiler bis zu einem scharfen Kamm,
      * dahinter rutscht der Sand in seinem natürlichen Winkel von gut 30 Grad ab.
      */

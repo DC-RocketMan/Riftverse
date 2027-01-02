@@ -6,8 +6,10 @@
     "unten": "minecraft:block/dirt",
     "particle": "minecraft:block/dirt"
   },
+  "ambientocclusion": false,
   "elements": [
     {
+      "shade": false,
       "from": [
         0,
         0,

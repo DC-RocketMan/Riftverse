@@ -123,7 +123,8 @@ public final class SteppenBau {
                 }
                 for (Platz k : kreise) if (Math.hypot(x - k.x(), zz - k.z()) < k.r() - 1) dicht = 0.3;
                 float deko = g.dekoFeld(x, zz);
-                if (deko > 1.1f && q < bl * deko) {
+                // Blumen stehen auf vollem Boden. Wo dafür ein ganzer Buckel nötig wäre, wächst keine
+                if (deko > 1.1f && q < bl * deko && Schicht.tief(boden) < 3) {
                     if (narbe) z.set(x, top, zz, Blocks.GRASS_BLOCK);
                     z.set(x, top + 1, zz, BLUMEN[(int) Math.floorMod(UniverseId.mix(p.seed ^ (x >> 6) * 31L ^ (zz >> 6) * 17L) + blume, (long) BLUMEN.length)]);
                     continue;

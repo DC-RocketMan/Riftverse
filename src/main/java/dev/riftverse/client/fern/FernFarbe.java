@@ -54,11 +54,11 @@ final class FernFarbe {
     int bei(WeiteBoden b, int x, int z, double steil) {
         return switch (b.boden()) {
             case GRAS -> {
-                int c = mischen(gras, x, z, GRAS);
+                int c = mischen(gras, x, z, GRAS * l.relief(x, z));
                 // an steilen Hängen schaut zwischen den Halmen Erde und Stein durch
                 yield steil > 0.55 ? mix(c, 0x6E6450, Math.min(0.5, (steil - 0.55) * 0.9)) : c;
             }
-            case SAND -> mischen(gras, x, z, SAND);
+            case SAND -> mischen(gras, x, z, SAND * l.relief(x, z));
             case WASSER -> mix(wasser[b.ort().ordinal()], 0x2C4A58, 0.45);
             case KIES -> 0x8B8683;
             case GEROELL -> 0x40000000 | 0x7E7C7A;

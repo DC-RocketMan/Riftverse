@@ -146,10 +146,12 @@ def land():
             'random_sequence': f'{NS}:blocks/{n}'})
 
     def quader(name, hoch, oben, seite, unten, partikel):
+        # Dünne Schichten ohne Kantenschatten: Die Stufen sollen verschwinden, die Form zeigt das Licht in der Farbe (Landschaft.relief)
         t = {'tintindex': 0}
+        glatt = {} if hoch == 16 else {'shade': False}
         seiten = {f: {'texture': '#seite', 'uv': [0, 16 - hoch, 16, 16], **t, **({'cullface': f} if True else {})} for f in ('north', 'south', 'east', 'west')}
-        block_model(name, 'minecraft:block/block', {'oben': oben, 'seite': seite, 'unten': unten, 'particle': partikel}, elements=[
-            {'from': [0, 0, 0], 'to': [16, hoch, 16], 'faces': {'up': {'texture': '#oben', **t, **({'cullface': 'up'} if hoch == 16 else {})},
+        block_model(name, 'minecraft:block/block', {'oben': oben, 'seite': seite, 'unten': unten, 'particle': partikel}, **({} if hoch == 16 else {'ambientocclusion': False}), elements=[
+            {**glatt, 'from': [0, 0, 0], 'to': [16, hoch, 16], 'faces': {'up': {'texture': '#oben', **t, **({'cullface': 'up'} if hoch == 16 else {})},
                                                                 'down': {'texture': '#unten', 'cullface': 'down', **t}, **seiten}}])
     s = tex('duenensand_seite')
     for i in range(16):

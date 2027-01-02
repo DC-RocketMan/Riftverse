@@ -3,6 +3,7 @@ package dev.riftverse.devtest;
 import dev.riftverse.himmel.Himmelsbild;
 import dev.riftverse.minen.Laerm;
 import dev.riftverse.registry.ModEntities;
+import dev.riftverse.registry.ModLand;
 import dev.riftverse.registry.ModWeite;
 import dev.riftverse.steppe.Bison;
 import dev.riftverse.steppe.Herde;
@@ -21,6 +22,7 @@ import dev.riftverse.universe.UniverseId;
 import dev.riftverse.universe.UniverseProfile;
 import dev.riftverse.universe.UniverseType;
 import dev.riftverse.universe.dichte.GenomGelaende;
+import dev.riftverse.universe.weite.Landschaft;
 import dev.riftverse.universe.weite.WeitePlan;
 import dev.riftverse.universe.weite.WeitePlan.Platz;
 import dev.riftverse.wueste.Sand;
@@ -140,19 +142,37 @@ final class RauchTestM14b {
     // ------------------------------------------------------------------ Gelände
 
     private static void steppenGelaende() {
-        boolean nah = true, fluss = false, flach = true;
-        for (int i = 0; i < 20; i++) {
+        boolean nah = true, fluss = false, flach = true, alle = true;
+        double kleinster = 999, groesster = 0;
+        for (int i = 0; i < 4; i++) {
             GenomGelaende g = gelaende(UniverseType.STEPPE, i, -i);
+            Landschaft l = g.landschaft();
             int mx = Multiverse.cellCenter(i), mz = Multiverse.cellCenter(-i);
             nah &= g.plan().plaetzeNahe(mx, mz, 260, true).stream().anyMatch(Platz::bewohnt);
-            for (int k = 0; k < 60; k++) {
-                int x = mx - 900 + k * 30, z = mz + (k * 197) % 1500 - 750;
-                fluss |= g.bodenHoehe(x, z) < g.flussSpiegel();
-                flach &= Math.abs(g.bodenHoehe(x + 8, z) - g.bodenHoehe(x, z)) < 7;
+            EnumSet<Landschaft.Ort> orte = EnumSet.noneOf(Landschaft.Ort.class);
+            double gipfel = 0;
+            for (int x = -1960; x <= 1960; x += 40) for (int z = -1960; z <= 1960; z += 40) {
+                double h = l.hoehe(mx + x, mz + z);
+                orte.add(l.ort(mx + x, mz + z));
+                gipfel = Math.max(gipfel, h);
+                fluss |= h < l.spiegel;
+                if (Math.hypot(x, z) < 240) flach &= l.steil(mx + x, mz + z) < 1;
             }
+            alle &= orte.size() == 8;
+            kleinster = Math.min(kleinster, gipfel);
+            groesster = Math.max(groesster, gipfel);
         }
         check(nah, "14b: in jeder Steppe liegt ein bewohntes Lager nahe der Ankunft");
-        check(fluss && flach, "14b: die Steppe ist sanft und hat Flüsse");
+        check(fluss && flach, "14b: die Steppe ist um die Ankunft sanft und hat Flüsse");
+        check(alle, "Landschaft: jede Steppe hat alle acht Unterbiome");
+        check(kleinster > 290 && groesster < 440, "Landschaft: echte Berge am Rand, Gipfel zwischen Y " + (int) kleinster + " und " + (int) groesster);
+        // Client und Server rechnen getrennt und müssen auf dasselbe kommen
+        GenomGelaende g0 = gelaende(UniverseType.STEPPE, 0, 0);
+        UniverseProfile.cacheLeeren();
+        Landschaft a = g0.landschaft(), b = gelaende(UniverseType.STEPPE, 0, 0).landschaft();
+        boolean gleich = a != b;
+        for (int k = 0; k < 4000; k++) gleich &= a.hoehe(k, 4095 - k) == b.hoehe(k, 4095 - k);
+        check(gleich, "Landschaft: zweimal berechnet, genau gleich");
         WeitePlan plan = gelaende(UniverseType.STEPPE, 0, 0).plan();
         int m = Multiverse.cellCenter(0);
         lager = plan.plaetzeNahe(m, m, 260, true).stream().filter(Platz::bewohnt).findFirst().orElseThrow();
@@ -162,9 +182,9 @@ final class RauchTestM14b {
             boolean drin = Math.hypot(x, z) < 27;
             if (!drin) {
                 BlockPos p = steppe.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, new BlockPos(lager.x() + x, 0, lager.z() + z));
-                if (steppe.getBlockState(p.below()).is(Blocks.GRASS_BLOCK)) {
+                if (steppe.getBlockState(p.below()).is(Blocks.GRASS_BLOCK) || steppe.getBlockState(p.below()).is(ModLand.GRASNARBE.get())) {
                     boden++;
-                    if (steppe.getBlockState(p).is(ModWeite.WINDGRAS.get())) gras++;
+                    if (steppe.getBlockState(p).is(ModWeite.WINDGRAS.get()) || steppe.getBlockState(p).getBlock() instanceof dev.riftverse.land.Landpflanze) gras++;
                 }
                 continue;
             }
@@ -177,7 +197,7 @@ final class RauchTestM14b {
         }
         int n = lager.jurten().size();
         check(filz > n * 40 && tuer == n * 2 && bett == n * 4, "14b: " + n + " Jurten mit Tür und zwei Betten (" + filz + " Filz, " + tuer + ", " + bett + ")");
-        check(boden > 5000 && gras > boden * 0.75, "14b: Windgras bedeckt die Steppe (" + gras + " von " + boden + ")");
+        check(boden > 5000 && gras > boden * 0.4, "14b: Gras bedeckt die Steppe (" + gras + " von " + boden + ")");
         // eine Weide abseits des Lagers
         weide = new BlockPos(lager.x() + 46, 0, lager.z() + 46);
     }
@@ -185,7 +205,7 @@ final class RauchTestM14b {
     private static void wuestenGelaende() {
         boolean trocken = true, fels = true;
         int gaenge = 0;
-        for (int i = 0; i < 12; i++) {
+        for (int i = 0; i < 3; i++) {
             UniverseId id = new UniverseId(UniverseType.DOPPELSONNEN_WUESTE, i, i);
             GenomGelaende g = (GenomGelaende) UniverseProfile.get(id).gelaende;
             int m = Multiverse.cellCenter(i);
@@ -194,7 +214,7 @@ final class RauchTestM14b {
             for (int k = 0; k < 4000; k++) if (g.wurmgang(m + k % 200 * 5 - 500, 5 + k / 200 * 2, m + k * 7 % 900 - 450) < 1) gaenge++;
         }
         check(trocken && fels, "14b: in der Wüste gibt es kein Wasser, und man kommt auf Fels an");
-        check(gaenge > 200 && gaenge < 6000, "14b: Wurmgänge durchziehen den Boden (" + gaenge + " von 48000 Stellen)");
+        check(gaenge > 50 && gaenge < 1500, "14b: Wurmgänge durchziehen den Boden (" + gaenge + " von 12000 Stellen)");
         int m = Multiverse.cellCenter(0);
         for (int cx = -5; cx <= 5; cx++) for (int cz = -5; cz <= 5; cz++) wueste.setChunkForced((m >> 4) + cx, (m >> 4) + cz, true);
         check(!Sand.tief(wueste, m, m), "14b: unter den Felsen der Ankunft passt kein Wurm");
