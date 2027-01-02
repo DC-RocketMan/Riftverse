@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "tief=0": {
+      "model": "riftverse:block/binsen_tief_0"
+    },
+    "tief=1": {
+      "model": "riftverse:block/binsen_tief_1"
+    },
+    "tief=2": {
+      "model": "riftverse:block/binsen_tief_2"
+    },
+    "tief=3": {
+      "model": "riftverse:block/binsen_tief_3"
+    },
+    "tief=4": {
+      "model": "riftverse:block/binsen_tief_4"
+    },
+    "tief=5": {
+      "model": "riftverse:block/binsen_tief_5"
+    },
+    "tief=6": {
+      "model": "riftverse:block/binsen_tief_6"
+    },
+    "tief=7": {
+      "model": "riftverse:block/binsen_tief_7"
+    }
+  }
+}

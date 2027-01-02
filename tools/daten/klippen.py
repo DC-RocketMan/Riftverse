@@ -114,6 +114,7 @@ def bloecke():
     loot_self('torfstapel')
     for n in PFLANZEN:
         kreuz(n, tex(n), False)
+        blockstate(n, {f'tief={k}': variant(f'{n}_tief_{k}') for k in range(8)})
         write(os.path.join(ASSETS, 'models', 'item', n + '.json'), {'parent': 'minecraft:item/generated', 'textures': {'layer0': tex(n)}})
         loot_self(n)
     # Leuchtfeuer: schlanker Glaszylinder

@@ -61,7 +61,7 @@ public class Papageitaucher extends LumoraFlieger {
             }
             case LANDET -> {
                 if (ziel == null) ziel = Vec3.atBottomCenterOf(platz);
-                double d = distanceTo(ziel_());
+                double d = position().distanceTo(ziel_());
                 // zuerst über den Platz, dann hinunter
                 Vec3 hin = d > 9 ? ziel_().add(0, 5, 0) : ziel_();
                 steuern(hin, d > 9 ? 0.55 : 0.28, 0.12);
