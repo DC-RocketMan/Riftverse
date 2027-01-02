@@ -27,15 +27,16 @@ item_ids:
 
 # Steppe
 
-Gras bis zum Horizont, darüber ein hoher Himmel, ganz hinten Schneeberge. **Die Berge sind echt.** Lauf gut 1.200 Blöcke
-in irgendeine Richtung, und du stehst davor. Unterwegs leben mehr Tiere als in jeder anderen Welt, die du mit der Kanone
+Gras bis zum Horizont, darüber ein hoher Himmel, ganz hinten Schneeberge. Die Steppe ist neunmal so groß wie ein
+gewöhnliches Universum, und **die Berge sind echt**: Gut 5.000 Blöcke in irgendeine Richtung, und du stehst davor. Nimm ein Pferd. Unterwegs leben mehr Tiere als in jeder anderen Welt, die du mit der Kanone
 Mk I erreichst.
 
 Tagsüber ist die Steppe friedlich. Nachts kommen die Wölfe.
 
 ## Landschaften
 
-Du kommst immer im **Tiefland** an. Nach außen steigt das Land an.
+Du kommst immer im **Tiefland** an, und davon gibt es am meisten. Hochland liegt vor allem am Fuß der Berge, hier und da ragt
+ein Stück mitten aus dem Gras. Das Gebirge steht wie ein Wall um die ganze Welt.
 
 | Tiefland | |
 |---|---|

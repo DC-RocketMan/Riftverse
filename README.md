@@ -12,25 +12,30 @@ Die Berge am Horizont sind nicht mehr gemalt. Sie stehen dort, und man kann hing
 
 | Teil | Neu |
 |---|---|
-| **Steppe** | acht Unterbiome. Tiefland: Jurtenebene, Goldene Ebene, Grasmeer, Goldhügel. Hochland: Kiestal, Felsgrasland, Bergwiesen, Steppengebirge mit Gipfeln bis etwa Y 390. Jede Steppe hat alle acht |
+| **Größe** | Steppe und Wüste messen 12.288 × 12.288 Blöcke, neunmal so viel Fläche wie die anderen Universen |
+| **Steppe** | acht Unterbiome. Etwa 60 % sind Grasland, 18 % Hochland und 22 % Gebirge, das rund um die Welt steht. Tiefland: Jurtenebene, Goldene Ebene, Grasmeer, Goldhügel. Hochland: Kiestal, Felsgrasland, Bergwiesen, Steppengebirge mit Gipfeln bis etwa Y 410. Jede Steppe hat alle acht |
 | **Doppelsonnen-Wüste** | Dünenmeer, Rippelsand, Canyonland, Rote Ebene, Trockental und darin selten eine Oase. Rundherum ein Gebirge |
 | **Gelände** | Flüsse graben sich in die Berge ein, Hänge rutschen nach, Dünen stehen quer zum Wind mit sanfter und steiler Seite |
 | **Weiche Hänge** | Gras, Sand und Schnee enden in Achtelschichten statt in ganzen Blöcken |
-| **Fernsicht** | man sieht das ganze Universum, mehr als 2.000 Blöcke weit, ohne dass dort Chunks geladen sind |
+| **Fernsicht** | man sieht das ganze Universum bis zum Gebirge am Rand, ohne dass dort Chunks geladen sind |
 | **Flugsand** | weht von den Kämmen der Dünen |
 
 **Fernsicht einstellen:** Mods → Riftverse → Konfigurieren, oder `config/riftverse-client.toml`. `AUTO` wählt nach der
-Grafikkarte: eingebaute Grafik bekommt `NIEDRIG`, alles andere `HOCH`. `AUS` schaltet sie ab.
+Grafikkarte: eingebaute Grafik bekommt `NIEDRIG`, alles andere `HOCH`. `AUS` schaltet sie ab. `dunst` sagt, wie weit man sieht.
 
 **Distant Horizons und Shader:** Ist [Distant Horizons](https://modrinth.com/mod/distanthorizons) installiert, schaltet sich
 die eigene Fernsicht ab und Riftverse gibt ihm die fertige Höhenkarte. Es muss dafür keinen einzigen Chunk erzeugen. Mit einem
 Shaderpack (Iris) ist das der Weg zur weiten Sicht, denn Shaderpacks kennen nur die Geometrie von Distant Horizons.
+Dessen Sichtweite steht anfangs auf 128 Chunks. Für die Berge am Rand der Steppe stell sie auf 384 oder mehr.
 
-Technik: `universe/weite/Landschaft` rechnet je Universum einmal eine Höhenkarte mit 1025 × 1025 Punkten, mit
-Flusserosion und Hangrutschung (etwa 2 Sekunden, 7 MB). `WeiteBoden` bestimmt daraus die Blöcke, `client/fern/Fernsicht`
-zeichnet dieselbe Karte als Netz, `fern/DhGelaende` gibt sie an Distant Horizons. Alle drei fragen dieselben Regeln, deshalb
-passt die Ferne zur Nähe. Die neue Steppe ist höher (bis Y 464). In Welten, in denen man schon in Steppe oder Wüste war,
-passen neue Chunks nicht an die alten.
+Technik: `UniverseType.groesse()` legt fest, wie groß die Universen eines Typs sind. `universe/weite/Landschaft` verteilt die
+Orte (0,1 Sekunden) und rechnet die Höhen dann in Stücken von 512 Blöcken, jedes erst bei Bedarf. Die Erosion des Gebirges
+läuft einmal, sobald jemand es sieht oder betritt (2 bis 5 Sekunden, im Hintergrund). `WeiteBoden` bestimmt daraus die Blöcke,
+`client/fern/Fernsicht` zeichnet dieselbe Karte als Netz, erst grob bis zum Horizont, dann in der Nähe feiner.
+`fern/DhGelaende` gibt sie an Distant Horizons. Alle drei fragen dieselben Regeln, deshalb passt die Ferne zur Nähe.
+
+**Alte Spielstände:** Die Steppe ist höher (bis Y 464), und weil beide Welten gewachsen sind, liegen ihre Universen an anderen
+Koordinaten. Was man dort schon gebaut hat, ist danach nicht mehr an seinem Platz. Alle anderen Welten bleiben, wie sie sind.
 
 ## Meilenstein 14b – Steppe und Doppelsonnen-Wüste
 

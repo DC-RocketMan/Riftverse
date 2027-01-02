@@ -28,6 +28,8 @@ Wasser gibt es fast nirgends. Nimm welches mit.
 
 ## Landschaften
 
+Die Wüste ist neunmal so groß wie ein gewöhnliches Universum, das meiste davon ist Dünenmeer.
+
 | | |
 |---|---|
 | Dünenmeer | hohe Dünen mit scharfem Kamm. Hier kommst du an |
