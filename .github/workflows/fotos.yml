@@ -40,6 +40,8 @@ jobs:
         run: |
           mkdir -p run/fotos
           cp tools/fotos/options.txt run/fotos/options.txt
+          # „# option: renderDistance:8“ überschreibt eine Zeile aus options.txt
+          for o in $(sed -n 's/^# option: //p' tools/fotos/skript.txt); do sed -i "s/^${o%%:*}:.*/$o/" run/fotos/options.txt; done
           # Steht im Fotoskript „# mods: name name“, kommen diese Mods von Modrinth dazu (Verträglichkeit prüfen)
           mkdir -p run/fotos/mods
           for m in $(sed -n 's/^# mods: //p' tools/fotos/skript.txt); do

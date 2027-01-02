@@ -176,7 +176,8 @@ public final class DhGelaende implements IDhApiWorldGenerator {
         punkt(spalte, stufe, frei, oben, luft, bio, 15);
     }
 
-    private static void punkt(List<DhApiTerrainDataPoint> spalte, byte stufe, int von, int bis, IDhApiBlockStateWrapper block, IDhApiBiomeWrapper bio, int himmel) {
-        spalte.add(DhApiTerrainDataPoint.create(stufe, 0, himmel, von, bis, block, bio));
+    /** Höhen zählt Distant Horizons hier ab dem Boden der Welt, nicht ab null. */
+    private void punkt(List<DhApiTerrainDataPoint> spalte, byte stufe, int von, int bis, IDhApiBlockStateWrapper block, IDhApiBiomeWrapper bio, int himmel) {
+        spalte.add(DhApiTerrainDataPoint.create(stufe, 0, himmel, von - unten, bis - unten, block, bio));
     }
 }
