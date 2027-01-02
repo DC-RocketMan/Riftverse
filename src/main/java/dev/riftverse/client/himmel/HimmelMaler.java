@@ -189,10 +189,9 @@ final class HimmelMaler {
     /** Mit zwei Sonnen dämmert es erst in der Farbe der großen, dann in der der kleinen (M14-23). */
     private static int daemmerFarbe(Himmelsbild h, float sonnenwinkel) {
         if (h.zweite() == null) return h.daemmerung();
-        // am Abend liegt der Übergang, wenn die große Sonne weg ist und die kleine noch steht; morgens umgekehrt
+        // am Abend liegt der Übergang, wenn die große Sonne weg ist und die kleine noch steht; morgens geht auch die große voraus
         float w = sonnenwinkel > 180 ? sonnenwinkel - 360 : sonnenwinkel;
-        float k = Mth.clamp((Math.abs(w) - (w > 0 ? 82 : 88)) / 14f, 0, 1);
-        if (w < 0) k = 1 - k;
+        float k = Mth.clamp(w > 0 ? (w - 77) / 13f : (106 + w) / 10f, 0, 1);
         return net.minecraft.util.FastColor.ARGB32.lerp(k, 0xFF000000 | h.daemmerung(), 0xFF000000 | h.zweite().daemmerung());
     }
 

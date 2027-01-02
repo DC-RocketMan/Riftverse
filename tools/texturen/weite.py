@@ -45,6 +45,7 @@ def boe(theta):
 def gras_bild(theta):
     r = random.Random(14)
     a = np.zeros((16, 16, 4))
+    a[:, :, :3] = (168, 168, 160)     # auch die Lücken sind grau, sonst mischt das Spiel zwischen zwei Bildern Schwarz dazu
     b = boe(theta)
     halme = []
     for i in range(19):

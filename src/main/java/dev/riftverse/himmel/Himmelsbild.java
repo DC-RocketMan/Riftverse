@@ -206,7 +206,7 @@ public record Himmelsbild(UniverseId id, @Nullable Sonne sonne, List<Mond> monde
             }
             case DOPPELSONNEN_WUESTE -> {
                 sonne = new Sonne(von(r, 1.75, 2.1), 0xFFD070);
-                zweite = new ZweiteSonne(new Sonne(von(r, 0.5, 0.66), 0xE8F2FF), 9, 15, von(r, 8, 15) * (r.nextBoolean() ? 1 : -1), 0xA050E8);
+                zweite = new ZweiteSonne(new Sonne(von(r, 0.5, 0.66), 0xE8F2FF), 18, 5, von(r, 26, 36) * (r.nextBoolean() ? 1 : -1), 0xA050E8);
                 daemmerung = 0xFF7A1E;
                 licht = null;
             }

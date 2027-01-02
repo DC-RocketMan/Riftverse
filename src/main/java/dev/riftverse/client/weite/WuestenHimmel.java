@@ -153,7 +153,7 @@ public final class WuestenHimmel {
         if (s <= 0) return;
         float k = (float) Math.pow(s, 0.35);
         e.setNearPlaneDistance(Mth.lerp(k, e.getNearPlaneDistance(), -2));
-        e.setFarPlaneDistance(Mth.lerp(k, e.getFarPlaneDistance(), 17));
+        e.setFarPlaneDistance(Mth.lerp(k, e.getFarPlaneDistance(), 21));
         e.setCanceled(true);
     }
 
@@ -204,12 +204,12 @@ public final class WuestenHimmel {
         for (int s = 3; s >= 0; s--) {
             double d = Math.min(fern, abstand + 3 + s * 13), gross = d / Math.max(1, abstand + 3 + s * 13);
             float hoch = (float) ((74 + s * 27) * gross), dunkel = h * (0.72f + 0.1f * s);
-            double zug = zeit * (0.0011 + 0.0006 * s) * (s % 2 == 0 ? 1 : -1);
+            double zug = zeit * (0.0004 + 0.0002 * s) * (s % 2 == 0 ? 1 : -1);
             for (int i = 0; i < teile; i++) {
                 // ein weiter Bogen um den Betrachter, an den Seiten dünner
-                double w0 = w + (i / (double) teile - 0.5) * 2.5, w1 = w + ((i + 1) / (double) teile - 0.5) * 2.5;
+                double w0 = w + (i / (double) teile - 0.5) * 3.7, w1 = w + ((i + 1) / (double) teile - 0.5) * 3.7;
                 float a0 = rand(i / (float) teile) * deckung, a1 = rand((i + 1) / (float) teile) * deckung;
-                float u0 = (float) (i * 0.22 + zug + s * 0.37), u1 = u0 + 0.22f;
+                float u0 = (float) (i * 0.085 + zug + s * 0.37), u1 = u0 + 0.085f;
                 float x0 = (float) (Math.cos(w0) * d), z0 = (float) (Math.sin(w0) * d), x1 = (float) (Math.cos(w1) * d), z1 = (float) (Math.sin(w1) * d), y0 = (float) (boden * gross);
                 float r = SAND[0] * dunkel, g = SAND[1] * dunkel, bl = SAND[2] * dunkel;
                 b.addVertex(x0, y0 + hoch + 40, z0).setUv(u0, 0).setColor(r, g, bl, a0);
@@ -223,7 +223,7 @@ public final class WuestenHimmel {
     }
 
     private static float rand(float u) {
-        return Mth.clamp(Math.min(u, 1 - u) * 5, 0, 1);
+        return Mth.clamp(Math.min(u, 1 - u) * 3.4f, 0, 1);
     }
 
     /** Sandkörner, die waagerecht vorbeischießen. */

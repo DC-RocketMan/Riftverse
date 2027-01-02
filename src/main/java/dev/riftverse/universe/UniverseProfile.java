@@ -225,7 +225,18 @@ public final class UniverseProfile {
         this.rohstoff = zucht != null ? zucht.rohstoff() : einzigartig != null ? einzigartig.vorlage() : type;
         this.gefahren = zucht == null || zucht.gefahren();
         this.name = einzigartig != null ? einzigartig.name() : NameGen.universeName(r);
-        this.modifiers = einzigartig != null || type == UniverseType.WEISSE_EBENE ? List.of() : UniverseModifier.roll(r);
+        List<UniverseModifier> wurf = einzigartig != null || type == UniverseType.WEISSE_EBENE ? List.of() : UniverseModifier.roll(r);
+        // Eine Steppe ohne Tiere wäre keine: Dort steht statt „Keine Tiere“ der nächste freie Modifikator (M14-16)
+        if (type == UniverseType.STEPPE && wurf.contains(UniverseModifier.KEINE_TIERE)) {
+            List<UniverseModifier> neu = new java.util.ArrayList<>(wurf);
+            for (UniverseModifier m : new UniverseModifier[]{UniverseModifier.DOPPELTE_ERZE, UniverseModifier.SUPRALEITEND, UniverseModifier.LEUCHTEN}) {
+                if (neu.contains(m)) continue;
+                neu.set(neu.indexOf(UniverseModifier.KEINE_TIERE), m);
+                break;
+            }
+            wurf = List.copyOf(neu);
+        }
+        this.modifiers = wurf;
         // Meilenstein 11b: das Genom, eigener Würfelstrom; gezüchtete Universen nehmen ihren Bauplan
         UniverseType genomTyp = zucht != null ? zucht.landschaft() : type;
         this.genom = einzigartig != null ? null

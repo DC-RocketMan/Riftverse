@@ -245,7 +245,7 @@ public final class WeitePlan {
                 double d = Math.sqrt(u * u + v * v) / f.r * (1 + 0.22 * rand.getValue(x / 9.0, z / 9.0) + 0.16 * rand.getValue(x / 23.0 + 7, z / 23.0));
                 if (d >= 1.12) continue;
                 // zwei Stufen: ein breiter Sockel und darauf ein steiler Kern
-                double oben = f.fuss + f.hoehe * (0.42 * glatt((1.12 - d) / 0.2) + 0.58 * glatt((0.66 - d) / 0.16)) + 0.8 * rand.getValue(x / 5.0, z / 5.0);
+                double oben = f.fuss + f.hoehe * (0.42 * glatt((1.12 - d) / 0.2) + 0.58 * glatt((0.66 - d) / 0.16)) + (f.hoehe < 4 ? 0.3 : 0.7) * rand.getValue(x / 7.0, z / 7.0);
                 if (d > 1.05) oben = f.fuss - 2;
                 if (Double.isNaN(best) || oben > best) best = oben;
             }

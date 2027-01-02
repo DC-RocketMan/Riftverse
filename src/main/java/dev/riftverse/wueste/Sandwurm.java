@@ -192,10 +192,19 @@ public class Sandwurm extends PathfinderMob {
         yBodyRot = yHeadRot = getYRot();
     }
 
+    /** Auf dem Client beginnt mit jedem Wechsel auch die Zeit neu; danach richtet sich das Maul. */
+    @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
+        if (ZUSTAND.equals(key)) zeit = 0;
+        super.onSyncedDataUpdated(key);
+    }
+
     private void halten(ServerLevel level, double tief) {
         // über ein paar Blöcke gemittelt, damit er nicht jede kleine Düne nachzeichnet
         double y = (Sand.oben(level, getX(), getZ()) + Sand.oben(level, getX() + vor.x * 5, getZ() + vor.z * 5) + Sand.oben(level, getX() - vor.x * 5, getZ() - vor.z * 5)) / 3.0 - tief;
-        setPos(getX(), getY() + Mth.clamp(y - getY(), -0.45, 0.45), getZ());
+        // in einer Senke nie so flach, dass er herausschaut
+        y = Math.min(getY() + Mth.clamp(y - getY(), -0.45, 0.45), Sand.oben(level, getX(), getZ()) - DICK - 0.4);
+        setPos(getX(), y, getZ());
     }
 
     /** Still wird es, der Sand brodelt: die letzte Gelegenheit, zur Seite zu laufen. */
@@ -429,7 +438,10 @@ public class Sandwurm extends PathfinderMob {
         if (spur.isEmpty()) {
             // Beim ersten Mal liegt er gerade hinter sich
             Vec3 r = Vec3.directionFromRotation(0, getYRot());
-            for (int i = 60; i > 0; i--) spur.addFirst(position().subtract(r.scale(i)));
+            for (int i = 60; i > 0; i--) {
+                Vec3 p = position().subtract(r.scale(i));
+                spur.addFirst(new Vec3(p.x, Math.min(p.y, Sand.oben(level(), p.x, p.z) - TIEFE), p.z));
+            }
         }
         if (spur.getFirst().distanceToSqr(position()) > 0.04) spur.addFirst(position());
         double l = 0;
