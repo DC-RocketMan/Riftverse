@@ -50,7 +50,7 @@ jobs:
         if: always()
         run: |
           J=$(find ~/.gradle -name "distanthorizonsapi*.jar" | head -1); echo "JAR $J"; unzip -l $J | grep -i "wrapper\|FullDataSource\|DhApi.class\|Delayed\|LevelLoadEvent\|WorldGeneratorOverride" | awk '{print "DHLIST " $4}'
-          for c in objects.data.IDhApiFullDataSource interfaces.factories.IDhApiWrapperFactory 'DhApi$Delayed' DhApi 'methods.events.abstractEvents.DhApiLevelLoadEvent$EventParam' interfaces.world.IDhApiLevelWrapper interfaces.override.worldGenerator.IDhApiWorldGeneratorOverrideRegister interfaces.override.worldGenerator.IDhApiWorldGenerator interfaces.events.IDhApiEventInjector methods.events.sharedParameterObjects.DhApiEventParam interfaces.config.client.IDhApiGraphicsConfig interfaces.config.IDhApiConfig enums.worldGeneration.EDhApiWorldGeneratorReturnType interfaces.block.IDhApiBlockStateWrapper interfaces.config.IDhApiConfigValue objects.DhApiResult methods.events.DhApiEventRegister; do echo "== $c"; javap -cp $J "com.seibel.distanthorizons.api.$c" 2>&1 | sed 's/^/DHAPI /'; done
+          mkdir -p /tmp/dh; cd /tmp/dh; unzip -qo $J; for f in $(find . -name IDhApiFullDataSource.java -o -name IDhApiWrapperFactory.java -o -name DhApiTerrainDataPoint.java -o -name IDhApiUnsafeWrapper.java -o -name IDependencyInjector.java -o -name IDhApiWorldGenerator.java -o -name EDhApiWorldGeneratorReturnType.java -o -name IDhApiOverrideable.java -o -name EDhApiLevelType.java); do echo "DHSRC === $f"; sed '/^ \* /d;s/^/DHSRC /' $f; done
       - name: Rauchtest
         run: |
           mkdir -p run
