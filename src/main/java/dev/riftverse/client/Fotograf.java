@@ -230,8 +230,8 @@ public final class Fotograf {
             case "sicht" -> mc.options.fov().set(Integer.parseInt(rest.strip()));
             // Zahlen am Bildrand ein- und ausblenden
             case "f3" -> {
+                mc.options.hideGui = !mc.options.hideGui;
                 mc.getDebugOverlay().toggleOverlay();
-                mc.options.hideGui = !mc.getDebugOverlay().showDebugScreen();
             }
             case "warte" -> warten = Integer.parseInt(rest.strip());
             case "anim" -> auf(srv, () -> {
