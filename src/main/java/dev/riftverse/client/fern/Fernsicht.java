@@ -365,11 +365,11 @@ public final class Fernsicht {
             float[] nx = new float[n * n], ny = new float[n * n], nz = new float[n * n];
             for (int j = 0; j < n; j++) for (int i = 0; i < n; i++) {
                 int a = (j + 1) * (n + 2) + i + 1;
-                float dx = (h[a + 1] - h[a - 1]) / (2 * s), dz = (h[a + n + 2] - h[a - n - 2]) / (2 * s), l = Mth.sqrt(dx * dx + dz * dz + 1);
+                float dx = (h[a + 1] - h[a - 1]) / (2 * s), dz = (h[a + n + 2] - h[a - n - 2]) / (2 * s), len = Mth.sqrt(dx * dx + dz * dz + 1);
                 int o = j * n + i;
-                nx[o] = -dx / l;
-                ny[o] = 1 / l;
-                nz[o] = -dz / l;
+                nx[o] = -dx / len;
+                ny[o] = 1 / len;
+                nz[o] = -dz / len;
                 c[o] = farbe.bei(b[o], kx + i * s, kz + j * s, Math.sqrt(dx * dx + dz * dz));
             }
             for (int j = 0; j < n - 1; j++) for (int i = 0; i < n - 1; i++) {

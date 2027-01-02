@@ -1,50 +1,56 @@
-# Große Landschaften: alle Biome
+# Große Welten: 12.288 Blöcke
 # mods: sodium
 # gradle: -Pneo_version=21.1.262
 sicht 75
 welt steppe
 befehl time set 3500
-kamera 1888 {b:1888,1588,+10} 1588 nach 1500 {b:1888,1588,+16} 1000
-warte 200
-foto 01_jurtenebene
-kamera 2048 {b:2048,2048,+30} 2048 nach 1708 {b:2048,2048,+40} 3508
-warte 60
-foto 02_goldsteppe
-kamera 2488 {b:2488,2188,+7} 2188 nach 3000 {b:2488,2188,+20} 3400
+kamera 6144 {b:6144,6144,+12} 6144 nach 6144 {b:6144,6144,+24} 9000
+warte 300
+foto 01_ankunft
+kamera 6144 {b:6144,6144,+90} 6144 nach 9000 {b:6144,6144,+20} 5000
+warte 100
+foto 02_ankunft_hoch
+kamera 5544 {b:5544,9344,+9} 9344 nach 4000 {b:5544,9344,+20} 9300
 warte 60
 foto 03_grasmeer
-kamera 1528 {b:1528,1948,+16} 1948 nach 900 {b:1528,1948,+10} 1500
+kamera 4444 {b:4444,6144,+10} 6144 nach 1000 {b:4444,6144,+30} 6000
 warte 60
-foto 04_goldhuegel
-kamera 5208 {b:5208,2672,+12} 2672 nach 5131 {b:5208,2672,+6} 2487
-warte 100
-foto 05_kiestal
-kamera 3028 {b:3028,2548,+8} 2548 nach 3700 {b:3028,2548,+30} 2900
+foto 04_jurtenebene
+kamera 6744 {b:6744,8244,+20} 8244 nach 6300 {b:6744,8244,+14} 8900
+warte 60
+foto 05_goldhuegel
+kamera 3944 {b:3944,3944,+14} 3944 nach 1000 {b:3944,3944,+30} 2000
 warte 60
 foto 06_felsgras
-kamera 2428 {b:2428,3028,+22} 3028 nach 2100 {b:2428,3028,+20} 2700
+kamera 9944 {b:9944,2844,+30} 2844 nach 12000 {b:9944,2844,+40} 2000
 warte 60
 foto 07_bergwiese
-kamera 1708 {b:1708,3508,+60} 3508 nach 2048 {b:2048,2048,+30} 2048
+kamera 1240 {b:1240,1400,+14} 1400 nach 1440 {b:1240,1400,+8} 1400
 warte 60
-foto 08_gebirge
+foto 08_kiestal
+kamera 2000 {b:2000,6144,+16} 6144 nach 300 {b:2000,6144,+110} 6144
+warte 60
+foto 09_vor_dem_gebirge
+kamera 11912 {b:11912,1320,+40} 1320 nach 6144 20 6144
+warte 60
+foto 10_vom_gipfel
 welt doppelsonnen_wueste
 befehl time set 3500
-kamera 15016 {b:15016,3208,+30} 3208 nach 14336 {b:15016,3208,+10} 2048
-warte 200
-foto 09_duenenmeer
-kamera 14416 {b:14416,1348,+12} 1348 nach 13800 {b:14416,1348,+20} 900
+kamera 6144 {b:6144,6144,+40} 6144 nach 9000 {b:6144,6144,+10} 7000
+warte 300
+foto 11_wueste_ankunft
+kamera 2144 {b:2144,6044,+34} 6044 nach 300 {b:2144,6044,+10} 5400
 warte 60
-foto 10_rippelsand
-kamera 13844 {b:13844,2120,+5} 2120 nach 13928 {b:13844,2120,+24} 2035
+foto 12_duenenmeer
+kamera 7512 {b:7512,2552,+5} 2552 nach 7596 {b:7512,2552,+24} 2467
 warte 60
-foto 11_canyonland
-kamera 13096 {b:13096,1348,+30} 1348 nach 12500 {b:13096,1348,+20} 1500
+foto 13_schlucht
+kamera 4344 {b:4344,5644,+70} 5644 nach 4900 {b:4344,5644,+10} 6100
 warte 60
-foto 12_rote_ebene
-kamera 15496 {b:15496,1828,+10} 1828 nach 15300 {b:15496,1828,+6} 2100
+foto 14_canyonland
+kamera 4644 {b:4644,944,+24} 944 nach 5400 {b:4644,944,+14} 1300
 warte 60
-foto 13_trockental
-kamera 15504 {b:15476,2032,+14} 2062 nach 15476 {b:15476,2032,+2} 2032
+foto 15_rote_ebene
+kamera 984 {b:964,3260,+14} 3290 nach 964 {b:964,3260,+2} 3260
 warte 60
-foto 14_oase
+foto 16_oase
