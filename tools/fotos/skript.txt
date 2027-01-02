@@ -26,7 +26,7 @@ foto 04_murmeltier
 tier steppenadler 3.5 -0.6
 foto 05_adler
 befehl kill @e[type=!player,distance=..60]
-befehl time set 13200
+befehl time set 12700
 befehl summon riftverse:steppenwolf 26610 {b:26610,2034} 2034 {NoAI:1b}
 warte 20
 tier steppenwolf 2.8 0.5
@@ -39,10 +39,13 @@ foto 07_felsbruecke
 kamera 14412 {b:14412,2048,+8} 2048 nach 14336 {b:14336,2048,+12} 2048
 warte 40
 befehl time set 16700
+warte 20
 blick sonne 0 -14
 warte 10
 foto 08_daemmerung_1
 befehl time set 17100
+warte 20
+blick sonne 0 -14
 warte 10
 foto 09_daemmerung_2
 befehl time set 7000
@@ -50,9 +53,9 @@ kamera 14396 {b:14396,2048,+2} 2048 nach 14412 {b:14412,2048,+1} 2048
 warte 40
 befehl tick rate 8
 befehl riftverse wueste sprung
-kamera 14374 {b:14374,2030,+8} 2026 nach 14418 {b:14412,2048,+12} 2058
-warte 52
-film 10_sprung 8 5
+kamera 14380 {b:14374,2030,+5} 2036 nach 14418 {b:14412,2048,+13} 2056
+warte 62
+film 10_sprung 8 4
 befehl tick rate 20
 kamera 14393 20 2069 nach 14385 17 2050
 befehl setblock 14390 17 2061 minecraft:torch

@@ -198,7 +198,7 @@ final class HimmelMaler {
     /** Schneeberge in weiter Ferne: ein Rundbild, das am Fuß im Dunst verschwindet und mit dem Tageslicht die Farbe wechselt. */
     private static void berge(ClientLevel level, float teil, Matrix4f m, Himmelsbild.Berge b, float tageszeit, float tag, float nacht, float regen, int daemmerung) {
         float[] f = level.effects().getSunriseColor(tageszeit, teil);
-        float rot = f == null ? 0 : f[3] * regen, hell = 0.13f + 0.87f * tag;
+        float hell = 0.13f + 0.87f * tag, rot = f == null ? 0 : f[3] * regen * Math.min(1, 0.15f + 1.3f * tag);
         // nachts fast nur ein Umriss, im Abendlicht glühen die Gipfel
         float r = Mth.lerp(rot * 0.55f, hell * 0.97f, (daemmerung >> 16 & 255) / 255f), g = Mth.lerp(rot * 0.55f, hell, (daemmerung >> 8 & 255) / 255f * 0.85f),
                 bl = Mth.lerp(rot * 0.5f, Math.min(1, hell * 1.05f + 0.05f), (daemmerung & 255) / 255f * 0.9f);

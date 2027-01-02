@@ -6,6 +6,31 @@ Ein Minecraft-Modpack im Stil von Feed The Beast, inspiriert von Rick and Mortys
 Dieses Repo enthält den Riftverse-Mod für **NeoForge 1.21.1**. Die Anleitung für alles Weitere steht im
 Design-Dokument („Riftverse – Design-Dokument“), gebaut wird Meilenstein für Meilenstein.
 
+## Meilenstein 14b – Steppe und Doppelsonnen-Wüste
+
+Zwei weite Welten: eine voller Tiere, eine voller Sand. In der zweiten sollte man nicht rennen.
+
+| Teil | Neu |
+|---|---|
+| **Steppe** | neuer Universumstyp ab Mk I (Gewicht 8): goldgrünes **Windgras**, durch das man den Wind laufen sieht, Flüsse, einzelne Bäume, hohe Wolken und am Horizont Schneeberge, die nie näher kommen |
+| **Herden** | Wildpferde (8 bis 20, mit Leittier: Wer es zähmt, hat die ganze Herde), Bisons (wer einen schlägt, löst eine Stampede aus), Steppenadler, Murmeltiere, die pfeifen und in ihrem Bau verschwinden |
+| **Wölfe** | nachts ein Rudel. Es jagt zuerst die Herden, Fackel oder Laterne in der Hand hält es ab |
+| **Jurten** | Lager mit vier bis sieben Jurten. Steppenbewohner (Hirte, Reiter, Schmied, Schamanin) handeln, sitzen abends am Feuer und schlafen nachts. Manche Lager sind verlassen. Dazu Steinkreise |
+| **Doppelsonnen-Wüste** | neuer Universumstyp ab Mk I (Gewicht 7): Dünen, gestreifte Tafelberge, Felsbrücken, Canyons, kein Wasser. Zwei Sonnen, zwei Schatten, doppelter Sonnenuntergang (orange, dann violett), längerer Tag |
+| **Sandwurm** | gut 50 Blöcke lang, hört Schritte im Sand (Rennen sofort, Gehen nach einer halben Minute, Schleichen nie). Man sieht die Welle kommen, dann bricht er mit offenem Maul heraus und verschluckt einen. Von innen schlagen hilft. Auf Fels ist man sicher, ein Klopfstein lenkt ihn ab |
+| **Hitze und Sandsturm** | mittags heizt man sich in der Sonne auf, Schatten, Wasser oder ein Helm helfen. An etwa jedem dritten Tag zieht eine Sandwand heran |
+| **Sonnenglas** | entsteht, wo Blitze in den Sand schlagen. Alle Höhlen der Wüste sind Wurmgänge, im Sand liegen Gerippe |
+| **Solarpanels** | nach dem Vorbild von IndustrialCraft 2: 4, 32, 256 und 2.048 FE/t. Das Sonnenglas-Panel liefert 16, in der Wüste 32 |
+
+Technik: `universe/weite/WeitePlan` legt Lager, Steinkreise, Bäume, Felsen und Gerippe fest, `SteppenBau` und `WuestenBau` setzen
+sie, das Gelände steht in `dichte/GenomGelaende` (`grasland`, `duenen`, `wurmgang`). `steppe/SteppenBestand` füllt die Herden auf
+und besiedelt die Lager. `wueste/Wurmjagd` hört zu, `wueste/Sandwurm` ist der Kopf, den Körper zeichnet der Client auf dessen Spur.
+Die Welle zeichnet `client/weite/SandwurmRenderer`, erst der Sprung reißt mit `wueste/Sand` einen echten Krater in den Sand (nur Sand,
+nichts Gebautes, und nur wenn `mobGriefing` an ist). `wueste/Sandsturm` rechnet
+Stürme aus der Tageszahl, `SpiegelZeit` macht den Tag der Wüste länger. Daten, Texturen und Modelle: `tools/daten/weite.py`,
+`tools/texturen/weite.py`, `tools/modelle/steppe.py`. Zum Ausprobieren: `/riftverse reise steppe`,
+`/riftverse reise doppelsonnen_wueste`, `/riftverse steppe tiere|lager|steinkreis` und `/riftverse wueste wurm|sprung|sturm|hitze`.
+
 ## Meilenstein 14a – Fremde Himmel und die Weiße Ebene
 
 Jedes Universum hat jetzt seinen eigenen Himmel. Und es gibt einen Ort, an dem gar nichts ist.
@@ -43,8 +68,8 @@ und in der Ebene `/riftverse weiss wuerfel`. Mit Shaderpacks entscheidet das Pac
 | M14-27 | Sandwurm | ja, groß: Er verdrängt den Sand und verschluckt den Spieler, wie in „Dune“ |
 | M14-30 | Sonnenglas-Solarpanel | ja, dazu normale Solarpanels nach dem Vorbild von IndustrialCraft 2 |
 | M14-31, 32, 34 | Fremde Heimat mit neun Abweichungen und Spuren eines Spielers | alle ja |
-| M14-33 | vier weitere Abweichungen | ja, beim eigenen Haus wird vor 14c geklärt, ob wertvolle Blöcke mitkommen |
-| M14-35 | Trugeisen ersetzt Eisen | offen, wird vor 14c neu vorgeschlagen |
+| M14-33 | vier weitere Abweichungen | ja. Das eigene Haus ist eine echte Kopie mit leeren Kisten, wertvolle Blöcke sind meist Attrappen aus Trugeisen, manche sind echt |
+| M14-35 | Trugeisen | ersetzt nichts. Daraus werden Attrappen: Blöcke, die aussehen wie ein anderer und durch die man hindurchgehen kann |
 | M14-36 | Bilderrunden, Rauchtests, Handbuch, README | ja |
 
 ## Meilenstein 13c – Der Steiger
