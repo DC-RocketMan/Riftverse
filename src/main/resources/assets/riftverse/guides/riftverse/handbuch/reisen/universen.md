@@ -32,6 +32,13 @@ Wie das Gelände aussieht, würfelt jedes Universum mit seinem [Genom](genom.md)
 | Leere Welt | fast keine Blöcke, Sternenhimmel | Nullmaterie | Leere frisst Licht | Essenz |
 | Gezüchtet | selbst gewählt | selbst gewählt | an oder aus | nur Mk IV |
 
+## Weit sehen
+
+In der Steppe und in der Wüste siehst du bis ans andere Ende des Universums, auch dorthin, wo noch nichts geladen ist. Läuft
+das Spiel dabei zu langsam, stell die **Fernsicht** unter *Mods → Riftverse → Konfigurieren* niedriger oder ganz ab.
+
+Spielst du mit **Distant Horizons**, übernimmt es die Fernsicht.
+
 ## Schrottwelt
 
 Dauerhafter Nebel über Müllbergen. In den Wrackfeldern liegt Xenit-Erz – ab dem Rift-Labor die wichtigste Quelle. In

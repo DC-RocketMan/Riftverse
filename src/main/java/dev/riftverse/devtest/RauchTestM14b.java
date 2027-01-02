@@ -215,6 +215,7 @@ final class RauchTestM14b {
         }
         check(trocken && fels, "14b: in der Wüste gibt es kein Wasser, und man kommt auf Fels an");
         check(gaenge > 50 && gaenge < 1500, "14b: Wurmgänge durchziehen den Boden (" + gaenge + " von 12000 Stellen)");
+        oasen(wueste);
         int m = Multiverse.cellCenter(0);
         for (int cx = -5; cx <= 5; cx++) for (int cz = -5; cz <= 5; cz++) wueste.setChunkForced((m >> 4) + cx, (m >> 4) + cz, true);
         check(!Sand.tief(wueste, m, m), "14b: unter den Felsen der Ankunft passt kein Wurm");
@@ -230,6 +231,41 @@ final class RauchTestM14b {
         if (sand == null) return;
         int glas = Sandsturm.verglasen(wueste, sand.offset(7, 0, 7).atY(Sand.oben(wueste, sand.getX() + 7, sand.getZ() + 7)));
         check(glas >= 3, "14b: ein Blitz macht aus Sand Sonnenglas (" + glas + ")");
+    }
+
+    /** Alle fünf Landschaften in jeder Wüste, dazu hier und da eine Oase mit Wasser und Palmen. */
+    private static void oasen(ServerLevel wueste) {
+        boolean alle = true;
+        int mit = 0;
+        WeitePlan.Oase oase = null;
+        for (int i = 0; i < 8; i++) {
+            GenomGelaende g = gelaende(UniverseType.DOPPELSONNEN_WUESTE, i, -i);
+            Landschaft l = g.landschaft();
+            int mx = Multiverse.cellCenter(i), mz = Multiverse.cellCenter(-i);
+            EnumSet<Landschaft.Ort> orte = EnumSet.noneOf(Landschaft.Ort.class);
+            boolean da = false;
+            for (int x = -1900; x <= 1900; x += 20) for (int z = -1900; z <= 1900; z += 20) {
+                if (x % 40 == 0 && z % 40 == 0) orte.add(l.ort(mx + x, mz + z));
+                WeitePlan.Oase o = g.plan().oaseBei(mx + x, mz + z, 12);
+                if (o == null) continue;
+                da = true;
+                if (oase == null) oase = o;
+            }
+            alle &= orte.size() == 5;
+            if (da) mit++;
+        }
+        check(alle, "Landschaft: jede Wüste hat alle fünf Unterbiome");
+        check(mit >= 1 && mit <= 7, "Landschaft: nicht jede Wüste hat eine Oase (" + mit + " von 8)");
+        if (oase == null) return;
+        int wasser = 0, palmen = 0;
+        for (int x = -40; x <= 40; x++) for (int z = -40; z <= 40; z++) {
+            int bx = oase.x() + x, bz = oase.z() + z;
+            wueste.getChunk(bx >> 4, bz >> 4);
+            if (wueste.getBlockState(new BlockPos(bx, oase.y(), bz)).is(Blocks.WATER)) wasser++;
+            for (int y = 1; y < 5; y++) if (wueste.getBlockState(new BlockPos(bx, oase.y() + y, bz)).is(ModLand.DATTELSTAMM.get())) palmen++;
+        }
+        check(wasser > 80 && palmen > 6, "Landschaft: die Oase hat einen Teich (" + wasser + " Blöcke) und Palmen (" + palmen + " Stammstücke)");
+        check(wueste.getBiome(new BlockPos(oase.x(), oase.y(), oase.z())).is(dev.riftverse.Riftverse.id("wueste_oase")), "Landschaft: dort ist das Biom Oase");
     }
 
     // ------------------------------------------------------------------ Ablauf

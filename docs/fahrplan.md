@@ -2,7 +2,7 @@
 
 Was als Nächstes ins Multiversum kommt: alle geplanten Meilensteine, ihre Namen und was sie dir im Spiel bringen.
 
-> **Stand:** 1. 1. 2027 · Der Plan kann sich noch ändern. Jeder Meilenstein wird vor dem Bauen genau abgestimmt,
+> **Stand:** 2. 1. 2027 · Der Plan kann sich noch ändern. Jeder Meilenstein wird vor dem Bauen genau abgestimmt,
 > Details kommen dabei oft dazu oder fallen weg.
 
 **Kurz gesagt:** Riftverse bekommt **17 neue Welten**, eine neue Geländeart für die Spiegelwelt und mehrere große
@@ -32,7 +32,7 @@ Erst kommt die Technik, die alle neuen Welten brauchen. Dann die Story-Welten, w
 | 11b | **Das Universums-Genom** | Kein Universum gleicht mehr dem anderen | ✅ fertig |
 | 12 | **Lichter von Lumora** | Story-Welt mit schwebenden Lichtbergen | ✅ fertig |
 | 13 | **Was in der Tiefe schläft** | Story-Welt „Verlassene Minen“ mit dem Gräber und dem Steiger | ✅ fertig |
-| 14 | **Fremde Himmel** | Planeten und zwei Sonnen am Himmel, vier ruhige Welten | 🔨 im Bau: Himmel, Weiße Ebene, Steppe und Wüste fertig, Fremde Heimat folgt |
+| 14 | **Fremde Himmel** | Planeten und zwei Sonnen am Himmel, vier ruhige Welten | 🔨 im Bau: Himmel, Weiße Ebene, Steppe und Wüste (mit neuen Landschaften und Fernsicht) fertig, Fremde Heimat folgt |
 | 15 | **Fels, Eis und Echo** | Gipfelwelt, Eiswelt, Höhlenwelt und Spiegeltürme | ⏳ geplant |
 | 16 | **Versunkene Schätze** | Maya-Dschungel und Tiefsee | ⏳ geplant |
 | 17 | **Himmel und Hölle** | Himmelsreich mit Gewitterzone und der Abgrund | ⏳ geplant |

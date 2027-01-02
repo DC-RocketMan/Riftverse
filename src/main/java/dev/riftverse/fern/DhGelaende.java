@@ -30,6 +30,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
@@ -45,6 +46,7 @@ import java.util.function.Consumer;
 public final class DhGelaende implements IDhApiWorldGenerator {
     /** Gröbste Stufe: ein Messpunkt je 32 Blöcke. */
     private static final byte GROEBSTE = 5;
+    private static final Comparator<DhApiTerrainDataPoint> OBEN_ZUERST = Comparator.comparingInt(p -> -p.bottomYBlockPos);
     private static final AtomicInteger ANFRAGEN = new AtomicInteger(), FEHLER = new AtomicInteger();
     private final IDhApiLevelWrapper welt;
     private final ServerLevel level;
@@ -117,7 +119,9 @@ public final class DhGelaende implements IDhApiWorldGenerator {
             for (int i = 0; i < n; i++) {
                 for (int j = 0; j < n; j++) {
                     spalte.clear();
-                    fuellen(spalte, stufe, chunkX * 16 + i * schritt + schritt / 2, chunkZ * 16 + j * schritt + schritt / 2);
+                    fuellen(spalte, chunkX * 16 + i * schritt + schritt / 2, chunkZ * 16 + j * schritt + schritt / 2);
+                    // von oben nach unten: so will es die Schnittstelle, sortiert aber nicht selbst
+                    spalte.sort(OBEN_ZUERST);
                     ziel.setApiDataPointColumn(i, j, spalte);
                 }
             }
@@ -135,11 +139,11 @@ public final class DhGelaende implements IDhApiWorldGenerator {
         return bloecke.computeIfAbsent(s, b -> DhApi.Delayed.wrapperFactory.getBlockStateWrapper(new Object[]{b}, welt));
     }
 
-    private void fuellen(List<DhApiTerrainDataPoint> spalte, byte stufe, int x, int z) {
+    private void fuellen(List<DhApiTerrainDataPoint> spalte, int x, int z) {
         int cx = Multiverse.cellOf(x), cz = Multiverse.cellOf(z);
         if (Multiverse.inBorder(x, z) || Math.abs(cx) > Multiverse.MAX_CELL || Math.abs(cz) > Multiverse.MAX_CELL
                 || !(UniverseProfile.get(new UniverseId(typ, cx, cz)).gelaende instanceof GenomGelaende g) || g.plan() == null) {
-            punkt(spalte, stufe, unten, oben, luft, biome[0], 15);
+            punkt(spalte, unten, oben, luft, biome[0], 15);
             return;
         }
         WeiteBoden b = new WeiteBoden(g, x, z);
@@ -155,29 +159,29 @@ public final class DhGelaende implements IDhApiWorldGenerator {
         };
         // Felswände zeigen ihre Lagen: bis 48 Blöcke unter die Kante, in Bändern
         int y = h;
-        punkt(spalte, stufe, y - 1, y, block(oben1), bio, 0);
+        punkt(spalte, y - 1, y, block(oben1), bio, 0);
         y--;
         if (b.boden() == Landschaft.Boden.FELS || l.steil(x, z) > 0.9) {
-            for (int k = 0; k < 12 && y - 5 > unten; k++, y -= 4) punkt(spalte, stufe, y - 4, y, block(b.fels(y - 2).defaultBlockState()), bio, 0);
+            for (int k = 0; k < 12 && y - 5 > unten; k++, y -= 4) punkt(spalte, y - 4, y, block(b.fels(y - 2).defaultBlockState()), bio, 0);
         }
-        punkt(spalte, stufe, unten, y, block(b.gestein(y - 8, 20)), bio, 0);
+        punkt(spalte, unten, y, block(b.gestein(y - 8, 20)), bio, 0);
         int frei = h;
         if (l.steppe && b.boden() == Landschaft.Boden.WASSER && h < l.spiegel) {
             frei = (int) Math.ceil(l.spiegel);
-            punkt(spalte, stufe, h, frei, block(Blocks.WATER.defaultBlockState()), bio, 12);
+            punkt(spalte, h, frei, block(Blocks.WATER.defaultBlockState()), bio, 12);
         } else if (b.boden() == Landschaft.Boden.GRAS && switch (b.ort()) {
             case GOLDSTEPPE, GRASMEER, GOLDHUEGEL, FELSGRAS -> true;
             default -> false;
         }) {
             // Distant Horizons färbt den Boden mit der Farbe der Halme, zeichnet sie aber nicht als Block
             frei = h + 1;
-            punkt(spalte, stufe, h, frei, block(ModWeite.WINDGRAS.get().defaultBlockState()), bio, 15);
+            punkt(spalte, h, frei, block(ModWeite.WINDGRAS.get().defaultBlockState()), bio, 15);
         }
-        punkt(spalte, stufe, frei, oben, luft, bio, 15);
+        punkt(spalte, frei, oben, luft, bio, 15);
     }
 
     /** Höhen zählt Distant Horizons hier ab dem Boden der Welt, nicht ab null. */
-    private void punkt(List<DhApiTerrainDataPoint> spalte, byte stufe, int von, int bis, IDhApiBlockStateWrapper block, IDhApiBiomeWrapper bio, int himmel) {
-        spalte.add(DhApiTerrainDataPoint.create(stufe, 0, himmel, von - unten, bis - unten, block, bio));
+    private void punkt(List<DhApiTerrainDataPoint> spalte, int von, int bis, IDhApiBlockStateWrapper block, IDhApiBiomeWrapper bio, int himmel) {
+        spalte.add(DhApiTerrainDataPoint.create((byte) 0, 0, himmel, von - unten, bis - unten, block, bio));
     }
 }

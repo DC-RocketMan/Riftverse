@@ -148,7 +148,7 @@ final class HimmelMaler {
         if (h.polarlicht() != null) polarlicht(m, h.polarlicht(), tag, nacht, regen, uhr);
         deckend();
         // Mit Fernsicht stehen am Horizont echte Berge, die gemalten sind nur der Ersatz
-        if (h.berge() != null && !dev.riftverse.client.fern.Fernsicht.aktiv()) berge(level, teil, m, h.berge(), tageszeit, tag, nacht, regen, h.daemmerung());
+        if (h.berge() != null && !dev.riftverse.client.fern.Fernsicht.echteBerge()) berge(level, teil, m, h.berge(), tageszeit, tag, nacht, regen, h.daemmerung());
         nebel.run();
         deckend();
         RenderSystem.disableBlend();

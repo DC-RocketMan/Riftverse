@@ -156,7 +156,9 @@ public final class WeiteBoden implements Gelaende.Bloecke {
             case SCHNEE -> s(Blocks.SNOW_BLOCK);
             case KIES, WASSER -> s(Blocks.GRAVEL);
             case GEROELL -> geroell(y);
-            default -> s(Blocks.DIRT);
+            // Unter einer dünnen Grasnarbe ist schon Gras. Läge dort Erde, würde sie Block für Block zuwachsen, und jeder
+            // neue Chunk würde minutenlang immer wieder neu gezeichnet
+            default -> s(h - y < 1.94 ? Blocks.GRASS_BLOCK : Blocks.DIRT);
         };
     }
 

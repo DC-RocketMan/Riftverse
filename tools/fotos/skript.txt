@@ -1,24 +1,19 @@
 # Verträglichkeit mit Distant Horizons
 # mods: distanthorizons
-# option: renderDistance:4
+# option: renderDistance:6
 sicht 70
-welt steppe
-befehl time set 4000
-kamera 2048 {b:2048,2048,+30} 2048 nach 1708 {b:2048,2048,+40} 3508
-warte 4000
-f3
-warte 3000
-f3
-sofort 01_steppe
-warte 3000
-f3
-sofort 02_steppe
-warte 4000
-f3
-sofort 03_steppe
 welt doppelsonnen_wueste
 befehl time set 4000
 kamera 14336 {b:14336,2048,+50} 2048 nach 15476 {b:14336,2048,+10} 2032
-warte 7000
+warte 3000
 f3
-sofort 04_wueste
+sofort 01_wueste
+welt steppe
+befehl time set 4000
+kamera 2048 {b:2048,2048,+30} 2048 nach 1708 {b:2048,2048,+40} 3508
+warte 3500
+f3
+sofort 02_steppe
+warte 2500
+f3
+sofort 03_steppe

@@ -96,9 +96,14 @@ public final class Fernsicht {
         return level != null && (level.dimension() == UniverseType.STEPPE.dimension() || level.dimension() == UniverseType.DOPPELSONNEN_WUESTE.dimension());
     }
 
-    /** Zeichnet die eingebaute Fernsicht gerade? Dann braucht der Himmel keine gemalten Berge. */
+    /** Zeichnet die eingebaute Fernsicht gerade? */
     public static boolean aktiv() {
         return welt(Minecraft.getInstance().level) && stufe() != FernConfig.Stufe.AUS && !shaderpack() && !DistantHorizons.zeichnet();
+    }
+
+    /** Kommen die Berge am Horizont aus der Landschaft selbst? Dann braucht der Himmel keine gemalten. */
+    public static boolean echteBerge() {
+        return aktiv() || welt(Minecraft.getInstance().level) && DistantHorizons.zeichnet();
     }
 
     /** Sieht man weit, egal womit? Dann darf der Nebel nicht am Rand der geladenen Chunks anfangen. */
