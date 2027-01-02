@@ -1,77 +1,72 @@
-# 14b: dritte Runde Bilder (Steppe Zelle 6, Wüste Zelle 3: ohne leuchtende Tiere)
+# 14b: die besten Ansichten (Steppe Zelle 6, Wüste Zellen 2 und 3: ohne leuchtende Tiere)
 sicht 70
 welt steppe
 befehl time set 4000
-kamera 26624 {b:26624,2048,+6} 2048 nach 26704 {b:26704,2136,+6} 2136
-warte 60
-foto 01_steppe
 kamera 26704 {b:26704,2136,+9} 2165 nach 26704 {b:26704,2136,+1} 2136
 warte 60
 befehl riftverse steppe tiere
 warte 60
-foto 02_lager
-tier steppenbewohner 3.0 0.5
-foto 03_bewohner
-tier wildpferd 5.5 0.8
-foto 04_pferd
-tier bison 6 1.6
-foto 05_bison
-tier bison 22 8
-foto 06_bisonherde
-tier murmeltier 2.2 0.6
-foto 07_murmeltier
-tier steppenadler 4.5 0.5
-foto 08_adler
+foto 01_lager
+# Nahaufnahmen: stillgestellte Tiere auf gemähter Wiese
 kamera 26624 {b:26624,2048,+4} 2048 nach 26610 {b:26610,2034,+1} 2034
-warte 40
-befehl time set 18000
-befehl summon riftverse:steppenwolf 26612 {b:26612,2036} 2036
-befehl summon riftverse:steppenwolf 26609 {b:26609,2038} 2038
-befehl effect give @e[type=riftverse:steppenwolf] minecraft:slowness 60 10
+warte 60
+befehl fill 26598 {b:26610,2034,-4} 2022 26622 {b:26610,2034,+5} 2046 minecraft:air replace riftverse:windgras
+befehl summon riftverse:murmeltier 26604 {b:26604,2040} 2040 {NoAI:1b}
+befehl summon riftverse:steppenbewohner 26610 {b:26610,2034} 2034 {NoAI:1b}
+befehl summon riftverse:steppenbewohner 26612 {b:26612,2034} 2034 {NoAI:1b}
+befehl summon riftverse:wildpferd 26606 {b:26606,2028} 2028 {NoAI:1b}
+befehl summon riftverse:steppenadler 26616 {b:26616,2028,+6} 2028 {NoAI:1b}
 warte 20
-tier steppenwolf 3 0.6
-foto 09_wolf
+tier steppenbewohner 3.0 0.5
+foto 02_bewohner
+tier wildpferd 4.5 0.8
+foto 03_pferd
+tier murmeltier 2.0 0.5
+foto 04_murmeltier
+tier steppenadler 3.5 -0.6
+foto 05_adler
+befehl kill @e[type=!player,distance=..60]
+befehl time set 13200
+befehl summon riftverse:steppenwolf 26610 {b:26610,2034} 2034 {NoAI:1b}
+warte 20
+tier steppenwolf 2.8 0.5
+foto 06_wolf
 welt doppelsonnen_wueste
 befehl time set 7000
 kamera 14300 {b:14300,1900,+10} 1900 nach 14336 {b:14336,1800,+12} 1800
 warte 60
-foto 10_felsbruecke
+foto 07_felsbruecke
 kamera 14412 {b:14412,2048,+8} 2048 nach 14336 {b:14336,2048,+12} 2048
 warte 40
-befehl time set 16200
-blick sonne 0 -8
-warte 10
-foto 11_daemmerung_1
 befehl time set 16700
 blick sonne 0 -14
 warte 10
-foto 12_daemmerung_2
+foto 08_daemmerung_1
 befehl time set 17100
 warte 10
-foto 13_daemmerung_3
-befehl time set 17500
-warte 10
-foto 14_daemmerung_4
+foto 09_daemmerung_2
 befehl time set 7000
 kamera 14396 {b:14396,2048,+2} 2048 nach 14412 {b:14412,2048,+1} 2048
 warte 40
 befehl tick rate 8
-befehl riftverse wueste wurm
-kamera 14388 {b:14388,2048,+14} 2028 nach 14412 {b:14412,2048} 2048
-warte 50
-serie 15_welle 4 20
-kamera 14396 {b:14396,2048,+2} 2048 nach 14412 {b:14412,2048,+1} 2048
 befehl riftverse wueste sprung
-kamera 14374 {b:14374,2030,+8} 2026 nach 14412 {b:14412,2048,+10} 2048
-warte 34
-film 16_sprung 14 5
+kamera 14374 {b:14374,2030,+8} 2026 nach 14418 {b:14412,2048,+12} 2058
+warte 52
+film 10_sprung 8 5
 befehl tick rate 20
+kamera 14393 20 2069 nach 14385 17 2050
+befehl setblock 14390 17 2061 minecraft:torch
+befehl effect give @s minecraft:night_vision 60 0 true
+warte 40
+foto 11_wurmgang
+befehl effect clear @s
+kamera 10316 {b:10316,1848,+9} 1876 nach 10316 {b:10316,1848,+2} 1848
+warte 60
+foto 12_gerippe
 befehl riftverse wueste sturm
 befehl time add 700
-kamera 14336 {b:14336,2048,+6} 2048 nach 14436 {b:14336,2048,+20} 2048
-warte 20
-foto 17_sturm_0
-kamera 14336 {b:14336,2048,+6} 2048 nach 14236 {b:14336,2048,+20} 2048
-foto 18_sturm_1
 kamera 14336 {b:14336,2048,+6} 2048 nach 14336 {b:14336,2048,+20} 2148
-foto 19_sturm_2
+befehl riftverse wueste sturm
+befehl time add 700
+warte 40
+foto 13_sandwand
