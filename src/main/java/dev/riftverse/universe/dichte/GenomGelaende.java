@@ -114,8 +114,8 @@ public final class GenomGelaende implements Gelaende {
         this.grate = genom.w(Merkmal.GRATE);
         this.schweb = genom.w(Merkmal.SCHWEBENDES);
         this.schlucht = genom.w(Merkmal.SCHLUCHTEN);
-        // Riesennadeln passen nicht in die Steppe, dort stehen echte Berge
-        this.wunder = look == UniverseType.STEPPE ? 0 : genom.w(Merkmal.WUNDER);
+        // Riesennadeln und schwebende Monolithen passen nicht in die großen Landschaften
+        this.wunder = look == UniverseType.STEPPE || look == UniverseType.DOPPELSONNEN_WUESTE ? 0 : genom.w(Merkmal.WUNDER);
         this.schichten = genom.w(Merkmal.SCHICHTEN);
         this.stufe = 6 + 10 * (1 - steil);
         this.nadelZelle = 24 + 30 * w;

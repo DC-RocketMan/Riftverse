@@ -1,0 +1,123 @@
+{
+  "variants": {
+    "schicht=1": [
+      {
+        "model": "riftverse:block/erdschicht_1"
+      },
+      {
+        "model": "riftverse:block/erdschicht_1",
+        "y": 90
+      },
+      {
+        "model": "riftverse:block/erdschicht_1",
+        "y": 180
+      },
+      {
+        "model": "riftverse:block/erdschicht_1",
+        "y": 270
+      }
+    ],
+    "schicht=2": [
+      {
+        "model": "riftverse:block/erdschicht_2"
+      },
+      {
+        "model": "riftverse:block/erdschicht_2",
+        "y": 90
+      },
+      {
+        "model": "riftverse:block/erdschicht_2",
+        "y": 180
+      },
+      {
+        "model": "riftverse:block/erdschicht_2",
+        "y": 270
+      }
+    ],
+    "schicht=3": [
+      {
+        "model": "riftverse:block/erdschicht_3"
+      },
+      {
+        "model": "riftverse:block/erdschicht_3",
+        "y": 90
+      },
+      {
+        "model": "riftverse:block/erdschicht_3",
+        "y": 180
+      },
+      {
+        "model": "riftverse:block/erdschicht_3",
+        "y": 270
+      }
+    ],
+    "schicht=4": [
+      {
+        "model": "riftverse:block/erdschicht_4"
+      },
+      {
+        "model": "riftverse:block/erdschicht_4",
+        "y": 90
+      },
+      {
+        "model": "riftverse:block/erdschicht_4",
+        "y": 180
+      },
+      {
+        "model": "riftverse:block/erdschicht_4",
+        "y": 270
+      }
+    ],
+    "schicht=5": [
+      {
+        "model": "riftverse:block/erdschicht_5"
+      },
+      {
+        "model": "riftverse:block/erdschicht_5",
+        "y": 90
+      },
+      {
+        "model": "riftverse:block/erdschicht_5",
+        "y": 180
+      },
+      {
+        "model": "riftverse:block/erdschicht_5",
+        "y": 270
+      }
+    ],
+    "schicht=6": [
+      {
+        "model": "riftverse:block/erdschicht_6"
+      },
+      {
+        "model": "riftverse:block/erdschicht_6",
+        "y": 90
+      },
+      {
+        "model": "riftverse:block/erdschicht_6",
+        "y": 180
+      },
+      {
+        "model": "riftverse:block/erdschicht_6",
+        "y": 270
+      }
+    ],
+    "schicht=7": [
+      {
+        "model": "riftverse:block/erdschicht_7"
+      },
+      {
+        "model": "riftverse:block/erdschicht_7",
+        "y": 90
+      },
+      {
+        "model": "riftverse:block/erdschicht_7",
+        "y": 180
+      },
+      {
+        "model": "riftverse:block/erdschicht_7",
+        "y": 270
+      }
+    ]
+  }
+}

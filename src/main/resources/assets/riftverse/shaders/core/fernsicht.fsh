@@ -28,7 +28,12 @@ void main() {
     c *= 1.0 + (0.16 * nah + 0.05) * (rauschen(ort.xz / 5.0) - 0.5) + 0.10 * (rauschen(ort.xz / 27.0) - 0.5);
     // Gesteinslagen
     float lage = streu(vec2(floor((ort.y + 4.0 * rauschen(ort.xz / 70.0)) / 3.0), 3.0));
-    c *= 1.0 + fels * 0.34 * (lage - 0.5);
+    // Bunter Wüstenfels liegt in klaren Bändern, grauer Bergfels nur angedeutet
+    float bunt = smoothstep(0.06, 0.2, max(c.r, max(c.g, c.b)) - min(c.r, min(c.g, c.b)));
+    c *= 1.0 + fels * mix(0.13, 0.34, bunt) * (lage - 0.5);
+    // Rinnen, die den Hang hinunterlaufen: An steilen Wänden zieht das Muster von oben senkrechte Streifen
+    float rinne = 0.55 * rauschen(ort.xz / 13.0 + 7.0) + 0.3 * rauschen(ort.xz / 5.0) + 0.15 * rauschen(ort.xz / 2.3);
+    c *= 1.0 + fels * (0.25 + 0.75 * (1.0 - smoothstep(900.0, 2600.0, weit))) * mix(0.75, 0.4, bunt) * (rinne - 0.5);
     float d = length(vec2(weit, 0.0));
     float nebel = d <= FogStart ? 0.0 : d < FogEnd ? smoothstep(FogStart, FogEnd, d) : 1.0;
     fragColor = vec4(mix(c, FogColor.rgb, nebel * FogColor.a), 1.0);

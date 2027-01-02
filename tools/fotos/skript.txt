@@ -1,48 +1,26 @@
-# Große Landschaften: jedes Biom
+# Große Landschaften: Feinschliff
 sicht 75
 welt steppe
 befehl time set 3500
 kamera 1888 {b:1888,1588,+14} 1588 nach 1400 {b:1888,1588,+20} 700
 warte 200
+f3
+warte 400
+f3
 foto 01_jurtenebene
-kamera 2488 {b:2488,2188,+7} 2188 nach 3000 {b:2488,2188,+20} 3400
-warte 60
-foto 02_grasmeer
-kamera 1528 {b:1528,1948,+16} 1948 nach 900 {b:1528,1948,+10} 1500
-warte 60
-foto 03_goldhuegel
-kamera 1348 {b:1348,1408,+20} 1408 nach 800 {b:1348,1408,+30} 700
-warte 60
-foto 04_kiestal
 kamera 3028 {b:3028,2548,+8} 2548 nach 3700 {b:3028,2548,+30} 2900
 warte 60
 foto 05_felsgras
-kamera 2428 {b:2428,3028,+12} 3028 nach 2300 {b:2428,3028,+40} 3800
-warte 60
-foto 06_bergwiese
-kamera 1708 {b:1708,3508,+20} 3508 nach 1200 {b:1708,3508,-40} 3300
-warte 60
-foto 07_gebirge
 kamera 1708 {b:1708,3508,+60} 3508 nach 2048 {b:2048,2048,+30} 2048
 warte 60
 foto 08_vom_gipfel
+f3
 welt doppelsonnen_wueste
 befehl time set 3500
-kamera 15016 {b:15016,3208,+12} 3208 nach 14700 {b:15016,3208,+4} 3500
-warte 200
-foto 09_duenenmeer
-kamera 14416 {b:14416,1348,+12} 1348 nach 13800 {b:14416,1348,+20} 900
-warte 60
-foto 10_rippelsand
-kamera 13816 {b:13816,2068,+14} 2068 nach 13500 {b:13816,2068,-30} 2300
-warte 60
-foto 11_canyonland
 kamera 13096 {b:13096,1348,+14} 1348 nach 12700 {b:13096,1348,+20} 900
-warte 60
+warte 200
+f3
 foto 12_rote_ebene
-kamera 15496 {b:15496,1828,+10} 1828 nach 15300 {b:15496,1828,+6} 2100
-warte 60
-foto 13_trockental
-kamera 15504 {b:15476,2032,+14} 2062 nach 15476 {b:15476,2032,+2} 2032
-warte 60
-foto 14_oase
+kamera 13844 {b:13844,2120,+5} 2120 nach 13928 {b:13844,2120,+24} 2035
+warte 100
+foto 11_schlucht

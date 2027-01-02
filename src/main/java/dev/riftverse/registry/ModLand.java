@@ -1,5 +1,8 @@
 package dev.riftverse.registry;
 
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.core.BlockPos;
 import dev.riftverse.land.Duenensand;
 import dev.riftverse.land.Landpflanze;
 import dev.riftverse.land.Sandwehe;
@@ -26,6 +29,15 @@ public final class ModLand {
     /** Oberste Grasschicht, in der Farbe des Bioms. */
     public static final DeferredBlock<Schicht> GRASNARBE = baustein("grasnarbe", () -> new Schicht(BlockBehaviour.Properties.of().mapColor(MapColor.GRASS)
             .strength(0.3f).sound(SoundType.GRASS).noOcclusion().isSuffocating((s, l, p) -> false).isViewBlocking((s, l, p) -> false).isRedstoneConductor((s, l, p) -> false)));
+
+    /** Kahle Stellen in der Jurtenebene, so dünn wie die Grasnarbe daneben. */
+    public static final DeferredBlock<Schicht> ERDSCHICHT = baustein("erdschicht", () -> new Schicht(BlockBehaviour.Properties.of().mapColor(MapColor.DIRT)
+            .strength(0.3f).sound(SoundType.GRAVEL).noOcclusion().isSuffocating((s, l, p) -> false).isViewBlocking((s, l, p) -> false).isRedstoneConductor((s, l, p) -> false)) {
+        @Override
+        protected BlockState voll(BlockPos p) {
+            return Blocks.COARSE_DIRT.defaultBlockState();
+        }
+    });
 
     public static final DeferredBlock<Block> CANYONFELS = baustein("canyonfels", () -> new Block(fels(MapColor.TERRACOTTA_ORANGE)));
     public static final DeferredBlock<Block> CANYONFELS_HELL = baustein("canyonfels_hell", () -> new Block(fels(MapColor.COLOR_ORANGE)));

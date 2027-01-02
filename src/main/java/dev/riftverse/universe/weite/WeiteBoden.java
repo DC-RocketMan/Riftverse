@@ -139,7 +139,10 @@ public final class WeiteBoden implements Gelaende.Bloecke {
             case KIES -> l.steppe ? s((wurf(y) & 7) == 0 ? Blocks.STONE : fleck > 0.45 ? Blocks.SAND : Blocks.GRAVEL) : s(Blocks.GRAVEL);
             case WASSER -> s(Blocks.GRAVEL);
             case GEROELL -> geroell(y);
-            case ERDE -> s(fleck > 0.2 ? Blocks.COARSE_DIRT : Blocks.PODZOL);
+            case ERDE -> {
+                int n = achtel(y);
+                yield n >= 8 ? s(Blocks.COARSE_DIRT) : s(ModLand.ERDSCHICHT.get()).setValue(Schicht.SCHICHT, n);
+            }
             default -> {
                 int n = achtel(y);
                 yield n >= 8 ? s(Blocks.GRASS_BLOCK) : s(ModLand.GRASNARBE.get()).setValue(Schicht.SCHICHT, n);
@@ -158,7 +161,8 @@ public final class WeiteBoden implements Gelaende.Bloecke {
             case GEROELL -> geroell(y);
             // Unter einer dünnen Grasnarbe ist schon Gras. Läge dort Erde, würde sie Block für Block zuwachsen, und jeder
             // neue Chunk würde minutenlang immer wieder neu gezeichnet
-            default -> s(h - y < 1.94 ? Blocks.GRASS_BLOCK : Blocks.DIRT);
+            case ERDE -> s(h - y < 2.5 ? Blocks.COARSE_DIRT : Blocks.DIRT);
+            default -> s(achtel(y + 1) < 8 ? Blocks.GRASS_BLOCK : Blocks.DIRT);
         };
     }
 

@@ -8,6 +8,7 @@ item_ids:
   - riftverse:windgras
   - riftverse:windgrasballen
   - riftverse:grasnarbe
+  - riftverse:erdschicht
   - riftverse:kurzgras
   - riftverse:horstgras
   - riftverse:salbei
@@ -50,7 +51,7 @@ Du kommst immer im **Tiefland** an. Nach außen steigt das Land an.
 | Bergwiesen | weiche, grüne Kuppen |
 | Steppengebirge | Grate, Schutthänge und Schnee, bis 300 Blöcke über der Ebene |
 
-Der Boden endet hier nicht in ganzen Blöcken: Die **Grasnarbe** liegt in dünnen Schichten, deshalb laufen Hügel weich aus.
+Der Boden endet hier nicht in ganzen Blöcken: **Grasnarbe** und **Erdschicht** liegen dünn auf, deshalb laufen Hügel weich aus.
 Setz einfach einen Block hinein, er ersetzt sie.
 
 ## Windgras

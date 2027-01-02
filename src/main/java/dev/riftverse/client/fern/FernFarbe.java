@@ -70,7 +70,7 @@ final class FernFarbe {
             case WASSER -> mix(wasser[b.ort().ordinal()], 0x2C4A58, 0.45);
             case KIES -> 0x8B8683;
             case GEROELL -> 0x40000000 | 0x7E7C7A;
-            case ERDE -> 0x6A4F35;
+            case ERDE -> 0x775539;
             case SCHNEE -> 0xF2F8FA;
             case FELS -> 0xFF000000 | mix(fels.getOrDefault(b.fels((int) b.hoehe()), 0x7D7D7D), fels.getOrDefault(b.fels((int) b.hoehe() - 9), 0x7D7D7D), 0.5);
         };

@@ -164,12 +164,16 @@ def land():
     for h in range(1, 8):
         # Auch die Seiten sind Gras: Aus der Nähe sieht man eine dicke Narbe, aus der Ferne einen glatten Hang
         quader(f'grasnarbe_{h}', h * 2, g, g, 'minecraft:block/dirt', 'minecraft:block/dirt')
+    for h in range(1, 8):
+        quader(f'erdschicht_{h}', h * 2, *['minecraft:block/coarse_dirt'] * 4)
+    blockstate('erdschicht', {f'schicht={h}': [variant(f'erdschicht_{h}', y=d) for d in (0, 90, 180, 270)] for h in range(1, 8)})
+    item_from_block('erdschicht', 'erdschicht_2')
     blockstate('grasnarbe', {f'schicht={h}': [variant(f'grasnarbe_{h}', y=d) for d in (0, 90, 180, 270)] for h in range(1, 8)})
     item_from_block('duenensand', 'duenensand_0')
     item_from_block('sandwehe', 'sandwehe_2_0')
     item_from_block('grasnarbe', 'grasnarbe_2')
     loot_self('duenensand')
-    for n, voll in (('sandwehe', 'duenensand'), ('grasnarbe', 'minecraft:dirt')):
+    for n, voll in (('sandwehe', 'duenensand'), ('grasnarbe', 'minecraft:dirt'), ('erdschicht', 'minecraft:coarse_dirt')):
         write(os.path.join(DATA, NS, 'loot_table', 'blocks', n + '.json'), {'type': 'minecraft:block', 'pools': [{'rolls': 1, 'bonus_rolls': 0, 'entries': [
             {'type': 'minecraft:alternatives', 'children': [
                 {'type': 'minecraft:item', 'name': rl(n), 'conditions': [{'condition': 'minecraft:match_tool', 'predicate': {'predicates': {'minecraft:enchantments': [{'enchantments': 'minecraft:silk_touch', 'levels': {'min': 1}}]}}}]},
@@ -195,8 +199,8 @@ def land():
     tag('item', 'minecraft:sand', ['duenensand'])
     tag('item', 'minecraft:smelts_to_glass', ['duenensand'])
     tag('item', 'c:sands', ['duenensand'])
-    tag('block', 'minecraft:dirt', ['grasnarbe'])
-    tag('block', 'minecraft:mineable/shovel', ['duenensand', 'sandwehe', 'grasnarbe'])
+    tag('block', 'minecraft:dirt', ['grasnarbe', 'erdschicht'])
+    tag('block', 'minecraft:mineable/shovel', ['duenensand', 'sandwehe', 'grasnarbe', 'erdschicht'])
     tag('block', 'minecraft:mineable/pickaxe', list(FELSEN))
     tag('block', 'minecraft:mineable/axe', ['dattelstamm'])
     tag('block', 'minecraft:mineable/hoe', ['dattellaub'])
@@ -205,7 +209,7 @@ def land():
     tag('block', 'minecraft:leaves', ['dattellaub'])
     tag('block', 'minecraft:replaceable_by_trees', list(PFLANZEN))
     tag('block', 'minecraft:sword_efficient', list(PFLANZEN))
-    tag('block', 'minecraft:animals_spawnable_on', ['grasnarbe'])
+    tag('block', 'minecraft:animals_spawnable_on', ['grasnarbe', 'erdschicht'])
 
 
 def mehr_bloecke():
@@ -316,7 +320,7 @@ TEXTE = {
         'wueste_duenenmeer': ('Dünenmeer', 'Dune Sea'), 'wueste_rippelsand': ('Rippelsand', 'Rippled Sands'), 'wueste_schlucht': ('Canyonland', 'Canyonlands'), 'wueste_rote_ebene': ('Rote Ebene', 'Red Plain'),
         'wueste_wadi': ('Trockental', 'Dry Valley'), 'wueste_oase': ('Oase', 'Oasis')}.items()},
     **{f'block.riftverse.{k}': v for k, v in {
-        'duenensand': ('Dünensand', 'Dune Sand'), 'sandwehe': ('Sandwehe', 'Sand Drift'), 'grasnarbe': ('Grasnarbe', 'Turf'), 'canyonfels': ('Canyonfels', 'Canyon Rock'),
+        'duenensand': ('Dünensand', 'Dune Sand'), 'sandwehe': ('Sandwehe', 'Sand Drift'), 'grasnarbe': ('Grasnarbe', 'Turf'), 'erdschicht': ('Erdschicht', 'Dirt Layer'), 'canyonfels': ('Canyonfels', 'Canyon Rock'),
         'canyonfels_hell': ('Heller Canyonfels', 'Light Canyon Rock'), 'canyonfels_dunkel': ('Dunkler Canyonfels', 'Dark Canyon Rock'), 'rotfels': ('Rotfels', 'Red Rock'), 'flechtenfels': ('Flechtenfels', 'Lichen Rock'),
         'dattelstamm': ('Dattelpalmenstamm', 'Date Palm Log'), 'dattellaub': ('Dattelpalmenwedel', 'Date Palm Fronds'), 'agave': ('Agave', 'Agave'), 'silberstrauch': ('Silberstrauch', 'Silver Shrub'),
         'salbei': ('Salbeibusch', 'Sagebrush'), 'horstgras': ('Horstgras', 'Tussock Grass'), 'kurzgras': ('Kurzes Steppengras', 'Short Steppe Grass')}.items()},
