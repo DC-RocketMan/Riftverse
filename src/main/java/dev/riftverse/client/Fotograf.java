@@ -231,6 +231,16 @@ public final class Fotograf {
             case "sicht" -> mc.options.fov().set(Integer.parseInt(rest.strip()));
             // Alles, was im F3-Bildschirm stünde (auch von anderen Mods), ins Protokoll
             case "f3" -> {
+                // die rechte Spalte liest den angesehenen Block; den setzt sonst erst das Zeichnen
+                for (String w : new String[]{"block", "liquid"}) {
+                    try {
+                        var fd = net.minecraft.client.gui.components.DebugScreenOverlay.class.getDeclaredField(w);
+                        fd.setAccessible(true);
+                        fd.set(mc.getDebugOverlay(), mc.player.pick(20, 0, false));
+                    } catch (ReflectiveOperationException e) {
+                        Riftverse.LOGGER.warn("RIFTVERSE-FOTOS: F3 nicht lesbar: {}", e.toString());
+                    }
+                }
                 for (String w : new String[]{"getGameInformation", "getSystemInformation"}) {
                     try {
                         var m = net.minecraft.client.gui.components.DebugScreenOverlay.class.getDeclaredMethod(w);

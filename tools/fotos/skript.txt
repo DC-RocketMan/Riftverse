@@ -7,6 +7,8 @@ befehl time set 4000
 kamera 2048 {b:2048,2048,+30} 2048 nach 1708 {b:2048,2048,+40} 3508
 warte 300
 f3
-warte 400
+warte 1200
+f3
+warte 1800
 f3
 sofort 03_steppe
