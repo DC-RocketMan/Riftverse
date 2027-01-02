@@ -50,6 +50,8 @@ jobs:
           done
           chmod +x ./gradlew
           export LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe
+          # Andere Mods brauchen auch noch Rechenzeit, nicht nur die Software-Grafik
+          if ls run/fotos/mods/*.jar >/dev/null 2>&1; then export LP_NUM_THREADS=2; fi
           timeout 2100 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runFotos --no-daemon 2>&1 | tee fotos.log || true
           grep "RIFTVERSE-FOTOS" fotos.log || true
           ls -la run/fotos/screenshots || echo "keine Bilder in diesem Lauf"
@@ -72,7 +74,7 @@ jobs:
         run: |
           rm -rf /tmp/bilder && mkdir -p /tmp/bilder && cd /tmp/bilder
           cp "$GITHUB_WORKSPACE"/run/fotos/screenshots/*.png . 2>/dev/null || true
-          grep -aE "RIFTVERSE-FOTOS|istant ?Horizons|WARN\]|ERROR\]|Exception|error:|Caused by|at dev\.riftverse" "$GITHUB_WORKSPACE/fotos.log" > fotos.log || true
+          grep -aE "RIFTVERSE-FOTOS|istant ?Horizons|Di\.se\.di|WARN\]|ERROR\]|Exception|error:|Caused by|at dev\.riftverse" "$GITHUB_WORKSPACE/fotos.log" > fotos.log || true
           echo "$GITHUB_SHA" > commit.txt
           git init -q -b fotos
           git add -A

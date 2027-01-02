@@ -228,6 +228,11 @@ public final class Fotograf {
                 warten = 4;
             }
             case "sicht" -> mc.options.fov().set(Integer.parseInt(rest.strip()));
+            // Zahlen am Bildrand ein- und ausblenden
+            case "f3" -> {
+                mc.getDebugOverlay().toggleOverlay();
+                mc.options.hideGui = !mc.getDebugOverlay().showDebugScreen();
+            }
             case "warte" -> warten = Integer.parseInt(rest.strip());
             case "anim" -> auf(srv, () -> {
                 for (Entity e : level(srv).getAllEntities()) if (e instanceof GeoEntity g) g.triggerAnim("aktion", rest.strip());
