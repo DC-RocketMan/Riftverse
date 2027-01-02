@@ -114,6 +114,7 @@ def bloecke():
     loot_self('torfstapel')
     for n in PFLANZEN:
         kreuz(n, tex(n), False)
+        write(os.path.join(ASSETS, 'models', 'item', n + '.json'), {'parent': 'minecraft:item/generated', 'textures': {'layer0': tex(n)}})
         loot_self(n)
     # Leuchtfeuer: schlanker Glaszylinder
     write(os.path.join(ASSETS, 'models', 'block', 'leuchtfeuer.json'), {
