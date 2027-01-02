@@ -146,7 +146,9 @@ public final class Sandsturm {
                     n++;
                 }
             }
-            q.move(r.nextInt(4) == 0 ? Direction.Plane.HORIZONTAL.getRandomDirection(r) : Direction.DOWN);
+            // Die Röhre läuft krumm, aber immer nach unten: Seitlich könnte neben einer Düne schon Luft sein
+            q.move(Direction.DOWN);
+            if (r.nextInt(4) == 0) q.move(Direction.Plane.HORIZONTAL.getRandomDirection(r));
         }
         return n;
     }

@@ -146,10 +146,10 @@ public final class StoryDirector {
         // Arena 40–70 Blöcke entfernt, aber sicher innerhalb dieses Universums
         double angle = r.nextDouble() * Math.PI * 2;
         int dist = 40 + r.nextInt(31);
-        int cellMinX = id.cellX() * Multiverse.CELL, cellMinZ = id.cellZ() * Multiverse.CELL;
+        int cellMinX = id.minX(), cellMinZ = id.minZ(), groesse = id.type().groesse();
         int margin = Multiverse.BORDER + 24;
-        int ax = Mth.clamp(player.getBlockX() + (int) (Math.sin(angle) * dist), cellMinX + margin, cellMinX + Multiverse.CELL - margin);
-        int az = Mth.clamp(player.getBlockZ() - (int) (Math.cos(angle) * dist), cellMinZ + margin, cellMinZ + Multiverse.CELL - margin);
+        int ax = Mth.clamp(player.getBlockX() + (int) (Math.sin(angle) * dist), cellMinX + margin, cellMinX + groesse - margin);
+        int az = Mth.clamp(player.getBlockZ() - (int) (Math.cos(angle) * dist), cellMinZ + margin, cellMinZ + groesse - margin);
 
         level.getChunk(ax >> 4, az >> 4);
         int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, ax, az);

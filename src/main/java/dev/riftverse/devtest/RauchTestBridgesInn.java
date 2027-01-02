@@ -73,7 +73,7 @@ final class RauchTestBridgesInn {
                         && plan.orte.stream().anyMatch(o -> o.art() == DorfPlan.Ortsart.GROSSVATERBAUM) && feenringe >= 3,
                 "Orte in der Natur: Steinkreis, Großvaterbaum, " + feenringe + " Feenringe");
 
-        int c = Multiverse.cellCenter(0);
+        int c = Multiverse.cellCenter(UniverseType.SCHROTT, 0);
         int fx = c + 500;
         check(plan.hoehe(fx, (int) Math.round(plan.flussZ(fx))) < DorfPlan.WASSER, "Fluss liegt unter dem Wasserspiegel");
         check(plan.hoehe(plan.seeX + 50, plan.seeZ) < DorfPlan.WASSER - 3 && plan.hoehe(plan.seeX, plan.seeZ) >= 64,

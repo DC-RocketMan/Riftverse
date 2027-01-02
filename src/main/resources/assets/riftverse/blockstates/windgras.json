@@ -1,28 +1,196 @@
 {
   "variants": {
-    "phase=0": {
-      "model": "riftverse:block/windgras_0"
+    "phase=0,tief=0": {
+      "model": "riftverse:block/windgras_0_tief_0"
     },
-    "phase=1": {
-      "model": "riftverse:block/windgras_1"
+    "phase=0,tief=1": {
+      "model": "riftverse:block/windgras_0_tief_1"
     },
-    "phase=2": {
-      "model": "riftverse:block/windgras_2"
+    "phase=0,tief=2": {
+      "model": "riftverse:block/windgras_0_tief_2"
     },
-    "phase=3": {
-      "model": "riftverse:block/windgras_3"
+    "phase=0,tief=3": {
+      "model": "riftverse:block/windgras_0_tief_3"
     },
-    "phase=4": {
-      "model": "riftverse:block/windgras_4"
+    "phase=0,tief=4": {
+      "model": "riftverse:block/windgras_0_tief_4"
     },
-    "phase=5": {
-      "model": "riftverse:block/windgras_5"
+    "phase=0,tief=5": {
+      "model": "riftverse:block/windgras_0_tief_5"
     },
-    "phase=6": {
-      "model": "riftverse:block/windgras_6"
+    "phase=0,tief=6": {
+      "model": "riftverse:block/windgras_0_tief_6"
     },
-    "phase=7": {
-      "model": "riftverse:block/windgras_7"
+    "phase=0,tief=7": {
+      "model": "riftverse:block/windgras_0_tief_7"
+    },
+    "phase=1,tief=0": {
+      "model": "riftverse:block/windgras_1_tief_0"
+    },
+    "phase=1,tief=1": {
+      "model": "riftverse:block/windgras_1_tief_1"
+    },
+    "phase=1,tief=2": {
+      "model": "riftverse:block/windgras_1_tief_2"
+    },
+    "phase=1,tief=3": {
+      "model": "riftverse:block/windgras_1_tief_3"
+    },
+    "phase=1,tief=4": {
+      "model": "riftverse:block/windgras_1_tief_4"
+    },
+    "phase=1,tief=5": {
+      "model": "riftverse:block/windgras_1_tief_5"
+    },
+    "phase=1,tief=6": {
+      "model": "riftverse:block/windgras_1_tief_6"
+    },
+    "phase=1,tief=7": {
+      "model": "riftverse:block/windgras_1_tief_7"
+    },
+    "phase=2,tief=0": {
+      "model": "riftverse:block/windgras_2_tief_0"
+    },
+    "phase=2,tief=1": {
+      "model": "riftverse:block/windgras_2_tief_1"
+    },
+    "phase=2,tief=2": {
+      "model": "riftverse:block/windgras_2_tief_2"
+    },
+    "phase=2,tief=3": {
+      "model": "riftverse:block/windgras_2_tief_3"
+    },
+    "phase=2,tief=4": {
+      "model": "riftverse:block/windgras_2_tief_4"
+    },
+    "phase=2,tief=5": {
+      "model": "riftverse:block/windgras_2_tief_5"
+    },
+    "phase=2,tief=6": {
+      "model": "riftverse:block/windgras_2_tief_6"
+    },
+    "phase=2,tief=7": {
+      "model": "riftverse:block/windgras_2_tief_7"
+    },
+    "phase=3,tief=0": {
+      "model": "riftverse:block/windgras_3_tief_0"
+    },
+    "phase=3,tief=1": {
+      "model": "riftverse:block/windgras_3_tief_1"
+    },
+    "phase=3,tief=2": {
+      "model": "riftverse:block/windgras_3_tief_2"
+    },
+    "phase=3,tief=3": {
+      "model": "riftverse:block/windgras_3_tief_3"
+    },
+    "phase=3,tief=4": {
+      "model": "riftverse:block/windgras_3_tief_4"
+    },
+    "phase=3,tief=5": {
+      "model": "riftverse:block/windgras_3_tief_5"
+    },
+    "phase=3,tief=6": {
+      "model": "riftverse:block/windgras_3_tief_6"
+    },
+    "phase=3,tief=7": {
+      "model": "riftverse:block/windgras_3_tief_7"
+    },
+    "phase=4,tief=0": {
+      "model": "riftverse:block/windgras_4_tief_0"
+    },
+    "phase=4,tief=1": {
+      "model": "riftverse:block/windgras_4_tief_1"
+    },
+    "phase=4,tief=2": {
+      "model": "riftverse:block/windgras_4_tief_2"
+    },
+    "phase=4,tief=3": {
+      "model": "riftverse:block/windgras_4_tief_3"
+    },
+    "phase=4,tief=4": {
+      "model": "riftverse:block/windgras_4_tief_4"
+    },
+    "phase=4,tief=5": {
+      "model": "riftverse:block/windgras_4_tief_5"
+    },
+    "phase=4,tief=6": {
+      "model": "riftverse:block/windgras_4_tief_6"
+    },
+    "phase=4,tief=7": {
+      "model": "riftverse:block/windgras_4_tief_7"
+    },
+    "phase=5,tief=0": {
+      "model": "riftverse:block/windgras_5_tief_0"
+    },
+    "phase=5,tief=1": {
+      "model": "riftverse:block/windgras_5_tief_1"
+    },
+    "phase=5,tief=2": {
+      "model": "riftverse:block/windgras_5_tief_2"
+    },
+    "phase=5,tief=3": {
+      "model": "riftverse:block/windgras_5_tief_3"
+    },
+    "phase=5,tief=4": {
+      "model": "riftverse:block/windgras_5_tief_4"
+    },
+    "phase=5,tief=5": {
+      "model": "riftverse:block/windgras_5_tief_5"
+    },
+    "phase=5,tief=6": {
+      "model": "riftverse:block/windgras_5_tief_6"
+    },
+    "phase=5,tief=7": {
+      "model": "riftverse:block/windgras_5_tief_7"
+    },
+    "phase=6,tief=0": {
+      "model": "riftverse:block/windgras_6_tief_0"
+    },
+    "phase=6,tief=1": {
+      "model": "riftverse:block/windgras_6_tief_1"
+    },
+    "phase=6,tief=2": {
+      "model": "riftverse:block/windgras_6_tief_2"
+    },
+    "phase=6,tief=3": {
+      "model": "riftverse:block/windgras_6_tief_3"
+    },
+    "phase=6,tief=4": {
+      "model": "riftverse:block/windgras_6_tief_4"
+    },
+    "phase=6,tief=5": {
+      "model": "riftverse:block/windgras_6_tief_5"
+    },
+    "phase=6,tief=6": {
+      "model": "riftverse:block/windgras_6_tief_6"
+    },
+    "phase=6,tief=7": {
+      "model": "riftverse:block/windgras_6_tief_7"
+    },
+    "phase=7,tief=0": {
+      "model": "riftverse:block/windgras_7_tief_0"
+    },
+    "phase=7,tief=1": {
+      "model": "riftverse:block/windgras_7_tief_1"
+    },
+    "phase=7,tief=2": {
+      "model": "riftverse:block/windgras_7_tief_2"
+    },
+    "phase=7,tief=3": {
+      "model": "riftverse:block/windgras_7_tief_3"
+    },
+    "phase=7,tief=4": {
+      "model": "riftverse:block/windgras_7_tief_4"
+    },
+    "phase=7,tief=5": {
+      "model": "riftverse:block/windgras_7_tief_5"
+    },
+    "phase=7,tief=6": {
+      "model": "riftverse:block/windgras_7_tief_6"
+    },
+    "phase=7,tief=7": {
+      "model": "riftverse:block/windgras_7_tief_7"
     }
   }
 }

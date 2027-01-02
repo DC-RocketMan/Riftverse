@@ -115,8 +115,8 @@ public final class LumoraGelaende implements Gelaende {
 
     public LumoraGelaende(int cellX, int cellZ, Regionskarte regionen) {
         this.regionen = regionen;
-        this.mitteX = Multiverse.cellCenter(cellX);
-        this.mitteZ = Multiverse.cellCenter(cellZ);
+        this.mitteX = Multiverse.cellCenter(dev.riftverse.universe.UniverseType.LUMORA, cellX);
+        this.mitteZ = Multiverse.cellCenter(dev.riftverse.universe.UniverseType.LUMORA, cellZ);
         RandomSource r = RandomSource.create(KARTE);
         this.grund = new SimplexNoise(r);
         this.huegel = new SimplexNoise(r);

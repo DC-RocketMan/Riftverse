@@ -106,8 +106,8 @@ public final class DorfPlan {
 
     public DorfPlan(UniverseProfile p) {
         this.p = p;
-        this.cx = Multiverse.cellCenter(p.id.cellX());
-        this.cz = Multiverse.cellCenter(p.id.cellZ());
+        this.cx = p.id.mitteX();
+        this.cz = p.id.mitteZ();
         RandomSource r = RandomSource.create(UniverseId.mix(p.seed ^ 0xD0EF1L));
         this.phase1 = r.nextDouble() * Math.PI * 2;
         this.phase2 = r.nextDouble() * Math.PI * 2;

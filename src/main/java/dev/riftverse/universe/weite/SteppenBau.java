@@ -1,6 +1,8 @@
 package dev.riftverse.universe.weite;
 
 import dev.riftverse.Riftverse;
+import dev.riftverse.land.Schicht;
+import dev.riftverse.registry.ModLand;
 import dev.riftverse.registry.ModWeite;
 import dev.riftverse.steppe.Windgras;
 import dev.riftverse.universe.UniverseId;
@@ -59,8 +61,12 @@ public final class SteppenBau {
         bewuchs(p, g, tops, rnd, z, x0, z0, lager, kreise);
         for (int[] b : plan.baue(x0, z0, x0 + 15, z0 + 15)) {
             int top = tops[b[0] - x0][b[1] - z0];
-            if (top > p.fluidLevel) z.set(b[0], top + 1, b[1], ModWeite.MURMELBAU.get());
+            if (top > p.fluidLevel) {
+                z.set(b[0], top, b[1], Blocks.GRASS_BLOCK);
+                z.set(b[0], top + 1, b[1], ModWeite.MURMELBAU.get());
+            }
         }
+        for (WeitePlan.Brocken b : plan.brocken(x0, z0, x0 + 15, z0 + 15)) brocken(z, b, ModLand.FLECHTENFELS.get().defaultBlockState(), s(Blocks.ANDESITE));
         for (Baum b : plan.baeume(x0, z0, x0 + 15, z0 + 15)) baum(z, b);
         for (Platz k : kreise) steinkreis(z, k);
         for (Platz l : lager) lager(z, l);
@@ -70,6 +76,8 @@ public final class SteppenBau {
 
     private static void bewuchs(UniverseProfile p, GenomGelaende g, int[][] tops, RandomSource rnd, Setzer z, int x0, int z0,
                                 java.util.List<Platz> lager, java.util.List<Platz> kreise) {
+        Landschaft l = g.landschaft();
+        BlockState kurz = ModLand.KURZGRAS.get().defaultBlockState(), horst = ModLand.HORSTGRAS.get().defaultBlockState(), salbei = ModLand.SALBEI.get().defaultBlockState();
         for (int lx = 0; lx < 16; lx++) {
             for (int lz = 0; lz < 16; lz++) {
                 int top = tops[lx][lz], x = x0 + lx, zz = z0 + lz;
@@ -77,11 +85,13 @@ public final class SteppenBau {
                 int blume = rnd.nextInt(3);
                 if (top < p.fluidLevel || top == Integer.MIN_VALUE) continue;
                 BlockState boden = z.bei(x, top, zz), luft = z.bei(x, top + 1, zz);
-                if (!boden.is(Blocks.GRASS_BLOCK) || !luft.isAir()) continue;
+                boolean narbe = boden.is(ModLand.GRASNARBE.get());
+                if (!boden.is(Blocks.GRASS_BLOCK) && !narbe || !luft.isAir()) continue;
                 if (top == p.fluidLevel && nass(z, x, top, zz)) {
                     // Ufer: Kies und Sand, dazwischen Schilf
                     if (q < 0.3f) {
                         int hoch = 1 + (int) (w * 3);
+                        z.set(x, top, zz, Blocks.GRASS_BLOCK);
                         for (int i = 1; i <= hoch; i++) z.set(x, top + i, zz, Blocks.SUGAR_CANE);
                         continue;
                     }
@@ -90,9 +100,21 @@ public final class SteppenBau {
                         continue;
                     }
                 }
-                double dicht = 0.93;
-                for (Platz l : lager) {
-                    double d = Math.hypot(x - l.x(), zz - l.z());
+                // Anteile von Windgras, kurzem Gras, Horstgras und Salbei, dazu Blumen
+                double wind, kg, ho = 0, sa = 0, bl = 0.02, f = l.flecken(x, zz, 48);
+                switch (l.ort(x, zz)) {
+                    case JURTENEBENE -> { wind = 0.16 + 0.3 * Math.max(0, f); kg = 0.42; bl = 0.05; }
+                    case GOLDSTEPPE -> { wind = 0.82; kg = 0.06; }
+                    case GRASMEER -> { wind = 0.985; kg = 0; bl = 0.012; }
+                    case GOLDHUEGEL -> { wind = 0.6; kg = 0.08; ho = 0.05; sa = f > 0.1 ? 0.11 : 0.02; }
+                    case KIESTAL -> { wind = 0.06; kg = 0.34; ho = 0.05; bl = 0; }
+                    case FELSGRAS -> { wind = 0.12; kg = 0.12; ho = 0.56 + 0.2 * f; bl = 0.006; }
+                    case BERGWIESE -> { wind = 0.12 + 0.3 * Math.max(0, f); kg = 0.48; bl = 0.06; }
+                    default -> { wind = 0.03; kg = 0.24; ho = 0.03; bl = 0.015; }
+                }
+                double dicht = 1;
+                for (Platz pl : lager) {
+                    double d = Math.hypot(x - pl.x(), zz - pl.z());
                     if (d < 9) {
                         // festgetretene Erde ums Feuer
                         if (d < 5.5 + 2.5 * q) z.set(x, top, zz, w < 0.55f ? Blocks.DIRT_PATH : Blocks.COARSE_DIRT);
@@ -101,13 +123,27 @@ public final class SteppenBau {
                 }
                 for (Platz k : kreise) if (Math.hypot(x - k.x(), zz - k.z()) < k.r() - 1) dicht = 0.3;
                 float deko = g.dekoFeld(x, zz);
-                if (deko > 1.1f && q < 0.05f * deko) {
+                // Blumen stehen auf vollem Boden. Wo dafür ein ganzer Buckel nötig wäre, wächst keine
+                if (deko > 1.1f && q < bl * deko && Schicht.tief(boden) < 3) {
+                    if (narbe) z.set(x, top, zz, Blocks.GRASS_BLOCK);
                     z.set(x, top + 1, zz, BLUMEN[(int) Math.floorMod(UniverseId.mix(p.seed ^ (x >> 6) * 31L ^ (zz >> 6) * 17L) + blume, (long) BLUMEN.length)]);
-                } else if (w < dicht) {
-                    z.set(x, top + 1, zz, Windgras.an(x, zz));
-                } else if (w < dicht + 0.03) {
-                    z.set(x, top + 1, zz, Blocks.SHORT_GRASS);
+                    continue;
                 }
+                double t = w / dicht;
+                BlockState was = t < wind ? Windgras.an(x, zz) : t < wind + ho ? horst : t < wind + ho + sa ? salbei : t < wind + ho + sa + kg ? kurz : null;
+                if (was != null) z.set(x, top + 1, zz, was.setValue(Schicht.TIEF, Schicht.tief(boden)));
+            }
+        }
+    }
+
+    /** Runde, dunkle Brocken voller Flechten. */
+    static void brocken(Setzer z, WeitePlan.Brocken b, BlockState stein, BlockState fleck) {
+        int weit = (int) Math.ceil(b.r()) + 1;
+        for (int dx = -weit; dx <= weit; dx++) for (int dz = -weit; dz <= weit; dz++) {
+            for (int y = (int) Math.floor(b.y() - b.r()); y <= b.y() + b.r() * b.flach() + 1; y++) {
+                double dy = (y + 0.5 - b.y() + b.r() * 0.12) / b.flach();
+                long h = UniverseId.mix(b.seed() ^ (b.x() + dx >> 1) * 73856093L ^ (y >> 1) * 19349663L ^ (b.z() + dz >> 1) * 83492791L);
+                if (dx * dx + dz * dz + dy * dy < b.r() * b.r() * (0.86 + 0.34 * ((h & 255) / 255.0))) z.set(b.x() + dx, y, b.z() + dz, (h >>> 9 & 7) == 0 ? fleck : stein);
             }
         }
     }

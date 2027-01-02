@@ -149,7 +149,7 @@ public final class UniverseCleanup {
                 .withStyle(net.minecraft.ChatFormatting.LIGHT_PURPLE), false);
     }
 
-    /** Löscht die 8 × 8 Region-Dateien (Blöcke, Entities, POI) der Zelle. */
+    /** Löscht alle Region-Dateien (Blöcke, Entities, POI) der Zelle. */
     public static int deleteTerrain(Path root, UniverseId id) {
         Path dim = DimensionType.getStorageFolder(id.type().dimension(), root);
         int count = 0;
@@ -165,10 +165,11 @@ public final class UniverseCleanup {
         for (String folder : new String[]{"region", "entities", "poi"}) {
             Path dir = dim.resolve(folder);
             if (!Files.isDirectory(dir)) continue;
-            for (int i = 0; i < Multiverse.REGIONS_PER_CELL; i++) {
-                for (int j = 0; j < Multiverse.REGIONS_PER_CELL; j++) {
-                    int rx = id.cellX() * Multiverse.REGIONS_PER_CELL + i;
-                    int rz = id.cellZ() * Multiverse.REGIONS_PER_CELL + j;
+            int je = id.type().groesse() / Multiverse.REGION;
+            for (int i = 0; i < je; i++) {
+                for (int j = 0; j < je; j++) {
+                    int rx = id.cellX() * je + i;
+                    int rz = id.cellZ() * je + j;
                     try {
                         if (Files.deleteIfExists(dir.resolve("r." + rx + "." + rz + ".mca"))) count++;
                     } catch (IOException e) {

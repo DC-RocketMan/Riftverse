@@ -7,6 +7,12 @@
       "type": "riftverse:universe",
       "universe": "doppelsonnen_wueste",
       "biomes": [
+        "riftverse:wueste_duenenmeer",
+        "riftverse:wueste_rippelsand",
+        "riftverse:wueste_schlucht",
+        "riftverse:wueste_rote_ebene",
+        "riftverse:wueste_wadi",
+        "riftverse:wueste_oase",
         "riftverse:wueste_gold",
         "riftverse:wueste_kupfer"
       ]

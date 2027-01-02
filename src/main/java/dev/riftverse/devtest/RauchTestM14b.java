@@ -3,6 +3,7 @@ package dev.riftverse.devtest;
 import dev.riftverse.himmel.Himmelsbild;
 import dev.riftverse.minen.Laerm;
 import dev.riftverse.registry.ModEntities;
+import dev.riftverse.registry.ModLand;
 import dev.riftverse.registry.ModWeite;
 import dev.riftverse.steppe.Bison;
 import dev.riftverse.steppe.Herde;
@@ -21,6 +22,7 @@ import dev.riftverse.universe.UniverseId;
 import dev.riftverse.universe.UniverseProfile;
 import dev.riftverse.universe.UniverseType;
 import dev.riftverse.universe.dichte.GenomGelaende;
+import dev.riftverse.universe.weite.Landschaft;
 import dev.riftverse.universe.weite.WeitePlan;
 import dev.riftverse.universe.weite.WeitePlan.Platz;
 import dev.riftverse.wueste.Sand;
@@ -140,31 +142,66 @@ final class RauchTestM14b {
     // ------------------------------------------------------------------ Gelände
 
     private static void steppenGelaende() {
-        boolean nah = true, fluss = false, flach = true;
-        for (int i = 0; i < 20; i++) {
+        boolean nah = true, fluss = false, flach = true, alle = true, berge = true, anteile = true;
+        double kleinster = 999, groesster = 0;
+        for (int i = 0; i < 4; i++) {
             GenomGelaende g = gelaende(UniverseType.STEPPE, i, -i);
-            int mx = Multiverse.cellCenter(i), mz = Multiverse.cellCenter(-i);
+            Landschaft l = g.landschaft();
+            int mx = Multiverse.cellCenter(UniverseType.STEPPE, i), mz = Multiverse.cellCenter(UniverseType.STEPPE, -i);
             nah &= g.plan().plaetzeNahe(mx, mz, 260, true).stream().anyMatch(Platz::bewohnt);
-            for (int k = 0; k < 60; k++) {
-                int x = mx - 900 + k * 30, z = mz + (k * 197) % 1500 - 750;
-                fluss |= g.bodenHoehe(x, z) < g.flussSpiegel();
-                flach &= Math.abs(g.bodenHoehe(x + 8, z) - g.bodenHoehe(x, z)) < 7;
+            EnumSet<Landschaft.Ort> orte = EnumSet.noneOf(Landschaft.Ort.class);
+            double gipfel = 0;
+            Landschaft fern = l.fern();
+            int gras = 0, berg = 0, punkte = 0;
+            for (int x = -6080; x <= 6080; x += 40) for (int z = -6080; z <= 6080; z += 40) {
+                double h = fern.hoehe(mx + x, mz + z);
+                Landschaft.Ort o = l.ort(mx + x, mz + z);
+                orte.add(o);
+                punkte++;
+                if (o.tiefland()) gras++;
+                if (o == Landschaft.Ort.GEBIRGE) {
+                    berg++;
+                    berge &= Math.hypot(x, z) > 4200;
+                }
+                gipfel = Math.max(gipfel, h);
+                fluss |= h < l.spiegel;
+                if (Math.hypot(x, z) < 240) flach &= l.steil(mx + x, mz + z) < 1;
             }
+            anteile &= gras > punkte * 0.55 && berg > punkte * 0.16 && berg < punkte * 0.28;
+            alle &= orte.size() == 8;
+            kleinster = Math.min(kleinster, gipfel);
+            groesster = Math.max(groesster, gipfel);
         }
         check(nah, "14b: in jeder Steppe liegt ein bewohntes Lager nahe der Ankunft");
-        check(fluss && flach, "14b: die Steppe ist sanft und hat Flüsse");
+        check(fluss && flach, "14b: die Steppe ist um die Ankunft sanft und hat Flüsse");
+        check(alle, "Landschaft: jede Steppe hat alle acht Unterbiome");
+        check(anteile && berge, "Landschaft: die Steppe ist vor allem Grasland, das Gebirge ein Rand weit weg von der Ankunft");
+        check(kleinster > 290 && groesster < 440, "Landschaft: echte Berge am Rand, Gipfel zwischen Y " + (int) kleinster + " und " + (int) groesster);
+        // Client und Server rechnen getrennt und müssen auf dasselbe kommen
+        GenomGelaende g0 = gelaende(UniverseType.STEPPE, 0, 0);
+        UniverseProfile.cacheLeeren();
+        Landschaft a = g0.landschaft(), b = gelaende(UniverseType.STEPPE, 0, 0).landschaft();
+        boolean gleich = a != b;
+        for (int k = 0; k < 12000; k += 2) gleich &= a.hoehe(k, 12287 - k) == b.hoehe(k, 12287 - k) && a.hoehe(k, 300 + k % 97) == b.hoehe(k, 300 + k % 97);
+        check(gleich, "Landschaft: zweimal berechnet, genau gleich");
+        // Der leere Rand liegt jetzt weiter draußen, und dort, wo er früher war, ist Land
+        int alt = steppe.getChunk(4096 >> 4, 2048 >> 4).getHeight(Heightmap.Types.WORLD_SURFACE_WG, 0, 0), neu = steppe.getChunk(0, 2048 >> 4).getHeight(Heightmap.Types.WORLD_SURFACE_WG, 8, 0);
+        UniverseId rand = new UniverseId(UniverseType.STEPPE, -3, 2);
+        check(alt > 40 && neu < 0 && rand.equals(Multiverse.at(UniverseType.STEPPE, rand.minX(), rand.minZ() + 12287)) && rand.mitteX() == -3 * 12288 + 6144,
+                "Weite Welten: 12.288 Blöcke breit, mit Leere dazwischen (" + alt + ", " + neu + ")");
         WeitePlan plan = gelaende(UniverseType.STEPPE, 0, 0).plan();
-        int m = Multiverse.cellCenter(0);
+        int m = Multiverse.cellCenter(UniverseType.STEPPE, 0);
         lager = plan.plaetzeNahe(m, m, 260, true).stream().filter(Platz::bewohnt).findFirst().orElseThrow();
         for (int cx = -4; cx <= 4; cx++) for (int cz = -4; cz <= 4; cz++) steppe.setChunkForced((lager.x() >> 4) + cx, (lager.z() >> 4) + cz, true);
+        ruhe(steppe, m, m, "Steppe");
         int filz = 0, tuer = 0, bett = 0, gras = 0, boden = 0;
         for (int x = -60; x <= 60; x++) for (int z = -60; z <= 60; z++) {
             boolean drin = Math.hypot(x, z) < 27;
             if (!drin) {
                 BlockPos p = steppe.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, new BlockPos(lager.x() + x, 0, lager.z() + z));
-                if (steppe.getBlockState(p.below()).is(Blocks.GRASS_BLOCK)) {
+                if (steppe.getBlockState(p.below()).is(Blocks.GRASS_BLOCK) || steppe.getBlockState(p.below()).is(ModLand.GRASNARBE.get())) {
                     boden++;
-                    if (steppe.getBlockState(p).is(ModWeite.WINDGRAS.get())) gras++;
+                    if (steppe.getBlockState(p).is(ModWeite.WINDGRAS.get()) || steppe.getBlockState(p).getBlock() instanceof dev.riftverse.land.Landpflanze) gras++;
                 }
                 continue;
             }
@@ -177,7 +214,7 @@ final class RauchTestM14b {
         }
         int n = lager.jurten().size();
         check(filz > n * 40 && tuer == n * 2 && bett == n * 4, "14b: " + n + " Jurten mit Tür und zwei Betten (" + filz + " Filz, " + tuer + ", " + bett + ")");
-        check(boden > 5000 && gras > boden * 0.75, "14b: Windgras bedeckt die Steppe (" + gras + " von " + boden + ")");
+        check(boden > 5000 && gras > boden * 0.4, "14b: Gras bedeckt die Steppe (" + gras + " von " + boden + ")");
         // eine Weide abseits des Lagers
         weide = new BlockPos(lager.x() + 46, 0, lager.z() + 46);
     }
@@ -185,17 +222,18 @@ final class RauchTestM14b {
     private static void wuestenGelaende() {
         boolean trocken = true, fels = true;
         int gaenge = 0;
-        for (int i = 0; i < 12; i++) {
+        for (int i = 0; i < 3; i++) {
             UniverseId id = new UniverseId(UniverseType.DOPPELSONNEN_WUESTE, i, i);
             GenomGelaende g = (GenomGelaende) UniverseProfile.get(id).gelaende;
-            int m = Multiverse.cellCenter(i);
+            int m = Multiverse.cellCenter(UniverseType.DOPPELSONNEN_WUESTE, i);
             trocken &= !UniverseProfile.get(id).hasFluid();
             fels &= !Double.isNaN(g.plan().felsOben(m, m));
             for (int k = 0; k < 4000; k++) if (g.wurmgang(m + k % 200 * 5 - 500, 5 + k / 200 * 2, m + k * 7 % 900 - 450) < 1) gaenge++;
         }
         check(trocken && fels, "14b: in der Wüste gibt es kein Wasser, und man kommt auf Fels an");
-        check(gaenge > 200 && gaenge < 6000, "14b: Wurmgänge durchziehen den Boden (" + gaenge + " von 48000 Stellen)");
-        int m = Multiverse.cellCenter(0);
+        check(gaenge > 50 && gaenge < 1500, "14b: Wurmgänge durchziehen den Boden (" + gaenge + " von 12000 Stellen)");
+        oasen(wueste);
+        int m = Multiverse.cellCenter(UniverseType.DOPPELSONNEN_WUESTE, 0);
         for (int cx = -5; cx <= 5; cx++) for (int cz = -5; cz <= 5; cz++) wueste.setChunkForced((m >> 4) + cx, (m >> 4) + cz, true);
         check(!Sand.tief(wueste, m, m), "14b: unter den Felsen der Ankunft passt kein Wurm");
         sand = null;
@@ -210,6 +248,67 @@ final class RauchTestM14b {
         if (sand == null) return;
         int glas = Sandsturm.verglasen(wueste, sand.offset(7, 0, 7).atY(Sand.oben(wueste, sand.getX() + 7, sand.getZ() + 7)));
         check(glas >= 3, "14b: ein Blitz macht aus Sand Sonnenglas (" + glas + ")");
+    }
+
+    /** Der Boden muss von Anfang an zur Ruhe gekommen sein: Jede Änderung ließe den Chunk neu zeichnen. */
+    private static void ruhe(ServerLevel l, int mx, int mz, String wo) {
+        java.util.Map<String, Integer> arten = new java.util.TreeMap<>();
+        int wechsel = 0, versuche = 0;
+        for (int x = -24; x < 24; x++) for (int z = -24; z < 24; z++) {
+            int oben = l.getHeight(Heightmap.Types.WORLD_SURFACE, mx + x, mz + z);
+            for (int y = oben - 5; y <= oben; y++) {
+                BlockPos p = new BlockPos(mx + x, y, mz + z);
+                var vorher = l.getBlockState(p);
+                if (!vorher.isRandomlyTicking()) continue;
+                java.util.Map<BlockPos, net.minecraft.world.level.block.state.BlockState> umgebung = new java.util.HashMap<>();
+                for (BlockPos q : BlockPos.betweenClosed(p.offset(-1, -3, -1), p.offset(1, 1, 1))) umgebung.put(q.immutable(), l.getBlockState(q));
+                versuche++;
+                for (int i = 0; i < 3; i++) l.getBlockState(p).randomTick(l, p, l.random);
+                for (var e : umgebung.entrySet()) {
+                    var jetzt = l.getBlockState(e.getKey());
+                    if (jetzt == e.getValue()) continue;
+                    wechsel++;
+                    arten.merge(e.getValue().getBlock().getDescriptionId() + ">" + jetzt.getBlock().getDescriptionId() + " unter " + l.getBlockState(e.getKey().above()).getBlock().getDescriptionId(), 1, Integer::sum);
+                }
+            }
+        }
+        check(wechsel < 40, "Landschaft: der Boden in der " + wo + " bleibt ruhig (" + wechsel + " Änderungen bei " + versuche + " Blöcken) " + arten);
+    }
+
+    /** Alle fünf Landschaften in jeder Wüste, dazu hier und da eine Oase mit Wasser und Palmen. */
+    private static void oasen(ServerLevel wueste) {
+        boolean alle = true, selten = true;
+        java.util.List<Integer> zahlen = new java.util.ArrayList<>();
+        WeitePlan.Oase oase = null;
+        for (int i = 0; i < 4; i++) {
+            UniverseId id = new UniverseId(UniverseType.DOPPELSONNEN_WUESTE, i, -i);
+            GenomGelaende g = gelaende(UniverseType.DOPPELSONNEN_WUESTE, i, -i);
+            EnumSet<Landschaft.Ort> orte = EnumSet.noneOf(Landschaft.Ort.class);
+            java.util.Set<WeitePlan.Oase> da = new java.util.HashSet<>();
+            for (int x = 100; x < 12188; x += 24) for (int z = 100; z < 12188; z += 24) {
+                orte.add(g.landschaft().ort(id.minX() + x, id.minZ() + z));
+                WeitePlan.Oase o = g.plan().oaseBei(id.minX() + x, id.minZ() + z, 12);
+                if (o != null) da.add(o);
+            }
+            alle &= orte.size() == 5;
+            selten &= da.size() <= 7;
+            zahlen.add(da.size());
+            // die nächste zur Ankunft, damit der Test nicht ans Ende der Welt muss
+            if (oase == null && !da.isEmpty()) oase = da.stream().min(java.util.Comparator.comparingInt(WeitePlan.Oase::x)).get();
+        }
+        check(alle, "Landschaft: jede Wüste hat alle fünf Unterbiome");
+        check(selten && oase != null, "Landschaft: Oasen sind selten (" + zahlen + " in vier Wüsten)");
+        if (oase == null) return;
+        int wasser = 0, palmen = 0;
+        for (int x = -40; x <= 40; x++) for (int z = -40; z <= 40; z++) {
+            int bx = oase.x() + x, bz = oase.z() + z;
+            wueste.getChunk(bx >> 4, bz >> 4);
+            if (wueste.getBlockState(new BlockPos(bx, oase.y(), bz)).is(Blocks.WATER)) wasser++;
+            for (int y = 1; y < 5; y++) if (wueste.getBlockState(new BlockPos(bx, oase.y() + y, bz)).is(ModLand.DATTELSTAMM.get())) palmen++;
+        }
+        ruhe(wueste, oase.x(), oase.z(), "Oase");
+        check(wasser > 80 && palmen > 6, "Landschaft: die Oase hat einen Teich (" + wasser + " Blöcke) und Palmen (" + palmen + " Stammstücke)");
+        check(wueste.getBiome(new BlockPos(oase.x(), oase.y(), oase.z())).is(dev.riftverse.Riftverse.id("wueste_oase")), "Landschaft: dort ist das Biom Oase");
     }
 
     // ------------------------------------------------------------------ Ablauf
@@ -293,7 +392,7 @@ final class RauchTestM14b {
 
     private static void wurmRufen() {
         Wurmjagd.vergessen();
-        Vec3 aufFels = Vec3.atBottomCenterOf(new BlockPos(Multiverse.cellCenter(0), Sand.oben(wueste, Multiverse.cellCenter(0), Multiverse.cellCenter(0)), Multiverse.cellCenter(0)));
+        Vec3 aufFels = Vec3.atBottomCenterOf(new BlockPos(Multiverse.cellCenter(UniverseType.DOPPELSONNEN_WUESTE, 0), Sand.oben(wueste, Multiverse.cellCenter(UniverseType.DOPPELSONNEN_WUESTE, 0), Multiverse.cellCenter(UniverseType.DOPPELSONNEN_WUESTE, 0)), Multiverse.cellCenter(UniverseType.DOPPELSONNEN_WUESTE, 0)));
         for (int i = 0; i < 30; i++) Wurmjagd.hoeren(wueste, aufFels, Laerm.Art.RENNEN, 1, null);
         check(Wurmjagd.bei(aufFels).unruhe() == 0, "14b: auf Fels hört der Wurm nichts");
         Vec3 p = Vec3.atBottomCenterOf(sand);

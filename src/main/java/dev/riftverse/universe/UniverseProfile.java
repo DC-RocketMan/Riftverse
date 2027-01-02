@@ -363,14 +363,14 @@ public final class UniverseProfile {
         // Meilenstein 11: Gelände mit 3D-Dichte und Regionskarte (eigene Seeds, damit der Würfelstrom oben gleich bleibt)
         if (terrain == Terrain.LUMORA) {
             // Meilenstein 12: feste Karte; sechs Bodenregionen, der Kronenwald (Art 0) in der Mitte und um die Ankunft
-            int mx = Multiverse.cellCenter(id.cellX()), mz = Multiverse.cellCenter(id.cellZ());
+            int mx = id.mitteX(), mz = id.mitteZ();
             this.regionen = new Regionskarte(0x4C554D52454749L, 420, 6, 45, 0.3).anker(mx + dev.riftverse.universe.lumora.LumoraGelaende.ANKUNFT_DX, mz + dev.riftverse.universe.lumora.LumoraGelaende.ANKUNFT_DZ);
             this.gelaende = new dev.riftverse.universe.lumora.LumoraGelaende(id.cellX(), id.cellZ(), regionen);
             this.fluidLevel = fluidAlt;
         } else if (terrain == Terrain.MINEN) {
             // Meilenstein 13: feste Karte; vier Gegenden, der Grubenrand (Art 0) in der Mitte
             this.regionen = new Regionskarte(0x4D494E52454749L, 520, dev.riftverse.universe.minen.MinenGelaende.Region.KARTE, 40, 0.35)
-                    .anker(Multiverse.cellCenter(id.cellX()), Multiverse.cellCenter(id.cellZ()));
+                    .anker(id.mitteX(), id.mitteZ());
             this.gelaende = new dev.riftverse.universe.minen.MinenGelaende(id.cellX(), id.cellZ(), regionen);
             this.fluidLevel = fluidAlt;
         } else if (terrain == Terrain.DICHTETEST) {
@@ -382,7 +382,7 @@ public final class UniverseProfile {
             int arten = 1 + (int) Math.round(genom.w(Merkmal.REGIONSVIELFALT) * 5);
             int groesse = 280 + (int) Math.round(320 * genom.w(Merkmal.WEITE));
             this.regionen = new Regionskarte(seed ^ 0x52454749304EL, groesse, arten, 16, 0.45)
-                    .anker(Multiverse.cellCenter(id.cellX()), Multiverse.cellCenter(id.cellZ()));
+                    .anker(id.mitteX(), id.mitteZ());
             Terrain[] formen = new Terrain[arten];
             Palette[] pal = new Palette[arten];
             for (int i = 0; i < arten; i++) {
@@ -433,10 +433,7 @@ public final class UniverseProfile {
             case HOCHGRAVITATION -> weighted(r, Terrain.values(), 0, 0, 0, 0, 0, 30, 0, 0, 70);
             case SPIEGEL -> weighted(r, Terrain.values(), 35, 20, 20, 15, 10, 0, 0);
             case STEPPE -> Terrain.GRASLAND;
-            case DOPPELSONNEN_WUESTE -> {
-                int w = r.nextInt(100);
-                yield w < 25 ? Terrain.DUENEN : w < 68 ? Terrain.TERRACED : Terrain.CANYON;
-            }
+            case DOPPELSONNEN_WUESTE -> Terrain.DUENEN;
             default -> Terrain.ROLLING;
         };
     }
@@ -525,7 +522,7 @@ public final class UniverseProfile {
     public boolean column(int x, int z, int[] out) {
         if (look == UniverseType.SPIEGEL) {
             // Spiegelwelt: Das Gelände ist an der Mittelachse des Universums gespiegelt
-            int axis = Multiverse.cellCenter(id.cellX());
+            int axis = id.mitteX();
             if (x > axis) x = 2 * axis - x;
         }
         double n = fbm(heightNoise, x * frequency, z * frequency, 4);
@@ -586,7 +583,7 @@ public final class UniverseProfile {
      */
     private boolean island(int x, int z, double n, double detail, int[] out) {
         double m = fbm(featureNoise, x * frequency * 1.3, z * frequency * 1.3, 3);
-        double cx = x - Multiverse.cellCenter(id.cellX()), cz = z - Multiverse.cellCenter(id.cellZ());
+        double cx = x - id.mitteX(), cz = z - id.mitteZ();
         double home = Math.max(0, 1.0 - Math.sqrt(cx * cx + cz * cz) / 190.0);
         m = Math.max(m, home * 1.4 - 0.3);
         if (m < 0.08) return false;
@@ -615,7 +612,7 @@ public final class UniverseProfile {
     /** Kern im Rasterfeld (gx, gz), oder null. Mitte immer mindestens 2 Blöcke vom Chunkrand (Kammer passt in einen Chunk). */
     @Nullable
     public Kern kernIn(int gx, int gz) {
-        int cx = Multiverse.cellCenter(id.cellX()), cz = Multiverse.cellCenter(id.cellZ());
+        int cx = id.mitteX(), cz = id.mitteZ();
         long h = UniverseId.mix(seed ^ ((long) gx * 0x632BE59BD9B4E019L) ^ ((long) gz * 0x85157AF5L) ^ 0x4B45524EL);
         if ((h & 0xFFFF) / 65535.0 > featureDensity) return null;
         int frei = Math.max(4, kernRaster - 24);
@@ -635,7 +632,7 @@ public final class UniverseProfile {
 
     /** Ein schwebender Kern: unten tief und rund, oben flach abgeplattet. Um die Zellmitte liegt der Ankunftskern. */
     private boolean core(int x, int z, int[] out) {
-        int cx = Multiverse.cellCenter(id.cellX()), cz = Multiverse.cellCenter(id.cellZ());
+        int cx = id.mitteX(), cz = id.mitteZ();
         double rough = fbm(detailNoise, x / 9.0, z / 9.0, 2);
         double dh = Math.sqrt((double) (x - cx) * (x - cx) + (double) (z - cz) * (z - cz));
         if (dh < ANKUNFT_RADIUS) {

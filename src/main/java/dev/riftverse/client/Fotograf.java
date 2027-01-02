@@ -29,6 +29,7 @@ import software.bernie.geckolib.animatable.GeoEntity;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.Locale;
@@ -228,6 +229,32 @@ public final class Fotograf {
                 warten = 4;
             }
             case "sicht" -> mc.options.fov().set(Integer.parseInt(rest.strip()));
+            // Alles, was im F3-Bildschirm stünde (auch von anderen Mods), ins Protokoll
+            case "f3" -> {
+                // die rechte Spalte liest den angesehenen Block; den setzt sonst erst das Zeichnen
+                for (String w : new String[]{"block", "liquid"}) {
+                    try {
+                        var fd = net.minecraft.client.gui.components.DebugScreenOverlay.class.getDeclaredField(w);
+                        fd.setAccessible(true);
+                        fd.set(mc.getDebugOverlay(), mc.player.pick(20, 0, false));
+                    } catch (ReflectiveOperationException e) {
+                        Riftverse.LOGGER.warn("RIFTVERSE-FOTOS: F3 nicht lesbar: {}", e.toString());
+                    }
+                }
+                for (String w : new String[]{"getGameInformation", "getSystemInformation"}) {
+                    try {
+                        var m = net.minecraft.client.gui.components.DebugScreenOverlay.class.getDeclaredMethod(w);
+                        m.setAccessible(true);
+                        for (Object o : (List<?>) m.invoke(mc.getDebugOverlay())) if (!String.valueOf(o).isBlank()) Riftverse.LOGGER.info("RIFTVERSE-FOTOS: F3 {}", o);
+                    } catch (ReflectiveOperationException e) {
+                        Riftverse.LOGGER.warn("RIFTVERSE-FOTOS: F3 nicht lesbar: {}", e.toString());
+                    }
+                }
+            }
+            case "fern" -> dev.riftverse.client.fern.FernConfig.FERNSICHT.set(dev.riftverse.client.fern.FernConfig.Stufe.valueOf(rest.strip()));
+            case "dh" -> {
+                if (net.neoforged.fml.ModList.get().isLoaded("distanthorizons")) dev.riftverse.fern.DhGelaende.fotostudio();
+            }
             case "warte" -> warten = Integer.parseInt(rest.strip());
             case "anim" -> auf(srv, () -> {
                 for (Entity e : level(srv).getAllEntities()) if (e instanceof GeoEntity g) g.triggerAnim("aktion", rest.strip());

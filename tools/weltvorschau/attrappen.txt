@@ -457,3 +457,23 @@ public class Seilrolle { public static void spannen(net.minecraft.world.level.ch
 package dev.riftverse.steppe;
 import net.minecraft.world.level.block.state.BlockState;
 public class Windgras { public static BlockState an(int x, int z) { return dev.riftverse.registry.ModWeite.WINDGRAS.get().defaultBlockState(); } }
+//// dev/riftverse/land/Duenensand.java
+package dev.riftverse.land;
+import net.minecraft.world.level.block.state.BlockState;
+public class Duenensand { public static BlockState an(int x, int z) { return dev.riftverse.registry.ModLand.DUENENSAND.get().defaultBlockState(); } }
+//// dev/riftverse/land/Schicht.java
+package dev.riftverse.land;
+import net.minecraft.world.level.block.state.*;
+public class Schicht { public static final Property<Integer> SCHICHT = new Property<>("schicht"), TIEF = new Property<>("tief");
+  public static int tief(BlockState b) { return b.wert("schicht") instanceof Integer i ? 8 - i : b.wert("layers") instanceof Integer i ? 8 - i : 0; } }
+//// dev/riftverse/land/Sandwehe.java
+package dev.riftverse.land;
+import net.minecraft.world.level.block.state.BlockState;
+public class Sandwehe { public static BlockState an(int x, int z, int n) { return dev.riftverse.registry.ModLand.SANDWEHE.get().defaultBlockState().setValue(Schicht.SCHICHT, n); } }
+//// dev/riftverse/land/Landpflanze.java
+package dev.riftverse.land;
+public class Landpflanze extends net.minecraft.world.level.block.Block { public Landpflanze(String n) { super(n); } }
+//// net/minecraft/world/level/block/SnowLayerBlock.java
+package net.minecraft.world.level.block;
+import net.minecraft.world.level.block.state.Property;
+public class SnowLayerBlock extends Block { public SnowLayerBlock(String n) { super(n); } public static final Property<Integer> LAYERS = new Property<>("layers"); }

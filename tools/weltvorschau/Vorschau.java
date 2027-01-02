@@ -28,7 +28,7 @@ public class Vorschau {
         switch (was) {
             case "orte" -> {
                 UniverseProfile p = UniverseProfile.get(new UniverseId(UniverseType.VERLASSENE_MINEN, 0, 0));
-                int c = Multiverse.cellCenter(0);
+                int c = Multiverse.cellCenter(UniverseType.VERLASSENE_MINEN, 0);
                 if (p.gelaende instanceof dev.riftverse.universe.minen.MinenGelaende g) {
                     for (var w : g.werke()) System.out.println(w.art() + " " + (w.x() - c) + "," + (w.z() - c) + " y" + w.y() + " d" + w.dreh() + " a" + w.a());
                     for (var w : g.stollen()) System.out.println("stollen " + (w.x0() - c) + "," + (w.z0() - c) + " -> " + (w.x1() - c) + "," + (w.z1() - c) + " y" + w.y() + (w.haupt() ? " haupt" : dev.riftverse.universe.minen.MinenBau.hatBunker(w) ? " bunker" : ""));
@@ -60,13 +60,19 @@ public class Vorschau {
         Material.gras = farben[2]; Material.wasser = farben[3];
         Einzigartig e = Einzigartig.of(typ);
         if (mitte == null) mitte = e != null ? new int[]{e.ankunftDx(), e.ankunftDz()} : new int[]{0, 0};
-        int mx = Multiverse.cellCenter(id.cellX()) + mitte[0], mz = Multiverse.cellCenter(id.cellZ()) + mitte[1];
+        int mx = id.mitteX() + mitte[0], mz = id.mitteZ() + mitte[1];
         int radius = zahl("radius", 128);
         boolean nacht = opt.containsKey("nacht");
         long t0 = System.currentTimeMillis();
         Welt w = new Welt(typ, mx, mz, radius);
+        if (p.gelaende instanceof dev.riftverse.universe.dichte.GenomGelaende gg && gg.plan() != null) {
+            Material.spalten = true;
+            w.farben(gg.landschaft(), Vorschau::biomfarben);
+            int[] o = biomfarben(gg.landschaft().ort(mx, mz).biom);
+            farben[0] = o[0]; farben[1] = o[1];
+        }
         w.materialien(nacht);
-        w.beleuchten();
+        if (nacht || radius < 200) w.beleuchten();
         long t1 = System.currentTimeMillis();
         int[] g = opt.containsKey("groesse") ? paar("groesse", "x") : new int[]{1280, 720};
         String[] kams = opt.getOrDefault("kamera", "schraeg").split(",");
@@ -74,6 +80,7 @@ public class Vorschau {
         int cx = mx - w.x0, cz = mz - w.z0;
         for (String k : kams) {
             Kamera c = kamera(w, k, cx, cz, radius);
+            if (opt.containsKey("sonne")) { int[] so = paar("sonne", ","); c.sonne(so[0], so[1]); }
             c.himmel = farben[0]; c.dunst = farben[1]; c.nacht = nacht;
             bilder.add(c.bild(g[0], g[1], zahl("ss", 2)));
         }
@@ -130,13 +137,29 @@ public class Vorschau {
             case "spieler" -> {
                 int bo = w.oben(cx, cz);
                 for (int s = 0; bo < 0 && s < radius; s += 4) bo = Math.max(w.oben(cx + s, cz), w.oben(cx, cz + s));
-                double auge = opt.containsKey("y") ? dz("y", 0) - w.minY : bo + 2.62;
+                double auge = opt.containsKey("y") ? dz("y", 0) - w.minY : bo + 2.62 + dz("hoch", 0);
                 c.blick(cx + .5, auge, cz + .5, az, dz("neig", -4), 80);
-                c.nebelAb = radius * .45; c.nebelBis = radius * 1.02;
+                if (!opt.containsKey("klar")) { c.nebelAb = radius * .45; c.nebelBis = radius * 1.02; }
             }
             default -> c.umkreise(cx, my, cz, az, dz("neig", -32), weit * 2.9 / zoom, 45);
         }
         return c;
+    }
+
+    /** Himmel, Nebel, Gras und Laub eines Bioms. */
+    static int[] biomfarben(String name) {
+        int[] f = {0x78A7FF, 0xC0D8FF, 0x7FB238, 0x6FA238};
+        try {
+            String s = Files.readString(wurzel.resolve("src/main/resources/data/riftverse/worldgen/biome/" + name + ".json"));
+            String[] n = {"sky_color", "fog_color", "grass_color", "foliage_color"};
+            for (int k = 0; k < 4; k++) {
+                Matcher q = Pattern.compile("\"" + n[k] + "\"\\s*:\\s*(\\d+)").matcher(s);
+                if (q.find()) f[k] = Integer.parseInt(q.group(1));
+            }
+        } catch (java.io.IOException e) {
+            System.out.println("Biom fehlt: " + name);
+        }
+        return f;
     }
 
     /** Himmel, Nebel, Gras und Wasser aus dem Biom des Universums. */
@@ -167,7 +190,7 @@ public class Vorschau {
     /** Zählt Erzblöcke je Chunk, getrennt nach Höhe, und wie viele davon offen an Luft oder Wasser liegen. */
     static void erze(UniverseType typ) throws Exception {
         int[] z = paar("zelle", ","), m0 = paar("mitte", ",");
-        Welt w = new Welt(typ, Multiverse.cellCenter(z == null ? 0 : z[0]) + (m0 == null ? 0 : m0[0]), Multiverse.cellCenter(z == null ? 0 : z[1]) + (m0 == null ? 0 : m0[1]), zahl("radius", 128));
+        Welt w = new Welt(typ, Multiverse.cellCenter(typ, z == null ? 0 : z[0]) + (m0 == null ? 0 : m0[0]), Multiverse.cellCenter(typ, z == null ? 0 : z[1]) + (m0 == null ? 0 : m0[1]), zahl("radius", 128));
         w.materialien(false);
         int[] grenzen = {-9999, -92, 0, 60, 9999};
         double chunks = w.sx * w.sz / 256.0;
@@ -191,7 +214,7 @@ public class Vorschau {
         UniverseProfile p = UniverseProfile.get(id);
         ChunkAccess.DANEBEN.set(0); ChunkAccess.ZU_HOCH.set(0);
         int[] m0 = paar("mitte", ",");
-        Welt w = new Welt(typ, Multiverse.cellCenter(zx) + (m0 == null ? 0 : m0[0]), Multiverse.cellCenter(zz) + (m0 == null ? 0 : m0[1]), zahl("radius", 128));
+        Welt w = new Welt(typ, Multiverse.cellCenter(typ, zx) + (m0 == null ? 0 : m0[0]), Multiverse.cellCenter(typ, zz) + (m0 == null ? 0 : m0[1]), zahl("radius", 128));
         w.materialien(false);
         int min = 9999, max = -1, land = 0, wasser = 0, einzel = 0, schwebt = 0, stufe = 0;
         String wo = "", woE = "";

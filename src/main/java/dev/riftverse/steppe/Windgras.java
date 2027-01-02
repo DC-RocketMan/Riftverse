@@ -1,10 +1,13 @@
 package dev.riftverse.steppe;
 
 import com.mojang.serialization.MapCodec;
+import dev.riftverse.land.Schicht;
 import dev.riftverse.registry.ModWeite;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.BushBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -28,7 +31,7 @@ public class Windgras extends BushBlock {
 
     public Windgras(Properties p) {
         super(p);
-        registerDefaultState(stateDefinition.any().setValue(PHASE, 0));
+        registerDefaultState(stateDefinition.any().setValue(PHASE, 0).setValue(Schicht.TIEF, 0));
     }
 
     /** Welcher Teil der Welle hier ist: Die Kämme sind leicht gebogen, damit es nicht wie ein Lineal aussieht. */
@@ -49,21 +52,28 @@ public class Windgras extends BushBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) {
-        b.add(PHASE);
+        b.add(PHASE, Schicht.TIEF);
     }
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext c) {
-        return an(c.getClickedPos().getX(), c.getClickedPos().getZ());
+        BlockPos p = c.getClickedPos();
+        return an(p.getX(), p.getZ()).setValue(Schicht.TIEF, Schicht.tief(c.getLevel().getBlockState(p.below())));
     }
 
     @Override
     protected VoxelShape getShape(BlockState s, BlockGetter l, BlockPos p, CollisionContext c) {
-        return FORM;
+        return FORM.move(0, s.getValue(Schicht.TIEF) / -8.0, 0);
     }
 
     @Override
     protected boolean canBeReplaced(BlockState s, BlockPlaceContext c) {
         return !c.getItemInHand().is(asItem());
+    }
+
+    @Override
+    protected BlockState updateShape(BlockState s, Direction r, BlockState n, LevelAccessor level, BlockPos pos, BlockPos np) {
+        BlockState neu = super.updateShape(s, r, n, level, pos, np);
+        return r == Direction.DOWN && neu.is(this) ? neu.setValue(Schicht.TIEF, Schicht.tief(n)) : neu;
     }
 }

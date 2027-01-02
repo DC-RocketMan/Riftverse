@@ -144,7 +144,7 @@ public final class DichteBefehl {
     private static Messung messen(MinecraftServer server, int anzahl) {
         ServerLevel test = testwelt(server);
         if (test == null) return null;
-        int c = Multiverse.cellCenter(0) >> 4;
+        int c = Multiverse.cellCenter(dev.riftverse.universe.UniverseType.TEST_DICHTE, 0) >> 4;
         // Rund um den schwebenden Testberg: Boden, Überhänge und Schwebendes in jedem Chunk
         double dichte = zeit(test, anzahl, c - 4, c - 4);
         ServerLevel welt = server.overworld();

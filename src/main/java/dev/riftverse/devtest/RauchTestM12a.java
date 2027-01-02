@@ -76,7 +76,7 @@ final class RauchTestM12a {
         BiomeSource src = level.getChunkSource().getGenerator().getBiomeSource();
         var sampler = level.getChunkSource().randomState().sampler();
         Set<String> gesehen = new TreeSet<>();
-        int c = Multiverse.cellCenter(0);
+        int c = Multiverse.cellCenter(UniverseType.SCHROTT, 0);
         for (int dx = -1500; dx <= 1500; dx += 60) {
             for (int dz = -1500; dz <= 1500; dz += 60) {
                 Holder<Biome> b = src.getNoiseBiome(QuartPos.fromBlock(c + dx), QuartPos.fromBlock(70), QuartPos.fromBlock(c + dz), sampler);

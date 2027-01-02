@@ -14,5 +14,8 @@ import net.neoforged.fml.common.Mod;
 public final class RiftverseClient {
     public RiftverseClient(IEventBus modBus, ModContainer container) {
         HandbuchClient.erstellen();
+        container.registerConfig(net.neoforged.fml.config.ModConfig.Type.CLIENT, dev.riftverse.client.fern.FernConfig.SPEC);
+        // Knopf „Konfiguration“ in der Modliste
+        container.registerExtensionPoint(net.neoforged.neoforge.client.gui.IConfigScreenFactory.class, net.neoforged.neoforge.client.gui.ConfigurationScreen::new);
     }
 }

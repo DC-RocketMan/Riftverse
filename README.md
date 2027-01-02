@@ -6,13 +6,44 @@ Ein Minecraft-Modpack im Stil von Feed The Beast, inspiriert von Rick and Mortys
 Dieses Repo enthält den Riftverse-Mod für **NeoForge 1.21.1**. Die Anleitung für alles Weitere steht im
 Design-Dokument („Riftverse – Design-Dokument“), gebaut wird Meilenstein für Meilenstein.
 
+## Große Landschaften – Steppe und Wüste neu geformt
+
+Die Berge am Horizont sind nicht mehr gemalt. Sie stehen dort, und man kann hingehen.
+
+| Teil | Neu |
+|---|---|
+| **Größe** | Steppe und Wüste messen 12.288 × 12.288 Blöcke, neunmal so viel Fläche wie die anderen Universen |
+| **Steppe** | acht Unterbiome. Etwa 60 % sind Grasland, 18 % Hochland und 22 % Gebirge, das rund um die Welt steht. Tiefland: Jurtenebene, Goldene Ebene, Grasmeer, Goldhügel. Hochland: Kiestal, Felsgrasland, Bergwiesen, Steppengebirge mit Gipfeln bis etwa Y 410. Jede Steppe hat alle acht |
+| **Doppelsonnen-Wüste** | Dünenmeer, Rippelsand, Canyonland, Rote Ebene, Trockental und darin selten eine Oase. Rundherum ein Gebirge |
+| **Gelände** | Flüsse graben sich in die Berge ein, Hänge rutschen nach, Dünen stehen quer zum Wind mit sanfter und steiler Seite |
+| **Weiche Hänge** | Gras, Sand und Schnee enden in Achtelschichten statt in ganzen Blöcken |
+| **Fernsicht** | man sieht das ganze Universum bis zum Gebirge am Rand, ohne dass dort Chunks geladen sind |
+| **Flugsand** | weht von den Kämmen der Dünen |
+
+**Fernsicht einstellen:** Mods → Riftverse → Konfigurieren, oder `config/riftverse-client.toml`. `AUTO` wählt nach der
+Grafikkarte: eingebaute Grafik bekommt `NIEDRIG`, alles andere `HOCH`. `AUS` schaltet sie ab. `dunst` sagt, wie weit man sieht.
+
+**Distant Horizons und Shader:** Ist [Distant Horizons](https://modrinth.com/mod/distanthorizons) installiert, schaltet sich
+die eigene Fernsicht ab und Riftverse gibt ihm die fertige Höhenkarte. Es muss dafür keinen einzigen Chunk erzeugen. Mit einem
+Shaderpack (Iris) ist das der Weg zur weiten Sicht, denn Shaderpacks kennen nur die Geometrie von Distant Horizons.
+Dessen Sichtweite steht anfangs auf 128 Chunks. Für die Berge am Rand der Steppe stell sie auf 384 oder mehr.
+
+Technik: `UniverseType.groesse()` legt fest, wie groß die Universen eines Typs sind. `universe/weite/Landschaft` verteilt die
+Orte (0,1 Sekunden) und rechnet die Höhen dann in Stücken von 512 Blöcken, jedes erst bei Bedarf. Die Erosion des Gebirges
+läuft einmal, sobald jemand es sieht oder betritt (2 bis 5 Sekunden, im Hintergrund). `WeiteBoden` bestimmt daraus die Blöcke,
+`client/fern/Fernsicht` zeichnet dieselbe Karte als Netz, erst grob bis zum Horizont, dann in der Nähe feiner.
+`fern/DhGelaende` gibt sie an Distant Horizons. Alle drei fragen dieselben Regeln, deshalb passt die Ferne zur Nähe.
+
+**Alte Spielstände:** Die Steppe ist höher (bis Y 464), und weil beide Welten gewachsen sind, liegen ihre Universen an anderen
+Koordinaten. Was man dort schon gebaut hat, ist danach nicht mehr an seinem Platz. Alle anderen Welten bleiben, wie sie sind.
+
 ## Meilenstein 14b – Steppe und Doppelsonnen-Wüste
 
 Zwei weite Welten: eine voller Tiere, eine voller Sand. In der zweiten sollte man nicht rennen.
 
 | Teil | Neu |
 |---|---|
-| **Steppe** | neuer Universumstyp ab Mk I (Gewicht 8): goldgrünes **Windgras**, durch das man den Wind laufen sieht, Flüsse, einzelne Bäume, hohe Wolken und am Horizont Schneeberge, die nie näher kommen |
+| **Steppe** | neuer Universumstyp ab Mk I (Gewicht 8): goldgrünes **Windgras**, durch das man den Wind laufen sieht, Flüsse, einzelne Bäume, hohe Wolken und am Horizont echte Schneeberge |
 | **Herden** | Wildpferde (8 bis 20, mit Leittier: Wer es zähmt, hat die ganze Herde), Bisons (wer einen schlägt, löst eine Stampede aus), Steppenadler, Murmeltiere, die pfeifen und in ihrem Bau verschwinden |
 | **Wölfe** | nachts ein Rudel. Es jagt zuerst die Herden, Fackel oder Laterne in der Hand hält es ab |
 | **Jurten** | Lager mit vier bis sieben Jurten. Steppenbewohner (Hirte, Reiter, Schmied, Schamanin) handeln, sitzen abends am Feuer und schlafen nachts. Manche Lager sind verlassen. Dazu Steinkreise |
@@ -23,7 +54,7 @@ Zwei weite Welten: eine voller Tiere, eine voller Sand. In der zweiten sollte ma
 | **Solarpanels** | nach dem Vorbild von IndustrialCraft 2: 4, 32, 256 und 2.048 FE/t. Das Sonnenglas-Panel liefert 16, in der Wüste 32 |
 
 Technik: `universe/weite/WeitePlan` legt Lager, Steinkreise, Bäume, Felsen und Gerippe fest, `SteppenBau` und `WuestenBau` setzen
-sie, das Gelände steht in `dichte/GenomGelaende` (`grasland`, `duenen`, `wurmgang`). `steppe/SteppenBestand` füllt die Herden auf
+sie, das Gelände steht in `universe/weite/Landschaft` (siehe oben), die Wurmgänge in `dichte/GenomGelaende` (`wurmgang`). `steppe/SteppenBestand` füllt die Herden auf
 und besiedelt die Lager. `wueste/Wurmjagd` hört zu, `wueste/Sandwurm` ist der Kopf, den Körper zeichnet der Client auf dessen Spur.
 Die Welle zeichnet `client/weite/SandwurmRenderer`, erst der Sprung reißt mit `wueste/Sand` einen echten Krater in den Sand (nur Sand,
 nichts Gebautes, und nur wenn `mobGriefing` an ist). `wueste/Sandsturm` rechnet

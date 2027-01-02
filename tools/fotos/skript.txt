@@ -1,75 +1,63 @@
-# 14b: die besten Ansichten (Steppe Zelle 6, Wüste Zellen 2 und 3: ohne leuchtende Tiere)
-sicht 70
+# Große Welten: 12.288 Blöcke
+# mods: sodium
+# gradle: -Pneo_version=21.1.262
+sicht 75
 welt steppe
-befehl time set 4000
-kamera 26704 {b:26704,2136,+9} 2165 nach 26704 {b:26704,2136,+1} 2136
+befehl time set 3500
+kamera 6144 {b:6144,6144,+12} 6144 nach 6144 {b:6144,6144,+24} 9000
+warte 300
+foto 01_ankunft
+kamera 6144 {b:6144,6144,+40} 6144 nach 9000 {b:6144,6144,+40} 5000
+warte 100
+foto 02_ankunft_hoch
+kamera 5544 {b:5544,9344,+9} 9344 nach 4000 {b:5544,9344,+20} 9300
+warte 60
+foto 03_grasmeer
+kamera 4444 {b:4444,6144,+10} 6144 nach 1000 {b:4444,6144,+30} 6000
+warte 60
+foto 04_jurtenebene
+kamera 6744 {b:6744,8244,+20} 8244 nach 6300 {b:6744,8244,+14} 8900
+warte 60
+foto 05_goldhuegel
+kamera 3944 {b:3944,3944,+14} 3944 nach 1000 {b:3944,3944,+30} 2000
+warte 60
+foto 06_felsgras
+kamera 9944 {b:9944,2844,+30} 2844 nach 12000 {b:9944,2844,+40} 2000
+warte 60
+foto 07_bergwiese
+kamera 1240 {b:1240,1400,+14} 1400 nach 1440 {b:1240,1400,+8} 1400
+warte 60
+foto 08_kiestal
+kamera 1100 {b:1100,6144,+20} 6144 nach 300 {b:1100,6144,+90} 6144
+warte 60
+foto 09_vor_dem_gebirge
+kamera 11912 {b:11912,1320,+40} 1320 nach 6144 20 6144
+warte 60
+foto 10_vom_gipfel
+kamera 6144 {b:6144,6144,+3} 6144 nach 6200 {b:6144,6144,+3} 6144
+warte 20
+befehl riftverse steppe lager
 warte 60
 befehl riftverse steppe tiere
-warte 60
-foto 01_lager
-# Nahaufnahmen: stillgestellte Tiere auf gemähter Wiese
-kamera 26624 {b:26624,2048,+4} 2048 nach 26610 {b:26610,2034,+1} 2034
-warte 60
-befehl fill 26598 {b:26610,2034,-4} 2022 26622 {b:26610,2034,+5} 2046 minecraft:air replace riftverse:windgras
-befehl summon riftverse:murmeltier 26604 {b:26604,2040} 2040 {NoAI:1b}
-befehl summon riftverse:steppenbewohner 26610 {b:26610,2034} 2034 {NoAI:1b}
-befehl summon riftverse:steppenbewohner 26612 {b:26612,2034} 2034 {NoAI:1b}
-befehl summon riftverse:wildpferd 26606 {b:26606,2028} 2028 {NoAI:1b}
-befehl summon riftverse:steppenadler 26616 {b:26616,2028,+6} 2028 {NoAI:1b}
-warte 20
-tier steppenbewohner 3.0 0.5
-foto 02_bewohner
-tier wildpferd 4.5 0.8
-foto 03_pferd
-tier murmeltier 2.0 0.5
-foto 04_murmeltier
-tier steppenadler 3.5 -0.6
-foto 05_adler
-befehl kill @e[type=!player,distance=..60]
-befehl time set 12700
-befehl summon riftverse:steppenwolf 26610 {b:26610,2034} 2034 {NoAI:1b}
-warte 20
-tier steppenwolf 2.8 0.5
-foto 06_wolf
+warte 200
+foto 17_lager
 welt doppelsonnen_wueste
-befehl time set 7000
-kamera 14300 {b:14300,1900,+10} 1900 nach 14336 {b:14336,1800,+12} 1800
+befehl time set 3500
+kamera 6144 {b:6144,6144,+40} 6144 nach 9000 {b:6144,6144,+10} 7000
+warte 300
+foto 11_wueste_ankunft
+kamera 2144 {b:2144,6044,+34} 6044 nach 300 {b:2144,6044,+10} 5400
 warte 60
-foto 07_felsbruecke
-kamera 14412 {b:14412,2048,+8} 2048 nach 14336 {b:14336,2048,+12} 2048
-warte 40
-befehl time set 16700
-warte 20
-blick sonne 0 -14
-warte 10
-foto 08_daemmerung_1
-befehl time set 17100
-warte 20
-blick sonne 0 -14
-warte 10
-foto 09_daemmerung_2
-befehl time set 7000
-kamera 14396 {b:14396,2048,+2} 2048 nach 14412 {b:14412,2048,+1} 2048
-warte 40
-befehl tick rate 8
-befehl riftverse wueste sprung
-kamera 14380 {b:14374,2030,+5} 2036 nach 14418 {b:14412,2048,+13} 2056
-warte 62
-film 10_sprung 8 4
-befehl tick rate 20
-kamera 14393 20 2069 nach 14385 17 2050
-befehl setblock 14390 17 2061 minecraft:torch
-befehl effect give @s minecraft:night_vision 60 0 true
-warte 40
-foto 11_wurmgang
-befehl effect clear @s
-kamera 10316 {b:10316,1848,+9} 1876 nach 10316 {b:10316,1848,+2} 1848
+foto 12_duenenmeer
+kamera 7512 {b:7512,2552,+5} 2552 nach 7596 {b:7512,2552,+24} 2467
 warte 60
-foto 12_gerippe
-befehl riftverse wueste sturm
-befehl time add 700
-kamera 14336 {b:14336,2048,+6} 2048 nach 14336 {b:14336,2048,+20} 2148
-befehl riftverse wueste sturm
-befehl time add 700
-warte 40
-foto 13_sandwand
+foto 13_schlucht
+kamera 4344 {b:4344,5644,+70} 5644 nach 4900 {b:4344,5644,+10} 6100
+warte 60
+foto 14_canyonland
+kamera 4644 {b:4644,944,+24} 944 nach 5400 {b:4644,944,+14} 1300
+warte 60
+foto 15_rote_ebene
+kamera 984 {b:964,3260,+14} 3290 nach 964 {b:964,3260,+2} 3260
+warte 60
+foto 16_oase

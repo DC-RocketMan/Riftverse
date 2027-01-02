@@ -62,6 +62,13 @@ config="riftverse.mixins.json"
     side="BOTH"
 
 [[dependencies.riftverse]]
+    modId="distanthorizons"
+    type="optional"
+    versionRange="[3.0,)"
+    ordering="AFTER"
+    side="BOTH"
+
+[[dependencies.riftverse]]
     modId="jade"
     type="optional"
     versionRange="[15.0,)"

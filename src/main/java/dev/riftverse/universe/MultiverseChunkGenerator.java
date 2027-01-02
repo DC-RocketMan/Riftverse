@@ -30,7 +30,7 @@ import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
 /**
- * Generiert alle Universen eines {@link UniverseType Typs}. Jede 4096×4096-Zelle wird mit ihrem eigenen
+ * Generiert alle Universen eines {@link UniverseType Typs}. Jede Zelle wird mit ihrem eigenen
  * {@link UniverseProfile} gebaut; Zellgrenzen fallen immer auf Chunkgrenzen, daher gehört jeder Chunk genau
  * einem Universum.
  */
@@ -59,12 +59,12 @@ public class MultiverseChunkGenerator extends ChunkGenerator {
     }
 
     private UniverseProfile profileAt(int x, int z) {
-        return UniverseProfile.get(new UniverseId(type, Multiverse.cellOf(x), Multiverse.cellOf(z)));
+        return UniverseProfile.get(Multiverse.at(type, x, z));
     }
 
     /** Oberster fester Block oder NO_LAND (nur für Gelände ohne 3D-Dichte). */
     private int surfaceAt(UniverseProfile p, int x, int z, int[] col) {
-        if (Multiverse.inBorder(x, z)) return NO_LAND;
+        if (Multiverse.inBorder(type, x, z)) return NO_LAND;
         if (!p.column(x, z, col)) return NO_LAND;
         return Math.min(col[1], type.minY() + type.height() - 24);
     }
@@ -72,7 +72,7 @@ public class MultiverseChunkGenerator extends ChunkGenerator {
     /** Oberster fester Block, mit oder ohne 3D-Dichte. */
     private int topAt(UniverseProfile p, int x, int z) {
         if (p.gelaende == null) return surfaceAt(p, x, z, new int[2]);
-        if (Multiverse.inBorder(x, z)) return NO_LAND;
+        if (Multiverse.inBorder(type, x, z)) return NO_LAND;
         return p.dichtefeld().oberste(x, z);
     }
 
@@ -539,7 +539,7 @@ public class MultiverseChunkGenerator extends ChunkGenerator {
             for (int gz = gz0; gz <= gz1; gz++) {
                 UniverseProfile.Kern k = p.kernIn(gx, gz);
                 if (k == null || !k.nullkern()) continue;
-                if (Multiverse.inBorder(k.x(), k.z())) continue;
+                if (Multiverse.inBorder(type, k.x(), k.z())) continue;
                 if (k.x() < x0 || k.x() > x0 + 15 || k.z() < z0 || k.z() > z0 + 15) continue;
                 nullkern(chunk, p, k, pos);
             }
@@ -718,7 +718,7 @@ public class MultiverseChunkGenerator extends ChunkGenerator {
     public void spawnOriginalMobs(WorldGenRegion level) {
         // Bridge's Inn: Kisten, Betten und Öfen der Häuser, die Gleebs und die ersten Tiere
         ChunkPos cp = level.getCenter();
-        if (Multiverse.inBorder(cp.getMiddleBlockX(), cp.getMiddleBlockZ())) return;
+        if (Multiverse.inBorder(type, cp.getMiddleBlockX(), cp.getMiddleBlockZ())) return;
         UniverseProfile p = profileAt(cp.getMinBlockX(), cp.getMinBlockZ());
         if (p.look == UniverseType.MAGISCHES_DORF) dev.riftverse.dorf.DorfBau.beleben(level, p);
         if (p.look == UniverseType.VERLASSENE_MINEN) dev.riftverse.universe.minen.MinenBau.beleben(level, p);
@@ -757,7 +757,7 @@ public class MultiverseChunkGenerator extends ChunkGenerator {
         UniverseProfile p = profileAt(x, z);
         if (p.gelaende != null) {
             // 3D-Dichte: dieselben Rasterpunkte wie beim Füllen, damit Strukturen und Portale passen
-            if (Multiverse.inBorder(x, z)) return new NoiseColumn(minY, states);
+            if (Multiverse.inBorder(type, x, z)) return new NoiseColumn(minY, states);
             dev.riftverse.universe.dichte.Dichtefeld feld = p.dichtefeld();
             BlockState stein = p.palette.stone().defaultBlockState();
             BlockState fluid = p.hasFluid() ? p.fluidBlock() : null;

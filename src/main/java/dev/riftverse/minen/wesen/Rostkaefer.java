@@ -125,7 +125,8 @@ public class Rostkaefer extends LumoraWesen {
         public void tick() {
             if (ding == null) return;
             getLookControl().setLookAt(ding);
-            if (distanceToSqr(ding) > 2.6) {
+            // Der Weg darf ein Feld daneben enden, sonst stünde er für immer hungrig davor
+            if (distanceToSqr(ding) > 4) {
                 if (tickCount % 8 == 0) getNavigation().moveTo(ding, 1.1);
                 return;
             }

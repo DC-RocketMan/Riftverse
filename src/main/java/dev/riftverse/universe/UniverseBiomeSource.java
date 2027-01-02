@@ -49,7 +49,7 @@ public class UniverseBiomeSource extends BiomeSource {
     public Holder<Biome> getNoiseBiome(int quartX, int quartY, int quartZ, Climate.Sampler sampler) {
         int x = QuartPos.toBlock(quartX);
         int z = QuartPos.toBlock(quartZ);
-        UniverseId id = new UniverseId(type, Multiverse.cellOf(x), Multiverse.cellOf(z));
+        UniverseId id = Multiverse.at(type, x, z);
         UniverseProfile p = UniverseProfile.get(id);
         // Meilenstein 11b (M11b-07): jede Regionsart hat ihr eigenes Biom
         int art = 0;
@@ -61,6 +61,12 @@ public class UniverseBiomeSource extends BiomeSource {
         // Meilenstein 13: ein Biom je Gegend und Ebene, nach unten wird der Nebel kälter (M13-05)
         if (p.gelaende instanceof dev.riftverse.universe.minen.MinenGelaende m) {
             Holder<Biome> h = nachName().get(m.region(x, QuartPos.toBlock(quartY), z).biom);
+            if (h != null) return h;
+        }
+        // Steppe und Wüste: ein Unterbiom je Ort der Landschaft
+        if (p.gelaende instanceof GenomGelaende w && w.plan() != null) {
+            boolean oase = w.plan().oaseBei(x + 2, z + 2, 9) != null;
+            Holder<Biome> h = nachName().get(oase ? dev.riftverse.universe.weite.Landschaft.Ort.OASE.biom : w.landschaft().ort(x + 2, z + 2).biom);
             if (h != null) return h;
         }
         if (p.gelaende instanceof GenomGelaende g) {

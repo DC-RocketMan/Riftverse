@@ -333,7 +333,7 @@ final class WeltDetails {
 
     /** Glas- und Kristallsäulen in der Spiegelnaht (M11c-14): hell auf der hellen, getönt auf der dunklen Seite. */
     static void spiegel(ChunkAccess c, UniverseProfile p, BlockPos.MutableBlockPos pos, IntBinaryOperator boden) {
-        int achse = Multiverse.cellCenter(p.id.cellX()), mz = Multiverse.cellCenter(p.id.cellZ());
+        int achse = p.id.mitteX(), mz = p.id.mitteZ();
         ChunkPos cp = c.getPos();
         if (achse + 4 < cp.getMinBlockX() || achse - 4 > cp.getMaxBlockX()) return;
         int z0 = Math.floorDiv(cp.getMinBlockZ() - 4, 24), z1 = Math.floorDiv(cp.getMaxBlockZ() + 4, 24);

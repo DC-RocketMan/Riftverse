@@ -7,6 +7,14 @@
       "type": "riftverse:universe",
       "universe": "steppe",
       "biomes": [
+        "riftverse:steppe_goldsteppe",
+        "riftverse:steppe_jurtenebene",
+        "riftverse:steppe_grasmeer",
+        "riftverse:steppe_goldhuegel",
+        "riftverse:steppe_kiestal",
+        "riftverse:steppe_felsgras",
+        "riftverse:steppe_bergwiese",
+        "riftverse:steppe_gebirge",
         "riftverse:steppe_gold",
         "riftverse:steppe_gruen",
         "riftverse:steppe_silber"

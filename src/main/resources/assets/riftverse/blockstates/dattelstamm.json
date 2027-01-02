@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "riftverse:block/dattelstamm"
+    },
+    "axis=z": {
+      "model": "riftverse:block/dattelstamm_liegend",
+      "x": 90
+    },
+    "axis=x": {
+      "model": "riftverse:block/dattelstamm_liegend",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

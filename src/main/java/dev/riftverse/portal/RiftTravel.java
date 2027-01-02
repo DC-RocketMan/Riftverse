@@ -57,8 +57,8 @@ public final class RiftTravel {
             landing = landeplatzEinzigartig(target, dest.universe(), entity);
         } else if (dest.universe() != null) {
             RandomSource r = target.getRandom();
-            int x = Multiverse.cellCenter(dest.universe().cellX()) + r.nextInt(301) - 150;
-            int z = Multiverse.cellCenter(dest.universe().cellZ()) + r.nextInt(301) - 150;
+            int x = dest.universe().mitteX() + r.nextInt(301) - 150;
+            int z = dest.universe().mitteZ() + r.nextInt(301) - 150;
             landing = findSafe(target, new BlockPos(x, 100, z), 32, false);
         } else {
             return;

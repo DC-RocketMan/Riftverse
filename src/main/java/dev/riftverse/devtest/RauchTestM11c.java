@@ -54,7 +54,7 @@ final class RauchTestM11c {
             for (int i = 0; i < 16; i++) {
                 UniverseId id = new UniverseId(t, i - 8, 3);
                 if (!(UniverseProfile.get(id).gelaende instanceof GenomGelaende g)) continue;
-                int mx = Multiverse.cellCenter(id.cellX()), mz = Multiverse.cellCenter(id.cellZ());
+                int mx = id.mitteX(), mz = id.mitteZ();
                 for (int dx = -1500; dx <= 1500; dx += 150) {
                     for (int dz = -1500; dz <= 1500; dz += 150) {
                         Unterart u = g.unterartBei(mx + dx, mz + dz);
@@ -93,7 +93,7 @@ final class RauchTestM11c {
         // --- Geoden mit Schichten (M11c-03) -------------------------------------------------------
         UniverseProfile kp = UniverseProfile.get(new UniverseId(UniverseType.KRISTALL, 1, 1));
         GenomGelaende kri = (GenomGelaende) kp.gelaende;
-        int mx = Multiverse.cellCenter(1), mz = Multiverse.cellCenter(1);
+        int mx = Multiverse.cellCenter(UniverseType.SCHROTT, 1), mz = Multiverse.cellCenter(UniverseType.SCHROTT, 1);
         GenomGelaende.Geode geode = null;
         for (int dx = -800; dx <= 800 && geode == null; dx += 32) {
             for (int dz = -800; dz <= 800 && geode == null; dz += 32) {
@@ -112,7 +112,7 @@ final class RauchTestM11c {
         // --- Spiegelwelt: dunkle Seite und Naht (M11c-13, M11c-14) --------------------------------
         UniverseProfile sp = UniverseProfile.get(new UniverseId(UniverseType.SPIEGEL, 0, 0));
         GenomGelaende spg = (GenomGelaende) sp.gelaende;
-        int achse = Multiverse.cellCenter(0), sz0 = Multiverse.cellCenter(0);
+        int achse = Multiverse.cellCenter(UniverseType.SCHROTT, 0), sz0 = Multiverse.cellCenter(UniverseType.SCHROTT, 0);
         int verschieden = 0, naht = 0;
         for (int dz = -900; dz <= 900; dz += 60) {
             var hell = spg.bloecke(achse - 40, sz0 + dz).oberflaeche(70);
@@ -128,7 +128,7 @@ final class RauchTestM11c {
         int mehrere = 0, bruecken = 0;
         for (int i = 0; i < 6; i++) {
             GenomGelaende ng = (GenomGelaende) UniverseProfile.get(new UniverseId(UniverseType.NIEDRIGGRAVITATION, i, -1)).gelaende;
-            int nx = Multiverse.cellCenter(i), nz = Multiverse.cellCenter(-1);
+            int nx = Multiverse.cellCenter(UniverseType.SCHROTT, i), nz = Multiverse.cellCenter(UniverseType.SCHROTT, -1);
             for (int dx = -1200; dx <= 1200; dx += 100) for (int dz = -1200; dz <= 1200; dz += 100) if (ng.etagenZahl(nx + dx, nz + dz) >= 2) mehrere++;
             bruecken += ng.brueckenNahe(nx, nz, 4);
         }
@@ -159,7 +159,7 @@ final class RauchTestM11c {
             check(false, "11c: Dimension " + t.id() + " fehlt");
             return;
         }
-        int cx = (Multiverse.cellCenter(id.cellX()) + dx) >> 4, cz = (Multiverse.cellCenter(id.cellZ()) + dz) >> 4;
+        int cx = (id.mitteX() + dx) >> 4, cz = (id.mitteZ() + dz) >> 4;
         int treffer = 0;
         try {
             BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
