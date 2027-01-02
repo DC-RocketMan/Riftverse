@@ -153,11 +153,21 @@ public class Sandwurm extends PathfinderMob {
             double w = Math.atan2(getZ() - ziel.z, getX() - ziel.x) + 0.45;
             vorwaerts(level, new Vec3(ziel.x + Math.cos(w) * 15, 0, ziel.z + Math.sin(w) * 15), 0.42);
             halten(level, TIEFE);
-            if (sand && jagd.stille < 12) kreisen = 0;
+            if (sand && jagd.stille < 12) {
+                kreisen = 0;
+                zeit = 0;
+            }
             else if (kreisen == 0) gehen();
             return;
         }
-        if (d < 4.5 && sand) {
+        if (sand && d >= 40 && zeit > 420) {
+            // zwischen Felsen festgefahren: Er taucht ab und kommt von anderswo wieder
+            jagd.leben = getHealth();
+            jagd.wurm = null;
+            discard();
+            return;
+        }
+        if (sand && (d < 4.5 || zeit > 420)) {
             start = new Vec3(ziel.x, Sand.oben(level, ziel.x, ziel.z), ziel.z);
             wechseln(TAUCHT);
             level.playSound(null, start.x, start.y, start.z, SoundEvents.WARDEN_DIG, SoundSource.HOSTILE, 3f, 0.5f);
@@ -178,7 +188,9 @@ public class Sandwurm extends PathfinderMob {
         double w = Math.atan2(vor.z, vor.x);
         if (tickCount < 2) w = Math.toRadians(getYRot() + 90);
         double hin = ziel == null ? w : Math.atan2(ziel.z - getZ(), ziel.x - getX());
-        double dreh = Mth.clamp(Mth.wrapDegrees(Math.toDegrees(hin - w)), -4.2, 4.2);
+        // Nah am Ziel dreht er enger, sonst wäre sein Wendekreis größer als sein Maul und er kreiste ewig darum
+        double nah = ziel == null ? 0 : Mth.clamp((26 - position().subtract(ziel).horizontalDistance()) / 14, 0, 1), eng = 4.2 + 9 * nah;
+        double dreh = Mth.clamp(Mth.wrapDegrees(Math.toDegrees(hin - w)), -eng, eng);
         w += Math.toRadians(dreh);
         for (int i = 0; i < 12; i++) {
             double q = w + ((i + 1) / 2) * 0.28 * (i % 2 == 0 ? 1 : -1);
