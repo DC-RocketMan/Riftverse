@@ -1,11 +1,63 @@
-# Große Welten mit Distant Horizons
-# mods: distanthorizons
-# option: renderDistance:4
-sicht 70
-dh
+# Große Welten: 12.288 Blöcke
+# mods: sodium
+# gradle: -Pneo_version=21.1.262
+sicht 75
 welt steppe
-befehl time set 4000
-kamera 6144 {b:6144,6144,+60} 6144 nach 9000 {b:6144,6144,+30} 5000
-warte 5500
-f3
-sofort 01_dh_steppe
+befehl time set 3500
+kamera 6144 {b:6144,6144,+12} 6144 nach 6144 {b:6144,6144,+24} 9000
+warte 300
+foto 01_ankunft
+kamera 6144 {b:6144,6144,+40} 6144 nach 9000 {b:6144,6144,+40} 5000
+warte 100
+foto 02_ankunft_hoch
+kamera 5544 {b:5544,9344,+9} 9344 nach 4000 {b:5544,9344,+20} 9300
+warte 60
+foto 03_grasmeer
+kamera 4444 {b:4444,6144,+10} 6144 nach 1000 {b:4444,6144,+30} 6000
+warte 60
+foto 04_jurtenebene
+kamera 6744 {b:6744,8244,+20} 8244 nach 6300 {b:6744,8244,+14} 8900
+warte 60
+foto 05_goldhuegel
+kamera 3944 {b:3944,3944,+14} 3944 nach 1000 {b:3944,3944,+30} 2000
+warte 60
+foto 06_felsgras
+kamera 9944 {b:9944,2844,+30} 2844 nach 12000 {b:9944,2844,+40} 2000
+warte 60
+foto 07_bergwiese
+kamera 1240 {b:1240,1400,+14} 1400 nach 1440 {b:1240,1400,+8} 1400
+warte 60
+foto 08_kiestal
+kamera 1100 {b:1100,6144,+20} 6144 nach 300 {b:1100,6144,+90} 6144
+warte 60
+foto 09_vor_dem_gebirge
+kamera 11912 {b:11912,1320,+40} 1320 nach 6144 20 6144
+warte 60
+foto 10_vom_gipfel
+kamera 6144 {b:6144,6144,+3} 6144 nach 6200 {b:6144,6144,+3} 6144
+warte 20
+befehl riftverse steppe lager
+warte 60
+befehl riftverse steppe tiere
+warte 200
+foto 17_lager
+welt doppelsonnen_wueste
+befehl time set 3500
+kamera 6144 {b:6144,6144,+40} 6144 nach 9000 {b:6144,6144,+10} 7000
+warte 300
+foto 11_wueste_ankunft
+kamera 2144 {b:2144,6044,+34} 6044 nach 300 {b:2144,6044,+10} 5400
+warte 60
+foto 12_duenenmeer
+kamera 7512 {b:7512,2552,+5} 2552 nach 7596 {b:7512,2552,+24} 2467
+warte 60
+foto 13_schlucht
+kamera 4344 {b:4344,5644,+70} 5644 nach 4900 {b:4344,5644,+10} 6100
+warte 60
+foto 14_canyonland
+kamera 4644 {b:4644,944,+24} 944 nach 5400 {b:4644,944,+14} 1300
+warte 60
+foto 15_rote_ebene
+kamera 984 {b:964,3260,+14} 3290 nach 964 {b:964,3260,+2} 3260
+warte 60
+foto 16_oase
