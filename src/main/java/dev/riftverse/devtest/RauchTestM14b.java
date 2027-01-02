@@ -177,6 +177,7 @@ final class RauchTestM14b {
         int m = Multiverse.cellCenter(0);
         lager = plan.plaetzeNahe(m, m, 260, true).stream().filter(Platz::bewohnt).findFirst().orElseThrow();
         for (int cx = -4; cx <= 4; cx++) for (int cz = -4; cz <= 4; cz++) steppe.setChunkForced((lager.x() >> 4) + cx, (lager.z() >> 4) + cz, true);
+        ruhe(steppe, m, m, "Steppe");
         int filz = 0, tuer = 0, bett = 0, gras = 0, boden = 0;
         for (int x = -60; x <= 60; x++) for (int z = -60; z <= 60; z++) {
             boolean drin = Math.hypot(x, z) < 27;
@@ -233,6 +234,31 @@ final class RauchTestM14b {
         check(glas >= 3, "14b: ein Blitz macht aus Sand Sonnenglas (" + glas + ")");
     }
 
+    /** Der Boden muss von Anfang an zur Ruhe gekommen sein: Jede Änderung ließe den Chunk neu zeichnen. */
+    private static void ruhe(ServerLevel l, int mx, int mz, String wo) {
+        java.util.Map<String, Integer> arten = new java.util.TreeMap<>();
+        int wechsel = 0, versuche = 0;
+        for (int x = -24; x < 24; x++) for (int z = -24; z < 24; z++) {
+            int oben = l.getHeight(Heightmap.Types.WORLD_SURFACE, mx + x, mz + z);
+            for (int y = oben - 5; y <= oben; y++) {
+                BlockPos p = new BlockPos(mx + x, y, mz + z);
+                var vorher = l.getBlockState(p);
+                if (!vorher.isRandomlyTicking()) continue;
+                java.util.Map<BlockPos, net.minecraft.world.level.block.state.BlockState> umgebung = new java.util.HashMap<>();
+                for (BlockPos q : BlockPos.betweenClosed(p.offset(-1, -3, -1), p.offset(1, 1, 1))) umgebung.put(q.immutable(), l.getBlockState(q));
+                versuche++;
+                for (int i = 0; i < 3; i++) l.getBlockState(p).randomTick(l, p, l.random);
+                for (var e : umgebung.entrySet()) {
+                    var jetzt = l.getBlockState(e.getKey());
+                    if (jetzt == e.getValue()) continue;
+                    wechsel++;
+                    arten.merge(e.getValue().getBlock().getDescriptionId() + ">" + jetzt.getBlock().getDescriptionId() + " unter " + l.getBlockState(e.getKey().above()).getBlock().getDescriptionId(), 1, Integer::sum);
+                }
+            }
+        }
+        check(wechsel < 40, "Landschaft: der Boden in der " + wo + " bleibt ruhig (" + wechsel + " Änderungen bei " + versuche + " Blöcken) " + arten);
+    }
+
     /** Alle fünf Landschaften in jeder Wüste, dazu hier und da eine Oase mit Wasser und Palmen. */
     private static void oasen(ServerLevel wueste) {
         boolean alle = true;
@@ -264,6 +290,7 @@ final class RauchTestM14b {
             if (wueste.getBlockState(new BlockPos(bx, oase.y(), bz)).is(Blocks.WATER)) wasser++;
             for (int y = 1; y < 5; y++) if (wueste.getBlockState(new BlockPos(bx, oase.y() + y, bz)).is(ModLand.DATTELSTAMM.get())) palmen++;
         }
+        ruhe(wueste, oase.x(), oase.z(), "Oase");
         check(wasser > 80 && palmen > 6, "Landschaft: die Oase hat einen Teich (" + wasser + " Blöcke) und Palmen (" + palmen + " Stammstücke)");
         check(wueste.getBiome(new BlockPos(oase.x(), oase.y(), oase.z())).is(dev.riftverse.Riftverse.id("wueste_oase")), "Landschaft: dort ist das Biom Oase");
     }
