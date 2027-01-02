@@ -1,47 +1,50 @@
-# Große Landschaften: Schlussrunde
+# Große Landschaften: alle Biome
 # mods: sodium
 # gradle: -Pneo_version=21.1.262
 sicht 75
 welt steppe
 befehl time set 3500
-kamera 5208 {b:5208,2672,+12} 2672 nach 5131 {b:5208,2672,+6} 2487
-warte 200
-foto 01_kiestal
 kamera 1888 {b:1888,1588,+10} 1588 nach 1500 {b:1888,1588,+16} 1000
-warte 100
-foto 02_jurtenebene
-befehl riftverse steppe lager
-warte 60
-befehl riftverse steppe tiere
 warte 200
-foto 03_lager
-kamera 2428 {b:2428,3028,+22} 3028 nach 2100 {b:2428,3028,+20} 2700
-warte 100
-foto 04_bergwiese
+foto 01_jurtenebene
+kamera 2048 {b:2048,2048,+30} 2048 nach 1708 {b:2048,2048,+40} 3508
+warte 60
+foto 02_goldsteppe
+kamera 2488 {b:2488,2188,+7} 2188 nach 3000 {b:2488,2188,+20} 3400
+warte 60
+foto 03_grasmeer
 kamera 1528 {b:1528,1948,+16} 1948 nach 900 {b:1528,1948,+10} 1500
+warte 60
+foto 04_goldhuegel
+kamera 5208 {b:5208,2672,+12} 2672 nach 5131 {b:5208,2672,+6} 2487
 warte 100
-foto 05_goldhuegel
+foto 05_kiestal
 kamera 3028 {b:3028,2548,+8} 2548 nach 3700 {b:3028,2548,+30} 2900
-warte 100
+warte 60
 foto 06_felsgras
+kamera 2428 {b:2428,3028,+22} 3028 nach 2100 {b:2428,3028,+20} 2700
+warte 60
+foto 07_bergwiese
+kamera 1708 {b:1708,3508,+60} 3508 nach 2048 {b:2048,2048,+30} 2048
+warte 60
+foto 08_gebirge
 welt doppelsonnen_wueste
 befehl time set 3500
-kamera 14396 {b:14396,2048,+2} 2048 nach 14412 {b:14412,2048,+1} 2048
+kamera 15016 {b:15016,3208,+30} 3208 nach 14336 {b:15016,3208,+10} 2048
 warte 200
-befehl tick rate 8
-befehl riftverse wueste sprung
-kamera 14374 {b:14374,2030,+8} 2026 nach 14418 {b:14412,2048,+12} 2058
-warte 52
-film 10_sprung 6 6
-befehl tick rate 20
-befehl time set 14000
-kamera 15016 {b:15016,3208,+4} 3208 nach 14700 {b:15016,3208,+6} 3000
-warte 100
-foto 11_duenen_kamm
-befehl riftverse wueste sturm
-befehl time add 700
-warte 40
-foto 12_sandwand
-befehl time add 1000
-warte 100
-foto 13_im_sturm
+foto 09_duenenmeer
+kamera 14416 {b:14416,1348,+12} 1348 nach 13800 {b:14416,1348,+20} 900
+warte 60
+foto 10_rippelsand
+kamera 13844 {b:13844,2120,+5} 2120 nach 13928 {b:13844,2120,+24} 2035
+warte 60
+foto 11_canyonland
+kamera 13096 {b:13096,1348,+30} 1348 nach 12500 {b:13096,1348,+20} 1500
+warte 60
+foto 12_rote_ebene
+kamera 15496 {b:15496,1828,+10} 1828 nach 15300 {b:15496,1828,+6} 2100
+warte 60
+foto 13_trockental
+kamera 15504 {b:15476,2032,+14} 2062 nach 15476 {b:15476,2032,+2} 2032
+warte 60
+foto 14_oase
