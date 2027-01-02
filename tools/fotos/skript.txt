@@ -1,14 +1,20 @@
-# Messung: Steppe ohne andere Mods
-sicht 75
+# Verträglichkeit mit Distant Horizons
+# mods: distanthorizons
+# option: renderDistance:4
+sicht 70
+dh
 welt steppe
-befehl time set 3500
-kamera 1888 {b:1888,1588,+14} 1588 nach 1400 {b:1888,1588,+20} 700
-warte 200
+befehl time set 4000
+kamera 2048 {b:2048,2048,+30} 2048 nach 1708 {b:2048,2048,+40} 3508
+warte 3000
 f3
-warte 400
+sofort 01_steppe
+warte 3000
 f3
-warte 600
+sofort 02_steppe
+welt doppelsonnen_wueste
+befehl time set 4000
+kamera 14336 {b:14336,2048,+50} 2048 nach 15476 {b:14336,2048,+10} 2032
+warte 4000
 f3
-warte 800
-f3
-sofort 01_jurtenebene
+sofort 03_wueste
