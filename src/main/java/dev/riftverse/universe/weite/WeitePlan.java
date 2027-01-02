@@ -290,7 +290,7 @@ public final class WeitePlan {
             int x = vier((gx + 0.1 + 0.8 * e(h, 0)) * OASEN_RASTER), z = vier((gz + 0.1 + 0.8 * e(h, 16)) * OASEN_RASTER);
             if (l.ort(x, z) != Landschaft.Ort.WADI || l.ort(x + 40, z) != Landschaft.Ort.WADI || l.ort(x - 40, z) != Landschaft.Ort.WADI) continue;
             if (l.bettAbstand(x, z) > 7 || l.fels(x, z) > 0.01 || Math.hypot(x - mitteX, z - mitteZ) < 200) continue;
-            return e(h, 32) < 0.6 ? new Oase(x, (int) Math.round(l.hoehe(x, z)) - 1, z, 9 + 5 * e(h, 48)) : null;
+            return e(h, 32) < 0.07 ? new Oase(x, (int) Math.round(l.hoehe(x, z)) - 1, z, 9 + 5 * e(h, 48)) : null;
         }
         return null;
     }

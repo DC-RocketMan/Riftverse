@@ -6,6 +6,7 @@ import dev.riftverse.minen.Laerm;
 import dev.riftverse.registry.ModEntities;
 import dev.riftverse.steppe.Erfolg;
 import dev.riftverse.universe.Multiverse;
+import dev.riftverse.universe.UniverseType;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -68,7 +69,7 @@ public final class Wurmjagd {
     }
 
     public static Stand bei(Vec3 p) {
-        return JAGDEN.computeIfAbsent((long) Multiverse.cellOf((int) p.x) << 32 | Multiverse.cellOf((int) p.z) & 0xFFFFFFFFL, k -> new Stand());
+        return JAGDEN.computeIfAbsent((long) Multiverse.cellOf(UniverseType.DOPPELSONNEN_WUESTE, (int) p.x) << 32 | Multiverse.cellOf(UniverseType.DOPPELSONNEN_WUESTE, (int) p.z) & 0xFFFFFFFFL, k -> new Stand());
     }
 
     public static void vergessen() {

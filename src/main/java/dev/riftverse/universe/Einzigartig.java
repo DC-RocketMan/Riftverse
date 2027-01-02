@@ -71,14 +71,14 @@ public record Einzigartig(UniverseType type, UniverseType vorlage, UniverseProfi
 
     /** Der szenische Ankunftspunkt für den ersten Besuch (Höhe wird beim Landen gesucht). */
     public BlockPos ankunft() {
-        int c = Multiverse.cellCenter(0);
+        int c = Multiverse.cellCenter(type, 0);
         return new BlockPos(c + ankunftDx, 100, c + ankunftDz);
     }
 
     /** Ein zufälliger Landepunkt für spätere Besuche, irgendwo in der Welt. */
     public static BlockPos zufaelligeAnkunft(UniverseId id, RandomSource random) {
-        int x = Multiverse.cellCenter(id.cellX()) + random.nextInt(STREUUNG * 2 + 1) - STREUUNG;
-        int z = Multiverse.cellCenter(id.cellZ()) + random.nextInt(STREUUNG * 2 + 1) - STREUUNG;
+        int x = id.mitteX() + random.nextInt(STREUUNG * 2 + 1) - STREUUNG;
+        int z = id.mitteZ() + random.nextInt(STREUUNG * 2 + 1) - STREUUNG;
         return new BlockPos(x, 100, z);
     }
 

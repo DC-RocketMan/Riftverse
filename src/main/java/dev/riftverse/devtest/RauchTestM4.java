@@ -84,9 +84,9 @@ final class RauchTestM4 {
                     + mittag + " / " + mitternacht + ")");
         } else check(false, "Spiegelwelt geladen");
         UniverseProfile sp = UniverseProfile.get(new UniverseId(UniverseType.SPIEGEL, 2, -1));
-        int axis = Multiverse.cellCenter(2);
+        int axis = Multiverse.cellCenter(UniverseType.SCHROTT, 2);
         // ab Meilenstein 11b über die 3D-Dichte: oberster fester Punkt links und rechts der Achse
-        int ta = dichteOben(sp, axis + 137, Multiverse.cellCenter(-1) + 50), tb = dichteOben(sp, axis - 137, Multiverse.cellCenter(-1) + 50);
+        int ta = dichteOben(sp, axis + 137, Multiverse.cellCenter(UniverseType.SCHROTT, -1) + 50), tb = dichteOben(sp, axis - 137, Multiverse.cellCenter(UniverseType.SCHROTT, -1) + 50);
         check(sp.gelaende != null && ta == tb, "Spiegelwelt: Gelände ist an der Mittelachse gespiegelt (" + ta + " / " + tb + ")");
 
         // --- Kanonen-Ziele (Mk III) --------------------------------------------------------------------
@@ -184,7 +184,7 @@ final class RauchTestM4 {
         place(level, knotenA, ModBlocks.RIFT_KABELKNOTEN.get().defaultBlockState());
         knotenLevel = server.getLevel(UniverseType.SCHROTT.dimension());
         if (knotenLevel != null) {
-            int c = Multiverse.cellCenter(0);
+            int c = Multiverse.cellCenter(UniverseType.SCHROTT, 0);
             knotenB = new BlockPos(c + 3, 250, c + 3);
             knotenLevel.getChunk(knotenB.getX() >> 4, knotenB.getZ() >> 4);
             place(knotenLevel, knotenB, ModBlocks.RIFT_KABELKNOTEN.get().defaultBlockState());

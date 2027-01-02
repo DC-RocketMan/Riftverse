@@ -1,7 +1,6 @@
 package dev.riftverse.client.fern;
 
 import dev.riftverse.registry.ModLand;
-import dev.riftverse.universe.dichte.GenomGelaende;
 import dev.riftverse.universe.weite.Landschaft;
 import dev.riftverse.universe.weite.WeiteBoden;
 import net.minecraft.core.Registry;
@@ -17,14 +16,12 @@ import java.util.Map;
 final class FernFarbe {
     /** Mittlere Helligkeit der Texturen, die das Spiel mit der Biomfarbe malt: Gras samt Halmen, Sand mit Rippeln. */
     private static final double SAND = 0.84;
-    private final GenomGelaende g;
     private final Landschaft l;
     private final int[] gras = new int[Landschaft.Ort.values().length], wasser = new int[gras.length];
     private final Map<Block, Integer> fels;
 
-    FernFarbe(GenomGelaende g, Registry<Biome> biome) {
-        this.g = g;
-        this.l = g.landschaft();
+    FernFarbe(Landschaft l, Registry<Biome> biome) {
+        this.l = l;
         for (Landschaft.Ort o : Landschaft.Ort.values()) {
             Biome b = biome.get(ResourceKey.create(Registries.BIOME, dev.riftverse.Riftverse.id(o.biom)));
             gras[o.ordinal()] = b == null ? 0x9AA050 : b.getSpecialEffects().getGrassColorOverride().orElse(0x9AA050);

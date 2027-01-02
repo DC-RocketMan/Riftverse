@@ -63,8 +63,8 @@ public final class TestGelaende implements Gelaende {
     public TestGelaende(long seed, int cellX, int cellZ, Regionskarte regionen) {
         this.regionen = regionen;
         this.seed = seed;
-        this.mitteX = Multiverse.cellCenter(cellX);
-        this.mitteZ = Multiverse.cellCenter(cellZ);
+        this.mitteX = Multiverse.cellCenter(dev.riftverse.universe.UniverseType.TEST_DICHTE, cellX);
+        this.mitteZ = Multiverse.cellCenter(dev.riftverse.universe.UniverseType.TEST_DICHTE, cellZ);
         RandomSource r = RandomSource.create(seed ^ 0x44494348544EL);
         this.grund = new SimplexNoise(r);
         this.huegel = new SimplexNoise(r);

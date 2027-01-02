@@ -143,7 +143,7 @@ final class RauchTestM11b {
         BiomeSource src = u.getChunkSource().getGenerator().getBiomeSource();
         var sampler = u.getChunkSource().randomState().sampler();
         Set<Holder<Biome>> gesehen = new HashSet<>();
-        int c0 = Multiverse.cellCenter(id.cellX()), c1 = Multiverse.cellCenter(id.cellZ());
+        int c0 = id.mitteX(), c1 = id.mitteZ();
         for (int dx = -1600; dx <= 1600; dx += 160) {
             for (int dz = -1600; dz <= 1600; dz += 160) {
                 gesehen.add(src.getNoiseBiome(QuartPos.fromBlock(c0 + dx), QuartPos.fromBlock(64), QuartPos.fromBlock(c1 + dz), sampler));
@@ -155,7 +155,7 @@ final class RauchTestM11b {
     static void messenStarten(MinecraftServer server) {
         ServerLevel u = server.getLevel(UniverseType.GEZUECHTET.dimension());
         if (u == null || maxId == null) return;
-        int cx = Multiverse.cellCenter(maxId.cellX()) >> 4, cz = Multiverse.cellCenter(maxId.cellZ()) >> 4;
+        int cx = maxId.mitteX() >> 4, cz = maxId.mitteZ() >> 4;
         messung = DichteBefehl.zeitImHintergrund(u, 32, cx + 6, cz + 6);
     }
 

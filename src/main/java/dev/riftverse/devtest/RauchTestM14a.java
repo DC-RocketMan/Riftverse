@@ -97,7 +97,7 @@ final class RauchTestM14a {
         UniverseId id = new UniverseId(UniverseType.WEISSE_EBENE, 0, 0);
         UniverseProfile p = UniverseProfile.get(id);
         check(p.modifiers.isEmpty() && p.terrain == UniverseProfile.Terrain.EBENE && p.gelaende == null, "Weiße Ebene: keine Modifikatoren, kein Gelände");
-        int c = Multiverse.cellCenter(0);
+        int c = Multiverse.cellCenter(UniverseType.WEISSE_EBENE, 0);
         boolean flach = true;
         for (int i = 0; i < 6; i++) {
             int x = c + i * 97 - 200, z = c - i * 61 + 150;
@@ -119,8 +119,8 @@ final class RauchTestM14a {
             UniverseId u = new UniverseId(UniverseType.WEISSE_EBENE, cell, -cell);
             for (int i = 0; i < WeisseEbene.anzahl(); i++) {
                 BlockPos w = WeisseEbene.wuerfel(u, i);
-                lage &= u.equals(Multiverse.at(welt, w)) && !Multiverse.inBorder(w.getX() + 2, w.getZ() + 2) && !Multiverse.inBorder(w.getX() - 2, w.getZ() - 2);
-                naechster = Math.min(naechster, Math.hypot(w.getX() - Multiverse.cellCenter(cell), w.getZ() - Multiverse.cellCenter(-cell)));
+                lage &= u.equals(Multiverse.at(welt, w)) && !Multiverse.inBorder(UniverseType.WEISSE_EBENE, w.getX() + 2, w.getZ() + 2) && !Multiverse.inBorder(UniverseType.WEISSE_EBENE, w.getX() - 2, w.getZ() - 2);
+                naechster = Math.min(naechster, Math.hypot(w.getX() - Multiverse.cellCenter(UniverseType.WEISSE_EBENE, cell), w.getZ() - Multiverse.cellCenter(UniverseType.WEISSE_EBENE, -cell)));
             }
         }
         check(lage && naechster > 250, "Würfel: liegen im Universum, nie näher als 250 Blöcke an der Mitte (" + (int) naechster + ")");

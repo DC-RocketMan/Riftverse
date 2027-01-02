@@ -40,6 +40,24 @@ public record UniverseId(UniverseType type, int cellX, int cellZ) {
         return h;
     }
 
+    /** Mitte des Universums, dort kommt man an. */
+    public int mitteX() {
+        return Multiverse.cellCenter(type, cellX);
+    }
+
+    public int mitteZ() {
+        return Multiverse.cellCenter(type, cellZ);
+    }
+
+    /** Kleinste Koordinate des Universums, samt leerem Rand. */
+    public int minX() {
+        return cellX * type.groesse();
+    }
+
+    public int minZ() {
+        return cellZ * type.groesse();
+    }
+
     /** Kurzcode im Stil „Universum K-412“. */
     public String code() {
         long s = seed();

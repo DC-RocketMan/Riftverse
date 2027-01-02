@@ -49,7 +49,7 @@ public class UniverseBiomeSource extends BiomeSource {
     public Holder<Biome> getNoiseBiome(int quartX, int quartY, int quartZ, Climate.Sampler sampler) {
         int x = QuartPos.toBlock(quartX);
         int z = QuartPos.toBlock(quartZ);
-        UniverseId id = new UniverseId(type, Multiverse.cellOf(x), Multiverse.cellOf(z));
+        UniverseId id = Multiverse.at(type, x, z);
         UniverseProfile p = UniverseProfile.get(id);
         // Meilenstein 11b (M11b-07): jede Regionsart hat ihr eigenes Biom
         int art = 0;

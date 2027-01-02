@@ -105,7 +105,7 @@ final class RauchTestM5 {
         if (leere != null) {
             check(!leere.dimensionType().bedWorks() && !leere.dimensionType().respawnAnchorWorks(), "Leere Welt: kein Bett, kein Respawn-Anker");
             check(leere.dimensionType().fixedTime().isPresent(), "Leere Welt: ewige Sternennacht");
-            int c = Multiverse.cellCenter(0);
+            int c = Multiverse.cellCenter(UniverseType.SCHROTT, 0);
             leere.setChunkForced(c >> 4, c >> 4, true);
             int top = leere.getHeight(Heightmap.Types.MOTION_BLOCKING, c, c);
             check(top > UniverseProfile.ANKUNFT_Y - 4 && top < UniverseProfile.ANKUNFT_Y + 8, "Leere Welt: Ankunftskern in der Zellmitte (Y " + top + ")");
@@ -264,7 +264,7 @@ final class RauchTestM5 {
 
     /** Sucht im Universum einen Nullkern und prüft Spawner, Kammer und Erz. */
     private static void nullkern(UniverseProfile p) {
-        int c0 = Multiverse.cellCenter(0) - Multiverse.CELL / 2;
+        int c0 = Multiverse.cellCenter(UniverseType.SCHROTT, 0) - Multiverse.CELL / 2;
         UniverseProfile.Kern found = null;
         for (int gx = c0 / p.kernRaster + 2; gx < (c0 + Multiverse.CELL) / p.kernRaster - 2 && found == null; gx++) {
             for (int gz = c0 / p.kernRaster + 2; gz < (c0 + Multiverse.CELL) / p.kernRaster - 2 && found == null; gz++) {

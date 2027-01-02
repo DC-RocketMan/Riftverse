@@ -54,7 +54,8 @@ public final class WeiteClient {
 
     /** Zuletzt gefragte Spalte je Zeichen-Thread: Ein Grasbüschel allein fragt achtmal nach derselben. */
     private static final class Spalte {
-        int x = Integer.MIN_VALUE, z, zx = Integer.MIN_VALUE, zz;
+        int x = Integer.MIN_VALUE, z;
+        dev.riftverse.universe.UniverseId id;
         net.minecraft.world.level.Level level;
         dev.riftverse.universe.weite.Landschaft land;
         float k = 1;
@@ -68,12 +69,10 @@ public final class WeiteClient {
         if (level == null) return farbe;
         Spalte c = SPALTE.get();
         if (c.x != p.getX() || c.z != p.getZ() || c.level != level) {
-            int zx = dev.riftverse.universe.Multiverse.cellOf(p.getX()), zz = dev.riftverse.universe.Multiverse.cellOf(p.getZ());
-            if (c.zx != zx || c.zz != zz || c.level != level) {
-                var id = dev.riftverse.universe.Multiverse.at(level, p);
+            var id = dev.riftverse.universe.Multiverse.at(level, p);
+            if (!java.util.Objects.equals(id, c.id) || c.level != level) {
                 c.land = id != null && dev.riftverse.universe.UniverseProfile.get(id).gelaende instanceof dev.riftverse.universe.dichte.GenomGelaende g && g.plan() != null ? g.landschaft() : null;
-                c.zx = zx;
-                c.zz = zz;
+                c.id = id;
                 c.level = level;
             }
             c.x = p.getX();

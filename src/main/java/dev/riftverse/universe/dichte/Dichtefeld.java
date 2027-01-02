@@ -172,7 +172,7 @@ public final class Dichtefeld {
             for (int lx = 0; lx < 16; lx++) {
                 for (int lz = 0; lz < 16; lz++) {
                     int x = x0 + lx, z = z0 + lz;
-                    if (Multiverse.inBorder(x, z)) continue;
+                    if (Multiverse.inBorder(p.type, x, z)) continue;
                     Gelaende.Bloecke bl = gelaende.bloecke(x, z);
                     int base = index(lx, lz, 0);
                     int tiefe = -1;

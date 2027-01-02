@@ -30,12 +30,18 @@ public final class WeiteBoden implements Gelaende.Bloecke {
     private final boolean insel, loch;
 
     public WeiteBoden(GenomGelaende g, int x, int z) {
+        this(g, g.landschaft(), x, z);
+    }
+
+    /** @param l die genaue Karte, oder für die Ferne {@link Landschaft#fern()}: dann ohne Lagerplätze und kleine Felsinseln */
+    public WeiteBoden(GenomGelaende g, Landschaft l, int x, int z) {
+        boolean nah = l == g.landschaft();
         this.g = g;
-        this.l = g.landschaft();
+        this.l = l;
         this.x = x;
         this.z = z;
         this.ort = l.ort(x, z);
-        double sand = l.steppe ? g.bodenHoehe(x, z) : g.plan().sand(x, z), fels = l.steppe ? Double.NaN : g.felsOben(x, z);
+        double sand = !nah ? l.hoehe(x, z) : l.steppe ? g.bodenHoehe(x, z) : g.plan().sand(x, z), fels = l.steppe || !nah ? Double.NaN : g.felsOben(x, z);
         this.insel = fels > sand - 1;
         this.h = insel ? Math.max(fels, sand) : sand;
         double steil = l.steil(x, z);

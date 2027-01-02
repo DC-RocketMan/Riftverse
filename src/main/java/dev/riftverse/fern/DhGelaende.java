@@ -44,8 +44,8 @@ import java.util.function.Consumer;
  * wirklich erzeugen; so fragt es nur die fertige Höhenkarte. Diese Klasse darf nur geladen werden, wenn der Mod da ist.
  */
 public final class DhGelaende implements IDhApiWorldGenerator {
-    /** Gröbste Stufe: ein Messpunkt je 32 Blöcke. */
-    private static final byte GROEBSTE = 5;
+    /** Gröbste Stufe: ein Messpunkt je 64 Blöcke. */
+    private static final byte GROEBSTE = 6;
     private static final Comparator<DhApiTerrainDataPoint> OBEN_ZUERST = Comparator.comparingInt(p -> -p.bottomYBlockPos);
     private static final AtomicInteger FEHLER = new AtomicInteger();
     private final IDhApiLevelWrapper welt;
@@ -126,7 +126,7 @@ public final class DhGelaende implements IDhApiWorldGenerator {
                 for (int i = 0; i < n; i++) {
                     for (int j = 0; j < n; j++) {
                         spalte.clear();
-                        fuellen(spalte, chunkX * 16 + i * schritt + schritt / 2, chunkZ * 16 + j * schritt + schritt / 2);
+                        fuellen(spalte, stufe >= 4, chunkX * 16 + i * schritt + schritt / 2, chunkZ * 16 + j * schritt + schritt / 2);
                         // von oben nach unten: so will es die Schnittstelle, sortiert aber nicht selbst
                         spalte.sort(OBEN_ZUERST);
                         ziel.setApiDataPointColumn(i, j, spalte);
@@ -144,15 +144,15 @@ public final class DhGelaende implements IDhApiWorldGenerator {
         return bloecke.computeIfAbsent(s, b -> DhApi.Delayed.wrapperFactory.getBlockStateWrapper(new Object[]{b}, welt));
     }
 
-    private void fuellen(List<DhApiTerrainDataPoint> spalte, int x, int z) {
-        int cx = Multiverse.cellOf(x), cz = Multiverse.cellOf(z);
-        if (Multiverse.inBorder(x, z) || Math.abs(cx) > Multiverse.MAX_CELL || Math.abs(cz) > Multiverse.MAX_CELL
+    private void fuellen(List<DhApiTerrainDataPoint> spalte, boolean fern, int x, int z) {
+        int cx = Multiverse.cellOf(typ, x), cz = Multiverse.cellOf(typ, z);
+        if (Multiverse.inBorder(typ, x, z) || Math.abs(cx) > Multiverse.MAX_CELL || Math.abs(cz) > Multiverse.MAX_CELL
                 || !(UniverseProfile.get(new UniverseId(typ, cx, cz)).gelaende instanceof GenomGelaende g) || g.plan() == null) {
             punkt(spalte, unten, oben, luft, biome[0], 15);
             return;
         }
-        WeiteBoden b = new WeiteBoden(g, x, z);
-        Landschaft l = g.landschaft();
+        Landschaft l = fern ? g.landschaft().fern() : g.landschaft();
+        WeiteBoden b = new WeiteBoden(g, l, x, z);
         IDhApiBiomeWrapper bio = biome[b.ort().ordinal()];
         int h = (int) Math.max(unten + 9, Math.min(oben - 4, Math.round(b.hoehe())));
         // Sand, Schnee und Gras als volle Blöcke: dünne Schichten sähe man aus der Ferne ohnehin nicht

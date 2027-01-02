@@ -28,8 +28,8 @@ public final class WeisseEbene {
     public static BlockPos wuerfel(UniverseId id, int feld) {
         long h = UniverseId.mix(id.seed() ^ (0x57554552L + feld * 0x9E3779B97F4A7C15L));
         int fx = feld % FELDER, fz = feld / FELDER, breit = FELD - 2 * RAND;
-        int x = id.cellX() * Multiverse.CELL + fx * FELD + RAND + (int) Math.floorMod(h, (long) breit);
-        int z = id.cellZ() * Multiverse.CELL + fz * FELD + RAND + (int) Math.floorMod(h >>> 24, (long) breit);
+        int x = id.minX() + fx * FELD + RAND + (int) Math.floorMod(h, (long) breit);
+        int z = id.minZ() + fz * FELD + RAND + (int) Math.floorMod(h >>> 24, (long) breit);
         return new BlockPos(x, BODEN + 2, z);
     }
 
@@ -45,7 +45,7 @@ public final class WeisseEbene {
         for (int lx = 0; lx < 16; lx++) {
             for (int lz = 0; lz < 16; lz++) {
                 int x = x0 + lx, z = z0 + lz;
-                if (Multiverse.inBorder(x, z)) continue;
+                if (Multiverse.inBorder(id.type(), x, z)) continue;
                 for (int y = minY; y <= BODEN; y++) chunk.setBlockState(pos.set(x, y, z), y == minY ? grund : weiss, false);
             }
         }

@@ -28,7 +28,7 @@ public class Vorschau {
         switch (was) {
             case "orte" -> {
                 UniverseProfile p = UniverseProfile.get(new UniverseId(UniverseType.VERLASSENE_MINEN, 0, 0));
-                int c = Multiverse.cellCenter(0);
+                int c = Multiverse.cellCenter(UniverseType.VERLASSENE_MINEN, 0);
                 if (p.gelaende instanceof dev.riftverse.universe.minen.MinenGelaende g) {
                     for (var w : g.werke()) System.out.println(w.art() + " " + (w.x() - c) + "," + (w.z() - c) + " y" + w.y() + " d" + w.dreh() + " a" + w.a());
                     for (var w : g.stollen()) System.out.println("stollen " + (w.x0() - c) + "," + (w.z0() - c) + " -> " + (w.x1() - c) + "," + (w.z1() - c) + " y" + w.y() + (w.haupt() ? " haupt" : dev.riftverse.universe.minen.MinenBau.hatBunker(w) ? " bunker" : ""));
@@ -60,7 +60,7 @@ public class Vorschau {
         Material.gras = farben[2]; Material.wasser = farben[3];
         Einzigartig e = Einzigartig.of(typ);
         if (mitte == null) mitte = e != null ? new int[]{e.ankunftDx(), e.ankunftDz()} : new int[]{0, 0};
-        int mx = Multiverse.cellCenter(id.cellX()) + mitte[0], mz = Multiverse.cellCenter(id.cellZ()) + mitte[1];
+        int mx = id.mitteX() + mitte[0], mz = id.mitteZ() + mitte[1];
         int radius = zahl("radius", 128);
         boolean nacht = opt.containsKey("nacht");
         long t0 = System.currentTimeMillis();
@@ -190,7 +190,7 @@ public class Vorschau {
     /** Zählt Erzblöcke je Chunk, getrennt nach Höhe, und wie viele davon offen an Luft oder Wasser liegen. */
     static void erze(UniverseType typ) throws Exception {
         int[] z = paar("zelle", ","), m0 = paar("mitte", ",");
-        Welt w = new Welt(typ, Multiverse.cellCenter(z == null ? 0 : z[0]) + (m0 == null ? 0 : m0[0]), Multiverse.cellCenter(z == null ? 0 : z[1]) + (m0 == null ? 0 : m0[1]), zahl("radius", 128));
+        Welt w = new Welt(typ, Multiverse.cellCenter(typ, z == null ? 0 : z[0]) + (m0 == null ? 0 : m0[0]), Multiverse.cellCenter(typ, z == null ? 0 : z[1]) + (m0 == null ? 0 : m0[1]), zahl("radius", 128));
         w.materialien(false);
         int[] grenzen = {-9999, -92, 0, 60, 9999};
         double chunks = w.sx * w.sz / 256.0;
@@ -214,7 +214,7 @@ public class Vorschau {
         UniverseProfile p = UniverseProfile.get(id);
         ChunkAccess.DANEBEN.set(0); ChunkAccess.ZU_HOCH.set(0);
         int[] m0 = paar("mitte", ",");
-        Welt w = new Welt(typ, Multiverse.cellCenter(zx) + (m0 == null ? 0 : m0[0]), Multiverse.cellCenter(zz) + (m0 == null ? 0 : m0[1]), zahl("radius", 128));
+        Welt w = new Welt(typ, Multiverse.cellCenter(typ, zx) + (m0 == null ? 0 : m0[0]), Multiverse.cellCenter(typ, zz) + (m0 == null ? 0 : m0[1]), zahl("radius", 128));
         w.materialien(false);
         int min = 9999, max = -1, land = 0, wasser = 0, einzel = 0, schwebt = 0, stufe = 0;
         String wo = "", woE = "";

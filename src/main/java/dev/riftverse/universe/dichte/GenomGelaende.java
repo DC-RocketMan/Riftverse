@@ -80,8 +80,8 @@ public final class GenomGelaende implements Gelaende {
         this.look = look;
         this.genom = genom;
         this.seed = seed;
-        this.mitteX = Multiverse.cellCenter(cellX);
-        this.mitteZ = Multiverse.cellCenter(cellZ);
+        this.mitteX = Multiverse.cellCenter(look, cellX);
+        this.mitteZ = Multiverse.cellCenter(look, cellZ);
         this.regionen = regionen;
         this.formen = formen;
         this.baender = baender(look);
@@ -493,7 +493,7 @@ public final class GenomGelaende implements Gelaende {
         // nicht über der Ankunft, damit niemand in einem Wunder landet
         double ax = x - mitteX, az = z - mitteZ;
         if (ax * ax + az * az < 120 * 120) return null;
-        if (Multiverse.inBorder((int) x, (int) z)) return null;
+        if (Multiverse.inBorder(look, (int) x, (int) z)) return null;
         int art = (int) ((h >>> 32) % 5);
         if (look == UniverseType.NIEDRIGGRAVITATION && (art == Wunder.KRATER || art == Wunder.NADEL)) art = Wunder.MONOLITH;
         if (look == UniverseType.HOCHGRAVITATION && art != Wunder.KRATER) art = Wunder.KRATER;   // die Schwerkraft duldet keine Türme

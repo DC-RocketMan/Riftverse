@@ -1,19 +1,25 @@
 package dev.riftverse.universe.weite;
 
-import dev.riftverse.universe.Multiverse;
 import dev.riftverse.universe.UniverseId;
 import dev.riftverse.universe.UniverseType;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.levelgen.synth.SimplexNoise;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.atomic.AtomicReferenceArray;
+import java.util.stream.IntStream;
 
 /**
- * Die große Form von Steppe und Doppelsonnen-Wüste: eine Höhenkarte für das ganze Universum (4096 × 4096 Blöcke, ein Wert
- * je 4 Blöcke), einmal berechnet und dann nur noch nachgeschlagen.
+ * Die große Form von Steppe und Doppelsonnen-Wüste: eine Höhenkarte für das ganze Universum (12.288 × 12.288 Blöcke, ein
+ * Wert je 4 Blöcke). Sie entsteht in Stücken von 512 Blöcken, jedes erst dann, wenn jemand es braucht.
  * <ul>
- *     <li><b>Orte:</b> jede der beiden Welten ist eine Überkategorie mit eigenen Unterbiomen ({@link Ort}). Die Steppe hat
- *     Tiefland in der Mitte, Hochland darum und echte Berge am Rand, zu denen man hingehen kann.</li>
+ *     <li><b>Orte:</b> jede der beiden Welten ist eine Überkategorie mit eigenen Unterbiomen ({@link Ort}). Die Steppe ist
+ *     vor allem Grasland, dazu Hochland am Fuß der Berge und ein Gebirge als Rand, zu dem man hingehen kann.</li>
  *     <li><b>Erosion:</b> Berge heben sich, während Wasser sie abträgt: Jeder Punkt gibt sein Wasser an den tiefsten Nachbarn
  *     weiter, und je mehr durch einen Punkt läuft, desto tiefer gräbt es sich ein. So entstehen verzweigte Täler, Grate
  *     und Schutthänge statt Rauschhügel.</li>
@@ -24,10 +30,14 @@ import java.util.Arrays;
  * dasselbe Ergebnis kommt.
  */
 public final class Landschaft {
-    /** Blöcke je Rasterpunkt und Punkte je Seite. */
-    public static final int R = 4, N = Multiverse.CELL / R + 1;
-    /** Orte stehen in einem gröberen Raster. */
-    private static final int G = 16, M = Multiverse.CELL / G + 1;
+    /** Blöcke je Rasterpunkt, nah und für die Fernsicht. */
+    public static final int R = 4, FERN = 16;
+    /** Seitenlänge eines Stücks der Karte. Stücke entstehen erst, wenn jemand sie braucht. */
+    private static final int STUECK = 512;
+    /** Die Gewichte der Orte stehen in einem gröberen Raster. */
+    private static final int G = 32;
+    /** Höhen sind auf 1/64 Block genau gespeichert. */
+    private static final float FEIN = 64;
 
     /** Unterbiome. Die ersten acht gehören zur Steppe, die übrigen zur Wüste. */
     public enum Ort {
@@ -59,35 +69,96 @@ public final class Landschaft {
     /** Grundhöhe der Ebenen und Wasserspiegel der Flüsse. */
     public final double grund, spiegel;
     private final int x0, z0;
+    /** Seitenlänge des Universums, Punkte je Seite im Raster der Orte, Stücke je Seite. */
+    private final int groesse, m, stuecke;
+    /** Rasterweite dieser Karte: {@link #R} oder {@link #FERN}. */
+    private final int r;
     private final long seed;
     private final double windC, windS, laenge, hoch;
-    private final float[] h = new float[N * N];
-    /** Anteil Fels (0 bis 1) und Anteil der Dünen, je Rasterpunkt als Byte. */
-    private final byte[] fels = new byte[N * N], duene = new byte[N * N];
-    private final byte[] ort = new byte[M * M];
+    /** Anteil jedes Ortes (0 bis 65535) und in der Wüste, wie nah der Rand mit seinen Bergen ist. */
+    private final char[][] gewicht;
+    private final char[] rand;
+    private final AtomicReferenceArray<Stueck> karte;
+    private final Object[] schloss = new Object[16];
+    private final Gebirge gebirge;
     private final SimplexNoise a, b, c, d, e, f, k;
 
-    /** Dauert ein bis zwei Sekunden und braucht danach rund 7 MB. */
+    /** Ein Stück der Karte: Höhe, Anteil Fels und Anteil der Dünen (in der Steppe: des Kiestals). */
+    private record Stueck(short[] h, byte[] fels, byte[] duene) {
+    }
+
+    /** Legt nur fest, wo welcher Ort liegt (unter einer halben Sekunde). Die Höhen rechnet jedes Stück bei Bedarf. */
     public Landschaft(UniverseType typ, long seed, int mitteX, int mitteZ, double grund, double wind, double weite, double hoehe) {
         this.steppe = typ == UniverseType.STEPPE;
         this.seed = seed;
         this.grund = grund;
         this.spiegel = grund - 4;
-        this.x0 = mitteX - Multiverse.CELL / 2;
-        this.z0 = mitteZ - Multiverse.CELL / 2;
+        this.groesse = typ.groesse();
+        this.m = groesse / G + 1;
+        this.stuecke = groesse / STUECK;
+        this.r = R;
+        this.x0 = mitteX - groesse / 2;
+        this.z0 = mitteZ - groesse / 2;
         this.windC = StrictMath.cos(wind);
         this.windS = StrictMath.sin(wind);
         this.laenge = 152 + 40 * weite;
         this.hoch = this.laenge * 0.232 * (0.85 + 0.15 * hoehe);
-        RandomSource r = RandomSource.create(UniverseId.mix(seed ^ 0x4C414E4453434846L));
-        a = new SimplexNoise(r);
-        b = new SimplexNoise(r);
-        c = new SimplexNoise(r);
-        d = new SimplexNoise(r);
-        e = new SimplexNoise(r);
-        f = new SimplexNoise(r);
-        k = new SimplexNoise(r);
-        bauen();
+        RandomSource z = RandomSource.create(UniverseId.mix(seed ^ 0x4C414E4453434846L));
+        a = new SimplexNoise(z);
+        b = new SimplexNoise(z);
+        c = new SimplexNoise(z);
+        d = new SimplexNoise(z);
+        e = new SimplexNoise(z);
+        f = new SimplexNoise(z);
+        k = new SimplexNoise(z);
+        this.rand = steppe ? null : new char[m * m];
+        this.gewicht = orte();
+        this.karte = new AtomicReferenceArray<>(stuecke * stuecke);
+        Arrays.setAll(schloss, i -> new Object());
+        this.gebirge = new Gebirge();
+    }
+
+    /** Dieselbe Landschaft in einem groben Raster, für die Ferne. */
+    private Landschaft(Landschaft l) {
+        this.steppe = l.steppe;
+        this.seed = l.seed;
+        this.grund = l.grund;
+        this.spiegel = l.spiegel;
+        this.groesse = l.groesse;
+        this.m = l.m;
+        this.stuecke = l.stuecke;
+        this.r = FERN;
+        this.x0 = l.x0;
+        this.z0 = l.z0;
+        this.windC = l.windC;
+        this.windS = l.windS;
+        this.laenge = l.laenge;
+        this.hoch = l.hoch;
+        a = l.a;
+        b = l.b;
+        c = l.c;
+        d = l.d;
+        e = l.e;
+        f = l.f;
+        k = l.k;
+        this.rand = l.rand;
+        this.gewicht = l.gewicht;
+        this.karte = new AtomicReferenceArray<>(stuecke * stuecke);
+        Arrays.setAll(schloss, i -> new Object());
+        this.gebirge = l.gebirge;
+        this.grob = this;
+    }
+
+    private volatile Landschaft grob;
+
+    /** Für alles, was weit weg ist: gröber, dafür ist das ganze Universum in wenigen Sekunden da. */
+    public Landschaft fern() {
+        Landschaft g = grob;
+        if (g == null) synchronized (this) {
+            g = grob;
+            if (g == null) grob = g = new Landschaft(this);
+        }
+        return g;
     }
 
     // ------------------------------------------------------------------ Hilfen
@@ -138,157 +209,257 @@ public final class Landschaft {
 
     // ------------------------------------------------------------------ Aufbau
 
-    private void bauen() {
-        float[][] gewicht = orte();
-        int von = steppe ? S0 : W0, bis = steppe ? S1 : W1;
-        float[] hebung = new float[N * N];
-        double[] w = new double[ORTE.length];
-        for (int iz = 0; iz < N; iz++) {
-            for (int ix = 0; ix < N; ix++) {
-                int i = iz * N + ix;
-                double x = ix * R, z = iz * R;
-                double gx = Math.min(x / G, M - 1.001), gz = Math.min(z / G, M - 1.001);
-                int qx = (int) gx, qz = (int) gz;
-                double tx = gx - qx, tz = gz - qz, summe = 0;
-                for (int o = von; o < bis; o++) {
-                    float[] g = gewicht[o];
-                    int j = qz * M + qx;
-                    w[o] = (g[j] * (1 - tx) + g[j + 1] * tx) * (1 - tz) + (g[j + M] * (1 - tx) + g[j + M + 1] * tx) * tz;
-                }
-                if (!steppe) {
-                    // Die Hochfläche bricht an ihrem Rand steil ab
-                    int s = Ort.SCHLUCHT.ordinal();
-                    w[s] = glatt((w[s] + 0.10 * b.getValue(x / 60, z / 60) - 0.36) / 0.24);
-                }
-                for (int o = von; o < bis; o++) summe += w[o];
-                double y = 0;
-                for (int o = von; o < bis; o++) {
-                    w[o] /= summe;
-                    if (w[o] > 0.004) y += w[o] * form(ORTE[o], x, z);
-                }
-                double rand = randnaehe(x, z);
-                if (steppe) {
-                    double berg = w[Ort.GEBIRGE.ordinal()];
-                    double fl = flussAbstand(x, z), fb = flussBreite(x, z), kies = w[Ort.KIESTAL.ordinal()];
-                    // je höher das Land, desto weiter laufen die Hänge zum Fluss hin aus
-                    double u = glatt((fl - fb - 20 * kies) / (58 + 30 * kies + 110 * berg + 2.4 * Math.max(0, y - spiegel - 9)));
-                    double ufer = spiegel + 0.5 + Math.min(1.5, Math.max(0, fl - fb) * (0.3 - 0.24 * kies));
-                    y = ufer + (Math.max(y, spiegel + 2.5) - ufer) * u;
-                    if (fl < fb) y = spiegel - 0.6 - (2.6 - 1.4 * kies) * (1 - (fl / fb) * (fl / fb)) + kies * 1.5 * glatt(b.getValue(x / 17, z / 17) * 2 - 0.1);
-                    hebung[i] = (float) (glatt((berg - 0.12) / 0.8) * (0.42 + 0.58 * glatt(0.5 + 0.75 * fbm(a, x / 620 + 9, z / 620, 2))) * (0.25 + 0.75 * u));
-                    fels[i] = (byte) (255 * berg);
-                    duene[i] = (byte) (255 * kies);
-                } else {
-                    double s = w[Ort.SCHLUCHT.ordinal()], rot = w[Ort.ROTE_EBENE.ordinal()], wadi = w[Ort.WADI.ordinal()];
-                    double massiv = rot > 0.02 ? massiv(x, z, 0.62) * glatt(rot * 1.6 - 0.3) : 0;
-                    double rip = w[Ort.RIPPELSAND.ordinal()];
-                    if (rip > 0.02) massiv = Math.max(massiv, massiv(x, z, 0.3) * glatt(rip * 1.6 - 0.3));
-                    y += massiv;
-                    hebung[i] = (float) (rand * (0.35 + 0.65 * glatt(0.5 + 0.9 * fbm(a, x / 520 + 9, z / 520, 2))));
-                    double stein = Math.max(Math.max(glatt(s * 2.5), glatt(massiv / 5)), glatt(rand * 3));
-                    fels[i] = (byte) (255 * stein);
-                    double du = w[Ort.DUENENMEER.ordinal()] + 0.24 * w[Ort.RIPPELSAND.ordinal()] + 0.2 * wadi * glatt((trockenAbstand(x, z) - 26) / 60);
-                    duene[i] = (byte) (255 * Math.min(1, du * (1 - glatt(stein * 1.5)) * (1 - glatt(rand * 4))));
-                }
-                h[i] = (float) y;
+    /** Was an einer Stelle der Karte steht, bevor Wasser und Schwerkraft daran arbeiten. Je Thread einer. */
+    private final class Punkt {
+        final double[] w = new double[ORTE.length];
+        double y, hebung, fels, duene;
+
+        void rechne(double x, double z) {
+            int von = steppe ? S0 : W0, bis = steppe ? S1 : W1;
+            double summe = 0;
+            for (int o = von; o < bis; o++) w[o] = glattLesen(gewicht[o], x, z);
+            if (!steppe) {
+                // Die Hochfläche bricht an ihrem Rand steil ab
+                int s = Ort.SCHLUCHT.ordinal();
+                w[s] = glatt((w[s] + 0.06 * b.getValue(x / 60, z / 60) - 0.43) / 0.12);
+            }
+            for (int o = von; o < bis; o++) summe += w[o];
+            y = 0;
+            for (int o = von; o < bis; o++) {
+                w[o] /= summe;
+                if (w[o] > 0.004) y += w[o] * form(ORTE[o], x, z);
+            }
+            if (steppe) {
+                double berg = w[Ort.GEBIRGE.ordinal()];
+                double fl = flussAbstand(x, z), fb = flussBreite(x, z), kies = w[Ort.KIESTAL.ordinal()];
+                // je höher das Land, desto weiter laufen die Hänge zum Fluss hin aus
+                double u = glatt((fl - fb - 20 * kies) / (58 + 30 * kies + 110 * berg + 2.4 * Math.max(0, y - spiegel - 9)));
+                double ufer = spiegel + 0.5 + Math.min(1.5, Math.max(0, fl - fb) * (0.3 - 0.24 * kies));
+                y = ufer + (Math.max(y, spiegel + 2.5) - ufer) * u;
+                if (fl < fb) y = spiegel - 0.6 - (2.6 - 1.4 * kies) * (1 - (fl / fb) * (fl / fb)) + kies * 1.5 * glatt(b.getValue(x / 17, z / 17) * 2 - 0.1);
+                hebung = glatt((berg - 0.12) / 0.8) * (0.42 + 0.58 * glatt(0.5 + 0.75 * fbm(a, x / 620 + 9, z / 620, 2))) * (0.25 + 0.75 * u);
+                fels = berg;
+                duene = kies;
+            } else {
+                double nah = glattLesen(rand, x, z);
+                double s = w[Ort.SCHLUCHT.ordinal()], rot = w[Ort.ROTE_EBENE.ordinal()], wadi = w[Ort.WADI.ordinal()];
+                double massiv = rot > 0.02 ? massiv(x, z, 0.62) * glatt(rot * 1.6 - 0.3) : 0;
+                double rip = w[Ort.RIPPELSAND.ordinal()];
+                if (rip > 0.02) massiv = Math.max(massiv, massiv(x, z, 0.3) * glatt(rip * 1.6 - 0.3));
+                y += massiv;
+                hebung = nah <= 0 ? 0 : nah * (0.35 + 0.65 * glatt(0.5 + 0.9 * fbm(a, x / 520 + 9, z / 520, 2)));
+                double stein = Math.max(Math.max(glatt(s * 2.5), glatt(massiv / 5)), glatt(nah * 3));
+                fels = stein;
+                double du = w[Ort.DUENENMEER.ordinal()] + 0.24 * rip + 0.2 * wadi * glatt((trockenAbstand(x, z) - 26) / 60);
+                duene = Math.min(1, du * (1 - glatt(stein * 1.5)) * (1 - glatt(nah * 4)));
             }
         }
-        erosion(hebung);
-    }
 
-    /** Verteilt die Orte und verwischt ihre Grenzen zu Gewichten. */
-    private float[][] orte() {
-        int von = steppe ? S0 : W0, bis = steppe ? S1 : W1;
-        float[][] g = new float[ORTE.length][];
-        for (int o = von; o < bis; o++) g[o] = new float[M * M];
-        for (int iz = 0; iz < M; iz++) {
-            for (int ix = 0; ix < M; ix++) {
-                double x = ix * G, z = iz * G;
-                Ort o = steppe ? steppenOrt(x, z) : wuestenOrt(x, z);
-                ort[iz * M + ix] = (byte) o.ordinal();
-                g[o.ordinal()][iz * M + ix] = 1;
-            }
+        /** Könnte sich hier überhaupt ein Berg heben? */
+        boolean berg(double x, double z) {
+            return glattLesen(steppe ? gewicht[Ort.GEBIRGE.ordinal()] : rand, x, z) > (steppe ? 0.04 : 0);
         }
-        for (int o = von; o < bis; o++) for (int i = 0; i < 3; i++) g[o] = weich(g[o], 3);
-        return g;
     }
 
-    private static float[] weich(float[] q, int r) {
-        float[] t = new float[q.length], z = new float[q.length];
-        for (int lauf = 0; lauf < 2; lauf++) {
-            float[] aus = lauf == 0 ? q : t, in = lauf == 0 ? t : z;
-            int s = lauf == 0 ? 1 : M, q2 = lauf == 0 ? M : 1;
-            for (int i = 0; i < M; i++) {
-                float sum = 0;
-                for (int j = -r; j <= r; j++) sum += aus[i * q2 + Math.max(0, j) * s];
-                for (int j = 0; j < M; j++) {
-                    in[i * q2 + j * s] = sum / (2 * r + 1);
-                    sum += aus[i * q2 + Math.min(M - 1, j + r + 1) * s] - aus[i * q2 + Math.max(0, j - r) * s];
-                }
-            }
+    private double glattLesen(char[] feld, double x, double z) {
+        double gx = Math.max(0, Math.min(m - 1.001, x / G)), gz = Math.max(0, Math.min(m - 1.001, z / G));
+        int qx = (int) gx, qz = (int) gz, i = qz * m + qx;
+        double tx = gx - qx, tz = gz - qz;
+        return ((feld[i] * (1 - tx) + feld[i + 1] * tx) * (1 - tz) + (feld[i + m] * (1 - tx) + feld[i + m + 1] * tx) * tz) / 65535;
+    }
+
+    private Stueck stueck(int nr) {
+        Stueck s = karte.get(nr);
+        if (s != null) return s;
+        synchronized (schloss[nr % schloss.length]) {
+            s = karte.get(nr);
+            if (s == null) karte.set(nr, s = bauen(nr));
+            return s;
         }
-        return z;
     }
 
-    private double mitte(double x, double z) {
-        double dx = x - Multiverse.CELL / 2.0, dz = z - Multiverse.CELL / 2.0;
-        return Math.sqrt(dx * dx + dz * dz);
+    private Stueck bauen(int nr) {
+        int n = STUECK / r + 1, sx = nr % stuecke * STUECK, sz = nr / stuecke * STUECK;
+        short[] h = new short[n * n];
+        byte[] fels = new byte[n * n], duene = new byte[n * n];
+        Punkt p = new Punkt();
+        for (int iz = 0; iz < n; iz++) for (int ix = 0; ix < n; ix++) {
+            int i = iz * n + ix;
+            double x = sx + ix * r, z = sz + iz * r;
+            p.rechne(x, z);
+            double y = p.y;
+            if (p.hebung > 0) {
+                // Was Hebung und Erosion verändert haben, dazu Rippen und Rinnen im Fels
+                double delta = gebirge.unterschied(x, z), t = glatt(delta / 60);
+                y += delta + t * (steppe ? 9 : 5) * (grat(e, x / 74, z / 74, 3) - 0.45);
+            }
+            h[i] = (short) Math.round(y * FEIN);
+            fels[i] = (byte) (255 * p.fels);
+            duene[i] = (byte) (255 * p.duene);
+        }
+        return new Stueck(h, fels, duene);
+    }
+
+    // ------------------------------------------------------------------ Verteilung der Orte
+
+    /** Mitte einer Landschaft; {@code flaeche} in Rasterpunkten. */
+    private static final class Kern {
+        double x, z, rand;
+        int flaeche;
+        Ort ort;
     }
 
     /**
-     * Nächster Kern einer verbogenen Zellkarte, als Nummer seiner Zelle: 0 ist die Ankunft. Die Nummern sind so verteilt, dass
-     * benachbarte Zellen modulo 3, 4 und 5 verschieden sind. So liegen nie zwei gleiche Orte nebeneinander, und jeder kommt vor.
+     * Anteile an der ganzen Welt. Die Steppe ist vor allem Grasland (Davids Wunsch vom 2. 1. 2027), das Hochland liegt meist am
+     * Fuß der Berge. Was übrig bleibt, ist der Gebirgsrand.
      */
-    private int kern(double x, double z, double groesse) {
-        double wx = x + groesse * 0.28 * fbm(c, x / groesse, z / groesse, 2), wz = z + groesse * 0.28 * fbm(c, x / groesse + 40, z / groesse - 17, 2);
-        double m = Multiverse.CELL / 2.0;
-        int gx = (int) Math.floor((wx - m) / groesse + 0.5), gz = (int) Math.floor((wz - m) / groesse + 0.5);
-        double best = Double.MAX_VALUE;
-        int aus = 0;
-        for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
-            int qx = gx + dx, qz = gz + dz;
-            long q = hash(qx, qz, 0x4B45524EL);
-            boolean heim = qx == 0 && qz == 0;
-            double px = m + (qx + (heim ? 0 : 0.7 * (eins(q, 0) - 0.5))) * groesse, pz = m + (qz + (heim ? 0 : 0.7 * (eins(q, 16) - 0.5))) * groesse;
-            double w = (wx - px) * (wx - px) + (wz - pz) * (wz - pz);
-            if (w < best) {
-                best = w;
-                aus = qx + 2 * qz;
+    private static final double TIEFLAND = 0.60, HOCHLAND = 0.18;
+    private static final Ort[] TIEF = {Ort.GOLDSTEPPE, Ort.GRASMEER, Ort.JURTENEBENE, Ort.GOLDHUEGEL}, HOCH = {Ort.BERGWIESE, Ort.FELSGRAS, Ort.KIESTAL},
+            WUESTE = {Ort.DUENENMEER, Ort.RIPPELSAND, Ort.ROTE_EBENE, Ort.SCHLUCHT, Ort.WADI};
+    private static final double[] TIEF_ANTEIL = {0.20, 0.165, 0.14, 0.095}, HOCH_ANTEIL = {0.075, 0.06, 0.045}, WUESTE_ANTEIL = {0.33, 0.17, 0.14, 0.12, 0.10};
+
+    /** Breite des Gebirgsrands in der Steppe, im Mittel. */
+    private static final double GEBIRGE = 690;
+
+    /** Abstand zum Rand des Universums, unregelmäßig verbogen. Die Ecken sind leicht gerundet. */
+    private double randAbstand(double x, double z) {
+        double h = groesse / 2.0, dx = Math.abs(x - h), dz = Math.abs(z - h);
+        double p = dx * dx, q = dz * dz;
+        p *= p;
+        q *= q;
+        return h - Math.sqrt(Math.sqrt(Math.sqrt(p * p + q * q))) + 420 * fbm(d, x / 1500, z / 1500, 3);
+    }
+
+    /** Verteilt die Orte und verwischt ihre Grenzen zu Gewichten. */
+    private char[][] orte() {
+        // Kerne in einem gestörten Raster, die Ankunft genau in der Mitte
+        final double weit = steppe ? 1700 : 1850;
+        int seite = (int) Math.ceil(groesse / 2.0 / weit) + 1, breit = 2 * seite + 1;
+        Kern[] kerne = new Kern[breit * breit];
+        for (int gz = 0; gz < breit; gz++) for (int gx = 0; gx < breit; gx++) {
+            long q = hash(gx - seite, gz - seite, 0x4B45524EL);
+            boolean heim = gx == seite && gz == seite;
+            Kern n = kerne[gz * breit + gx] = new Kern();
+            n.x = groesse / 2.0 + (gx - seite + (heim ? 0 : 0.72 * (eins(q, 0) - 0.5))) * weit;
+            n.z = groesse / 2.0 + (gz - seite + (heim ? 0 : 0.72 * (eins(q, 16) - 0.5))) * weit;
+            n.rand = randAbstand(n.x, n.z);
+        }
+        short[] wem = new short[m * m];
+        for (int iz = 0; iz < m; iz++) for (int ix = 0; ix < m; ix++) {
+            double x = ix * G, z = iz * G, ab = randAbstand(x, z);
+            int i = iz * m + ix;
+            if (!steppe) rand[i] = (char) (65535 * glatt((780 - ab) / 430));
+            if (steppe && ab < GEBIRGE) {
+                wem[i] = -1;
+                continue;
             }
+            double wx = x + weit * 0.30 * fbm(c, x / weit, z / weit, 3), wz = z + weit * 0.30 * fbm(c, x / weit + 40, z / weit - 17, 3);
+            int gx = (int) Math.floor((wx - groesse / 2.0) / weit + 0.5) + seite, gz = (int) Math.floor((wz - groesse / 2.0) / weit + 0.5) + seite;
+            double best = Double.MAX_VALUE;
+            for (int dz = -1; dz <= 1; dz++) for (int dx = -1; dx <= 1; dx++) {
+                int q = Math.max(0, Math.min(breit - 1, gz + dz)) * breit + Math.max(0, Math.min(breit - 1, gx + dx));
+                double w = (wx - kerne[q].x) * (wx - kerne[q].x) + (wz - kerne[q].z) * (wz - kerne[q].z);
+                if (w < best) {
+                    best = w;
+                    wem[i] = (short) q;
+                }
+            }
+            kerne[wem[i]].flaeche++;
+        }
+        verteilen(kerne, kerne[seite * breit + seite], weit);
+
+        float[][] g = new float[ORTE.length][];
+        int von = steppe ? S0 : W0, bis = steppe ? S1 : W1;
+        for (int o = von; o < bis; o++) g[o] = new float[m * m];
+        for (int i = 0; i < wem.length; i++) g[wem[i] < 0 ? Ort.GEBIRGE.ordinal() : kerne[wem[i]].ort.ordinal()][i] = 1;
+        char[][] aus = new char[ORTE.length][];
+        for (int o = von; o < bis; o++) {
+            // Canyons brechen steil ab, alles andere geht über gut hundert Blöcke ineinander über
+            for (int i = 0; i < 2; i++) g[o] = weich(g[o], steppe ? 2 : 1);
+            aus[o] = new char[m * m];
+            for (int i = 0; i < wem.length; i++) aus[o][i] = (char) (65535 * Math.min(1, g[o][i]) + 0.5);
         }
         return aus;
     }
 
-    private Ort steppenOrt(double x, double z) {
-        double r = mitte(x, z) + 300 * fbm(d, x / 900, z / 900, 2);
-        if (r > 1170) return Ort.GEBIRGE;
-        int q = kern(x, z, 540), dreh = (int) Math.floorMod(hash(1, 2, 0x4F5254L), 6L);
-        if (r > 700) return new Ort[]{Ort.KIESTAL, Ort.FELSGRAS, Ort.BERGWIESE}[Math.floorMod(q + dreh, 3)];
-        // Die Ankunft liegt immer im Gras, in Sichtweite eines Lagers
-        boolean gold = (seed & 1) == 0;
-        Ort[] tief = {gold ? Ort.GOLDSTEPPE : Ort.JURTENEBENE, Ort.GRASMEER, gold ? Ort.JURTENEBENE : Ort.GOLDSTEPPE, Ort.GOLDHUEGEL};
-        return tief[Math.floorMod((dreh & 1) == 0 ? q : -q, 4)];
+    /** Gibt jedem Kern einen Ort, sodass die Anteile stimmen und gleiche Orte nicht nebeneinander liegen. */
+    private void verteilen(Kern[] kerne, Kern heim, double weit) {
+        List<Kern> offen = new ArrayList<>();
+        for (Kern n : kerne) if (n.flaeche > 0 && n != heim) offen.add(n);
+        final double alles = m * m;
+        if (!steppe) {
+            double[] rest = WUESTE_ANTEIL.clone();
+            vergeben(List.of(heim), offen, WUESTE, rest, alles, weit, 0);
+            return;
+        }
+        // Hochland: meist nah am Gebirge, hier und da eine Insel mitten im Gras
+        List<Kern> hoch = new ArrayList<>(offen);
+        Map<Kern, Double> rang = new HashMap<>();
+        for (Kern n : hoch) {
+            long q = hash((long) n.x, (long) n.z, 0x484F4348L);
+            double fern = Math.sqrt((n.x - heim.x) * (n.x - heim.x) + (n.z - heim.z) * (n.z - heim.z));
+            rang.put(n, fern < weit * 1.7 ? 1e9 : n.rand + 1500 * eins(q, 0) - (eins(q, 16) < 0.13 ? 2600 : 0));
+        }
+        hoch.sort(Comparator.comparingDouble(rang::get));
+        double flaeche = 0;
+        int zahl = 0;
+        while (zahl < hoch.size() && (flaeche + hoch.get(zahl).flaeche * 0.5) / alles < HOCHLAND) flaeche += hoch.get(zahl++).flaeche;
+        hoch = hoch.subList(0, zahl);
+        offen.removeAll(hoch);
+        vergeben(List.of(), hoch, HOCH, HOCH_ANTEIL.clone(), alles, weit, 0);
+        vergeben(List.of(heim), offen, TIEF, TIEF_ANTEIL.clone(), alles, weit, (seed & 1) == 0 ? 0 : 2);
     }
 
-    private Ort wuestenOrt(double x, double z) {
-        // Rund um das Dünenmeer der Ankunft liegen die vier anderen Landschaften
-        int q = kern(x, z, 640), dreh = (int) Math.floorMod(hash(1, 2, 0x4F5254L), 4L);
-        int k = Math.floorMod(q, 5);
-        return k == 0 ? Ort.DUENENMEER : new Ort[]{Ort.RIPPELSAND, Ort.SCHLUCHT, Ort.ROTE_EBENE, Ort.WADI}[(k - 1 + dreh) % 4];
+    private static void vergeben(List<Kern> zuerst, List<Kern> kerne, Ort[] orte, double[] rest, double alles, double weit, int ersterOrt) {
+        List<Kern> fertig = new ArrayList<>();
+        for (Kern n : zuerst) {
+            n.ort = orte[ersterOrt];
+            rest[ersterOrt] -= n.flaeche / alles;
+            fertig.add(n);
+        }
+        // große Flächen zuerst, dann gleicht sich am Ende alles aus
+        List<Kern> reihe = new ArrayList<>(kerne);
+        reihe.sort(Comparator.comparingInt((Kern n) -> -n.flaeche).thenComparingDouble(n -> n.x));
+        for (Kern n : reihe) {
+            int best = 0;
+            double bw = -1e9;
+            for (int o = 0; o < orte.length; o++) {
+                double w = rest[o];
+                for (Kern f : fertig) {
+                    double q = (f.x - n.x) * (f.x - n.x) + (f.z - n.z) * (f.z - n.z);
+                    if (f.ort == orte[o] && q < weit * weit * 1.9) w -= 0.02;
+                }
+                if (w > bw) {
+                    bw = w;
+                    best = o;
+                }
+            }
+            n.ort = orte[best];
+            rest[best] -= n.flaeche / alles;
+            fertig.add(n);
+        }
     }
 
-    /** 0 im Inneren, 1 am Rand des Universums: Dort heben sich in beiden Welten Berge. */
-    private double randnaehe(double x, double z) {
-        double r = mitte(x, z) + 230 * fbm(d, x / 800, z / 800, 2);
-        return glatt((r - 1480) / 420);
+    private float[] weich(float[] q, int r) {
+        float[] t = new float[q.length], z = new float[q.length];
+        for (int lauf = 0; lauf < 2; lauf++) {
+            float[] aus = lauf == 0 ? q : t, in = lauf == 0 ? t : z;
+            int s = lauf == 0 ? 1 : m, q2 = lauf == 0 ? m : 1;
+            for (int i = 0; i < m; i++) for (int j = 0; j < m; j++) {
+                float sum = 0;
+                for (int k = -r; k <= r; k++) sum += aus[i * q2 + Math.max(0, Math.min(m - 1, j + k)) * s];
+                in[i * q2 + j * s] = sum / (2 * r + 1);
+            }
+        }
+        return z;
     }
 
     /** Die Form eines Ortes, noch ohne Flüsse, Dünen und Erosion. */
     private double form(Ort o, double x, double z) {
         return switch (o) {
             case JURTENEBENE -> spiegel + 5 + 3.2 * fbm(a, x / 300, z / 300, 2) + 0.5 * b.getValue(x / 40, z / 40);
-            case GOLDSTEPPE -> spiegel + 8 + 9 * fbm(a, x / 360, z / 360, 3) + 0.6 * b.getValue(x / 44, z / 44);
-            case GRASMEER -> spiegel + 6 + 5 * fbm(a, x / 420, z / 420, 2);
+            case GOLDSTEPPE -> spiegel + 8 + 8 * fbm(a, x / 360, z / 360, 3) + 7 * glatt(0.5 + d.getValue(x / 1400, z / 1400)) + 0.6 * b.getValue(x / 44, z / 44);
+            case GRASMEER -> spiegel + 6 + 5 * fbm(a, x / 420, z / 420, 2) + 6 * glatt(0.5 + d.getValue(x / 1200 + 5, z / 1200));
             case GOLDHUEGEL -> {
                 double v = glatt(0.5 + 0.8 * fbm(a, x / 300 + 3, z / 300, 2));
                 yield spiegel + 7 + 40 * v * v + 3.5 * v * grat(e, x / 90, z / 90, 2);
@@ -296,8 +467,8 @@ public final class Landschaft {
             case KIESTAL -> spiegel + 4 + 92 * quadrat(0.15 + 0.85 * grat(a, x / 620 + 5, z / 620, 3)) + 2 * b.getValue(x / 50, z / 50);
             case FELSGRAS -> spiegel + 24 + 17 * fbm(a, x / 330 + 8, z / 330, 3) + 1.5 * b.getValue(x / 30, z / 30);
             case BERGWIESE -> {
-                double v = glatt(0.5 + 0.75 * fbm(a, x / 470 - 4, z / 470, 2));
-                yield spiegel + 9 + 74 * v;
+                double v = glatt(0.5 + 0.75 * fbm(a, x / 640 - 4, z / 640, 2));
+                yield spiegel + 9 + 80 * v;
             }
             case GEBIRGE -> spiegel + 34 + 26 * fbm(a, x / 380 - 9, z / 380, 3);
             case DUENENMEER -> grund + 1 + 5 * fbm(a, x / 640, z / 640, 2);
@@ -328,7 +499,7 @@ public final class Landschaft {
 
     /** Abstand zur Flussmitte (Steppe), im Koordinatensystem der Karte. */
     private double flussAbstand(double x, double z) {
-        return abstand(k, b, x, z, 980, 84, 270);
+        return abstand(k, b, x, z, 1250, 92, 290);
     }
 
     private double flussBreite(double x, double z) {
@@ -386,98 +557,134 @@ public final class Landschaft {
 
     // ------------------------------------------------------------------ Erosion
 
-    private static final int E = N / 2 + 1;
+    /**
+     * Hebung gegen Wasser: das Verfahren von Braun und Willett (2013) auf einem Raster von 8 Blöcken. Gerechnet wird nur, wo
+     * sich Berge heben, und erst, wenn jemand sie sieht oder betritt (zwei bis vier Sekunden).
+     */
+    private final class Gebirge {
+        static final int W = 2 * R;
+        final int n = groesse / W + 1;
+        private volatile short[] delta;
 
-    /** Hebung gegen Wasser: das Verfahren von Braun und Willett (2013), auf halber Auflösung. */
-    private void erosion(float[] hebung) {
-        int n = E * E;
-        float[] y = new float[n], u = new float[n], start = new float[n];
-        boolean[] fest = new boolean[n];
-        for (int iz = 0; iz < E; iz++) for (int ix = 0; ix < E; ix++) {
-            int i = iz * E + ix, q = iz * 2 * N + ix * 2;
-            start[i] = y[i] = h[q];
-            u[i] = hebung[q];
-            fest[i] = u[i] < 0.004f || ix == 0 || iz == 0 || ix == E - 1 || iz == E - 1;
+        /** Um so viel liegt das Land hier höher als ohne Gebirge. */
+        double unterschied(double x, double z) {
+            short[] y = delta;
+            if (y == null) synchronized (this) {
+                if (delta == null) delta = rechnen();
+                y = delta;
+            }
+            double gx = x / W, gz = z / W;
+            int qx = Math.max(1, Math.min(n - 3, (int) gx)), qz = Math.max(1, Math.min(n - 3, (int) gz));
+            double[] wx = gewichte(gx - qx), wz = gewichte(gz - qz);
+            double v = 0;
+            for (int j = 0; j < 4; j++) {
+                int q = (qz + j - 1) * n + qx - 1;
+                v += (y[q] * wx[0] + y[q + 1] * wx[1] + y[q + 2] * wx[2] + y[q + 3] * wx[3]) * wz[j];
+            }
+            return v / FEIN;
         }
-        // Jeder Punkt hat seine eigene leichte Vorliebe für eine Richtung, sonst laufen Täler und Grate im Achtermuster
-        float[] laune = new float[n * 8];
-        RandomSource zufall = RandomSource.create(UniverseId.mix(seed ^ 0x4C41554EL));
-        for (int i = 0; i < laune.length; i++) laune[i] = 0.72f + 0.56f * zufall.nextFloat();
-        int[] ziel = new int[n], stapel = new int[n], kopf = new int[n], naechster = new int[n];
-        float[] flaeche = new float[n];
-        final int runden = steppe ? 64 : 34;
-        final double schub = steppe ? 13 : 3.3, graben = steppe ? 0.078 : 0.05, weit = R * 2;
-        final double[] dist = {weit * StrictMath.sqrt(2), weit, weit * StrictMath.sqrt(2), weit, weit, weit * StrictMath.sqrt(2), weit, weit * StrictMath.sqrt(2)};
-        final int[] nb = {-E - 1, -E, -E + 1, -1, 1, E - 1, E, E + 1};
-        for (int runde = 0; runde < runden; runde++) {
-            Arrays.fill(kopf, -1);
-            for (int iz = 0; iz < E; iz++) for (int ix = 0; ix < E; ix++) {
-                int i = iz * E + ix, best = i;
-                if (!fest[i] && ix > 0 && iz > 0 && ix < E - 1 && iz < E - 1) {
-                    double steil = 0;
-                    for (int j = 0; j < 8; j++) {
-                        double s = (y[i] - y[i + nb[j]]) / dist[j] * laune[i * 8 + j];
-                        if (s > steil) {
-                            steil = s;
-                            best = i + nb[j];
+
+        private short[] rechnen() {
+            Punkt p = new Punkt();
+            int[] nummer = new int[n * n];
+            int zahl = 0;
+            for (int iz = 0; iz < n; iz++) for (int ix = 0; ix < n; ix++) {
+                int q = iz * n + ix;
+                nummer[q] = p.berg(ix * W, iz * W) ? zahl++ : -1;
+            }
+            final int z = zahl;
+            int[] wo = new int[z];
+            for (int q = 0; q < nummer.length; q++) if (nummer[q] >= 0) wo[nummer[q]] = q;
+            float[] start = new float[z], u = new float[z], halt = new float[z];
+            // jede Zeile für sich: Auf mehreren Kernen geht das schneller und gibt trotzdem immer dasselbe
+            IntStream.range(0, n).parallel().forEach(iz -> {
+                Punkt k = new Punkt();
+                for (int ix = 0; ix < n; ix++) {
+                    int i = nummer[iz * n + ix];
+                    if (i < 0) continue;
+                    k.rechne(ix * W, iz * W);
+                    start[i] = (float) k.y;
+                    u[i] = (float) k.hebung;
+                    // steiler hält der Fels nicht, in hartem Gestein etwas steiler
+                    halt[i] = (float) ((steppe ? 1.02 : 1.5) + 0.35 * b.getValue(ix / 22.0, iz / 22.0));
+                }
+            });
+            final int[] nb = {-n - 1, -n, -n + 1, -1, 1, n - 1, n, n + 1};
+            final double schraeg = W * StrictMath.sqrt(2);
+            final double[] dist = {schraeg, W, schraeg, W, W, schraeg, W, schraeg};
+            boolean[] fest = new boolean[z];
+            int[] nachbar = new int[z * 8];
+            // Jeder Punkt hat seine eigene leichte Vorliebe für eine Richtung, sonst laufen Täler und Grate im Achtermuster
+            float[] laune = new float[z * 8];
+            RandomSource zufall = RandomSource.create(UniverseId.mix(seed ^ 0x4C41554EL));
+            for (int i = 0; i < z; i++) {
+                int ix = wo[i] % n, iz = wo[i] / n;
+                fest[i] = u[i] < 0.004f || ix == 0 || iz == 0 || ix == n - 1 || iz == n - 1;
+                for (int j = 0; j < 8; j++) {
+                    laune[i * 8 + j] = 0.72f + 0.56f * zufall.nextFloat();
+                    nachbar[i * 8 + j] = fest[i] ? i : nummer[wo[i] + nb[j]];
+                }
+                if (!fest[i]) for (int j = 0; j < 8; j++) if (nachbar[i * 8 + j] < 0) nachbar[i * 8 + j] = i;
+            }
+            float[] y = start.clone(), flaeche = new float[z];
+            int[] ziel = new int[z], stapel = new int[z], kopf = new int[z], naechster = new int[z];
+            byte[] richtung = new byte[z];
+            final int runden = steppe ? 64 : 34;
+            final double schub = steppe ? 11.8 : 3.3, graben = steppe ? 0.078 : 0.05;
+            for (int runde = 0; runde < runden; runde++) {
+                Arrays.fill(kopf, -1);
+                for (int i = 0; i < z; i++) {
+                    int best = i;
+                    if (!fest[i]) {
+                        double steil = 0;
+                        for (int j = 0; j < 8; j++) {
+                            int o = nachbar[i * 8 + j];
+                            double s = (y[i] - y[o]) / dist[j] * laune[i * 8 + j];
+                            if (s > steil) {
+                                steil = s;
+                                best = o;
+                                richtung[i] = (byte) j;
+                            }
                         }
                     }
+                    ziel[i] = best;
+                    if (best != i) {
+                        naechster[i] = kopf[best];
+                        kopf[best] = i;
+                    }
                 }
-                ziel[i] = best;
-                if (best != i) {
-                    naechster[i] = kopf[best];
-                    kopf[best] = i;
+                // Reihenfolge: jeder Punkt nach seinem Abfluss
+                int sp = 0;
+                for (int i = 0; i < z; i++) if (ziel[i] == i) stapel[sp++] = i;
+                for (int lesen = 0; lesen < sp; lesen++) for (int q = kopf[stapel[lesen]]; q >= 0; q = naechster[q]) stapel[sp++] = q;
+                Arrays.fill(flaeche, 1);
+                for (int i = sp - 1; i >= 0; i--) if (ziel[stapel[i]] != stapel[i]) flaeche[ziel[stapel[i]]] += flaeche[stapel[i]];
+                for (int i = 0; i < sp; i++) {
+                    int q = stapel[i], zi = ziel[q];
+                    if (fest[q]) continue;
+                    double neu = y[q] + schub * u[q];
+                    if (zi != q) {
+                        double l = dist[richtung[q]], k0 = graben * Math.sqrt(flaeche[q]) * W / l;
+                        neu = (neu + k0 * y[zi]) / (1 + k0);
+                        if (neu > y[zi] + halt[q] * l) neu = y[zi] + halt[q] * l;
+                    }
+                    y[q] = (float) neu;
                 }
             }
-            // Reihenfolge: jeder Punkt nach seinem Abfluss
-            int sp = 0;
-            for (int i = 0; i < n; i++) if (ziel[i] == i) stapel[sp++] = i;
-            for (int lesen = 0; lesen < sp; lesen++) for (int q = kopf[stapel[lesen]]; q >= 0; q = naechster[q]) stapel[sp++] = q;
-            Arrays.fill(flaeche, 1);
-            for (int i = sp - 1; i >= 0; i--) if (ziel[stapel[i]] != stapel[i]) flaeche[ziel[stapel[i]]] += flaeche[stapel[i]];
-            for (int i = 0; i < sp; i++) {
-                int q = stapel[i], zi = ziel[q];
-                if (fest[q]) continue;
-                double neu = y[q] + schub * u[q];
-                if (zi != q) {
-                    int ab = Math.abs(zi - q);
-                    double l = ab == 1 || ab == E ? weit : weit * 1.41421356, k0 = graben * Math.sqrt(flaeche[q]) * weit / l;
-                    neu = (neu + k0 * y[zi]) / (1 + k0);
-                    // Schutthang: steiler hält der Fels nicht, in hartem Gestein etwas steiler
-                    double max = (steppe ? 1.02 : 1.5) + 0.35 * b.getValue((q % E) / 22.0, (q / E) / 22.0);
-                    if (neu > y[zi] + max * l) neu = y[zi] + max * l;
+            // Zwei Runden Hangkriechen runden die Kanten, die das Raster hinterlässt
+            for (int runde = 0; runde < 2; runde++) {
+                float[] v = y.clone();
+                for (int i = 0; i < z; i++) {
+                    if (fest[i]) continue;
+                    int q = i * 8;
+                    y[i] = 0.44f * v[i] + 0.10f * (v[nachbar[q + 1]] + v[nachbar[q + 3]] + v[nachbar[q + 4]] + v[nachbar[q + 6]])
+                            + 0.04f * (v[nachbar[q]] + v[nachbar[q + 2]] + v[nachbar[q + 5]] + v[nachbar[q + 7]]);
                 }
-                y[q] = (float) neu;
             }
+            short[] aus = new short[n * n];
+            for (int i = 0; i < z; i++) aus[wo[i]] = (short) Math.round((y[i] - start[i]) * FEIN);
+            return aus;
         }
-        // Zwei Runden Hangkriechen runden die Kanten, die das Raster hinterlässt
-        for (int runde = 0; runde < 2; runde++) {
-            float[] v = y.clone();
-            for (int iz = 1; iz < E - 1; iz++) for (int ix = 1; ix < E - 1; ix++) {
-                int i = iz * E + ix;
-                if (!fest[i]) y[i] = 0.44f * v[i] + 0.10f * (v[i - 1] + v[i + 1] + v[i - E] + v[i + E]) + 0.04f * (v[i - E - 1] + v[i - E + 1] + v[i + E - 1] + v[i + E + 1]);
-            }
-        }
-        // Unterschied zurück auf das feine Raster, dazu Rippen und Rinnen im Fels
-        for (int iz = 0; iz < N; iz++) for (int ix = 0; ix < N; ix++) {
-            int q = iz * N + ix;
-            if (hebung[q] <= 0) continue;
-            double gx = ix / 2.0, gz = iz / 2.0;
-            double delta = kubisch(y, start, gx, gz);
-            double x = ix * R, z = iz * R, t = glatt(delta / 60);
-            h[q] += delta + t * (steppe ? 9 : 5) * (grat(e, x / 74, z / 74, 3) - 0.45);
-        }
-    }
-
-    private static double kubisch(float[] y, float[] s, double gx, double gz) {
-        int qx = Math.max(1, Math.min(E - 3, (int) gx)), qz = Math.max(1, Math.min(E - 3, (int) gz));
-        double tx = gx - qx, tz = gz - qz, v = 0;
-        double[] wx = gewichte(tx), wz = gewichte(tz);
-        for (int j = 0; j < 4; j++) for (int i = 0; i < 4; i++) {
-            int q = (qz + j - 1) * E + qx + i - 1;
-            v += (y[q] - s[q]) * wx[i] * wz[j];
-        }
-        return v;
     }
 
     /** Kubische B-Splines: glatt, ohne Überschwingen. */
@@ -488,43 +695,54 @@ public final class Landschaft {
 
     // ------------------------------------------------------------------ Nachschlagen (Weltkoordinaten)
 
-    private double lesen(float[] feld, double wx, double wz) {
-        double gx = Math.max(0, Math.min(N - 1.001, (wx - x0) / R)), gz = Math.max(0, Math.min(N - 1.001, (wz - z0) / R));
-        int qx = (int) gx, qz = (int) gz, i = qz * N + qx;
-        double tx = gx - qx, tz = gz - qz;
-        return (feld[i] * (1 - tx) + feld[i + 1] * tx) * (1 - tz) + (feld[i + N] * (1 - tx) + feld[i + N + 1] * tx) * tz;
+    private static double misch(double a, double b, double c, double d, double tx, double tz) {
+        return (a * (1 - tx) + b * tx) * (1 - tz) + (c * (1 - tx) + d * tx) * tz;
     }
 
-    private double lesen(byte[] feld, double wx, double wz) {
-        double gx = Math.max(0, Math.min(N - 1.001, (wx - x0) / R)), gz = Math.max(0, Math.min(N - 1.001, (wz - z0) / R));
-        int qx = (int) gx, qz = (int) gz, i = qz * N + qx;
+    /** Liest Höhe (0), Fels (1) oder Dünen (2). */
+    private double lesen(int was, double wx, double wz) {
+        double x = Math.max(0, Math.min(groesse - 0.001, wx - x0)), z = Math.max(0, Math.min(groesse - 0.001, wz - z0));
+        int sx = (int) x / STUECK, sz = (int) z / STUECK, n = STUECK / r + 1;
+        Stueck s = stueck(sz * stuecke + sx);
+        double gx = (x - sx * STUECK) / r, gz = (z - sz * STUECK) / r;
+        int qx = (int) gx, qz = (int) gz, i = qz * n + qx;
         double tx = gx - qx, tz = gz - qz;
-        return (((feld[i] & 255) * (1 - tx) + (feld[i + 1] & 255) * tx) * (1 - tz) + ((feld[i + N] & 255) * (1 - tx) + (feld[i + N + 1] & 255) * tx) * tz) / 255;
+        if (was == 0) return misch(s.h[i], s.h[i + 1], s.h[i + n], s.h[i + n + 1], tx, tz) / FEIN;
+        byte[] f = was == 1 ? s.fels : s.duene;
+        return misch(f[i] & 255, f[i + 1] & 255, f[i + n] & 255, f[i + n + 1] & 255, tx, tz) / 255;
     }
 
     /** Höhe der Oberfläche, mit Dünen. */
     public double hoehe(double x, double z) {
-        double y = lesen(h, x, z);
+        double y = lesen(0, x, z);
         if (steppe) return y;
-        double w = lesen(duene, x, z);
+        double w = lesen(2, x, z);
         return w < 0.01 ? y : y + w * duenen(x, z);
     }
 
     /** Anteil Fels: 1 im Gebirge, in Schluchtwänden und Felsmassiven, 0 in Gras und Sand. */
     public double fels(double x, double z) {
-        return lesen(fels, x, z);
+        return lesen(1, x, z);
     }
 
     /** Anteil der Dünen an dieser Stelle (in der Steppe: des Kiestals). */
     public double duenenAnteil(double x, double z) {
-        return lesen(duene, x, z);
+        return lesen(2, x, z);
     }
 
     public Ort ort(double x, double z) {
-        // Die Grenze leicht ausfransen, damit sie nicht im Raster verläuft
-        double qx = (x - x0 + 9 * b.getValue(x / 19, z / 19)) / G + 0.5, qz = (z - z0 + 9 * b.getValue(z / 19 + 33, x / 19)) / G + 0.5;
-        int gx = (int) Math.max(0, Math.min(M - 1, qx)), gz = (int) Math.max(0, Math.min(M - 1, qz));
-        return ORTE[ort[gz * M + gx]];
+        // Die Grenze leicht ausfransen, damit man keinen Strich in der Landschaft sieht
+        double px = x - x0 + 10 * b.getValue(x / 19, z / 19), pz = z - z0 + 10 * b.getValue(z / 19 + 33, x / 19), best = -1;
+        Ort aus = null;
+        for (int o = steppe ? S0 : W0, bis = steppe ? S1 : W1; o < bis; o++) {
+            double w = glattLesen(gewicht[o], px, pz);
+            if (w > best) {
+                best = w;
+                aus = ORTE[o];
+                if (w > 0.5) break;
+            }
+        }
+        return aus;
     }
 
     /** Abstand zur Mitte des Flusses (Steppe) oder des Trockentals (Wüste). */

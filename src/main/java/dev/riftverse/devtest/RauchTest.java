@@ -233,7 +233,7 @@ public final class RauchTest {
             ServerLevel u = server.getLevel(type.dimension());
             check(u != null, "Dimension " + type.id() + " geladen");
             if (u == null) continue;
-            int c = Multiverse.cellCenter(0);
+            int c = Multiverse.cellCenter(UniverseType.SCHROTT, 0);
             u.getChunk(c >> 4, c >> 4);
             int top = u.getHeight(Heightmap.Types.WORLD_SURFACE, c, c);
             UniverseProfile p = UniverseProfile.get(new UniverseId(type, 0, 0));

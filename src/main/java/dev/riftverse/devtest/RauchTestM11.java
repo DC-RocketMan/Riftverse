@@ -67,7 +67,7 @@ final class RauchTestM11 {
         Dichtefeld feld = p.dichtefeld();
 
         // --- Chunks rund um Testberg und Bogen erzeugen -------------------------------------------
-        int c = Multiverse.cellCenter(0);
+        int c = Multiverse.cellCenter(UniverseType.SCHROTT, 0);
         int xA = c + TestGelaende.BOGEN_DX - 40, xB = c + TestGelaende.BERG_DX + TestGelaende.BERG_R + 24;
         int zA = c - TestGelaende.BERG_R - 24, zB = c + TestGelaende.BERG_R + 24;
         int cxA = xA >> 4, cxB = xB >> 4, czA = zA >> 4, czB = zB >> 4;

@@ -116,8 +116,8 @@ public final class MinenGelaende implements Gelaende {
 
     public MinenGelaende(int cellX, int cellZ, Regionskarte regionen) {
         this.regionen = regionen;
-        this.mitteX = Multiverse.cellCenter(cellX);
-        this.mitteZ = Multiverse.cellCenter(cellZ);
+        this.mitteX = Multiverse.cellCenter(dev.riftverse.universe.UniverseType.VERLASSENE_MINEN, cellX);
+        this.mitteZ = Multiverse.cellCenter(dev.riftverse.universe.UniverseType.VERLASSENE_MINEN, cellZ);
         RandomSource r = RandomSource.create(KARTE);
         this.grund = new SimplexNoise(r);
         this.huegel = new SimplexNoise(r);

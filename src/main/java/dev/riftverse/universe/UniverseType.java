@@ -105,6 +105,11 @@ public enum UniverseType implements StringRepresentable {
      */
     DOPPELSONNEN_WUESTE("doppelsonnen_wueste", 1, 1.0, 7);
 
+    /** Seitenlänge eines Universums in Blöcken, immer ein Vielfaches von 512 (Region-Dateien). */
+    public int groesse() {
+        return this == STEPPE || this == DOPPELSONNEN_WUESTE ? Multiverse.WEIT : Multiverse.CELL;
+    }
+
     /** Mehr Höhe kostet zu viel Arbeitsspeicher (Entscheidung M11-08). */
     public static final int MAX_HOEHE = 1024;
 

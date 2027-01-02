@@ -63,7 +63,7 @@ public final class HimmelBefehl {
         if (ziel == null) return fehler(c, "typ");
         UniverseId id = Multiverse.random(p.getRandom(), java.util.List.of(typ));
         BlockPos platz = typ.einzigartig() ? RiftTravel.landeplatzEinzigartig(ziel, id, p)
-                : RiftTravel.findSafe(ziel, new BlockPos(Multiverse.cellCenter(id.cellX()), 100, Multiverse.cellCenter(id.cellZ())), 32, false);
+                : RiftTravel.findSafe(ziel, new BlockPos(id.mitteX(), 100, id.mitteZ()), 32, false);
         RiftTravel.teleport(p, ziel, Vec3.atBottomCenterOf(platz), p.getYRot());
         c.getSource().sendSuccess(() -> Component.translatable("meldung.riftverse.reise", id.label(), typ.displayName()).withStyle(ChatFormatting.AQUA), false);
         return 1;

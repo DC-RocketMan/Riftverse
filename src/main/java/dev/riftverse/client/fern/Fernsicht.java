@@ -14,6 +14,7 @@ import dev.riftverse.universe.UniverseId;
 import dev.riftverse.universe.UniverseProfile;
 import dev.riftverse.universe.UniverseType;
 import dev.riftverse.universe.dichte.GenomGelaende;
+import dev.riftverse.universe.weite.Landschaft;
 import dev.riftverse.universe.weite.WeiteBoden;
 import dev.riftverse.wueste.Sandsturm;
 import net.minecraft.client.Minecraft;
@@ -58,15 +59,18 @@ import java.util.concurrent.Executors;
  */
 @EventBusSubscriber(modid = Riftverse.MODID, value = Dist.CLIENT)
 public final class Fernsicht {
-    private static final int KACHEL = 256, SEITE = Multiverse.CELL / KACHEL;
+    private static final int KACHEL = 512, SEITE = Multiverse.WEIT / KACHEL;
     /** So tief hängt an jeder Kachel ein Saum, damit zwischen verschieden feinen Kacheln keine Ritzen bleiben. */
     private static final int SAUM = 14;
+    /** Punktabstand des ersten Durchgangs. */
+    private static final int GROB = Landschaft.FERN;
 
     @Nullable
     private static ShaderInstance shader;
     @Nullable
     private static Netz netz;
-    private static final ExecutorService RECHNER = Executors.newSingleThreadExecutor(r -> {
+    /** Ein bis drei Threads, je nach Prozessor; das Spiel selbst hat immer Vorrang. */
+    private static final ExecutorService RECHNER = Executors.newFixedThreadPool(Math.max(1, Math.min(3, Runtime.getRuntime().availableProcessors() / 3)), r -> {
         Thread t = new Thread(r, "Riftverse Fernsicht");
         t.setDaemon(true);
         t.setPriority(Thread.MIN_PRIORITY + 1);
@@ -151,7 +155,7 @@ public final class Fernsicht {
     }
 
     private static float dunst(ClientLevel l, float teil) {
-        return FernConfig.DUNST.get() * (1 - 0.68f * l.getRainLevel(teil));
+        return FernConfig.DUNST.get() * (1 - 0.78f * l.getRainLevel(teil));
     }
 
     // ------------------------------------------------------------------ Zeichnen
@@ -209,9 +213,9 @@ public final class Fernsicht {
         RenderSystem.clear(GL11.GL_DEPTH_BUFFER_BIT, Minecraft.ON_OSX);
     }
 
-    /** Dieselbe Projektion, aber mit Tiefe von 4 bis 9000 Blöcken. Geht auch, wenn das Laufwackeln schon hineingerechnet ist. */
+    /** Dieselbe Projektion, aber mit Tiefe von 4 bis 18000 Blöcken. Geht auch, wenn das Laufwackeln schon hineingerechnet ist. */
     private static Matrix4f tiefer(Matrix4f p, float fernAlt) {
-        float n = 0.05f, f = fernAlt, n2 = 4, f2 = 9000;
+        float n = 0.05f, f = fernAlt, n2 = 4, f2 = 18000;
         float m22 = -(f + n) / (f - n), m32 = -2 * f * n / (f - n), m22b = -(f2 + n2) / (f2 - n2), m32b = -2 * f2 * n2 / (f2 - n2);
         float a = m32b / m32, b = a * m22 - m22b;
         Matrix4f r = new Matrix4f();
@@ -258,16 +262,16 @@ public final class Fernsicht {
             this.id = id;
             this.stufe = stufe;
             this.biome = biome;
-            this.x0 = Multiverse.cellCenter(id.cellX()) - Multiverse.CELL / 2;
-            this.z0 = Multiverse.cellCenter(id.cellZ()) - Multiverse.CELL / 2;
+            this.x0 = id.minX();
+            this.z0 = id.minZ();
         }
 
         /** Punktabstand einer Kachel je nach Entfernung. */
         int schritt(double d) {
             return switch (stufe) {
-                case HOCH -> d < 620 ? 4 : 8;
-                case MITTEL -> d < 760 ? 8 : 16;
-                default -> d < 420 ? 8 : 16;
+                case HOCH -> d < 620 ? 4 : d < 2300 ? 8 : 16;
+                case MITTEL -> d < 760 ? 8 : d < 2600 ? 16 : 32;
+                default -> d < 420 ? 8 : d < 1600 ? 16 : 32;
             };
         }
 
@@ -275,23 +279,25 @@ public final class Fernsicht {
             long jetzt = System.nanoTime();
             if (offen > 24 || jetzt - gefragt < 100_000_000L && fertig == SEITE * SEITE) return;
             gefragt = jetzt;
-            // die nächste Kachel zuerst
+            // Erst einmal überall grob, das Nächste zuerst: So steht der ganze Horizont nach wenigen Sekunden. Dann feiner
             for (int n = 0; n < 6 && offen <= 24; n++) {
-                int best = -1;
+                int best = -1, bs = 0;
                 double bd = 1e18;
                 for (int i = 0; i < puffer.length; i++) {
                     double d = abstand(i, k);
                     int s = schritt(d);
+                    if (bestellt[i] == 0) s = Math.max(s, GROB);
                     // schon fein genug oder feiner: erst neu bauen, wenn man deutlich weiter weg ist
-                    if (bestellt[i] != 0 && (bestellt[i] == s || bestellt[i] < s && d < 1100)) continue;
-                    if (bestellt[i] != 0) d += 1500;
+                    else if (bestellt[i] == s || bestellt[i] < s && d < 1.5 * grenze(bestellt[i])) continue;
+                    else d += 20000;
                     if (d < bd) {
                         bd = d;
                         best = i;
+                        bs = s;
                     }
                 }
                 if (best < 0) return;
-                int nr = best, s = schritt(abstand(best, k));
+                int nr = best, s = bs;
                 bestellt[nr] = s;
                 offen++;
                 RECHNER.execute(() -> {
@@ -307,32 +313,47 @@ public final class Fernsicht {
             }
         }
 
+        /** Bis zu dieser Entfernung wird ein Punktabstand gebraucht. */
+        private double grenze(int s) {
+            double g = 0;
+            for (double d = 0; d < 4000; d += 100) if (schritt(d) <= s) g = d;
+            return g;
+        }
+
         double abstand(int i, Vec3 k) {
             double x = x0 + (i % SEITE) * KACHEL, z = z0 + (i / SEITE) * KACHEL;
             double dx = Math.max(0, Math.max(x - k.x, k.x - x - KACHEL)), dz = Math.max(0, Math.max(z - k.z, k.z - z - KACHEL));
             return Math.sqrt(dx * dx + dz * dz);
         }
 
-        private FernFarbe farbe;
+        private FernFarbe nah, fern;
 
         /** Läuft im eigenen Thread. */
         @Nullable
         Paket bauen(int nr, int s) {
             if (!(UniverseProfile.get(id).gelaende instanceof GenomGelaende g) || g.plan() == null) return null;
-            if (farbe == null) farbe = new FernFarbe(g, biome);
+            // Ab 16 Blöcken Abstand reicht die grobe Karte, sie ist ein Vielfaches schneller da
+            boolean weit = s >= Landschaft.FERN;
+            Landschaft l = weit ? g.landschaft().fern() : g.landschaft();
+            FernFarbe farbe;
+            synchronized (this) {
+                if (weit && fern == null) fern = new FernFarbe(l, biome);
+                if (!weit && nah == null) nah = new FernFarbe(l, biome);
+                farbe = weit ? fern : nah;
+            }
             int n = KACHEL / s + 1, kx = x0 + (nr % SEITE) * KACHEL, kz = z0 + (nr / SEITE) * KACHEL;
             float[] h = new float[(n + 2) * (n + 2)];
             int[] c = new int[n * n];
             WeiteBoden[] b = new WeiteBoden[n * n];
             float tief = 1e9f, hoch = -1e9f;
-            double spiegel = g.landschaft().steppe ? g.landschaft().spiegel + 0.9 : -1e9;
+            double spiegel = l.steppe ? l.spiegel + 0.9 : -1e9;
             for (int j = -1; j <= n; j++) for (int i = -1; i <= n; i++) {
-                int x = Mth.clamp(kx + i * s, x0 + Multiverse.BORDER, x0 + Multiverse.CELL - Multiverse.BORDER - 1), z = Mth.clamp(kz + j * s, z0 + Multiverse.BORDER, z0 + Multiverse.CELL - Multiverse.BORDER - 1);
+                int x = Mth.clamp(kx + i * s, x0 + Multiverse.BORDER, x0 + Multiverse.WEIT - Multiverse.BORDER - 1), z = Mth.clamp(kz + j * s, z0 + Multiverse.BORDER, z0 + Multiverse.WEIT - Multiverse.BORDER - 1);
                 double y;
                 if (i >= 0 && j >= 0 && i < n && j < n) {
-                    WeiteBoden w = b[j * n + i] = new WeiteBoden(g, x, z);
+                    WeiteBoden w = b[j * n + i] = new WeiteBoden(g, l, x, z);
                     y = w.hoehe();
-                } else y = g.bodenHoehe(x, z);
+                } else y = weit ? l.hoehe(x, z) : g.bodenHoehe(x, z);
                 y = Math.max(y, spiegel);
                 h[(j + 1) * (n + 2) + i + 1] = (float) y;
                 tief = Math.min(tief, (float) y);
@@ -364,7 +385,7 @@ public final class Fernsicht {
                 saum(q, 0, i, 0, i + 1, s, n, h, c, nx, ny, nz);
                 saum(q, n - 1, i + 1, n - 1, i, s, n, h, c, nx, ny, nz);
             }
-            return new Paket(nr, s, q.buildOrThrow(), speicher, tief - SAUM, hoch);
+            return new Paket(nr, s, q.buildOrThrow(), speicher, tief - SAUM - s, hoch);
         }
 
         private static float y(float[] h, int n, int i, int j) {
@@ -373,8 +394,8 @@ public final class Fernsicht {
 
         private static void saum(BufferBuilder q, int i, int j, int i2, int j2, int s, int n, float[] h, int[] c, float[] nx, float[] ny, float[] nz) {
             punkt(q, i, j, s, n, h, c, nx, ny, nz, 0);
-            punkt(q, i, j, s, n, h, c, nx, ny, nz, SAUM);
-            punkt(q, i2, j2, s, n, h, c, nx, ny, nz, SAUM);
+            punkt(q, i, j, s, n, h, c, nx, ny, nz, SAUM + s);
+            punkt(q, i2, j2, s, n, h, c, nx, ny, nz, SAUM + s);
             punkt(q, i2, j2, s, n, h, c, nx, ny, nz, 0);
         }
 
