@@ -76,7 +76,8 @@ public final class DhGelaende implements IDhApiWorldGenerator {
             public void onLevelLoad(DhApiEventParam<EventParam> e) {
                 IDhApiLevelWrapper w = e.value.levelWrapper;
                 if (w.getLevelType() != EDhApiLevelType.SERVER_LEVEL || !(w.getWrappedMcObject() instanceof ServerLevel level)) return;
-                for (UniverseType t : new UniverseType[]{UniverseType.STEPPE, UniverseType.DOPPELSONNEN_WUESTE}) {
+                for (UniverseType t : UniverseType.values()) {
+                    if (!t.weit()) continue;
                     if (level.dimension() != t.dimension()) continue;
                     var erg = DhApi.worldGenOverrides.registerWorldGeneratorOverride(w, new DhGelaende(w, level, t));
                     Riftverse.LOGGER.info("Distant Horizons: Fernsicht für {} angemeldet: {} {}", level.dimension().location(), erg.success, erg.message);
@@ -177,7 +178,7 @@ public final class DhGelaende implements IDhApiWorldGenerator {
         }
         punkt(spalte, unten, y, block(b.gestein(y - 8, 20)), bio, 15);
         int frei = h;
-        if (l.steppe && b.boden() == Landschaft.Boden.WASSER && h < l.spiegel) {
+        if ((l.steppe || l.insel) && b.boden() == Landschaft.Boden.WASSER && h < l.spiegel) {
             frei = (int) Math.ceil(l.spiegel);
             punkt(spalte, h, frei, block(Blocks.WATER.defaultBlockState()), bio, 15);
         } else if (b.boden() == Landschaft.Boden.GRAS && switch (b.ort()) {

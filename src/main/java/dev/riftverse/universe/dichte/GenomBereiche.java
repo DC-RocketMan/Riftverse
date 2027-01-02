@@ -46,6 +46,7 @@ public final class GenomBereiche {
         zeile("Weiße Ebene", "aus", "aus", "aus", "aus", "aus", "aus", "aus", "aus", "aus", "aus", "schwach", "aus", "aus", "aus", "aus");
         zeile("Doppelsonnen-Wüste", "schwach–stark", "mittel–sehr stark", "aus", "mittel–stark", "schwach–mittel", "mittel–stark", "aus", "mittel–stark", "schwach–mittel", "schwach", "schwach", "mittel", "stark–sehr stark", "schwach–mittel", "schwach–stark");
         zeile("Steppe", "schwach", "stark–sehr stark", "schwach", "schwach", "aus", "aus", "aus", "schwach", "schwach–mittel", "stark–sehr stark", "schwach", "schwach–mittel", "aus", "schwach–mittel", "schwach–mittel");
+        zeile("Irische Klippenwelt", "mittel–stark", "stark–sehr stark", "stark", "stark–sehr stark", "schwach–mittel", "schwach–mittel", "aus", "schwach–mittel", "schwach–mittel", "stark–sehr stark", "schwach", "schwach–mittel", "aus", "mittel", "mittel");
         zeile("Fremde Heimat", "schwach–stark", "mittel–stark", "schwach–stark", "schwach–stark", "schwach–mittel", "schwach–mittel", "aus", "schwach–mittel", "mittel–stark", "mittel–stark", "schwach", "stark–sehr stark", "schwach–mittel", "schwach", "mittel");
         zeile("Gipfelwelt", "stark–sehr stark", "mittel–stark", "schwach", "stark–sehr stark", "stark–sehr stark", "mittel–stark", "aus", "mittel", "schwach–mittel", "schwach–mittel", "mittel", "mittel", "mittel–stark", "mittel–stark", "schwach–stark");
         zeile("Eiswelt", "mittel–stark", "stark–sehr stark", "schwach–stark", "mittel–stark", "schwach–mittel", "schwach–mittel", "aus", "mittel–stark", "mittel–stark", "schwach", "mittel", "schwach–mittel", "schwach", "schwach–mittel", "mittel–sehr stark");
@@ -74,7 +75,8 @@ public final class GenomBereiche {
             Map.entry(UniverseType.LEERE, "Leere Welt"),
             Map.entry(UniverseType.WEISSE_EBENE, "Weiße Ebene"),
             Map.entry(UniverseType.STEPPE, "Steppe"),
-            Map.entry(UniverseType.DOPPELSONNEN_WUESTE, "Doppelsonnen-Wüste")));
+            Map.entry(UniverseType.DOPPELSONNEN_WUESTE, "Doppelsonnen-Wüste"),
+            Map.entry(UniverseType.KLIPPEN, "Irische Klippenwelt")));
 
     private static void zeile(String welt, String... werte) {
         if (werte.length != Merkmal.ALLE.length) throw new IllegalStateException(welt + ": " + werte.length + " Merkmale");

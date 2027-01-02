@@ -204,6 +204,7 @@ public class MultiverseChunkGenerator extends ChunkGenerator {
             case VERLASSENE_MINEN -> dev.riftverse.universe.minen.MinenBau.gestalten(chunk, p, tops, pos);
             case STEPPE -> dev.riftverse.universe.weite.SteppenBau.gestalten(chunk, p, tops, pos);
             case DOPPELSONNEN_WUESTE -> dev.riftverse.universe.weite.WuestenBau.gestalten(chunk, p, tops, pos);
+            case KLIPPEN -> dev.riftverse.universe.weite.KlippenBau.gestalten(chunk, p, tops, pos);
             case GEZUECHTET, TEST_EINZIGARTIG, WEISSE_EBENE -> { }
         }
     }

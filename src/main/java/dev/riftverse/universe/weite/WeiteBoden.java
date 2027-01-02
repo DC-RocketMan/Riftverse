@@ -3,6 +3,7 @@ package dev.riftverse.universe.weite;
 import dev.riftverse.land.Duenensand;
 import dev.riftverse.land.Sandwehe;
 import dev.riftverse.land.Schicht;
+import dev.riftverse.registry.ModKlippen;
 import dev.riftverse.registry.ModLand;
 import dev.riftverse.registry.ModWeite;
 import dev.riftverse.universe.dichte.Gelaende;
@@ -41,14 +42,14 @@ public final class WeiteBoden implements Gelaende.Bloecke {
         this.x = x;
         this.z = z;
         this.ort = l.ort(x, z);
-        double sand = !nah ? l.hoehe(x, z) : l.steppe ? g.bodenHoehe(x, z) : g.plan().sand(x, z), fels = l.steppe || !nah ? Double.NaN : g.felsOben(x, z);
+        double sand = !nah ? l.hoehe(x, z) : l.steppe || l.insel ? g.bodenHoehe(x, z) : g.plan().sand(x, z), fels = l.steppe || l.insel || !nah ? Double.NaN : g.felsOben(x, z);
         this.insel = fels > sand - 1;
         this.h = insel ? Math.max(fels, sand) : sand;
         double steil = l.steil(x, z);
         this.boden = insel ? Boden.FELS : l.boden(x, z, h, steil, ort);
         this.versatz = 5 * l.flecken(x, z, 150) + 0.8 * l.flecken(x, z, 21);
         this.fleck = l.flecken(x, z, 34);
-        this.loch = !l.steppe && g.wurmloch(x, z);
+        this.loch = !l.steppe && !l.insel && g.wurmloch(x, z);
     }
 
     private long wurf(int y) {
@@ -68,6 +69,12 @@ public final class WeiteBoden implements Gelaende.Bloecke {
         return boden;
     }
 
+    /** Plan der Klippenwelt, oder null in den anderen Welten. */
+    @Nullable
+    public KlippenPlan klippen() {
+        return l.insel && g.plan() != null ? g.plan().klippen() : null;
+    }
+
     public Ort ort() {
         return ort;
     }
@@ -79,6 +86,14 @@ public final class WeiteBoden implements Gelaende.Bloecke {
 
     /** Gestein in dieser Höhe. */
     public Block fels(int y) {
+        if (l.insel) {
+            // Waagrechte Lagen wie in den großen Klippen am Atlantik: dunkler Schiefer, hellere Sandsteinbänke, Moos auf den Leisten
+            int k = (int) Math.floor(y + 0.5 * versatz + 0.5);
+            long q = bande(k, 2), dick = bande(k, 5);
+            if (y > l.spiegel + 5 && l.flecken(x + y * 0.4, z - y * 0.4, 19) + 0.3 * l.flecken(x, z + y, 5) > 0.42) return ModKlippen.KLIPPENFELS_MOOS.get();
+            if (y < l.spiegel + 2) return ModKlippen.KLIPPENFELS_DUNKEL.get();
+            return (q & 15) < 1 || (dick & 7) == 7 ? ModKlippen.KLIPPENFELS_HELL.get() : (dick & 7) < 3 ? ModKlippen.KLIPPENFELS_DUNKEL.get() : ModKlippen.KLIPPENFELS.get();
+        }
         if (l.steppe) {
             if (ort == Ort.FELSGRAS) return ModLand.FLECHTENFELS.get();
             // schräge Lagen aus verschiedenem Grau
@@ -135,6 +150,7 @@ public final class WeiteBoden implements Gelaende.Bloecke {
         if (boden == Boden.FELS || y < h - 7 || y > h + 2) return s(fels(y));
         return switch (boden) {
             case SAND -> {
+                if (l.insel) yield s(Blocks.SAND);
                 int n = achtel(y);
                 yield n >= 8 ? sand() : Sandwehe.an(x, z, n);
             }
@@ -144,6 +160,7 @@ public final class WeiteBoden implements Gelaende.Bloecke {
             }
             case KIES -> l.steppe ? s((wurf(y) & 7) == 0 ? Blocks.STONE : fleck > 0.45 ? Blocks.SAND : Blocks.GRAVEL) : s(Blocks.GRAVEL);
             case WASSER -> s(Blocks.GRAVEL);
+            case MOOR -> s(ModKlippen.TORF.get());
             case GEROELL -> geroell(y);
             case ERDE -> {
                 int n = achtel(y);
@@ -161,8 +178,9 @@ public final class WeiteBoden implements Gelaende.Bloecke {
         if (y < h - 7 || y > h + 1) return s(fels(y));
         return switch (boden) {
             case FELS -> s(fels(y));
-            case SAND -> sand();
+            case SAND -> l.insel ? s(Blocks.SAND) : sand();
             case SCHNEE -> s(Blocks.SNOW_BLOCK);
+            case MOOR -> s(ModKlippen.TORF.get());
             case KIES, WASSER -> s(Blocks.GRAVEL);
             case GEROELL -> geroell(y);
             // Unter einer dünnen Grasnarbe ist schon Gras. Läge dort Erde, würde sie Block für Block zuwachsen, und jeder
@@ -180,13 +198,13 @@ public final class WeiteBoden implements Gelaende.Bloecke {
     @Override
     public BlockState unterseite(int y) {
         // Sand ohne etwas darunter fiele beim ersten Anstoß herunter
-        return !l.steppe && boden == Boden.SAND && y > h - 30 && l.fels(x, z) < 0.1 ? s(Blocks.SANDSTONE) : s(fels(y));
+        return !l.steppe && !l.insel && boden == Boden.SAND && y > h - 30 && l.fels(x, z) < 0.1 ? s(Blocks.SANDSTONE) : s(fels(y));
     }
 
     @Override
     public BlockState gestein(int y, int tiefe) {
         if (y < 0) return s(Blocks.DEEPSLATE);
-        if (l.steppe) return y > h - 40 ? s(fels(y)) : s(Blocks.STONE);
+        if (l.steppe || l.insel) return y > h - 40 || l.insel && y > l.spiegel - 30 ? s(fels(y)) : s(Blocks.STONE);
         if (boden == Boden.SAND && l.fels(x, z) < 0.2 && y <= h) return tiefe < 13 ? sand() : s(Blocks.SANDSTONE);
         return y > l.grund - 22 ? s(fels(y)) : s(Blocks.SANDSTONE);
     }
@@ -195,7 +213,7 @@ public final class WeiteBoden implements Gelaende.Bloecke {
     @Override
     public BlockState vorrang(int y) {
         // knapp unter der Oberfläche nur dort, wo ein Gang ins Freie bricht
-        if (l.steppe || y > l.grund + 26 || y < -40 || y > h - 6 && !loch) return null;
+        if (l.steppe || l.insel || y > l.grund + 26 || y < -40 || y > h - 6 && !loch) return null;
         return g.wurmgang(x, y, z) < 1.3 ? s(ModWeite.WURMSTEIN.get()) : null;
     }
 }

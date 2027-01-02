@@ -116,6 +116,16 @@
     "riftverse:canyonfels_hell",
     "riftverse:canyonfels_dunkel",
     "riftverse:rotfels",
-    "riftverse:flechtenfels"
+    "riftverse:flechtenfels",
+    "riftverse:klippenfels",
+    "riftverse:klippenfels_hell",
+    "riftverse:klippenfels_dunkel",
+    "riftverse:klippenfels_moos",
+    "riftverse:trockenmauer",
+    "riftverse:bruchstein",
+    "riftverse:bruchstein_treppe",
+    "riftverse:bruchstein_stufe",
+    "riftverse:kalkputz",
+    "riftverse:windrad"
   ]
 }

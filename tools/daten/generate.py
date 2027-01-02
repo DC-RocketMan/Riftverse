@@ -2996,4 +2996,6 @@ if __name__ == '__main__':
     himmel.alles()
     import weite   # Meilenstein 14b: Steppe und Doppelsonnen-Wüste
     weite.alles()
+    import klippen   # Meilenstein 14d-1: Irische Klippenwelt
+    klippen.alles()
     print('fertig')

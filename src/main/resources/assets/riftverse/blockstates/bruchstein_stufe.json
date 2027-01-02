@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "riftverse:block/bruchstein_stufe"
+    },
+    "type=top": {
+      "model": "riftverse:block/bruchstein_stufe_oben"
+    },
+    "type=double": {
+      "model": "riftverse:block/bruchstein"
+    }
+  }
+}

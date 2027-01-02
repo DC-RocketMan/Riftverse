@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "riftverse:block/reet_stufe"
+    },
+    "type=top": {
+      "model": "riftverse:block/reet_stufe_oben"
+    },
+    "type=double": {
+      "model": "riftverse:block/reet"
+    }
+  }
+}

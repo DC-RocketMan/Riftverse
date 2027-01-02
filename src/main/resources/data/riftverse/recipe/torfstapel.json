@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "TTT",
+    "TTT",
+    "TTT"
+  ],
+  "key": {
+    "T": {
+      "item": "riftverse:torfziegel"
+    }
+  },
+  "result": {
+    "id": "riftverse:torfstapel"
+  }
+}

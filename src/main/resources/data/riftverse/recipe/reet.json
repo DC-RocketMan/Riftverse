@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ZZ",
+    "ZZ"
+  ],
+  "key": {
+    "Z": {
+      "item": "minecraft:sugar_cane"
+    }
+  },
+  "result": {
+    "id": "riftverse:reet",
+    "count": 2
+  }
+}

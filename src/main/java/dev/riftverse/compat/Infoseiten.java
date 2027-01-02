@@ -42,6 +42,7 @@ public final class Infoseiten {
             // Erze und Fundorte
             "xenit_ore", "tin_ore", "fluxkristall_ore", "schrott_haufen", "meteoritenkern", "gravitit_ore", "nullmaterie_erz",
             "meteoritenpeiler", "saeuregel", "leerfaser", "windgras", "sonnenglas", "solarpanel", "solarverbund_1", "solarverbund_2", "solarverbund_3", "sonnenglas_panel",
+            "torf", "torfziegel", "windrad", "ruderboot",
             // T0/T1 Strom
             "kurbel_dynamo", "handkurbel", "garagen_akku", "tonnenreaktor", "xenit_zelle", "einspeiser", "ausspeiser", "kupferkabel",
             // T2

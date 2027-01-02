@@ -21,12 +21,13 @@ final class Material {
     private static final Map<String, Integer> FARBE = new HashMap<>();
     private static final Set<String> KREUZE = Set.of("short_grass", "fern", "tall_grass", "dead_bush", "poppy", "red_tulip", "orange_tulip",
             "white_tulip", "pink_tulip", "dandelion", "cornflower", "azure_bluet", "allium", "lily_of_the_valley", "oxeye_daisy", "rose_bush",
-            "peony", "lilac", "brown_mushroom", "red_mushroom", "crimson_roots", "sweet_berry_bush", "amethyst_cluster", "sugar_cane", "potted_fern", "potted_red_mushroom");
+            "peony", "lilac", "wheat", "potatoes", "kelp", "kelp_plant", "seagrass", "potted_oxeye_daisy", "potted_red_tulip", "brown_mushroom", "red_mushroom", "crimson_roots", "sweet_berry_bush", "amethyst_cluster", "sugar_cane", "potted_fern", "potted_red_mushroom");
     /** Licht der Mod-Blöcke (aus ModBlocks/ModDorf) und der benutzten Vanilla-Blöcke. */
     private static final Map<String, Integer> LICHT = new HashMap<>();
 
     static {
-        f("dirt_path 94793f loom 8e7452 orange_bed e06101 orange_carpet e06101 red_bed a02722 red_carpet a02722 blue_carpet 35399d cyan_carpet 158991 white_carpet e9ecec spruce_fence_gate 725430 spruce_door 6a5030 sugar_cane 94c065 bedrock 555555 stone 7f7f7f deepslate 4f4f54 cobbled_deepslate 4d4d52 deepslate_bricks 464649 cracked_deepslate_bricks 404043 polished_deepslate 48484a andesite 888888 diorite bdbdbe tuff 6c6d66 "
+        f("farmland 5a3d25 oak_planks a2824e dark_oak_leaves 3f6a24 wheat c8a84a potatoes 5c8a3c hay_block b8941e kelp 4c7a2c kelp_plant 4c7a2c seagrass 3c8a3a composter 7a5c34 deepslate_tile_stairs 38383c deepslate_tiles 38383c deepslate_tile_slab 38383c dark_oak_stairs 42301a dark_oak_slab 42301a dark_oak_door 4a3620 crimson_door 7a2c3c green_bed 5c7c1c white_bed e9ecec smoker 6a5a48 spruce_pressure_plate 725430 potted_oxeye_daisy c8ccb0 potted_red_tulip c04030 red_concrete 8e2020 lectern b08a54 mossy_cobblestone_wall 6a7a5a chiseled_stone_bricks 777777 glass_pane b8d4dc "
+                + "dirt_path 94793f loom 8e7452 orange_bed e06101 orange_carpet e06101 red_bed a02722 red_carpet a02722 blue_carpet 35399d cyan_carpet 158991 white_carpet e9ecec spruce_fence_gate 725430 spruce_door 6a5030 sugar_cane 94c065 bedrock 555555 stone 7f7f7f deepslate 4f4f54 cobbled_deepslate 4d4d52 deepslate_bricks 464649 cracked_deepslate_bricks 404043 polished_deepslate 48484a andesite 888888 diorite bdbdbe tuff 6c6d66 "
                 + "calcite dfe0dc dirt 866043 coarse_dirt 77553b rooted_dirt 90684c grass_block 7fb238 podzol 5b3f18 mycelium 6f6265 moss_block 596d2d moss_carpet 596d2d "
                 + "mud 3c3a3d packed_mud 8e6b50 mud_bricks 89684f clay a0a6b3 gravel 837f7e sand dbcfa3 sandstone d8cb9b red_sand be6621 red_sandstone b5611f "
                 + "terracotta 985e43 smooth_basalt 48484e basalt 505156 blackstone 2a242a dripstone_block 866b5c nether_wart_block 730302 bone_block e5e1cf "
@@ -124,7 +125,10 @@ final class Material {
         if (n.equals("erdschicht")) { oben = seite = unten = muster(0x775539, 7, 0.16); return; }
         if (n.equals("kurzgras")) { oben = unten = seite = ton(pflanze(0xA0A0A0, "short_grass", 9), 254); art = Art.KREUZ; return; }
         if (n.equals("horstgras")) { oben = unten = seite = ton(lade(n), 254); art = Art.KREUZ; return; }
-        if (n.matches("agave|silberstrauch|salbei")) { oben = unten = seite = lade(n); art = Art.KREUZ; return; }
+        if (n.matches("(bruchstein|reet)_(treppe|stufe).*")) n = n.substring(0, n.indexOf('_'));
+        if (n.equals("leuchtfeuer")) { oben = seite = unten = muster(0xFFF2C8, 3, 0.05); return; }
+        if (n.equals("torfstapel")) { oben = unten = lade("torfstapel_top"); seite = lade("torfstapel_side"); return; }
+        if (n.matches("agave|silberstrauch|salbei|binsen|heidekraut|klippengold|schafgarbe|rotklee|stechginster")) { oben = unten = seite = lade(n); art = Art.KREUZ; return; }
         if (n.equals("windgras") && spalten) { oben = unten = seite = ton(lade("windgras_3"), 254); art = Art.KREUZ; return; }
         if (n.equals("windgras")) {
             // im Spiel acht animierte Graubilder in der Grasfarbe
@@ -269,6 +273,8 @@ final class Material {
         else if (n.endsWith("_carpet") || n.equals("lily_pad") || n.equals("pink_petals") || n.endsWith("pressure_plate")) kisten = k(0, 0, 0, 1, .07, 1);
         else if (n.equals("snow")) kisten = k(0, 0, 0, 1, s.wert("layers") instanceof Integer i ? i / 8.0 : .125, 1);
         else if (n.matches("riftverse:(sandwehe|grasnarbe|erdschicht)")) kisten = k(0, 0, 0, 1, (Integer) s.wert("schicht") / 8.0, 1);
+        else if (n.equals("riftverse:trockenmauer")) kisten = k(.2, 0, .2, .8, .9, .8);
+        else if (n.equals("riftverse:leuchtfeuer")) { kisten = k(.2, 0, .2, .8, 1, .8); leuchtet = true; }
         else if (n.endsWith("_wall")) kisten = k(.25, 0, .25, .75, 1, .75);
         else if (n.endsWith("_fence")) kisten = k(.375, 0, .375, .625, 1, .625);
         else if (n.equals("lantern")) kisten = k(.3, 0, .3, .7, .55, .7);

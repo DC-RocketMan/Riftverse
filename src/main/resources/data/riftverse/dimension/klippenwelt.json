@@ -1,0 +1,22 @@
+{
+  "type": "riftverse:klippenwelt",
+  "generator": {
+    "type": "riftverse:multiverse",
+    "universe": "klippenwelt",
+    "biome_source": {
+      "type": "riftverse:universe",
+      "universe": "klippenwelt",
+      "biomes": [
+        "riftverse:klippen_weideland",
+        "riftverse:klippen_hochklippe",
+        "riftverse:klippen_heckenland",
+        "riftverse:klippen_bachtal",
+        "riftverse:klippen_nebelberge",
+        "riftverse:klippen_leuchtturmkap",
+        "riftverse:klippen_moenchsinsel",
+        "riftverse:klippen_felsnadeln",
+        "riftverse:klippen_meer"
+      ]
+    }
+  }
+}

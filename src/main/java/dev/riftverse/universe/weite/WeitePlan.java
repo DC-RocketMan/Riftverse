@@ -57,7 +57,7 @@ public final class WeitePlan {
     private final GenomGelaende g;
     private final long seed;
     private final int mitteX, mitteZ;
-    private final boolean steppe;
+    private final boolean steppe, wueste;
     private final SimplexNoise rand;
     private final Map<Long, Optional<Platz>> plaetze = new ConcurrentHashMap<>();
     private static final int OASEN_RASTER = 760, BROCKEN_RASTER = 30;
@@ -70,7 +70,17 @@ public final class WeitePlan {
         this.mitteX = mitteX;
         this.mitteZ = mitteZ;
         this.steppe = typ == UniverseType.STEPPE;
+        this.klippen = typ == UniverseType.KLIPPEN ? new KlippenPlan(g, seed, mitteX, mitteZ) : null;
+        this.wueste = typ == UniverseType.DOPPELSONNEN_WUESTE;
         this.rand = new SimplexNoise(RandomSource.create(UniverseId.mix(seed ^ 0x5745495445L)));
+    }
+
+    @Nullable
+    private final KlippenPlan klippen;
+
+    /** Bauplätze der Irischen Klippenwelt; nur dort aufrufen. */
+    public KlippenPlan klippen() {
+        return klippen;
     }
 
     private long hash(long a, long b, long salz) {
@@ -298,7 +308,7 @@ public final class WeitePlan {
     /** Oase, deren Ufer höchstens {@code rand} Blöcke entfernt ist. */
     @Nullable
     public Oase oaseBei(int x, int z, int weit) {
-        if (steppe) return null;
+        if (!wueste) return null;
         int gx = Math.floorDiv(x, OASEN_RASTER), gz = Math.floorDiv(z, OASEN_RASTER);
         for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
             // nur Nachbarzellen, die nah genug sind

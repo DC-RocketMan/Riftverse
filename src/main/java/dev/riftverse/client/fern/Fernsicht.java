@@ -97,7 +97,8 @@ public final class Fernsicht {
     }
 
     private static boolean welt(@Nullable ClientLevel level) {
-        return level != null && (level.dimension() == UniverseType.STEPPE.dimension() || level.dimension() == UniverseType.DOPPELSONNEN_WUESTE.dimension());
+        UniverseType t = level == null ? null : UniverseType.of(level.dimension());
+        return t != null && t.weit();
     }
 
     /** Zeichnet die eingebaute Fernsicht gerade? */
@@ -155,7 +156,8 @@ public final class Fernsicht {
     }
 
     private static float dunst(ClientLevel l, float teil) {
-        return FernConfig.DUNST.get() * (1 - 0.78f * l.getRainLevel(teil));
+        float weit = FernConfig.DUNST.get() * (1 - 0.78f * l.getRainLevel(teil));
+        return dev.riftverse.klippen.Klippenwetter.klippen(l) ? Math.min(weit, dev.riftverse.client.klippen.KlippenStimmung.sicht(l, Minecraft.getInstance().gameRenderer.getMainCamera().getPosition().y, teil)) : weit;
     }
 
     // ------------------------------------------------------------------ Zeichnen
@@ -326,6 +328,37 @@ public final class Fernsicht {
             return Math.sqrt(dx * dx + dz * dz);
         }
 
+        @Nullable
+        private VertexBuffer ozean;
+
+        /** Inselwelten: Das Meer geht hinter dem Rand des Universums bis zum Horizont weiter. */
+        private void ozean(ShaderInstance s, Vec3 k) {
+            if (ozean == null) {
+                if (!(UniverseProfile.get(id).gelaende instanceof GenomGelaende g) || g.plan() == null || !g.landschaft().insel) return;
+                final int feld = 1024, aussen = 8, mitte = Multiverse.WEIT / feld;
+                float y = (float) (g.landschaft().spiegel + 0.9);
+                int farbe = new FernFarbe(g.landschaft().fern(), biome).meer();
+                try (ByteBufferBuilder speicher = new ByteBufferBuilder(((mitte + 2 * aussen) * (mitte + 2 * aussen)) * 4 * DefaultVertexFormat.POSITION_COLOR_NORMAL.getVertexSize())) {
+                    BufferBuilder q = new BufferBuilder(speicher, VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR_NORMAL);
+                    for (int j = -aussen; j < mitte + aussen; j++) for (int i = -aussen; i < mitte + aussen; i++) {
+                        if (i >= 0 && j >= 0 && i < mitte && j < mitte) continue;
+                        for (int[] p : new int[][]{{i, j}, {i, j + 1}, {i + 1, j + 1}, {i + 1, j}}) q.addVertex(p[0] * feld, y, p[1] * feld).setColor(farbe).setNormal(0, 1, 0);
+                    }
+                    ozean = new VertexBuffer(VertexBuffer.Usage.STATIC);
+                    ozean.bind();
+                    ozean.upload(q.buildOrThrow());
+                }
+            }
+            var versatz = Objects.requireNonNull(s.getUniform("Versatz"));
+            versatz.set((float) (x0 - k.x), (float) -k.y, (float) (z0 - k.z));
+            versatz.upload();
+            var kachel = Objects.requireNonNull(s.getUniform("Kachel"));
+            kachel.set(0f, 0f);
+            kachel.upload();
+            ozean.bind();
+            ozean.draw();
+        }
+
         private FernFarbe nah, fern;
 
         /** Läuft im eigenen Thread. */
@@ -346,7 +379,7 @@ public final class Fernsicht {
             int[] c = new int[n * n];
             WeiteBoden[] b = new WeiteBoden[n * n];
             float tief = 1e9f, hoch = -1e9f;
-            double spiegel = l.steppe ? l.spiegel + 0.9 : -1e9;
+            double spiegel = l.steppe || l.insel ? l.spiegel + 0.9 : -1e9;
             for (int j = -1; j <= n; j++) for (int i = -1; i <= n; i++) {
                 int x = Mth.clamp(kx + i * s, x0 + Multiverse.BORDER, x0 + Multiverse.WEIT - Multiverse.BORDER - 1), z = Mth.clamp(kz + j * s, z0 + Multiverse.BORDER, z0 + Multiverse.WEIT - Multiverse.BORDER - 1);
                 double y;
@@ -442,11 +475,13 @@ public final class Fernsicht {
                 puffer[i].bind();
                 puffer[i].draw();
             }
+            ozean(s, k);
             s.clear();
         }
 
         void schliessen() {
             zu = true;
+            if (ozean != null) ozean.close();
             for (VertexBuffer b : puffer) if (b != null) b.close();
             for (Paket p; (p = bereit.poll()) != null; ) p.weg();
         }

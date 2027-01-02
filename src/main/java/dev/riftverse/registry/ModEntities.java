@@ -170,7 +170,32 @@ public final class ModEntities {
             ENTITIES.register("sandwurm", () -> EntityType.Builder.<dev.riftverse.wueste.Sandwurm>of(dev.riftverse.wueste.Sandwurm::new, MobCategory.MISC)
                     .sized(5.4f, 5.4f).eyeHeight(2.7f).noSave().fireImmune().clientTrackingRange(16).updateInterval(1).build("sandwurm"));
 
+    // --- Meilenstein 14d-1: Irische Klippenwelt ---
+    public static final DeferredHolder<EntityType<?>, EntityType<dev.riftverse.klippen.Papageitaucher>> PAPAGEITAUCHER =
+            ENTITIES.register("papageitaucher", () -> EntityType.Builder.<dev.riftverse.klippen.Papageitaucher>of(dev.riftverse.klippen.Papageitaucher::new, MobCategory.CREATURE)
+                    .sized(0.45f, 0.8f).eyeHeight(0.7f).clientTrackingRange(10).build("papageitaucher"));
+    public static final DeferredHolder<EntityType<?>, EntityType<dev.riftverse.klippen.Klippenrind>> KLIPPENRIND =
+            ENTITIES.register("klippenrind", () -> EntityType.Builder.<dev.riftverse.klippen.Klippenrind>of(dev.riftverse.klippen.Klippenrind::new, MobCategory.CREATURE)
+                    .sized(1.1f, 1.45f).eyeHeight(1.3f).clientTrackingRange(10).build("klippenrind"));
+    public static final DeferredHolder<EntityType<?>, EntityType<dev.riftverse.klippen.Hirtenhund>> HIRTENHUND =
+            ENTITIES.register("hirtenhund", () -> EntityType.Builder.<dev.riftverse.klippen.Hirtenhund>of(dev.riftverse.klippen.Hirtenhund::new, MobCategory.CREATURE)
+                    .sized(0.7f, 0.95f).eyeHeight(0.8f).clientTrackingRange(10).build("hirtenhund"));
+    public static final DeferredHolder<EntityType<?>, EntityType<dev.riftverse.klippen.Klippenbewohner>> KLIPPENBEWOHNER =
+            ENTITIES.register("klippenbewohner", () -> EntityType.Builder.<dev.riftverse.klippen.Klippenbewohner>of(dev.riftverse.klippen.Klippenbewohner::new, MobCategory.MISC)
+                    .sized(0.6f, 1.9f).eyeHeight(1.65f).clientTrackingRange(10).build("klippenbewohner"));
+    public static final DeferredHolder<EntityType<?>, EntityType<dev.riftverse.klippen.Banshee>> BANSHEE =
+            ENTITIES.register("banshee", () -> EntityType.Builder.<dev.riftverse.klippen.Banshee>of(dev.riftverse.klippen.Banshee::new, MobCategory.MONSTER)
+                    .sized(0.7f, 2.0f).eyeHeight(1.7f).clientTrackingRange(10).build("banshee"));
+    public static final DeferredHolder<EntityType<?>, EntityType<dev.riftverse.klippen.Ruderboot>> RUDERBOOT =
+            ENTITIES.register("ruderboot", () -> EntityType.Builder.<dev.riftverse.klippen.Ruderboot>of(dev.riftverse.klippen.Ruderboot::new, MobCategory.MISC)
+                    .sized(1.375f, 0.5625f).eyeHeight(0.5625f).clientTrackingRange(10).build("ruderboot"));
+
     public static void registerAttributes(EntityAttributeCreationEvent event) {
+        event.put(PAPAGEITAUCHER.get(), dev.riftverse.klippen.Papageitaucher.createAttributes().build());
+        event.put(KLIPPENRIND.get(), dev.riftverse.klippen.Klippenrind.createAttributes().build());
+        event.put(HIRTENHUND.get(), dev.riftverse.klippen.Hirtenhund.createAttributes().build());
+        event.put(KLIPPENBEWOHNER.get(), dev.riftverse.klippen.Klippenbewohner.createAttributes().build());
+        event.put(BANSHEE.get(), dev.riftverse.klippen.Banshee.createAttributes().build());
         event.put(WILDPFERD.get(), dev.riftverse.steppe.Wildpferd.createAttributes().build());
         event.put(BISON.get(), dev.riftverse.steppe.Bison.createAttributes().build());
         event.put(STEPPENWOLF.get(), dev.riftverse.steppe.Steppenwolf.createAttributes().build());

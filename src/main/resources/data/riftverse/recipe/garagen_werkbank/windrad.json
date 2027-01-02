@@ -1,0 +1,29 @@
+{
+  "type": "riftverse:werkbank_shaped",
+  "pattern": [
+    "EEE",
+    "SGS",
+    "BTB"
+  ],
+  "key": {
+    "E": {
+      "tag": "c:plates/iron"
+    },
+    "S": {
+      "item": "minecraft:stick"
+    },
+    "G": {
+      "item": "riftverse:kurbel_dynamo"
+    },
+    "B": {
+      "tag": "c:plates/bronze"
+    },
+    "T": {
+      "item": "riftverse:basis_schaltkreis"
+    }
+  },
+  "result": {
+    "id": "riftverse:windrad"
+  },
+  "loetzinn": 1
+}

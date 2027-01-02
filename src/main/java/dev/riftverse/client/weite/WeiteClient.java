@@ -48,7 +48,7 @@ public final class WeiteClient {
         alt.register((s, l, p, i) -> {
             int c = vorher.getColor(s, l, p, i);
             var level = net.minecraft.client.Minecraft.getInstance().level;
-            return p != null && level != null && level.dimension() == dev.riftverse.universe.UniverseType.STEPPE.dimension() ? mitLicht(c, p) : c;
+            return p != null && level != null && (level.dimension() == dev.riftverse.universe.UniverseType.STEPPE.dimension() || level.dimension() == dev.riftverse.universe.UniverseType.KLIPPEN.dimension()) ? mitLicht(c, p) : c;
         }, gras);
     }
 

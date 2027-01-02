@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BBB",
+    "BBB"
+  ],
+  "key": {
+    "B": {
+      "item": "riftverse:bruchstein"
+    }
+  },
+  "result": {
+    "id": "riftverse:trockenmauer",
+    "count": 6
+  }
+}

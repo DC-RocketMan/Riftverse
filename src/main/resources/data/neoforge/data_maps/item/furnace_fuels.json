@@ -1,0 +1,10 @@
+{
+  "values": {
+    "riftverse:torfziegel": {
+      "burn_time": 8000
+    },
+    "riftverse:torfstapel": {
+      "burn_time": 80000
+    }
+  }
+}

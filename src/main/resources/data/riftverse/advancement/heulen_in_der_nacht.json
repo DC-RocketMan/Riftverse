@@ -1,0 +1,23 @@
+{
+  "parent": "riftverse:etwas_zieht_dich",
+  "display": {
+    "icon": {
+      "id": "minecraft:bell"
+    },
+    "title": {
+      "translate": "advancements.riftverse.heulen_in_der_nacht.title"
+    },
+    "description": {
+      "translate": "advancements.riftverse.heulen_in_der_nacht.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "entkommen": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

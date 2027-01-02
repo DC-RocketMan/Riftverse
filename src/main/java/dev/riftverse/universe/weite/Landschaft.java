@@ -29,15 +29,15 @@ import java.util.stream.IntStream;
  * Horizont zeichnen, ohne dass dort Chunks geladen sind. Rechnet nur mit {@link StrictMath}, damit jeder Rechner auf
  * dasselbe Ergebnis kommt.
  */
-public final class Landschaft {
+public class Landschaft {
     /** Blöcke je Rasterpunkt, nah und für die Fernsicht. */
     public static final int R = 4, FERN = 16;
     /** Seitenlänge eines Stücks der Karte. Stücke entstehen erst, wenn jemand sie braucht. */
-    private static final int STUECK = 512;
+    static final int STUECK = 512;
     /** Die Gewichte der Orte stehen in einem gröberen Raster. */
-    private static final int G = 32;
+    static final int G = 32;
     /** Höhen sind auf 1/64 Block genau gespeichert. */
-    private static final float FEIN = 64;
+    static final float FEIN = 64;
 
     /** Unterbiome. Die ersten acht gehören zur Steppe, die übrigen zur Wüste. */
     public enum Ort {
@@ -45,7 +45,11 @@ public final class Landschaft {
         KIESTAL("steppe_kiestal"), FELSGRAS("steppe_felsgras"), BERGWIESE("steppe_bergwiese"), GEBIRGE("steppe_gebirge"),
         DUENENMEER("wueste_duenenmeer"), RIPPELSAND("wueste_rippelsand"), SCHLUCHT("wueste_schlucht"), ROTE_EBENE("wueste_rote_ebene"), WADI("wueste_wadi"),
         /** Kein eigener Platz auf der Karte: liegt selten in einem Trockental (siehe {@link WeitePlan#oasen}). */
-        OASE("wueste_oase");
+        OASE("wueste_oase"),
+        // Irische Klippenwelt (siehe Klippenland)
+        HOCHKLIPPE("klippen_hochklippe"), WEIDELAND("klippen_weideland"), HECKENLAND("klippen_heckenland"), BACHTAL("klippen_bachtal"),
+        NEBELBERGE("klippen_nebelberge"), LEUCHTTURMKAP("klippen_leuchtturmkap"), MOENCHSINSEL("klippen_moenchsinsel"),
+        FELSNADELN("klippen_felsnadeln"), KLIPPENMEER("klippen_meer");
 
         public final String biom;
 
@@ -57,6 +61,10 @@ public final class Landschaft {
             return ordinal() <= GEBIRGE.ordinal();
         }
 
+        public boolean klippen() {
+            return ordinal() >= HOCHKLIPPE.ordinal();
+        }
+
         public boolean tiefland() {
             return ordinal() <= GOLDHUEGEL.ordinal();
         }
@@ -65,15 +73,16 @@ public final class Landschaft {
     private static final Ort[] ORTE = Ort.values();
     private static final int S0 = 0, S1 = 8, W0 = 8, W1 = 13;
 
-    public final boolean steppe;
+    /** Weder Steppe noch Inselwelt: dann ist es die Wüste. */
+    public final boolean steppe, insel;
     /** Grundhöhe der Ebenen und Wasserspiegel der Flüsse. */
     public final double grund, spiegel;
-    private final int x0, z0;
+    final int x0, z0;
     /** Seitenlänge des Universums, Punkte je Seite im Raster der Orte, Stücke je Seite. */
-    private final int groesse, m, stuecke;
+    final int groesse, m, stuecke;
     /** Rasterweite dieser Karte: {@link #R} oder {@link #FERN}. */
     private final int r;
-    private final long seed;
+    final long seed;
     private final double windC, windS, laenge, hoch;
     /** Anteil jedes Ortes (0 bis 65535) und in der Wüste, wie nah der Rand mit seinen Bergen ist. */
     private final char[][] gewicht;
@@ -81,15 +90,49 @@ public final class Landschaft {
     private final AtomicReferenceArray<Stueck> karte;
     private final Object[] schloss = new Object[16];
     private final Gebirge gebirge;
-    private final SimplexNoise a, b, c, d, e, f, k;
+    final SimplexNoise a, b, c, d, e, f, k;
 
     /** Ein Stück der Karte: Höhe, Anteil Fels und Anteil der Dünen (in der Steppe: des Kiestals). */
     private record Stueck(short[] h, byte[] fels, byte[] duene) {
     }
 
+    /** Die passende Karte für eine der weiten Welten. */
+    public static Landschaft neu(UniverseType typ, long seed, int mitteX, int mitteZ, double grund, double wind, double weite, double hoehe) {
+        return typ == UniverseType.KLIPPEN ? new Klippenland(seed, mitteX, mitteZ, grund) : new Landschaft(typ, seed, mitteX, mitteZ, grund, wind, weite, hoehe);
+    }
+
+    /** Für Inselwelten: nur Lage und Rauschen, alles andere macht die Unterklasse. */
+    Landschaft(UniverseType typ, long seed, int mitteX, int mitteZ, double grund, int raster) {
+        this.steppe = false;
+        this.insel = true;
+        this.seed = seed;
+        this.grund = grund;
+        this.spiegel = grund - 4;
+        this.groesse = typ.groesse();
+        this.m = groesse / G + 1;
+        this.stuecke = groesse / STUECK;
+        this.r = raster;
+        this.x0 = mitteX - groesse / 2;
+        this.z0 = mitteZ - groesse / 2;
+        this.windC = this.windS = this.laenge = this.hoch = 0;
+        RandomSource z = RandomSource.create(UniverseId.mix(seed ^ 0x4C414E4453434846L));
+        a = new SimplexNoise(z);
+        b = new SimplexNoise(z);
+        c = new SimplexNoise(z);
+        d = new SimplexNoise(z);
+        e = new SimplexNoise(z);
+        f = new SimplexNoise(z);
+        k = new SimplexNoise(z);
+        this.rand = null;
+        this.gewicht = null;
+        this.karte = null;
+        this.gebirge = null;
+    }
+
     /** Legt nur fest, wo welcher Ort liegt (unter einer halben Sekunde). Die Höhen rechnet jedes Stück bei Bedarf. */
     public Landschaft(UniverseType typ, long seed, int mitteX, int mitteZ, double grund, double wind, double weite, double hoehe) {
         this.steppe = typ == UniverseType.STEPPE;
+        this.insel = false;
         this.seed = seed;
         this.grund = grund;
         this.spiegel = grund - 4;
@@ -115,12 +158,13 @@ public final class Landschaft {
         this.gewicht = orte();
         this.karte = new AtomicReferenceArray<>(stuecke * stuecke);
         Arrays.setAll(schloss, i -> new Object());
-        this.gebirge = new Gebirge();
+        this.gebirge = new Gebirge(Punkt::new, steppe ? GEBIRGE_STEPPE : GEBIRGE_WUESTE);
     }
 
     /** Dieselbe Landschaft in einem groben Raster, für die Ferne. */
     private Landschaft(Landschaft l) {
         this.steppe = l.steppe;
+        this.insel = false;
         this.seed = l.seed;
         this.grund = l.grund;
         this.spiegel = l.spiegel;
@@ -168,11 +212,11 @@ public final class Landschaft {
         return t * t * (3 - 2 * t);
     }
 
-    private static double quadrat(double v) {
+    static double quadrat(double v) {
         return v * v;
     }
 
-    private static double fbm(SimplexNoise n, double x, double z, int oktaven) {
+    static double fbm(SimplexNoise n, double x, double z, int oktaven) {
         double s = 0, amp = 1, norm = 0;
         for (int i = 0; i < oktaven; i++) {
             s += n.getValue(x, z) * amp;
@@ -184,7 +228,7 @@ public final class Landschaft {
         return s / norm;
     }
 
-    private static double grat(SimplexNoise n, double x, double z, int oktaven) {
+    static double grat(SimplexNoise n, double x, double z, int oktaven) {
         double s = 0, amp = 1, norm = 0, vor = 1;
         for (int i = 0; i < oktaven; i++) {
             double v = 1 - Math.abs(n.getValue(x, z));
@@ -199,22 +243,33 @@ public final class Landschaft {
         return s / norm;
     }
 
-    private long hash(long p, long q, long salz) {
+    final long hash(long p, long q, long salz) {
         return UniverseId.mix(seed ^ (p * 0x9E3779B97F4A7C15L) ^ (q * 0xC2B2AE3D27D4EB4FL) ^ salz);
     }
 
-    private static double eins(long h, int v) {
+    static double eins(long h, int v) {
         return ((h >>> v) & 0xFFFF) / 65535.0;
     }
 
     // ------------------------------------------------------------------ Aufbau
 
     /** Was an einer Stelle der Karte steht, bevor Wasser und Schwerkraft daran arbeiten. Je Thread einer. */
-    private final class Punkt {
+    private final class Punkt implements Stelle {
         final double[] w = new double[ORTE.length];
         double y, hebung, fels, duene;
 
-        void rechne(double x, double z) {
+        @Override
+        public double y() {
+            return y;
+        }
+
+        @Override
+        public double hebung() {
+            return hebung;
+        }
+
+        @Override
+        public void rechne(double x, double z) {
             int von = steppe ? S0 : W0, bis = steppe ? S1 : W1;
             double summe = 0;
             for (int o = von; o < bis; o++) w[o] = glattLesen(gewicht[o], x, z);
@@ -256,12 +311,13 @@ public final class Landschaft {
         }
 
         /** Könnte sich hier überhaupt ein Berg heben? */
-        boolean berg(double x, double z) {
+        @Override
+        public boolean berg(double x, double z) {
             return glattLesen(steppe ? gewicht[Ort.GEBIRGE.ordinal()] : rand, x, z) > (steppe ? 0.04 : 0);
         }
     }
 
-    private double glattLesen(char[] feld, double x, double z) {
+    final double glattLesen(char[] feld, double x, double z) {
         double gx = Math.max(0, Math.min(m - 1.001, x / G)), gz = Math.max(0, Math.min(m - 1.001, z / G));
         int qx = (int) gx, qz = (int) gz, i = qz * m + qx;
         double tx = gx - qx, tz = gz - qz;
@@ -440,7 +496,7 @@ public final class Landschaft {
         }
     }
 
-    private float[] weich(float[] q, int r) {
+    final float[] weich(float[] q, int r) {
         float[] t = new float[q.length], z = new float[q.length];
         for (int lauf = 0; lauf < 2; lauf++) {
             float[] aus = lauf == 0 ? q : t, in = lauf == 0 ? t : z;
@@ -475,7 +531,7 @@ public final class Landschaft {
             case RIPPELSAND -> grund + 1 + 6 * fbm(a, x / 420 + 4, z / 420, 2);
             case SCHLUCHT -> schlucht(x, z);
             case ROTE_EBENE -> grund + 1 + 1.6 * fbm(a, x / 300 - 6, z / 300, 2);
-            case WADI, OASE -> {
+            case WADI, OASE, HOCHKLIPPE, WEIDELAND, HECKENLAND, BACHTAL, NEBELBERGE, LEUCHTTURMKAP, MOENCHSINSEL, FELSNADELN, KLIPPENMEER -> {
                 double v = trockenAbstand(x, z), tief = grund - 2.5 + 0.8 * b.getValue(x / 30, z / 30);
                 double ufer = grund + 7 + 9 * fbm(a, x / 210 + 7, z / 210, 2);
                 yield tief + Math.max(0, ufer - tief) * glatt((v - 9) / (17 + 12 * (0.5 + 0.5 * b.getValue(x / 70, z / 70))));
@@ -485,14 +541,14 @@ public final class Landschaft {
 
     // ------------------------------------------------------------------ Flüsse, Schluchten, Felsen
 
-    private static double abstand(SimplexNoise n, SimplexNoise warp, double x, double z, double weit, double biegen, double bw) {
+    static double abstand(SimplexNoise n, SimplexNoise warp, double x, double z, double weit, double biegen, double bw) {
         double v = linie(n, warp, x, z, weit, biegen, bw);
         double gx = (linie(n, warp, x + 6, z, weit, biegen, bw) - v) / 6, gz = (linie(n, warp, x, z + 6, weit, biegen, bw) - v) / 6;
         // wo das Feld flach ist, käme sonst ein viel zu großer Abstand heraus, und mitten im Tal stünde ein Hügel
         return Math.abs(v) / Math.max(Math.sqrt(gx * gx + gz * gz), 1.15 / weit);
     }
 
-    private static double linie(SimplexNoise n, SimplexNoise warp, double x, double z, double weit, double biegen, double bw) {
+    static double linie(SimplexNoise n, SimplexNoise warp, double x, double z, double weit, double biegen, double bw) {
         double wx = x + biegen * warp.getValue(x / bw, z / bw), wz = z + biegen * warp.getValue(z / bw + 9.3, x / bw);
         return n.getValue(wx / weit, wz / weit);
     }
@@ -561,7 +617,34 @@ public final class Landschaft {
      * Hebung gegen Wasser: das Verfahren von Braun und Willett (2013) auf einem Raster von 8 Blöcken. Gerechnet wird nur, wo
      * sich Berge heben, und erst, wenn jemand sie sieht oder betritt (zwei bis vier Sekunden).
      */
-    private final class Gebirge {
+    interface Stelle {
+        void rechne(double x, double z);
+
+        double y();
+
+        double hebung();
+
+        boolean berg(double x, double z);
+    }
+
+    /**
+     * @param halt    steiler als das wird kein Hang
+     * @param kriechen Runden Hangkriechen am Ende: je mehr, desto runder
+     */
+    record Gestein(double halt, double haltRauh, int runden, double schub, double graben, int kriechen) {
+    }
+
+    private static final Gestein GEBIRGE_STEPPE = new Gestein(1.02, 0.35, 64, 11.8, 0.078, 2), GEBIRGE_WUESTE = new Gestein(1.5, 0.35, 34, 3.3, 0.05, 2);
+
+    final class Gebirge {
+        private final java.util.function.Supplier<Stelle> stelle;
+        private final Gestein art;
+
+        Gebirge(java.util.function.Supplier<Stelle> stelle, Gestein art) {
+            this.stelle = stelle;
+            this.art = art;
+        }
+
         static final int W = 2 * R;
         final int n = groesse / W + 1;
         private volatile short[] delta;
@@ -585,7 +668,7 @@ public final class Landschaft {
         }
 
         private short[] rechnen() {
-            Punkt p = new Punkt();
+            Stelle p = stelle.get();
             int[] nummer = new int[n * n];
             int zahl = 0;
             for (int iz = 0; iz < n; iz++) for (int ix = 0; ix < n; ix++) {
@@ -598,15 +681,15 @@ public final class Landschaft {
             float[] start = new float[z], u = new float[z], halt = new float[z];
             // jede Zeile für sich: Auf mehreren Kernen geht das schneller und gibt trotzdem immer dasselbe
             IntStream.range(0, n).parallel().forEach(iz -> {
-                Punkt k = new Punkt();
+                Stelle k = stelle.get();
                 for (int ix = 0; ix < n; ix++) {
                     int i = nummer[iz * n + ix];
                     if (i < 0) continue;
                     k.rechne(ix * W, iz * W);
-                    start[i] = (float) k.y;
-                    u[i] = (float) k.hebung;
+                    start[i] = (float) k.y();
+                    u[i] = (float) k.hebung();
                     // steiler hält der Fels nicht, in hartem Gestein etwas steiler
-                    halt[i] = (float) ((steppe ? 1.02 : 1.5) + 0.35 * b.getValue(ix / 22.0, iz / 22.0));
+                    halt[i] = (float) (art.halt + art.haltRauh * b.getValue(ix / 22.0, iz / 22.0));
                 }
             });
             final int[] nb = {-n - 1, -n, -n + 1, -1, 1, n - 1, n, n + 1};
@@ -629,8 +712,8 @@ public final class Landschaft {
             float[] y = start.clone(), flaeche = new float[z];
             int[] ziel = new int[z], stapel = new int[z], kopf = new int[z], naechster = new int[z];
             byte[] richtung = new byte[z];
-            final int runden = steppe ? 64 : 34;
-            final double schub = steppe ? 11.8 : 3.3, graben = steppe ? 0.078 : 0.05;
+            final int runden = art.runden;
+            final double schub = art.schub, graben = art.graben;
             for (int runde = 0; runde < runden; runde++) {
                 Arrays.fill(kopf, -1);
                 for (int i = 0; i < z; i++) {
@@ -672,7 +755,7 @@ public final class Landschaft {
                 }
             }
             // Zwei Runden Hangkriechen runden die Kanten, die das Raster hinterlässt
-            for (int runde = 0; runde < 2; runde++) {
+            for (int runde = 0; runde < art.kriechen; runde++) {
                 float[] v = y.clone();
                 for (int i = 0; i < z; i++) {
                     if (fest[i]) continue;
@@ -695,7 +778,7 @@ public final class Landschaft {
 
     // ------------------------------------------------------------------ Nachschlagen (Weltkoordinaten)
 
-    private static double misch(double a, double b, double c, double d, double tx, double tz) {
+    static double misch(double a, double b, double c, double d, double tx, double tz) {
         return (a * (1 - tx) + b * tx) * (1 - tz) + (c * (1 - tx) + d * tx) * tz;
     }
 
@@ -796,7 +879,7 @@ public final class Landschaft {
     // ------------------------------------------------------------------ Boden
 
     /** Woraus die Oberfläche besteht. Generator und Fernsicht fragen dieselbe Regel, damit beide gleich aussehen. */
-    public enum Boden { GRAS, ERDE, KIES, GEROELL, FELS, SCHNEE, SAND, WASSER }
+    public enum Boden { GRAS, ERDE, KIES, GEROELL, FELS, SCHNEE, SAND, WASSER, MOOR }
 
     /** @param y Höhe der Oberfläche, {@code s} Gefälle ({@link #steil}) */
     public Boden boden(double x, double z, double y, double s, Ort o) {

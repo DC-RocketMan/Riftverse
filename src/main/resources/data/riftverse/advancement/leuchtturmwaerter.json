@@ -1,0 +1,23 @@
+{
+  "parent": "riftverse:etwas_zieht_dich",
+  "display": {
+    "icon": {
+      "id": "riftverse:leuchtfeuer"
+    },
+    "title": {
+      "translate": "advancements.riftverse.leuchtturmwaerter.title"
+    },
+    "description": {
+      "translate": "advancements.riftverse.leuchtturmwaerter.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "oben": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

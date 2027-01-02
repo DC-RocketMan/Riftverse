@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BBB",
+    "BKB",
+    "BBB"
+  ],
+  "key": {
+    "B": {
+      "item": "riftverse:bruchstein"
+    },
+    "K": {
+      "item": "minecraft:bone_meal"
+    }
+  },
+  "result": {
+    "id": "riftverse:kalkputz",
+    "count": 8
+  }
+}

@@ -41,5 +41,44 @@
       "minecraft:mob/warden/heartbeat_4"
     ],
     "subtitle": "untertitel.riftverse.weiss.herz"
+  },
+  "klippen.brandung": {
+    "sounds": [
+      {
+        "name": "riftverse:klippen_brandung_0",
+        "stream": false,
+        "attenuation_distance": 110
+      },
+      {
+        "name": "riftverse:klippen_brandung_1",
+        "stream": false,
+        "attenuation_distance": 110
+      },
+      {
+        "name": "riftverse:klippen_brandung_2",
+        "stream": false,
+        "attenuation_distance": 110
+      }
+    ],
+    "subtitle": "untertitel.riftverse.klippen.brandung"
+  },
+  "klippen.boe": {
+    "sounds": [
+      {
+        "name": "riftverse:klippen_boe",
+        "stream": false
+      }
+    ],
+    "subtitle": "untertitel.riftverse.klippen.boe"
+  },
+  "klippen.banshee": {
+    "sounds": [
+      {
+        "name": "riftverse:klippen_banshee",
+        "stream": false,
+        "attenuation_distance": 48
+      }
+    ],
+    "subtitle": "untertitel.riftverse.klippen.banshee"
   }
 }

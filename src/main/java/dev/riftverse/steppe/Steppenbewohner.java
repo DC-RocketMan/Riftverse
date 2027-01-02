@@ -114,7 +114,7 @@ public class Steppenbewohner extends LumoraWesen implements Merchant {
         entityData.set(AUSSEHEN, (byte) (beruf == Beruf.SCHAMANIN ? 2 | 4 : r.nextInt(8)));
         this.zuhause = zuhause.immutable();
         this.feuer = feuer.immutable();
-        setCustomName(Component.literal(VORN[r.nextInt(VORN.length)] + HINTEN[r.nextInt(HINTEN.length)]));
+        setCustomName(Component.literal(namen(r)));
         restrictTo(feuer, 24);
     }
 
@@ -122,6 +122,20 @@ public class Steppenbewohner extends LumoraWesen implements Merchant {
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance d, MobSpawnType typ, @Nullable SpawnGroupData daten) {
         if (zuhause == null) einrichten(Beruf.von(random.nextInt(4)), blockPosition(), blockPosition(), random);
         return super.finalizeSpawn(level, d, typ, daten);
+    }
+
+    /** Zufälliger Name; die Bewohner anderer Welten haben ihre eigenen. */
+    protected String namen(RandomSource r) {
+        return VORN[r.nextInt(VORN.length)] + HINTEN[r.nextInt(HINTEN.length)];
+    }
+
+    /** Übersetzungsschlüssel des Berufs. */
+    protected String berufSchluessel() {
+        return "beruf.riftverse.steppe." + beruf().id();
+    }
+
+    protected MerchantOffers neueAngebote() {
+        return SteppenHandel.angebote(beruf(), random);
     }
 
     public Beruf beruf() {
@@ -181,7 +195,7 @@ public class Steppenbewohner extends LumoraWesen implements Merchant {
         }
         aktion("winken");
         setTradingPlayer(spieler);
-        openTradingScreen(spieler, getDisplayName().copy().append(" · ").append(Component.translatable("beruf.riftverse.steppe." + beruf().id())), 1);
+        openTradingScreen(spieler, getDisplayName().copy().append(" · ").append(Component.translatable(berufSchluessel())), 1);
         return InteractionResult.CONSUME;
     }
 
@@ -200,7 +214,7 @@ public class Steppenbewohner extends LumoraWesen implements Merchant {
 
     @Override
     public MerchantOffers getOffers() {
-        if (angebote == null) angebote = SteppenHandel.angebote(beruf(), random);
+        if (angebote == null) angebote = neueAngebote();
         return angebote;
     }
 

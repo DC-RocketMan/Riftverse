@@ -204,6 +204,12 @@ public record Himmelsbild(UniverseId id, @Nullable Sonne sonne, List<Mond> monde
                 daemmerung = r.nextBoolean() ? 0xFF8A3A : 0xFF6E5A;
                 berge = new Berge(r.nextInt(2), von(r, 0, 360), von(r, 0.85, 1.15));
             }
+            case KLIPPEN -> {
+                // blasse Sonne hinter ziehenden Wolken, in klaren Nächten oft Polarlicht
+                sonne = new Sonne(von(r, 0.8, 1.0), 0xFFF3DA);
+                planeten.clear();
+                daemmerung = r.nextBoolean() ? 0xFF9A5A : 0xF08A78;
+            }
             case DOPPELSONNEN_WUESTE -> {
                 sonne = new Sonne(von(r, 1.75, 2.1), 0xFFD070);
                 zweite = new ZweiteSonne(new Sonne(von(r, 0.5, 0.66), 0xE8F2FF), 18, 5, von(r, 26, 36) * (r.nextBoolean() ? 1 : -1), 0xA050E8);

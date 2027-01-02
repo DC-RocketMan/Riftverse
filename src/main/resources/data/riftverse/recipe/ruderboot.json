@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "L L",
+    "PTP",
+    "PPP"
+  ],
+  "key": {
+    "L": {
+      "item": "minecraft:stick"
+    },
+    "P": {
+      "tag": "minecraft:planks"
+    },
+    "T": {
+      "item": "riftverse:torfziegel"
+    }
+  },
+  "result": {
+    "id": "riftverse:ruderboot"
+  }
+}

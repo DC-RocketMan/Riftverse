@@ -35,7 +35,7 @@ public final class GenomGelaende implements Gelaende {
     /** Über dieser Höhe wächst kein Gelände, damit 384 Blöcke hohe Welten Luft zum Himmel behalten (M11b-06). */
     private static final int DECKE = 300;
     /** Die Steppe ist höher als andere Welten, damit an ihrem Rand echte Berge stehen. */
-    private static final int DECKE_STEPPE = 440;
+    private static final int DECKE_STEPPE = 440, DECKE_KLIPPEN = 350;
     /** Halbe Breite des Übergangs zwischen zwei Regionsformen. */
     private static final double UEBERGANG = 36;
     /** Radius der Heimatinsel in der Niedriggravitation (dort landen die Rifts). */
@@ -115,7 +115,7 @@ public final class GenomGelaende implements Gelaende {
         this.schweb = genom.w(Merkmal.SCHWEBENDES);
         this.schlucht = genom.w(Merkmal.SCHLUCHTEN);
         // Riesennadeln und schwebende Monolithen passen nicht in die großen Landschaften
-        this.wunder = look == UniverseType.STEPPE || look == UniverseType.DOPPELSONNEN_WUESTE ? 0 : genom.w(Merkmal.WUNDER);
+        this.wunder = look.weit() ? 0 : genom.w(Merkmal.WUNDER);
         this.schichten = genom.w(Merkmal.SCHICHTEN);
         this.stufe = 6 + 10 * (1 - steil);
         this.nadelZelle = 24 + 30 * w;
@@ -144,7 +144,7 @@ public final class GenomGelaende implements Gelaende {
         this.nDekoFeld = new SimplexNoise(r2);
         this.nRelief = new SimplexNoise(r2);
         this.nUfer = new SimplexNoise(r2);
-        this.plan = look == UniverseType.STEPPE || look == UniverseType.DOPPELSONNEN_WUESTE
+        this.plan = look.weit()
                 ? new dev.riftverse.universe.weite.WeitePlan(this, look, seed, mitteX, mitteZ) : null;
     }
 
@@ -170,7 +170,7 @@ public final class GenomGelaende implements Gelaende {
         synchronized (this) {
             l = landschaft.get();
             if (l == null) {
-                l = new dev.riftverse.universe.weite.Landschaft(look, seed, mitteX, mitteZ, grund, wind(), genom.w(Merkmal.WEITE), genom.w(Merkmal.BERGHOEHE));
+                l = dev.riftverse.universe.weite.Landschaft.neu(look, seed, mitteX, mitteZ, grund, wind(), genom.w(Merkmal.WEITE), genom.w(Merkmal.BERGHOEHE));
                 landschaft = new java.lang.ref.SoftReference<>(l);
             }
             return l;
@@ -409,6 +409,9 @@ public final class GenomGelaende implements Gelaende {
             case SCHWEBEINSELN -> h = Double.NaN;
             case GRASLAND -> {
                 return plan.ebnen(x, z, grasland(x, z));
+            }
+            case KLIPPEN -> {
+                return plan.klippen().hoehe(x, z);
             }
             case DUENEN -> {
                 double fels = plan.felsOben(x, z), sand = plan.sand(x, z);
@@ -653,7 +656,7 @@ public final class GenomGelaende implements Gelaende {
         // Spiegelnaht (M11c-14): eine Kluft genau auf der Spiegelachse, nicht an der Ankunft
         double naht = look == UniverseType.SPIEGEL && Math.abs(z - mitteZ) > NAHT_FREI ? Math.abs(xEcht - mitteX) : Double.MAX_VALUE;
 
-        final int decke = look == UniverseType.STEPPE ? DECKE_STEPPE : DECKE;
+        final int decke = look == UniverseType.STEPPE ? DECKE_STEPPE : look == UniverseType.KLIPPEN ? DECKE_KLIPPEN : DECKE;
         return y -> {
             if (y > decke + 8) return -1;
             double d = a.dichte(y);
@@ -678,6 +681,7 @@ public final class GenomGelaende implements Gelaende {
     private Spalte formDichte(int art, int x, int z) {
         Terrain form = formen[art];
         if (form == Terrain.SCHWEBEINSELN) return y -> -1;   // nur Inseln, darunter das Nichts
+        if (form == Terrain.KLIPPEN) return plan == null ? y -> -1 : plan.klippen().spalte(x, z);
         double h = hoeheArt(art, x, z);
         double gefaelle = form == Terrain.PLATTGEDRUECKT ? 1.0 : 10 - 7 * steil;
         // Schleimgrotten (M11c-22): überall Überhänge und Felsfenster, unter denen der Schleim hängt

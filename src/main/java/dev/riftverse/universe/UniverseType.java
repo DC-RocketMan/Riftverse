@@ -103,11 +103,23 @@ public enum UniverseType implements StringRepresentable {
      * Doppelsonnen-Wüste (Meilenstein 14b): Dünen, gestreifte Tafelberge und zwei Sonnen. Unter dem Sand hört der Sandwurm
      * auf jeden Schritt; mittags ist die Hitze gefährlich, und manchmal kommt ein Sandsturm. Gewicht 7.
      */
-    DOPPELSONNEN_WUESTE("doppelsonnen_wueste", 1, 1.0, 7);
+    DOPPELSONNEN_WUESTE("doppelsonnen_wueste", 1, 1.0, 7),
+
+    // --- Inselwelten (Meilenstein 14d) -----------------------------------------------------------------
+    /**
+     * Irische Klippenwelt (Meilenstein 14d): grüne Inseln mit Klippen bis 200 Blöcke über dem Meer, Felsnadeln, Leuchttürme,
+     * Mönchsinseln, Weiden und Nebelberge. Das Wetter schlägt schnell um. Gewicht 7.
+     */
+    KLIPPEN("klippenwelt", 1, 1.0, 7, false, false, -64, 448);
+
+    /** Eine der großen Welten mit eigener Landschaft und Fernsicht? */
+    public boolean weit() {
+        return this == STEPPE || this == DOPPELSONNEN_WUESTE || this == KLIPPEN;
+    }
 
     /** Seitenlänge eines Universums in Blöcken, immer ein Vielfaches von 512 (Region-Dateien). */
     public int groesse() {
-        return this == STEPPE || this == DOPPELSONNEN_WUESTE ? Multiverse.WEIT : Multiverse.CELL;
+        return weit() ? Multiverse.WEIT : Multiverse.CELL;
     }
 
     /** Mehr Höhe kostet zu viel Arbeitsspeicher (Entscheidung M11-08). */

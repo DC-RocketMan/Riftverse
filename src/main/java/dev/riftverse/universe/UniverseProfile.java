@@ -60,7 +60,9 @@ public final class UniverseProfile {
         // Meilenstein 14a: die Weiße Ebene, überall gleich hoch
         EBENE("Nichts"),
         // Meilenstein 14b: Steppe und Doppelsonnen-Wüste (GenomGelaende)
-        GRASLAND("Grasland"), DUENEN("Dünenmeer");
+        GRASLAND("Grasland"), DUENEN("Dünenmeer"),
+        // Meilenstein 14d: Irische Klippenwelt (Klippenland)
+        KLIPPEN("Klippeninseln");
         public final String label;
         Terrain(String label) { this.label = label; }
     }
@@ -138,6 +140,8 @@ public final class UniverseProfile {
                     new Palette("Weiß", ModHimmel.LEERGRUND.get(), ModHimmel.LEERGRUND.get(), ModHimmel.LEERGRUND.get(), ModHimmel.LEERGRUND.get()))),
             Map.entry(UniverseType.STEPPE, List.of(
                     new Palette("Goldgras", Blocks.GRASS_BLOCK, Blocks.DIRT, Blocks.STONE, Blocks.GRAVEL))),
+            Map.entry(UniverseType.KLIPPEN, List.of(
+                    new Palette("Klippengras", Blocks.GRASS_BLOCK, Blocks.DIRT, Blocks.STONE, Blocks.GRAVEL))),
             // Doppelsonnen-Wüste: Der Sand liegt tief, die Streifen der Tafelberge kommen aus GenomGelaende
             Map.entry(UniverseType.DOPPELSONNEN_WUESTE, List.of(
                     new Palette("Sandmeer", Blocks.SAND, Blocks.SAND, Blocks.SANDSTONE, Blocks.SAND),
@@ -227,7 +231,7 @@ public final class UniverseProfile {
         this.name = einzigartig != null ? einzigartig.name() : NameGen.universeName(r);
         List<UniverseModifier> wurf = einzigartig != null || type == UniverseType.WEISSE_EBENE ? List.of() : UniverseModifier.roll(r);
         // Eine Steppe ohne Tiere wäre keine: Dort steht statt „Keine Tiere“ der nächste freie Modifikator (M14-16)
-        if (type == UniverseType.STEPPE && wurf.contains(UniverseModifier.KEINE_TIERE)) {
+        if ((type == UniverseType.STEPPE || type == UniverseType.KLIPPEN) && wurf.contains(UniverseModifier.KEINE_TIERE)) {
             List<UniverseModifier> neu = new java.util.ArrayList<>(wurf);
             for (UniverseModifier m : new UniverseModifier[]{UniverseModifier.DOPPELTE_ERZE, UniverseModifier.SUPRALEITEND, UniverseModifier.LEUCHTEN}) {
                 if (neu.contains(m)) continue;
@@ -262,6 +266,7 @@ public final class UniverseProfile {
             case WEISSE_EBENE -> Terrain.EBENE;
             case STEPPE -> Terrain.GRASLAND;
             case DOPPELSONNEN_WUESTE -> Terrain.DUENEN;
+            case KLIPPEN -> Terrain.KLIPPEN;
         };
         this.terrain = einzigartig != null ? einzigartig.terrain() : gewuerfelt;
         List<Palette> palettes = PALETTES.get(look);
@@ -278,7 +283,7 @@ public final class UniverseProfile {
             case SPIEGEL -> 0.004f + r.nextFloat() * 0.008f;
             case LEERE, GEZUECHTET, TEST_EINZIGARTIG -> 0.3f + r.nextFloat() * 0.15f;   // Anteil der Raster-Felder mit einem Kern
             case MAGISCHES_DORF -> 0.012f;   // Funkelbäume
-            case TEST_DICHTE, LUMORA, VERLASSENE_MINEN, WEISSE_EBENE, STEPPE, DOPPELSONNEN_WUESTE -> 0f;
+            case TEST_DICHTE, LUMORA, VERLASSENE_MINEN, WEISSE_EBENE, STEPPE, DOPPELSONNEN_WUESTE, KLIPPEN -> 0f;
         };
         float plantAlt = switch (look) {
             case SCHROTT -> 0.01f + r.nextFloat() * 0.03f;
@@ -291,7 +296,7 @@ public final class UniverseProfile {
             case SPIEGEL -> 0.06f + r.nextFloat() * 0.12f;
             case LEERE, GEZUECHTET, TEST_EINZIGARTIG -> 0f;
             case MAGISCHES_DORF -> 0.42f;   // kunterbunt: fast überall Blumen
-            case WEISSE_EBENE, STEPPE, DOPPELSONNEN_WUESTE -> 0f;
+            case WEISSE_EBENE, STEPPE, DOPPELSONNEN_WUESTE, KLIPPEN -> 0f;
             case VERLASSENE_MINEN -> 0f;    // die Minen gestalten sich selbst (MinenBau)
             case TEST_DICHTE -> 0.05f;      // Kerzen in den Regionsfarben
             case LUMORA -> 0.5f;            // Lumora pflanzt selbst (LumoraBau), das ist nur der Grundwert
@@ -401,7 +406,7 @@ public final class UniverseProfile {
                 if (b != null) wasser = Math.max(wasser, 0.8 * b[Merkmal.WASSER.ordinal()].bis());
             }
             this.fluidLevel = look == UniverseType.NIEDRIGGRAVITATION || look == UniverseType.DOPPELSONNEN_WUESTE ? Integer.MIN_VALUE
-                    : look == UniverseType.STEPPE ? gg.flussSpiegel()
+                    : look == UniverseType.STEPPE || look == UniverseType.KLIPPEN ? gg.flussSpiegel()
                     : gg.wasserspiegel(Math.pow(wasser, 1.5) * 0.75);
             gg.wasserSetzen(this.fluidLevel);
         } else {
@@ -434,6 +439,7 @@ public final class UniverseProfile {
             case SPIEGEL -> weighted(r, Terrain.values(), 35, 20, 20, 15, 10, 0, 0);
             case STEPPE -> Terrain.GRASLAND;
             case DOPPELSONNEN_WUESTE -> Terrain.DUENEN;
+            case KLIPPEN -> Terrain.KLIPPEN;
             default -> Terrain.ROLLING;
         };
     }

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BBB"
+  ],
+  "key": {
+    "B": {
+      "item": "riftverse:reet"
+    }
+  },
+  "result": {
+    "id": "riftverse:reet_stufe",
+    "count": 6
+  }
+}

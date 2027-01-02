@@ -20,6 +20,9 @@ public final class ModSounds {
     /** Der eigene Herzschlag in der Weißen Ebene (M14-10); nutzt die Herzschläge des Wärters. */
     public static final DeferredHolder<SoundEvent, SoundEvent> WEISS_HERZ = klang("weiss.herz");
 
+    /** Klänge der Klippenwelt ({@code tools/klang/klippen.py}). */
+    public static final DeferredHolder<SoundEvent, SoundEvent> KLIPPEN_BRANDUNG = klang("klippen.brandung"), KLIPPEN_BOE = klang("klippen.boe"), KLIPPEN_BANSHEE = klang("klippen.banshee");
+
     private ModSounds() {
     }
 
