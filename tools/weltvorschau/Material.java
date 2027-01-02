@@ -121,6 +121,7 @@ final class Material {
             return;
         }
         if (n.equals("grasnarbe")) { oben = ton(muster(0x939393, 5, 0.16), 254); seite = oben; unten = muster(0x866043, 7, 0.13); return; }
+        if (n.equals("erdschicht")) { oben = seite = unten = muster(0x775539, 7, 0.16); return; }
         if (n.equals("kurzgras")) { oben = unten = seite = ton(pflanze(0xA0A0A0, "short_grass", 9), 254); art = Art.KREUZ; return; }
         if (n.equals("horstgras")) { oben = unten = seite = ton(lade(n), 254); art = Art.KREUZ; return; }
         if (n.matches("agave|silberstrauch|salbei")) { oben = unten = seite = lade(n); art = Art.KREUZ; return; }
@@ -267,7 +268,7 @@ final class Material {
         else if (n.equals("spruce_trapdoor")) kisten = k(0, 0, .8, 1, 1, 1);
         else if (n.endsWith("_carpet") || n.equals("lily_pad") || n.equals("pink_petals") || n.endsWith("pressure_plate")) kisten = k(0, 0, 0, 1, .07, 1);
         else if (n.equals("snow")) kisten = k(0, 0, 0, 1, s.wert("layers") instanceof Integer i ? i / 8.0 : .125, 1);
-        else if (n.matches("riftverse:(sandwehe|grasnarbe)")) kisten = k(0, 0, 0, 1, (Integer) s.wert("schicht") / 8.0, 1);
+        else if (n.matches("riftverse:(sandwehe|grasnarbe|erdschicht)")) kisten = k(0, 0, 0, 1, (Integer) s.wert("schicht") / 8.0, 1);
         else if (n.endsWith("_wall")) kisten = k(.25, 0, .25, .75, 1, .75);
         else if (n.endsWith("_fence")) kisten = k(.375, 0, .375, .625, 1, .625);
         else if (n.equals("lantern")) kisten = k(.3, 0, .3, .7, .55, .7);
@@ -285,7 +286,7 @@ final class Material {
                 default -> k(0, 0, 0, .19, 1, 1);
             };
         }
-        schicht = n.matches("riftverse:(sandwehe|grasnarbe)|snow");
+        schicht = n.matches("riftverse:(sandwehe|grasnarbe|erdschicht)|snow");
         if (kisten != null) art = Art.KISTEN;
     }
 
