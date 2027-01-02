@@ -32,7 +32,7 @@ Erst kommt die Technik, die alle neuen Welten brauchen. Dann die Story-Welten, w
 | 11b | **Das Universums-Genom** | Kein Universum gleicht mehr dem anderen | ✅ fertig |
 | 12 | **Lichter von Lumora** | Story-Welt mit schwebenden Lichtbergen | ✅ fertig |
 | 13 | **Was in der Tiefe schläft** | Story-Welt „Verlassene Minen“ mit dem Gräber und dem Steiger | ✅ fertig |
-| 14 | **Fremde Himmel** | Planeten und zwei Sonnen am Himmel, vier ruhige Welten und drei weitere | 🔨 im Bau: 14a und 14b fertig, 14c Fremde Heimat und 14d drei weitere Welten folgen |
+| 14 | **Fremde Himmel** | Planeten und zwei Sonnen am Himmel, vier ruhige Welten und drei Inselwelten | 🔨 im Bau: 14a und 14b fertig, 14d (drei Inselwelten) läuft, 14c Fremde Heimat folgt |
 | 15 | **Fels, Eis und Echo** | Gipfelwelt, Eiswelt, Höhlenwelt und Spiegeltürme | ⏳ geplant |
 | 16 | **Versunkene Schätze** | Maya-Dschungel und Tiefsee | ⏳ geplant |
 | 17 | **Himmel und Hölle** | Himmelsreich mit Gewitterzone und der Abgrund | ⏳ geplant |
@@ -114,14 +114,30 @@ Lumora hat jetzt seinen echten Gasriesen. Ab und zu fallen die Sterne, oder die 
 - **Fremde Heimat:** sieht aus wie die normale Overworld, bis dir auffällt, was nicht stimmt. Viereckige Sonne? Wasser,
   das nach oben fließt? Dorfbewohner mit deinem Gesicht?
 
-Danach kommen noch **drei weitere Welten** dazu (14d). Ideen und Bilder dafür stehen noch aus.
+Dazu kommen **drei Inselwelten** nach Davids Bildern (14d). Jede ist 12.288 Blöcke breit, hat Fernsicht, ein eigenes Meer, ein
+eigenes schnelles Boot und am Rand offenen Ozean. Gebaut wird in dieser Reihenfolge:
+
+1. **Irische Klippenwelt** (40 % Wasser): Klippen von 120 bis 200 Blöcken mit sichtbaren Gesteinslagen, Felsnadeln mit Bögen,
+   Leuchtturmkaps, Mönchsinseln mit Bienenkorbhütten, Weideland mit Trockenmauern und Abteiruinen, Heckenland mit Tafelberg,
+   Bachtäler mit Steinbrücken und Nebelberge. Das Wetter schlägt schnell um. Hirten, Schafe, schwarze Kühe, Hirtenhunde und
+   Papageitaucher leben hier. Bei Sturm drücken Böen an der Klippe, nachts heult an den Abteien eine Banshee. Neu: **Torf**
+   (brennt viel länger als Kohle) und das **Windrad** nach Vorbild von Industrial Craft 2
+2. **Südostasiatische Inselwelt** (60 % Wasser): Karstfelsen im türkisen Meer, Palmenbuchten, Sandbänke, Mangroven, Reistäler,
+   Dschungelhügel und Lagunenhöhlen. Fischer und Reisbauern, Wasserbüffel, Affen, Nashornvögel und Meeresschildkröten, ab und zu
+   ein Monsun. Keine Krokodile. Welchen Rohstoff es gibt und was er kann, ist noch offen
+3. **Antikes Griechenland** (50 % Wasser): bewohnte Städte mit Säulen, bemalten Tempeln, Markt, Theater und Hafen, dazu
+   Olivenhaine, Obstterrassen, Zypressenküste, Blütenwiesen und mediterranes Inland. Die Ruinen und versunkenen Thermen stammen
+   von einer noch älteren Kultur. Philosophen stellen Rätsel. **Bronze** bekommt man durch Handel, **Olivenöl** ist Essen und
+   Brennstoff. Die ruhigste der drei, nur in den versunkenen Ruinen leben Muränen. Der Olymp (18) bleibt eine eigene Welt
 
 | Teil | Inhalt | Status |
 |---|---|---|
 | 14a | Himmel und Weiße Ebene | ✅ fertig |
 | 14b | Steppe und Doppelsonnen-Wüste, dazu die großen Landschaften und die Fernsicht | ✅ fertig |
 | 14c | Fremde Heimat | ⏳ offen |
-| 14d | drei weitere Welten | ⏳ offen, Ideen folgen |
+| 14d-1 | Irische Klippenwelt | 🔨 im Bau |
+| 14d-2 | Südostasiatische Inselwelt | ⏳ offen |
+| 14d-3 | Antikes Griechenland | ⏳ offen |
 
 ### 15 · Fels, Eis und Echo
 
@@ -210,6 +226,9 @@ ein erster Vorschlag und wird vor dem Bauen einzeln abgestimmt.
 | Doppelsonnen-Wüste | T1 | Sonnenglas | Hitze, Sandstürme, Sandwürmer |
 | Weiße Ebene | T1 · selten | Leerfaser | keine |
 | Fremde Heimat | T1 | Trugeisen | keine, nur seltsam |
+| Irische Klippenwelt | T1 | Torf | Böen an den Klippen, Banshee |
+| Südostasiatische Inselwelt | T1 | noch offen | Monsun |
+| Antikes Griechenland | T1 | Bronze und Olivenöl | Muränen in den Ruinen |
 | Gipfelwelt | T2 | Höhenquarz | dünne Luft, Lawinen |
 | Eiswelt | T2 | Kryokristall | Kälte, Schneestürme |
 | Höhlenwelt | T2 | Echostein | Dunkelheit, blinde Höhlenwesen |
@@ -221,8 +240,6 @@ ein erster Vorschlag und wird vor dem Bauen einzeln abgestimmt.
 | Diamantwelt | T4 · sehr selten | Herzdiamant | Seraphen |
 | Asteroidenring | T4 | Meteoreisen | kein Sauerstoff, Meteoriten |
 | Alien-Metropole | T4 | Quantenchips | Polizei-Drohnen |
-
-Dazu kommen die drei weiteren Welten aus 14d, sobald ihre Ideen feststehen.
 
 Jede Welt hat einen eigenen Rohstoff, den es nirgends sonst gibt, und jeder steckt in mindestens einem Rezept. Keine Welt
 empfängt dich mit einem Bossfight: Die Gefahr beginnt erst, wenn du etwas tust.
