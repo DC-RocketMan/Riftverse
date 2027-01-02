@@ -165,18 +165,24 @@ public final class DhGelaende implements IDhApiWorldGenerator {
             case SAND -> b.unterschicht(h - 1);
             default -> b.oberflaeche(h - 1);
         };
+        // Licht haben auch die festen Blöcke: Die groben Stufen mitteln darüber, mit 0 würden sie schwarz
         // Felswände zeigen ihre Lagen: bis 48 Blöcke unter die Kante, in Bändern
         int y = h;
-        punkt(spalte, y - 1, y, block(oben1), bio, 0);
-        y--;
-        if (b.boden() == Landschaft.Boden.FELS || l.steil(x, z) > 0.9) {
-            for (int k = 0; k < 12 && y - 5 > unten; k++, y -= 4) punkt(spalte, y - 4, y, block(b.fels(y - 2).defaultBlockState()), bio, 0);
+        int dick = b.boden() == Landschaft.Boden.GRAS || b.boden() == Landschaft.Boden.FELS ? 1 : 4;
+        punkt(spalte, y - dick, y, block(oben1), bio, 15);
+        y -= dick;
+        if (b.boden() == Landschaft.Boden.GRAS) {
+            punkt(spalte, y - 3, y, block(Blocks.DIRT.defaultBlockState()), bio, 15);
+            y -= 3;
         }
-        punkt(spalte, unten, y, block(b.gestein(y - 8, 20)), bio, 0);
+        if (b.boden() == Landschaft.Boden.FELS || l.steil(x, z) > 0.9) {
+            for (int k = 0; k < 12 && y - 5 > unten; k++, y -= 4) punkt(spalte, y - 4, y, block(b.fels(y - 2).defaultBlockState()), bio, 15);
+        }
+        punkt(spalte, unten, y, block(b.gestein(y - 8, 20)), bio, 15);
         int frei = h;
         if (l.steppe && b.boden() == Landschaft.Boden.WASSER && h < l.spiegel) {
             frei = (int) Math.ceil(l.spiegel);
-            punkt(spalte, h, frei, block(Blocks.WATER.defaultBlockState()), bio, 12);
+            punkt(spalte, h, frei, block(Blocks.WATER.defaultBlockState()), bio, 15);
         } else if (b.boden() == Landschaft.Boden.GRAS && switch (b.ort()) {
             case GOLDSTEPPE, GRASMEER, GOLDHUEGEL, FELSGRAS -> true;
             default -> false;
