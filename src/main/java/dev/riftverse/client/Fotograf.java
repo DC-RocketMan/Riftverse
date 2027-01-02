@@ -29,6 +29,7 @@ import software.bernie.geckolib.animatable.GeoEntity;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.Locale;
@@ -228,10 +229,17 @@ public final class Fotograf {
                 warten = 4;
             }
             case "sicht" -> mc.options.fov().set(Integer.parseInt(rest.strip()));
-            // Zahlen am Bildrand ein- und ausblenden
+            // Alles, was im F3-Bildschirm stünde (auch von anderen Mods), ins Protokoll
             case "f3" -> {
-                mc.options.hideGui = !mc.options.hideGui;
-                mc.getDebugOverlay().toggleOverlay();
+                for (String w : new String[]{"getGameInformation", "getSystemInformation"}) {
+                    try {
+                        var m = net.minecraft.client.gui.components.DebugScreenOverlay.class.getDeclaredMethod(w);
+                        m.setAccessible(true);
+                        for (Object o : (List<?>) m.invoke(mc.getDebugOverlay())) if (!String.valueOf(o).isBlank()) Riftverse.LOGGER.info("RIFTVERSE-FOTOS: F3 {}", o);
+                    } catch (ReflectiveOperationException e) {
+                        Riftverse.LOGGER.warn("RIFTVERSE-FOTOS: F3 nicht lesbar: {}", e.toString());
+                    }
+                }
             }
             case "warte" -> warten = Integer.parseInt(rest.strip());
             case "anim" -> auf(srv, () -> {
