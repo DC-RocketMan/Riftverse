@@ -50,6 +50,8 @@ jobs:
         run: |
           mkdir -p run
           echo "eula=true" > run/eula.txt
+          # Der Rauchtest prüft fast alles in einem einzigen Tick; nach 60 Sekunden hielte der Server sich für abgestürzt
+          echo "max-tick-time=300000" > run/server.properties
           timeout 1200 ./gradlew runRauchtest --no-daemon 2>&1 | tee rauchtest.log
           echo "---- Riftverse-Fehler und -Warnungen im Log ----"
           grep -E "/(ERROR|WARN)\].*riftverse" rauchtest.log || true
