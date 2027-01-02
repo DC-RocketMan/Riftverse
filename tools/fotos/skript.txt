@@ -1,6 +1,6 @@
 # Verträglichkeit mit Distant Horizons
 # mods: distanthorizons
-sicht 75
+sicht 70
 welt steppe
 befehl time set 4000
 kamera 2048 {b:2048,2048,+30} 2048 nach 1708 {b:2048,2048,+40} 3508

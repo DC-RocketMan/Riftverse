@@ -35,6 +35,7 @@ import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
 
 /**
@@ -44,6 +45,7 @@ import java.util.function.Consumer;
 public final class DhGelaende implements IDhApiWorldGenerator {
     /** Gröbste Stufe: ein Messpunkt je 32 Blöcke. */
     private static final byte GROEBSTE = 5;
+    private static final AtomicInteger ANFRAGEN = new AtomicInteger(), FEHLER = new AtomicInteger();
     private final IDhApiLevelWrapper welt;
     private final ServerLevel level;
     private final UniverseType typ;
@@ -108,6 +110,8 @@ public final class DhGelaende implements IDhApiWorldGenerator {
     public CompletableFuture<Void> generateLod(int chunkX, int chunkZ, int lodX, int lodZ, byte stufe, IDhApiFullDataSource ziel, EDhApiDistantGeneratorMode modus,
                                                ExecutorService arbeiter, Consumer<IDhApiFullDataSource> fertig) {
         return CompletableFuture.runAsync(() -> {
+            long t0 = System.nanoTime();
+            try {
             int n = ziel.getWidthInDataColumns(), schritt = 1 << stufe;
             List<DhApiTerrainDataPoint> spalte = new ArrayList<>(4);
             for (int i = 0; i < n; i++) {
@@ -118,6 +122,12 @@ public final class DhGelaende implements IDhApiWorldGenerator {
                 }
             }
             fertig.accept(ziel);
+            int k = ANFRAGEN.incrementAndGet();
+            if (k < 6 || k % 100 == 0) Riftverse.LOGGER.info("Distant Horizons: Anfrage {} bei {},{} Stufe {} Spalten {} in {} ms", k, chunkX, chunkZ, stufe, n, (System.nanoTime() - t0) / 1000000);
+            } catch (Throwable e) {
+                if (FEHLER.getAndIncrement() < 5) Riftverse.LOGGER.error("Distant Horizons: Gelände bei {},{} Stufe {} misslungen", chunkX * 16, chunkZ * 16, stufe, e);
+                throw e;
+            }
         }, arbeiter);
     }
 
