@@ -46,6 +46,11 @@ jobs:
       # Startet einen Server mit dem Mod, prüft Registrierung, Datapack-JSON, Rezepte, das Stromnetz
       # (Kreativ-Quelle -> Kupferkabel -> Erzmühle, Überspannung, Xenit-Zelle), die Maschinen aus
       # Meilenstein 2, die drei Universumstypen, einen Meteoritenkrater und die Portal-Kanone.
+      - name: DH-Schnittstelle (vorübergehend)
+        if: always()
+        run: |
+          J=$(find ~/.gradle -name "distanthorizonsapi*.jar" | head -1); echo "JAR $J"; unzip -l $J | grep -i "wrapper\|FullDataSource\|DhApi.class\|Delayed\|LevelLoadEvent\|WorldGeneratorOverride" | awk '{print "DHLIST " $4}'
+          for c in objects.data.IDhApiFullDataSource interfaces.factories.IDhApiWrapperFactory 'DhApi$Delayed' DhApi 'methods.events.abstractEvents.DhApiLevelLoadEvent$EventParam' interfaces.world.IDhApiLevelWrapper interfaces.override.worldGenerator.IDhApiWorldGeneratorOverrideRegister interfaces.override.worldGenerator.IDhApiWorldGenerator interfaces.events.IDhApiEventInjector methods.events.sharedParameterObjects.DhApiEventParam interfaces.config.client.IDhApiGraphicsConfig interfaces.config.IDhApiConfig enums.worldGeneration.EDhApiWorldGeneratorReturnType interfaces.block.IDhApiBlockStateWrapper interfaces.config.IDhApiConfigValue objects.DhApiResult methods.events.DhApiEventRegister; do echo "== $c"; javap -cp $J "com.seibel.distanthorizons.api.$c" 2>&1 | sed 's/^/DHAPI /'; done
       - name: Rauchtest
         run: |
           mkdir -p run

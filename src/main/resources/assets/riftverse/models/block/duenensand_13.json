@@ -8,6 +8,7 @@
   },
   "elements": [
     {
+      "shade": false,
       "from": [
         0,
         0,

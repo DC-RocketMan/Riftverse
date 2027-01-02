@@ -77,8 +77,8 @@ public final class Landschaft {
         this.z0 = mitteZ - Multiverse.CELL / 2;
         this.windC = StrictMath.cos(wind);
         this.windS = StrictMath.sin(wind);
-        this.laenge = 178 + 50 * weite;
-        this.hoch = this.laenge * 0.168 * (0.85 + 0.15 * hoehe);
+        this.laenge = 152 + 40 * weite;
+        this.hoch = this.laenge * 0.232 * (0.85 + 0.15 * hoehe);
         RandomSource r = RandomSource.create(UniverseId.mix(seed ^ 0x4C414E4453434846L));
         a = new SimplexNoise(r);
         b = new SimplexNoise(r);
@@ -235,13 +235,16 @@ public final class Landschaft {
         return Math.sqrt(dx * dx + dz * dz);
     }
 
-    /** Nächster Kern einer verbogenen Zellkarte: {Zufallszahl, 1 in der Zelle der Ankunft}. */
-    private long kern(double x, double z, double groesse) {
+    /**
+     * Nächster Kern einer verbogenen Zellkarte, als Nummer seiner Zelle: 0 ist die Ankunft. Die Nummern sind so verteilt, dass
+     * benachbarte Zellen modulo 3, 4 und 5 verschieden sind. So liegen nie zwei gleiche Orte nebeneinander, und jeder kommt vor.
+     */
+    private int kern(double x, double z, double groesse) {
         double wx = x + groesse * 0.28 * fbm(c, x / groesse, z / groesse, 2), wz = z + groesse * 0.28 * fbm(c, x / groesse + 40, z / groesse - 17, 2);
         double m = Multiverse.CELL / 2.0;
         int gx = (int) Math.floor((wx - m) / groesse + 0.5), gz = (int) Math.floor((wz - m) / groesse + 0.5);
         double best = Double.MAX_VALUE;
-        long aus = 0;
+        int aus = 0;
         for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
             int qx = gx + dx, qz = gz + dz;
             long q = hash(qx, qz, 0x4B45524EL);
@@ -250,7 +253,7 @@ public final class Landschaft {
             double w = (wx - px) * (wx - px) + (wz - pz) * (wz - pz);
             if (w < best) {
                 best = w;
-                aus = heim ? 0 : q | 1;
+                aus = qx + 2 * qz;
             }
         }
         return aus;
@@ -259,19 +262,19 @@ public final class Landschaft {
     private Ort steppenOrt(double x, double z) {
         double r = mitte(x, z) + 300 * fbm(d, x / 900, z / 900, 2);
         if (r > 1290) return Ort.GEBIRGE;
-        long q = kern(x, z, 540);
-        if (r > 760) return new Ort[]{Ort.KIESTAL, Ort.FELSGRAS, Ort.BERGWIESE}[(int) Math.floorMod(q >>> 32, 3L)];
+        int q = kern(x, z, 540), dreh = (int) Math.floorMod(hash(1, 2, 0x4F5254L), 6L);
+        if (r > 760) return new Ort[]{Ort.KIESTAL, Ort.FELSGRAS, Ort.BERGWIESE}[Math.floorMod(q + dreh, 3)];
         // Die Ankunft liegt immer im Gras, in Sichtweite eines Lagers
-        if (q == 0) return (seed & 1) == 0 ? Ort.GOLDSTEPPE : Ort.JURTENEBENE;
-        return new Ort[]{Ort.JURTENEBENE, Ort.GOLDSTEPPE, Ort.GRASMEER, Ort.GOLDHUEGEL, Ort.GRASMEER, Ort.GOLDHUEGEL}[(int) Math.floorMod(q >>> 32, 6L)];
+        boolean gold = (seed & 1) == 0;
+        Ort[] tief = {gold ? Ort.GOLDSTEPPE : Ort.JURTENEBENE, Ort.GRASMEER, gold ? Ort.JURTENEBENE : Ort.GOLDSTEPPE, Ort.GOLDHUEGEL};
+        return tief[Math.floorMod((dreh & 1) == 0 ? q : -q, 4)];
     }
 
     private Ort wuestenOrt(double x, double z) {
-        long q = kern(x, z, 640);
-        if (q == 0) return Ort.DUENENMEER;
-        // Damit von der Ankunft aus nie alles gleich aussieht, sind die vier Nachbarn immer vier verschiedene Orte
-        return new Ort[]{Ort.DUENENMEER, Ort.RIPPELSAND, Ort.SCHLUCHT, Ort.ROTE_EBENE, Ort.WADI, Ort.ROTE_EBENE, Ort.SCHLUCHT, Ort.RIPPELSAND, Ort.WADI, Ort.DUENENMEER}
-                [(int) Math.floorMod(q >>> 32, 10L)];
+        // Rund um das Dünenmeer der Ankunft liegen die vier anderen Landschaften
+        int q = kern(x, z, 640), dreh = (int) Math.floorMod(hash(1, 2, 0x4F5254L), 4L);
+        int k = Math.floorMod(q, 5);
+        return k == 0 ? Ort.DUENENMEER : new Ort[]{Ort.RIPPELSAND, Ort.SCHLUCHT, Ort.ROTE_EBENE, Ort.WADI}[(k - 1 + dreh) % 4];
     }
 
     /** 0 im Inneren, 1 am Rand des Universums: Dort heben sich in beiden Welten Berge. */
@@ -540,15 +543,15 @@ public final class Landschaft {
     }
 
     /**
-     * Licht und Schatten der großen Formen, als Faktor auf die Farbe des Bodens (0,62 bis 1,14). Minecraft beleuchtet jede
+     * Licht und Schatten der großen Formen, als Faktor auf die Farbe des Bodens (0,68 bis 1,14). Minecraft beleuchtet jede
      * waagrechte Fläche gleich hell, eine Düne aus dünnen Schichten sähe ohne das flach aus. In der Wüste kommt das Licht von
      * der Windseite, so liegt der steile Hang hinter dem Kamm im Schatten.
      */
     public float relief(double x, double z) {
         double dx = (hoehe(x + 2.5, z) - hoehe(x - 2.5, z)) / 5, dz = (hoehe(x, z + 2.5) - hoehe(x, z - 2.5)) / 5;
         double lx = steppe ? -0.62 : -windC * 0.8, lz = steppe ? 0.38 : -windS * 0.8, ly = 0.55;
-        double v = (ly - dx * lx - dz * lz) / Math.sqrt(1 + dx * dx + dz * dz) / ly, k = steppe ? 0.34 : 0.52;
-        return (float) Math.max(0.62, Math.min(1.14, 1 + k * (v - 1)));
+        double v = (ly - dx * lx - dz * lz) / Math.sqrt(1 + dx * dx + dz * dz) / ly, k = steppe ? 0.34 : 0.45;
+        return (float) Math.max(0.68, Math.min(1.14, 1 + k * (v - 1)));
     }
 
     /**

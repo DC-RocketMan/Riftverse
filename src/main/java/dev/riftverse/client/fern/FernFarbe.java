@@ -16,7 +16,7 @@ import java.util.Map;
 /** Mittlere Farbe der Oberfläche, wie sie aus der Ferne aussieht. Fragt dieselben Regeln wie der Weltgenerator. */
 final class FernFarbe {
     /** Mittlere Helligkeit der Texturen, die das Spiel mit der Biomfarbe malt: Gras samt Halmen, Sand mit Rippeln. */
-    private static final double GRAS = 0.615, SAND = 0.84;
+    private static final double SAND = 0.84;
     private final GenomGelaende g;
     private final Landschaft l;
     private final int[] gras = new int[Landschaft.Ort.values().length], wasser = new int[gras.length];
@@ -54,7 +54,15 @@ final class FernFarbe {
     int bei(WeiteBoden b, int x, int z, double steil) {
         return switch (b.boden()) {
             case GRAS -> {
-                int c = mischen(gras, x, z, GRAS * l.relief(x, z));
+                // Windgras ist heller als der Boden darunter; je dichter es steht, desto heller die Ferne
+                double dicht = switch (b.ort()) {
+                    case GOLDSTEPPE, GRASMEER -> 0.82;
+                    case GOLDHUEGEL -> 0.79;
+                    case FELSGRAS -> 0.74;
+                    case JURTENEBENE -> 0.72;
+                    default -> 0.68;
+                };
+                int c = mischen(gras, x, z, dicht * l.relief(x, z));
                 // an steilen Hängen schaut zwischen den Halmen Erde und Stein durch
                 yield steil > 0.55 ? mix(c, 0x6E6450, Math.min(0.5, (steil - 0.55) * 0.9)) : c;
             }

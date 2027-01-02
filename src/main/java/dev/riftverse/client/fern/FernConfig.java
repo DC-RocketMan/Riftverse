@@ -19,7 +19,7 @@ public final class FernConfig {
         b.comment("Fernsicht in Steppe und Doppelsonnen-Wüste: Das ganze Universum ist bis zum Rand zu sehen, auch ohne geladene Chunks.",
                 "Distant view in the Steppe and the Twin Sun Desert: you can see the whole universe, even where no chunks are loaded.").push("fernsicht");
         FERNSICHT = b.comment("AUTO, AUS (off), NIEDRIG (low), MITTEL (medium), HOCH (high)").defineEnum("stufe", Stufe.AUTO);
-        DUNST = b.comment("Entfernung in Blöcken, in der alles im Dunst verschwindet / distance in blocks at which everything fades into haze").defineInRange("dunst", 4200, 800, 12000);
+        DUNST = b.comment("Entfernung in Blöcken, in der alles im Dunst verschwindet / distance in blocks at which everything fades into haze").defineInRange("dunst", 3300, 800, 12000);
         b.pop();
         SPEC = b.build();
     }
