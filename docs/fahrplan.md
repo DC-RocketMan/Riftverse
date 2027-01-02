@@ -5,8 +5,8 @@ Was als Nächstes ins Multiversum kommt: alle geplanten Meilensteine, ihre Namen
 > **Stand:** 2. 1. 2027 · Der Plan kann sich noch ändern. Jeder Meilenstein wird vor dem Bauen genau abgestimmt,
 > Details kommen dabei oft dazu oder fallen weg.
 
-**Kurz gesagt:** Riftverse bekommt **17 neue Welten**, eine neue Geländeart für die Spiegelwelt und mehrere große
-Erweiterungen. Am Ende gibt es **28 Universumstypen**, von friedlichen Wiesen bis zum Neon-Moloch.
+**Kurz gesagt:** Riftverse bekommt **20 neue Welten**, eine neue Geländeart für die Spiegelwelt und mehrere große
+Erweiterungen. Am Ende gibt es **31 Universumstypen**, von friedlichen Wiesen bis zum Neon-Moloch.
 
 ---
 
@@ -18,7 +18,7 @@ flowchart LR
     B --> C["<b>Akt III</b><br/>Neue Horizonte<br/>14 · 15 · 16"]
     C --> D["<b>Akt IV</b><br/>Mythen und Abgründe<br/>17 · 18"]
     D --> E["<b>Akt V</b><br/>Jenseits der Sterne<br/>19"]
-    E --> F["<b>Erweiterungen</b><br/>20 · 21 · 22 · 24"]
+    E --> F["<b>Erweiterungen</b><br/>20 · 21 · 22 · 24 · 25"]
 ```
 
 Erst kommt die Technik, die alle neuen Welten brauchen. Dann die Story-Welten, weil man sie schon mit der Portal-Kanone
@@ -32,7 +32,7 @@ Erst kommt die Technik, die alle neuen Welten brauchen. Dann die Story-Welten, w
 | 11b | **Das Universums-Genom** | Kein Universum gleicht mehr dem anderen | ✅ fertig |
 | 12 | **Lichter von Lumora** | Story-Welt mit schwebenden Lichtbergen | ✅ fertig |
 | 13 | **Was in der Tiefe schläft** | Story-Welt „Verlassene Minen“ mit dem Gräber und dem Steiger | ✅ fertig |
-| 14 | **Fremde Himmel** | Planeten und zwei Sonnen am Himmel, vier ruhige Welten | 🔨 im Bau: Himmel, Weiße Ebene, Steppe und Wüste (mit neuen Landschaften und Fernsicht) fertig, Fremde Heimat folgt |
+| 14 | **Fremde Himmel** | Planeten und zwei Sonnen am Himmel, vier ruhige Welten und drei weitere | 🔨 im Bau: 14a und 14b fertig, 14c Fremde Heimat und 14d drei weitere Welten folgen |
 | 15 | **Fels, Eis und Echo** | Gipfelwelt, Eiswelt, Höhlenwelt und Spiegeltürme | ⏳ geplant |
 | 16 | **Versunkene Schätze** | Maya-Dschungel und Tiefsee | ⏳ geplant |
 | 17 | **Himmel und Hölle** | Himmelsreich mit Gewitterzone und der Abgrund | ⏳ geplant |
@@ -42,6 +42,7 @@ Erst kommt die Technik, die alle neuen Welten brauchen. Dann die Story-Welten, w
 | 21 | **Das Lied der Kristalle** | Kristallwächter in der Kristallwelt | ⏳ geplant |
 | 22 | **Der hungrige Kern** | Singularitätskern wird zum Glücksspiel | ⏳ geplant |
 | 24 | **Gemeinsam durchs Rift** | Mobs und Reittiere reisen mit dir durchs Portal | ⏳ geplant |
+| 25 | **Weite Welten** | Die bestehenden Welten werden größer und bekommen echte Landschaften mit Fernsicht | ⏳ geplant |
 
 Die Nummer 23 gibt es nicht: Das Universums-Genom wurde als 11b nach vorne gezogen.
 
@@ -106,12 +107,21 @@ und Förderbänder. Die Arbeiter haben zu tief gegraben und etwas geweckt.
 Der Himmel wird lebendig: Planeten, Monde, mehrere Sonnen und Polarlichter. Jedes Universum hat seinen eigenen Himmel, und
 Lumora hat jetzt seinen echten Gasriesen. Ab und zu fallen die Sterne, oder die Sonne verfinstert sich. Dazu vier ruhigere Welten:
 
-- **Steppe:** goldgrünes Gras bis zum Horizont, Wildpferdherden, Bisons, Steppenadler und Jurten mit Bewohnern
-- **Doppelsonnen-Wüste:** Dünen, gestreifte Tafelberge und ein doppelter Sonnenuntergang. Unter dem Sand
+- **Steppe (fertig):** 12.288 Blöcke breit, goldgrünes Gras bis zum Horizont, echte Schneeberge am Rand, Wildpferdherden, Bisons, Steppenadler und Jurten mit Bewohnern
+- **Doppelsonnen-Wüste (fertig):** genauso groß, Dünen, gestreifte Tafelberge und ein doppelter Sonnenuntergang. Unter dem Sand
   zieht ein Wurm seine Bahn, groß genug, um dich zu verschlucken
 - **Weiße Ebene (fertig):** eine endlose weiße Fläche ohne Horizont, ohne Geräusche, ohne Schatten. Selten und unheimlich still
 - **Fremde Heimat:** sieht aus wie die normale Overworld, bis dir auffällt, was nicht stimmt. Viereckige Sonne? Wasser,
   das nach oben fließt? Dorfbewohner mit deinem Gesicht?
+
+Danach kommen noch **drei weitere Welten** dazu (14d). Ideen und Bilder dafür stehen noch aus.
+
+| Teil | Inhalt | Status |
+|---|---|---|
+| 14a | Himmel und Weiße Ebene | ✅ fertig |
+| 14b | Steppe und Doppelsonnen-Wüste, dazu die großen Landschaften und die Fernsicht | ✅ fertig |
+| 14c | Fremde Heimat | ⏳ offen |
+| 14d | drei weitere Welten | ⏳ offen, Ideen folgen |
 
 ### 15 · Fels, Eis und Echo
 
@@ -164,6 +174,29 @@ Lumora hat jetzt seinen echten Gasriesen. Ab und zu fallen die Sterne, oder die 
 | 21 | **Das Lied der Kristalle** | In der Kristallwelt wachen Kristallwächter, die das Abbauen hören. Ein leises Gadget hilft, unbemerkt zu bleiben |
 | 22 | **Der hungrige Kern** | Der Singularitätskern frisst in viel größerem Umkreis alles außer Bedrock, auch Maschinen, Kisten und unvorsichtige Spieler. Viel Strom gegen echtes Risiko. Mit dem Eindämmungsring bleibt er völlig sicher |
 | 24 | **Gemeinsam durchs Rift** | Mobs landen dort, wo du landest, wie beim Netherportal. Reittiere mit Reiter, Tiere an der Leine und Mobs in Booten und Loren kommen mit. Bosse bleiben zu Hause |
+| 25 | **Weite Welten** | Was Steppe und Wüste schon können, bekommen auch die anderen Welten: mehr Platz, eigene Landschaften und freie Sicht bis zum Rand |
+
+### 25 · Weite Welten
+
+Steppe und Wüste haben gezeigt, wie viel Größe ausmacht. Dieser Meilenstein holt die bestehenden Welten nach. Alles hier ist
+ein erster Vorschlag und wird vor dem Bauen einzeln abgestimmt.
+
+| Welt | Was sie gewinnen würde | Reihenfolge |
+|---|---|---|
+| Niedriggravitation | ganze Inselketten in der Ferne, große und kleine Inseln, weite Lücken dazwischen | zuerst |
+| Hochgravitation | flachgedrückte Ebenen, riesige Krater, breite, schwere Bergrücken | zuerst |
+| Zeitdilatation, Organische Welt, Toxische Welt | eigene Unterbiome und weite Täler statt überall derselben Mischung | danach |
+| Schrottwelt, Kristallwelt, Spiegelwelt | etwas mehr Platz und einzelne große Blickpunkte. Sie leben vor allem von dem, was nah ist | zuletzt |
+| Gezüchtete Welten | übernehmen die Landschaften der Welt, aus der sie gezüchtet sind | am Ende |
+
+- **Jede Welt bekommt ihre passende Größe.** Nicht alle müssen so groß sein wie die Steppe.
+- **Jede Welt behält ihren Charakter**, ihre Gefahren und ihren Rohstoff.
+- **Fernsicht überall, wo man weit sehen kann**, mit denselben Stufen für schwache Rechner und mit Distant Horizons.
+- **Unverändert bleiben** Bridge's Inn, Lumora und die Verlassenen Minen, weil sie feste Karten haben. Die Leere Welt und die
+  Weiße Ebene leben davon, dass dort nichts ist.
+- **Neue Welten** aus den Meilensteinen 14 bis 19 bekommen Größe und Fernsicht gleich beim Bauen und brauchen das hier nicht.
+- ⚠️ Wird eine Welt größer, liegen ihre Universen danach an anderen Koordinaten. Was man dort gebaut hat, ist dann nicht mehr
+  an seinem Platz. Deshalb gehört dieser Meilenstein vor die erste große Veröffentlichung.
 
 ---
 
@@ -188,6 +221,8 @@ Lumora hat jetzt seinen echten Gasriesen. Ab und zu fallen die Sterne, oder die 
 | Diamantwelt | T4 · sehr selten | Herzdiamant | Seraphen |
 | Asteroidenring | T4 | Meteoreisen | kein Sauerstoff, Meteoriten |
 | Alien-Metropole | T4 | Quantenchips | Polizei-Drohnen |
+
+Dazu kommen die drei weiteren Welten aus 14d, sobald ihre Ideen feststehen.
 
 Jede Welt hat einen eigenen Rohstoff, den es nirgends sonst gibt, und jeder steckt in mindestens einem Rezept. Keine Welt
 empfängt dich mit einem Bossfight: Die Gefahr beginnt erst, wenn du etwas tust.
