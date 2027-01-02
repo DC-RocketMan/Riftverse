@@ -42,6 +42,7 @@ jobs:
           cp tools/fotos/options.txt run/fotos/options.txt
           # „# option: renderDistance:8“ überschreibt eine Zeile aus options.txt
           for o in $(sed -n 's/^# option: //p' tools/fotos/skript.txt); do sed -i "s/^${o%%:*}:.*/$o/" run/fotos/options.txt; done
+          # „# gradle: -Pneo_version=…“ startet mit einer anderen NeoForge-Version, falls ein Mod sie braucht
           # Steht im Fotoskript „# mods: name name“, kommen diese Mods von Modrinth dazu (Verträglichkeit prüfen)
           mkdir -p run/fotos/mods
           for m in $(sed -n 's/^# mods: //p' tools/fotos/skript.txt); do
@@ -52,7 +53,7 @@ jobs:
           export LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe
           # Andere Mods brauchen auch noch Rechenzeit, nicht nur die Software-Grafik
           if ls run/fotos/mods/*.jar >/dev/null 2>&1; then export LP_NUM_THREADS=2; fi
-          timeout 2100 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runFotos --no-daemon 2>&1 | tee fotos.log || true
+          timeout 2100 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runFotos --no-daemon $(sed -n 's/^# gradle: //p' tools/fotos/skript.txt) 2>&1 | tee fotos.log || true
           grep "RIFTVERSE-FOTOS" fotos.log || true
           ls -la run/fotos/screenshots || echo "keine Bilder in diesem Lauf"
           grep -q "RIFTVERSE-FOTOS: ENDE (alle" fotos.log

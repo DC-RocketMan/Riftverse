@@ -1,5 +1,6 @@
 # Verträglichkeit mit Sodium, Stufen der Fernsicht
 # mods: sodium
+# gradle: -Pneo_version=21.1.262
 sicht 75
 welt doppelsonnen_wueste
 befehl time set 3500
